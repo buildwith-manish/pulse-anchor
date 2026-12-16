@@ -169,20 +169,32 @@ function drawGlass(b) {
   ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(sx - 1, b.y + 2, 2, b.h - 4);
 }
 
+/* How a laser should look: asleep (dim), warming up (amber glow that blinks faster and brighter) or live.
+   a = body brightness, warn = strength of the amber warning glow. */
+function laserLook(b) {
+  const k = laserLevel(b);
+  if (k >= 1) return { a: 1, warn: 0 };
+  const blink = 0.5 + 0.5 * Math.sin(time * (14 + k * 26));
+  return { a: 0.2 + 0.55 * k, warn: k > 0 ? (0.45 + 0.55 * blink) * (0.35 + 0.65 * k) : 0 };
+}
+
 function drawGate(g) {
   const y = g.y, L = g.cx - g.gap / 2, R = g.cx + g.gap / 2, fl = 0.82 + 0.18 * Math.sin(time * 50 + g.ph);
+  const look = laserLook(g), la = look.a;
   ctx.globalCompositeOperation = 'lighter';
   for (const seg of [[-3000, L], [R, W + 3000]]) {
     const w = seg[1] - seg[0];
-    ctx.globalAlpha = 0.33 * fl; ctx.fillStyle = '#ff2a4a'; ctx.fillRect(seg[0], y - 10, w, 20);
-    ctx.globalAlpha = fl; ctx.fillStyle = '#ff4d6d'; ctx.fillRect(seg[0], y - 3.5, w, 7);
-    ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff'; ctx.fillRect(seg[0], y - 1, w, 2);
+    if (look.warn > 0) { ctx.globalAlpha = 0.4 * look.warn; ctx.fillStyle = '#ffb347'; ctx.fillRect(seg[0], y - 22, w, 44); }
+    ctx.globalAlpha = 0.33 * fl * la; ctx.fillStyle = '#ff2a4a'; ctx.fillRect(seg[0], y - 10, w, 20);
+    ctx.globalAlpha = fl * la; ctx.fillStyle = '#ff4d6d'; ctx.fillRect(seg[0], y - 3.5, w, 7);
+    ctx.globalAlpha = 0.9 * la; ctx.fillStyle = '#fff'; ctx.fillRect(seg[0], y - 1, w, 2);
   }
-  glow('#ff2a4a', L, y, 34, 1); glow('#ff2a4a', R, y, 34, 1);
+  glow('#ff2a4a', L, y, 34, la); glow('#ff2a4a', R, y, 34, la);
+  if (look.warn > 0) { glow('#ffb347', L, y, 52, look.warn); glow('#ffb347', R, y, 52, look.warn); }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#2a0b14'; ctx.strokeStyle = '#ff4060'; ctx.lineWidth = 2.5;
+  ctx.fillStyle = '#2a0b14'; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4060'; ctx.lineWidth = 2.5;
   for (const x of [L, R]) { ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
-  if (Math.random() < 0.3) { const sx = Math.random() < 0.5 ? L : R; ctx.fillStyle = '#fff'; ctx.fillRect(sx + rand(-14, 14), y + rand(-10, 10), 2, 2); }
+  if (la >= 1 && Math.random() < 0.3) { const sx = Math.random() < 0.5 ? L : R; ctx.fillStyle = '#fff'; ctx.fillRect(sx + rand(-14, 14), y + rand(-10, 10), 2, 2); }
 }
 
 /* ---------- Boss gate rendering: two moving emitter beams with a breathing gap ---------- */
@@ -239,17 +251,42 @@ function drawBoss(top, bot) {
 function drawSpinner(b) {
   const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len, fl = 0.82 + 0.18 * Math.sin(time * 50 + b.ph);
   const x1 = b.cx - ca, y1 = b.cy - sa, x2 = b.cx + ca, y2 = b.cy + sa;
+  const look = laserLook(b), la = look.a;
   ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  ctx.strokeStyle = '#ff2a4a'; ctx.globalAlpha = 0.3 * fl; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  ctx.strokeStyle = '#ff4d6d'; ctx.globalAlpha = fl; ctx.lineWidth = 7; ctx.stroke();
-  ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.9; ctx.lineWidth = 2; ctx.stroke();
-  glow('#ff2a4a', x1, y1, 30, 0.9); glow('#ff2a4a', x2, y2, 30, 0.9);
-  ctx.globalAlpha = 0.14; ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 8]);          // faint sweep circle
+  if (look.warn > 0) {
+    ctx.strokeStyle = '#ffb347'; ctx.globalAlpha = 0.4 * look.warn; ctx.lineWidth = 38; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  ctx.strokeStyle = '#ff2a4a'; ctx.globalAlpha = 0.3 * fl * la; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = '#ff4d6d'; ctx.globalAlpha = fl * la; ctx.lineWidth = 7; ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.9 * la; ctx.lineWidth = 2; ctx.stroke();
+  glow('#ff2a4a', x1, y1, 30, 0.9 * la); glow('#ff2a4a', x2, y2, 30, 0.9 * la);
+  if (look.warn > 0) { glow('#ffb347', x1, y1, 46, look.warn); glow('#ffb347', x2, y2, 46, look.warn); }
+  ctx.globalAlpha = 0.14 + 0.5 * look.warn; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4d6d'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 8]);   // faint sweep circle
   ctx.beginPath(); ctx.arc(b.cx, b.cy, b.len, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#2a0b14'; ctx.strokeStyle = '#ff4060'; ctx.lineWidth = 2.5;
+  ctx.fillStyle = '#2a0b14'; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4060'; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(b.cx, b.cy, 9, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(b.cx, b.cy, 3.5, 0, TAU); ctx.fill();
+}
+
+/* drifting mine: a spiked orange orb sliding along a faint track. Overdrive destroys it. */
+function drawMine(b) {
+  const r = b.r, spin = time * 1.6 + b.ph, pulse = 0.5 + 0.5 * Math.sin(time * 6 + b.ph);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = b.safe ? 0.12 : 0.2; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2; ctx.setLineDash([3, 9]); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(b.baseCx - b.amp, b.cy); ctx.lineTo(b.baseCx + b.amp, b.cy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff8a1a', b.cx, b.cy, r * 3, 0.55 + 0.25 * pulse);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 3;
+  for (let i = 0; i < 8; i++) {
+    const a = spin + i * TAU / 8, c = Math.cos(a), sn = Math.sin(a);
+    ctx.beginPath(); ctx.moveTo(b.cx + c * (r - 2), b.cy + sn * (r - 2)); ctx.lineTo(b.cx + c * (r + 8), b.cy + sn * (r + 8)); ctx.stroke();
+  }
+  ctx.fillStyle = '#2a1204'; ctx.strokeStyle = '#ff9a2a'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(b.cx, b.cy, r, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,' + Math.round(150 + 80 * pulse) + ',60,' + (0.7 + 0.3 * pulse) + ')';
+  ctx.beginPath(); ctx.arc(b.cx, b.cy, r * 0.42, 0, TAU); ctx.fill();
 }
 
 /* wind zone: tinted band with streaks that blow in the wind direction */
@@ -383,7 +420,10 @@ function drawPops() {
   for (const p of pops) {
     const k = p.life / p.max; ctx.globalAlpha = Math.min(1, k * 2.2);
     ctx.font = '900 ' + p.size + 'px Orbitron, system-ui'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,20,0.8)';
-    ctx.strokeText(p.text, p.x, p.y); ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+    /* keep the whole label (plus its outline) inside the lane, so text near a wall is never cut off */
+    const half = ctx.measureText(p.text).width / 2 + 6;
+    const x = half * 2 >= W ? W / 2 : clamp(p.x, half, W - half);
+    ctx.strokeText(p.text, x, p.y); ctx.fillStyle = p.color; ctx.fillText(p.text, x, p.y);
   }
   ctx.globalAlpha = 1;
 }
@@ -459,6 +499,7 @@ function render() {
       ctx.globalAlpha = 1;
     }
     if (b.kind === 'glass') { if (b.alive && b.y > top - 30 && b.y < bot + 30) drawGlass(b); }
+    else if (b.kind === 'mine') { if (b.alive !== false && b.y > top - 40 && b.y < bot + 40) drawMine(b); }
     else if (b.kind === 'spinner') { if (b.y > top - b.len - 30 && b.y < bot + b.len + 30) drawSpinner(b); }
     else if (b.y > top - 30 && b.y < bot + 30) drawGate(b);
   }

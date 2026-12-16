@@ -103,6 +103,9 @@ const CFG = {
   BOOST_CHARGE: 2.4,       // boost anchors charge this much faster
   BOOST_LAUNCH: 1.22,      // and add this much launch speed
   SPIN_LEN: 66,            // half length of a rotating laser
+  MINE_R: 15,              // drifting mine radius (levels 21+)
+  LASER_ARM_DIST: 800,     // a laser wakes up (starts its warning) when the player is this close, vertically
+  LASER_WARN_T: 0.8,       // warning glow before a laser turns dangerous (s); it cannot hurt during this time
   DAILY_CH_FIRST: 15,      // shards the first time you reach the finish of the daily challenge each day
 
   /* --- economy --- */
@@ -120,7 +123,8 @@ const FEATURES = [
   { id: 'gate',    t: 3.2, msg: 'NEW: RED LASER GATES' },
   { id: 'boost',   t: 5.3, msg: 'NEW: GREEN BOOST ANCHORS' },
   { id: 'wind',    t: 8.3, msg: 'NEW: WIND ZONES PUSH YOU SIDEWAYS' },
-  { id: 'spinner', msg: 'NEW: ROTATING LASERS' }
+  { id: 'spinner', msg: 'NEW: ROTATING LASERS' },
+  { id: 'mine',    msg: 'NEW: DRIFTING MINES - OVERDRIVE DESTROYS THEM' }
 ];
 
 /* skins: unlock by shard cost OR total-star requirement (whichever the player meets) */

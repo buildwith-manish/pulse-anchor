@@ -40,9 +40,13 @@ const CHUNKS = [
 
   C('light gust',            'wind',    'easy',   ['gust', 110]),
   C('gust pair',             'wind',    'medium', ['gust', 120], ['gust', -90]),
-  C('crosswinds',            'wind',    'hard',   ['gust', 140], ['gust', -120], ['gust', 110])
+  C('crosswinds',            'wind',    'hard',   ['gust', 140], ['gust', -120], ['gust', 110]),
+
+  C('lone mine',             'mine',    'easy',   ['mine', 100]),
+  C('hop into mine',         'mine',    'medium', ['hop', 110], ['mine', -110]),
+  C('mine pair',             'mine',    'hard',   ['mine', 120], ['mine', -100])
 ];
-const MOVE_H = { glass: 320, gate: 305, spin: 390 };      // hop height comes from the table (row.gap)
+const MOVE_H = { glass: 320, gate: 305, spin: 390, mine: 330 };      // hop height comes from the table (row.gap)
 let forceChunk = null;                                    // testing only (tools/bot.js --chunks)
 const chunkHeight = (c, row) => c.moves.reduce((h, m) => h + (MOVE_H[m[0]] || row.gap + 45), 0);
 
@@ -54,6 +58,7 @@ function pickChunk(row, allowHazard) {
     if (r < row.gate) kind = 'gate'; else if (r < row.gate + row.glass) kind = 'glass'; else if (r < row.gate + row.glass + row.spinner) kind = 'spinner';
     else if (r2 < row.fragile) kind = 'fragile'; else if (r2 < row.fragile + row.moving) kind = 'moving';
     else if (r2 < row.fragile + row.moving + row.wind) kind = 'wind'; else if (r2 < row.fragile + row.moving + row.wind + row.boost) kind = 'boost';
+    else if (r2 < row.fragile + row.moving + row.wind + row.boost + row.mine) kind = 'mine';
   }
   const u = gr(), hard = Math.max(0, row.tight - 0.25) * 0.8, med = 0.1 + row.tight * 0.6;
   let tier = u < hard ? 2 : u < hard + med ? 1 : 0;
@@ -76,12 +81,19 @@ function playMove([move, dx, type], row) {
     const below = anchors[anchors.length - 1];          // the player swings from here while the rotor passes: an amber fuse (1.2 s) leaves no time to wait for a gap
     if (below && below.type === 'fragile') below.type = 'std';
     const len = CFG.SPIN_LEN + row.tight * 14, cy = genY - 210, cx = clamp(mid, len + 24, W - len - 24);
-    barriers.push({ kind: 'spinner', cx, cy, y: cy, h: 0, len, w: (gr() < 0.5 ? -1 : 1) * (1.0 + row.tight * 0.8), ph: grand(0, TAU), ang: 0, minD: 1e9 });
+    barriers.push({ kind: 'spinner', cx, cy, y: cy, h: 0, len, w: (gr() < 0.5 ? -1 : 1) * (1.0 + row.tight * 0.8), ph: grand(0, TAU), ang: 0, minD: 1e9, armT: -1 });
     addGem(cx + (cx < W / 2 ? 1 : -1) * (len + 26), cy - 30);
     if (featAlt.spinner === undefined) featAlt.spinner = alt;
+  } else if (move === 'mine') {
+    /* a spiked orb that drifts sideways across the middle of the hop; there is always room to go around it */
+    const amp = 52 + row.tight * 34, cy = genY - 165, cx = clamp(mid, amp + 40, W - amp - 40);
+    const mspd = 1.1 + row.tight * 0.6, mph = grand(0, TAU);
+    barriers.push({ kind: 'mine', cx: cx + Math.sin(time * mspd + mph) * amp, baseCx: cx, cy, y: cy, h: 0, r: CFG.MINE_R, amp, spd: mspd, ph: mph, alive: true });
+    addGem(cx + (gr() < 0.5 ? -1 : 1) * (amp + 34), cy - 20);
+    if (featAlt.mine === undefined) featAlt.mine = alt;
   } else if (move === 'gate') {
     const gy = genY - 180;
-    barriers.push({ kind: 'gate', y: gy, baseCx: x, cx: x, gap: Math.max(125, 175 - row.tight * 45), amp: row.tight > 0.35 ? 32 : 0, spd: 1.2, ph: grand(0, TAU), side: 0 });
+    barriers.push({ kind: 'gate', y: gy, baseCx: x, cx: x, gap: Math.max(125, 175 - row.tight * 45) + gateEase(cfg.n, alt), amp: row.tight > 0.35 ? 32 : 0, spd: 1.2, ph: grand(0, TAU), side: 0, armT: -1 });
     addGem(x, gy); type = 'std';
     if (featAlt.gate === undefined) featAlt.gate = alt;
   } else {

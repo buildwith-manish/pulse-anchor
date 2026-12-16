@@ -146,11 +146,12 @@ const inBossZone = y => !!(boss && Math.abs(y - boss.y) < 430);
 /* Teaching stretch: a new mechanic appears twice in a form that cannot kill, before it counts. */
 let teachQ = [];
 function genTeach(id) {
-  const y = genY - (id === 'glass' || id === 'spinner' || id === 'gate' ? 320 : 180);
+  const y = genY - (id === 'glass' || id === 'spinner' || id === 'gate' || id === 'mine' ? 320 : 180);
   const x = clamp(lastGenX < W / 2 ? lastGenX + 110 : lastGenX - 110, 110, W - 110), mid = (lastGenX + x) / 2, my = (genY + y) / 2;
   if (id === 'glass') barriers.push({ kind: 'glass', safe: true, x: mid - 65, y: my, w: 130, h: 16, alive: true });
   else if (id === 'spinner') barriers.push({ kind: 'spinner', safe: true, cx: mid, cy: my, y: my, h: 0, len: CFG.SPIN_LEN, w: 1, ph: 0, ang: 0, minD: 1e9 });
   else if (id === 'gate') barriers.push({ kind: 'gate', safe: true, y: my, baseCx: mid, cx: mid, gap: 180, amp: 0, spd: 0, ph: 0, side: 0 });
+  else if (id === 'mine') barriers.push({ kind: 'mine', safe: true, cx: mid, baseCx: mid, cy: my, y: my, h: 0, r: CFG.MINE_R, amp: 46, spd: 1, ph: 0, alive: true });
   else if (id === 'wind') zones.push({ safe: true, y0: y - 40, y1: genY + 10, dir: x > lastGenX ? 1 : -1, k: 0.5, seed: 1 });
   addAnchor(x, y, id === 'fragile' || id === 'moving' || id === 'boost' ? id : 'std');
   addGem(mid, my);

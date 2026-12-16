@@ -12,7 +12,11 @@ globalThis.makePlanner = function () {
     for (const b of barriers) {
       if (b.safe) continue;
       if (b.kind === 'glass') { if (b.alive && !charged && circleRect(x, y, P.r + 2, b.x, b.y, b.w, b.h)) return true; }
-      else if (b.kind === 'spinner') {
+      else if (b.kind === 'mine') {
+        if (b.alive === false || charged || Math.abs(y - b.cy) > b.r + P.r + 12) continue;
+        const mx = b.baseCx + Math.sin((time + u) * b.spd + b.ph) * b.amp;
+        if (Math.hypot(x - mx, y - b.cy) < P.r + b.r + 3) return true;
+      } else if (b.kind === 'spinner') {
         if (Math.abs(y - b.cy) > b.len + 20) continue;
         const g = b.ph + b.w * (time + u), ca = Math.cos(g) * b.len, sa = Math.sin(g) * b.len;
         if (distSeg(x, y, b.cx - ca, b.cy - sa, b.cx + ca, b.cy + sa) < P.r + 5) return true;

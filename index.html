@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./src/style.css">
+<!-- Poki SDK: loaded before the game. If it is blocked or missing, the game still runs and the rewarded-ad button stays hidden. -->
+<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -173,9 +175,9 @@
 <!-- Ad placeholder -->
 <div id="adOverlay" class="overlay hide" style="z-index:50;background:rgba(0,0,0,.92)">
   <div class="panel">
-    <div class="lbl">ADVERTISEMENT (PLACEHOLDER)</div>
+    <div class="lbl">ADVERTISEMENT (DEBUG PLACEHOLDER)</div>
     <div class="big" id="adCount" style="margin:18px 0">3</div>
-    <div class="tip">Simulated rewarded video. On Poki / CrazyGames this is replaced by the real SDK call automatically.</div>
+    <div class="tip">Simulated rewarded video, shown only with ?debug=1. Real portals use their own SDK.</div>
   </div>
 </div>
 

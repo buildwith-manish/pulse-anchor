@@ -92,7 +92,7 @@ function showGameOver() {
   $('goCombo').textContent = 'x' + peakMult;
   $('goLevel').textContent = cfg.n;
   $('goNew').classList.toggle('hide', !save.newBest);
-  $('btnRevive').classList.toggle('hide', revived);
+  $('btnRevive').classList.toggle('hide', revived || !Portal.hasRewarded());   // no ad SDK -> no button
   $('btnRevive').disabled = false;
   $('goTip').textContent = 'TIP: ' + TIPS[Math.floor(Math.random() * TIPS.length)];
   const gd = $('goDaily');
@@ -214,7 +214,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Space') {
     e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (e.repeat) return;
-    if (!$('adOverlay').classList.contains('hide')) return;
+    if (Portal.adActive || !$('adOverlay').classList.contains('hide')) return;
     if (!$('daily').classList.contains('hide')) { closeDaily(); return; }
     if (!$('settings').classList.contains('hide')) { closeSettings(); return; }
     if (!$('skins').classList.contains('hide')) { closeSkins(); return; }
@@ -306,6 +306,7 @@ applyQualityDefault();
 Snd.soundOn = save.sound !== false; Snd.musicOn = save.music !== false;
 setMuteIcon(); refreshMenu(); initMenuDemo();
 Debug.init();
+Portal.init();
 if (isReturning()) {
   checkAchievements();    // returning players catch up on retroactive achievements (runs before the daily popup)
   checkDaily();           // first open of the local day -> shard bonus popup

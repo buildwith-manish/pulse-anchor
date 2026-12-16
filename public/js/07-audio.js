@@ -9,23 +9,43 @@
    tempo-synced feedback delay, so sound/music toggles stay independent.
    ====================================================================== */
 const Portal = {
+  pokiReady: false,        // window.PokiSDK.init() has finished successfully (it fails when the SDK is blocked, e.g. by an ad blocker)
+  adActive: false,         // a rewarded ad is on screen: the game ignores keyboard input until it ends
+  /* call once at boot. Safe when no SDK is on the page. */
+  init() {
+    try {
+      if (window.PokiSDK && window.PokiSDK.init) {
+        const loaded = () => { try { window.PokiSDK.gameLoadingFinished(); } catch (e) {} };
+        window.PokiSDK.init().then(() => { Portal.pokiReady = true; loaded(); }).catch(() => { Portal.pokiReady = false; loaded(); });
+      }
+    } catch (e) {}
+  },
+  /* is there a real rewarded-ad provider right now? When this is false the "Watch ad" button is hidden.
+     (?debug=1 keeps the old placeholder countdown so the flow can be tested locally.) */
+  hasRewarded() {
+    if (window.PokiSDK && window.PokiSDK.rewardedBreak && this.pokiReady) return true;
+    const ad = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad;
+    if (ad && ad.requestAd) return true;
+    return !!DEBUG;
+  },
   gameplayStart() {
-    try { if (window.PokiSDK && PokiSDK.gameplayStart) PokiSDK.gameplayStart(); } catch (e) {}
-    try { const g = window.CrazyGames && CrazyGames.SDK && CrazyGames.SDK.game; if (g && g.gameplayStart) g.gameplayStart(); } catch (e) {}
+    try { if (window.PokiSDK && window.PokiSDK.gameplayStart) window.PokiSDK.gameplayStart(); } catch (e) {}
+    try { const g = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game; if (g && g.gameplayStart) g.gameplayStart(); } catch (e) {}
   },
   gameplayStop() {
-    try { if (window.PokiSDK && PokiSDK.gameplayStop) PokiSDK.gameplayStop(); } catch (e) {}
-    try { const g = window.CrazyGames && CrazyGames.SDK && CrazyGames.SDK.game; if (g && g.gameplayStop) g.gameplayStop(); } catch (e) {}
+    try { if (window.PokiSDK && window.PokiSDK.gameplayStop) window.PokiSDK.gameplayStop(); } catch (e) {}
+    try { const g = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game; if (g && g.gameplayStop) g.gameplayStop(); } catch (e) {}
   },
   rewarded(cb) {
-    Snd.adMuted = true; Snd.vol();
-    const done = ok => { Snd.adMuted = false; Snd.vol(); cb(!!ok); };
+    if (!this.hasRewarded()) { cb(false); return; }
+    Snd.adMuted = true; Snd.vol(); this.adActive = true;
+    const done = ok => { Portal.adActive = false; Snd.adMuted = false; Snd.vol(); cb(!!ok); };
     try {
-      if (window.PokiSDK && PokiSDK.rewardedBreak) { PokiSDK.rewardedBreak().then(done).catch(() => done(false)); return; }
-      const ad = window.CrazyGames && CrazyGames.SDK && CrazyGames.SDK.ad;
+      if (window.PokiSDK && window.PokiSDK.rewardedBreak && this.pokiReady) { window.PokiSDK.rewardedBreak().then(done).catch(() => done(false)); return; }
+      const ad = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad;
       if (ad && ad.requestAd) { ad.requestAd('rewarded', { adStarted() {}, adFinished: () => done(true), adError: () => done(false) }); return; }
     } catch (e) { done(false); return; }
-    /* Fallback: fake 3s ad for local testing */
+    /* debug-only placeholder: fake 3s ad for local testing */
     const ov = $('adOverlay'), cnt = $('adCount'); let n = 3;
     ov.classList.remove('hide'); cnt.textContent = n;
     adTimer = setInterval(() => {
@@ -36,6 +56,7 @@ const Portal = {
   cancelAd() {   // called when resetting progress / quitting so timers never leak
     if (adTimer) { clearInterval(adTimer); adTimer = null; }
     $('adOverlay').classList.add('hide');
+    this.adActive = false;
     Snd.adMuted = false; Snd.vol();
   }
 };

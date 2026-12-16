@@ -241,7 +241,7 @@ function die(reason) {
   if (state !== 'playing') return;
   state = 'dead'; deadT = 0; gameOverShown = false; held = false;
   deathsThisLevel++; slowT = 0; voidScare = false; recordHeight();
-  if (reason === 'laser' || reason === 'boss') laserHits++;      // no-hit star is void once hit
+  if (reason === 'laser' || reason === 'boss' || reason === 'mine') laserHits++;      // no-hit star is void once hit
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
   burst(P.x, P.y, CFG.BURST_DEATH_A, curSkin().c1, 480, 0.9, 10);
   burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8);
@@ -400,6 +400,30 @@ function dailyComplete() {                // finishing the daily challenge layou
   Snd.starEarn(); $('levelclear').classList.remove('hide');
 }
 
+/* ---------- Lasers wake up with a warning: harmless and dim until a glow has played, then dangerous ---------- */
+const isLaser = b => (b.kind === 'gate' || b.kind === 'spinner') && !b.safe;
+/* 0 = asleep, 0..1 = warning glow building, 1 = live. Lasers without an armT (practice ones, old saves) are always live. */
+const laserLevel = b => b.armT === undefined ? 1 : b.armT < 0 ? 0 : Math.min(1, b.armT / CFG.LASER_WARN_T);
+const laserLive = b => laserLevel(b) >= 1;
+function updateLaserWarning(b, dt) {
+  if (b.armT === undefined || b.armT >= CFG.LASER_WARN_T) return;
+  if (b.armT < 0) {
+    if (Math.abs(P.y - (b.kind === 'spinner' ? b.cy : b.y)) < CFG.LASER_ARM_DIST) b.armT = 0;
+  } else {
+    b.armT += dt;
+  }
+}
+
+function mineBreak(b) {
+  b.alive = false;
+  burst(b.cx, b.cy, 16, '#ffb347', 340, 0.55, 9); burst(b.cx, b.cy, 8, '#ffffff', 260, 0.4, 7);
+  ringFx(b.cx, b.cy, '#ffb347', 90, 0.4);
+  hitStop = HITSTOP; shake = Math.max(shake, 7); flash = 0.2; flashCol = '255,190,90';
+  if (b.safe) return;
+  const pts = 400 * mult(); score += pts; pop(b.cx, b.cy - 14, '+' + pts, '#ffd9a0', 22);
+  Snd.boom(); Haptic.buzz('smash');
+}
+
 function circleRect(cx, cy, r, rx, ry, rw, rh) {
   const nx = Math.max(rx, Math.min(cx, rx + rw)), ny = Math.max(ry, Math.min(cy, ry + rh));
   const dx = cx - nx, dy = cy - ny; return dx * dx + dy * dy < r * r;
@@ -416,6 +440,10 @@ function practiceTouch(b, smashing) {
   } else if (b.kind === 'spinner') {
     const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len;
     hit = distSeg(P.x, P.y, b.cx - ca, b.cy - sa, b.cx + ca, b.cy + sa) < P.r + 4;
+  } else if (b.kind === 'mine') {
+    hit = Math.hypot(P.x - b.cx, P.y - b.cy) < P.r + b.r;
+    if (hit && smashing) { mineBreak(b); return; }
+    msg = 'RELEASE AT 75%+ TO DESTROY IT';
   } else hit = Math.abs(P.y - b.y) < P.r + 5 && Math.abs(P.x - b.cx) > b.gap / 2 - P.r;
   if (hit) { b.warned = true; pop(P.x, P.y - 40, msg, '#9dffb0', 14); Snd.ready(); }
 }
@@ -441,6 +469,8 @@ function step(dt) {
   for (const b of barriers) {
     if (b.kind === 'gate' && b.amp) b.cx = b.baseCx + Math.sin(time * b.spd + b.ph) * b.amp;
     else if (b.kind === 'spinner') b.ang = b.ph + b.w * time;
+    else if (b.kind === 'mine' && b.alive !== false) b.cx = b.baseCx + Math.sin(time * b.spd + b.ph) * b.amp;
+    if (isLaser(b)) updateLaserWarning(b, dt);
   }
   updateBoss(dt);
 
@@ -533,7 +563,13 @@ function step(dt) {
       if (circleRect(P.x, P.y, P.r, b.x + 2, b.y + 2, b.w - 4, b.h - 4)) {
         if (smashing) smash(b); else { die('glass'); return; }
       }
+    } else if (b.kind === 'mine') {
+      if (b.alive === false || Math.abs(P.y - b.cy) > 80) continue;
+      if (Math.hypot(P.x - b.cx, P.y - b.cy) < pr + b.r - 2) {
+        if (smashing) mineBreak(b); else { die('mine'); return; }
+      }
     } else if (b.kind === 'spinner') {
+      if (!laserLive(b)) continue;                              // still warming up: cannot hurt yet
       if (Math.abs(P.y - b.cy) > b.len + 140) { b.minD = 1e9; continue; }
       const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len;
       const d = distSeg(P.x, P.y, b.cx - ca, b.cy - sa, b.cx + ca, b.cy + sa);
@@ -541,6 +577,7 @@ function step(dt) {
       if (d < 90) b.minD = Math.min(b.minD, d);
       else if (b.minD < 1e8) { if (b.minD < pr + 4 + CFG.SKIM_CLEAR + 2) rewardNearMiss('skim', P.x, P.y); b.minD = 1e9; }
     } else {
+      if (!laserLive(b)) continue;                              // still warming up: cannot hurt yet
       const L = b.cx - b.gap / 2, R = b.cx + b.gap / 2;
       if (circleRect(P.x, P.y, pr, -3000, b.y - 5, L + 3000, 10) || circleRect(P.x, P.y, pr, R, b.y - 5, W + 3000 - R, 10)) { die('laser'); return; }
       if (skimLine(b.y, L, R, px0, py0)) rewardNearMiss('skim', P.x, P.y);
