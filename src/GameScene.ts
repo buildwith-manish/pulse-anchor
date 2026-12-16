@@ -16,6 +16,7 @@ export class GameScene extends Phaser.Scene {
   private top = 0;
   private alive = true;
   private best = 0;
+  private started = false;
 
   constructor() { super('game'); }
 
@@ -24,6 +25,7 @@ export class GameScene extends Phaser.Scene {
     this.v.set(0, -420);
     this.tether = undefined;
     this.alive = true;
+    this.started = false;
     this.charge = this.top = 0;
     this.anchors = [{ x: W / 2, y: 370, amber: false, fuse: 0, dead: false }];
     this.g = this.add.graphics();
@@ -41,6 +43,7 @@ export class GameScene extends Phaser.Scene {
       .filter(a => !a.dead && Math.hypot(a.x - this.p.x, a.y - this.p.y) < REACH)
       .sort((a, b) => Math.hypot(a.x - this.p.x, a.y - this.p.y) - Math.hypot(b.x - this.p.x, b.y - this.p.y))[0];
     if (!near) return;
+    this.started = true;
     this.tether = near;
     this.length = Math.hypot(near.x - this.p.x, near.y - this.p.y);
     this.charge = 0;
@@ -58,7 +61,7 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     const dt = Math.min(delta / 1000, 1 / 30);
-    if (this.alive) this.step(dt);
+    if (this.alive && this.started) this.step(dt);
     this.draw();
   }
 
@@ -105,6 +108,6 @@ export class GameScene extends Phaser.Scene {
     for (const a of this.anchors) if (!a.dead) g.fillStyle(a.amber ? 0xffb020 : 0x22e0ff).fillCircle(a.x, a.y, 11);
     if (this.tether) g.lineStyle(2 + this.charge * 4, 0x8ff4ff).lineBetween(this.p.x, this.p.y, this.tether.x, this.tether.y);
     g.fillStyle(0xffffff).fillCircle(this.p.x, this.p.y, 9);
-    this.label.setText(this.alive ? `HEIGHT ${this.top}` : `HEIGHT ${this.top}   BEST ${this.best}\nTap to retry`);
+    this.label.setText(!this.started ? 'Hold to grapple, release to launch' : this.alive ? `HEIGHT ${this.top}` : `HEIGHT ${this.top}   BEST ${this.best}\nTap to retry`);
   }
 }
