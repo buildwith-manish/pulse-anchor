@@ -137,6 +137,21 @@ function pickX(last) {
 /* the boss gate lives in a safe pocket just below the finish line: no other hazards there */
 const inBossZone = y => !!(boss && Math.abs(y - boss.y) < 430);
 
+/* Teaching stretch: a new mechanic appears twice in a form that cannot kill, before it counts. */
+let teachQ = [];
+function genTeach(id) {
+  const y = genY - (id === 'glass' || id === 'spinner' || id === 'gate' ? 320 : 180);
+  const x = clamp(lastGenX < W / 2 ? lastGenX + 110 : lastGenX - 110, 110, W - 110), mid = (lastGenX + x) / 2, my = (genY + y) / 2;
+  if (id === 'glass') barriers.push({ kind: 'glass', safe: true, x: mid - 65, y: my, w: 130, h: 16, alive: true });
+  else if (id === 'spinner') barriers.push({ kind: 'spinner', safe: true, cx: mid, cy: my, y: my, h: 0, len: CFG.SPIN_LEN, w: 1, ph: 0, ang: 0, minD: 1e9 });
+  else if (id === 'gate') barriers.push({ kind: 'gate', safe: true, y: my, baseCx: mid, cx: mid, gap: 180, amp: 0, spd: 0, ph: 0, side: 0 });
+  else if (id === 'wind') zones.push({ safe: true, y0: y - 40, y1: genY + 10, dir: x > lastGenX ? 1 : -1, k: 0.5, seed: 1 });
+  addAnchor(x, y, id === 'fragile' || id === 'moving' || id === 'boost' ? id : 'std');
+  addGem(mid, my);
+  if (featAlt[id] === undefined) featAlt[id] = -genY;
+  genY = y; lastGenX = x;
+}
+
 function genSegment() {
   if (cfg.bonus) {   // bonus round: safe anchors, lots of shards
     const y = genY - (170 + gr() * 35), x = pickX(lastGenX);
@@ -144,6 +159,7 @@ function genSegment() {
     for (let k = 1; k <= 3; k++) { const t = k / 4; addGem(lastGenX + (x - lastGenX) * t + Math.sin(t * Math.PI) * 42 * (k % 2 ? 1 : -1), genY + (y - genY) * t); }
     genY = y; lastGenX = x; return;
   }
+  if (teachQ.length) { genTeach(teachQ.shift()); return; }
   const alt = -genY, row = levelRow(cfg.n), diff = row.tight, r = gr();
   segCount++;
   if (alt > cfg.goal - 650) { mode = 'gemrun'; modeLeft = 1; }          // final stretch: no hazards, gem trail to the finish line

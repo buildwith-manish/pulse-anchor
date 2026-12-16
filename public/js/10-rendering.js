@@ -420,6 +420,11 @@ function render() {
   if (state !== 'menu' && state !== 'map') drawVoid(top, bot, left, right);
   for (const g of gems) if (!g.got && g.y > top - 30 && g.y < bot + 30) drawGem(g);
   for (const b of barriers) {
+    if (b.safe && b.alive !== false) {
+      ctx.globalAlpha = 0.9; ctx.fillStyle = '#9dffb0'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('PRACTICE', b.kind === 'glass' ? b.x + b.w / 2 : b.cx, b.y - (b.kind === 'spinner' ? b.len : 0) - 16);
+      ctx.globalAlpha = 1;
+    }
     if (b.kind === 'glass') { if (b.alive && b.y > top - 30 && b.y < bot + 30) drawGlass(b); }
     else if (b.kind === 'spinner') { if (b.y > top - b.len - 30 && b.y < bot + b.len + 30) drawSpinner(b); }
     else if (b.y > top - 30 && b.y < bot + 30) drawGate(b);

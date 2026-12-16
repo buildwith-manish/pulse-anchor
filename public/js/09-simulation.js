@@ -405,6 +405,21 @@ function circleRect(cx, cy, r, rx, ry, rw, rh) {
   const dx = cx - nx, dy = cy - ny; return dx * dx + dy * dy < r * r;
 }
 
+/* ---------- Teaching stretch: touching a practice hazard only explains it ---------- */
+function practiceTouch(b, smashing) {
+  if (b.warned || b.alive === false) return;
+  let hit, msg = 'SAFE HERE - NEXT ONE KILLS';
+  if (b.kind === 'glass') {
+    hit = circleRect(P.x, P.y, P.r, b.x, b.y, b.w, b.h);
+    if (hit && smashing) { smash(b); return; }
+    msg = 'RELEASE AT 75%+ TO SMASH IT';
+  } else if (b.kind === 'spinner') {
+    const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len;
+    hit = distSeg(P.x, P.y, b.cx - ca, b.cy - sa, b.cx + ca, b.cy + sa) < P.r + 4;
+  } else hit = Math.abs(P.y - b.y) < P.r + 5 && Math.abs(P.x - b.cx) > b.gap / 2 - P.r;
+  if (hit) { b.warned = true; pop(P.x, P.y - 40, msg, '#9dffb0', 14); Snd.ready(); }
+}
+
 /* ---------- Simulation step ---------- */
 function step(dt) {
   time += dt; nearT += dt;
@@ -464,7 +479,7 @@ function step(dt) {
   } else {
     // ---- Free flight ----
     P.vy += G_FREE * dt;
-    for (const z of zones) if (P.y > z.y0 && P.y < z.y1) P.vx += z.dir * CFG.WIND_ACCEL * dt;   // wind zones
+    for (const z of zones) if (P.y > z.y0 && P.y < z.y1) P.vx += z.dir * CFG.WIND_ACCEL * (z.k || 1) * dt;   // wind zones
     P.x += P.vx * dt; P.y += P.vy * dt;
     const sp = Math.hypot(P.vx, P.vy);
     if (sp > MAX_FLY * 1.15) { P.vx *= MAX_FLY * 1.15 / sp; P.vy *= MAX_FLY * 1.15 / sp; }
@@ -512,6 +527,7 @@ function step(dt) {
   const smashing = P.od > 0 || (P.anchor && P.charge >= OD_T);
   const pr = P.r * 0.8;
   for (const b of barriers) {
+    if (b.safe) { practiceTouch(b, smashing); continue; }      // teaching stretch: never kills
     if (b.kind === 'glass') {
       if (!b.alive) continue;
       if (circleRect(P.x, P.y, P.r, b.x + 2, b.y + 2, b.w - 4, b.h - 4)) {
