@@ -3,7 +3,8 @@
    12. FLOW  (level start, game over, pause, main loop, input, boot)
    ====================================================================== */
 function buildLevel() {
-  genRng = cfg.daily ? mulberry32(cfg.seed) : Math.random;      // daily challenge: identical layout every attempt, all day
+  /* every layout is fixed: daily challenge by date, levels by level number, bonus rounds by stage */
+  genRng = mulberry32(cfg.daily ? cfg.seed : hashStr('pulse-anchor:' + (cfg.bonus ? 'bonus:' + cfg.seq : 'level:' + cfg.n)));
   zones = []; lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
   slowT = 0; nearT = 99; voidScare = false;
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;

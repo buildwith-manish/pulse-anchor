@@ -14,7 +14,7 @@ const DEBUG = /[?&]debug=1(?:&|$)/.test(location.search || '');   // hidden debu
 let adTimer = null;   // interval id of the placeholder ad; cleared on reset/quit
 let saveExistedAtBoot = false;   // runtime-only: true when a save was already in storage when the page loaded
 
-/* ---------- Seeded randomness (world generation only, so a daily layout is identical all day) ---------- */
+/* ---------- Seeded randomness (world generation only, so each layout is identical every run) ---------- */
 function mulberry32(a) {
   return function () {
     a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -24,6 +24,6 @@ function mulberry32(a) {
   };
 }
 function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-let genRng = Math.random;                         // swapped for a seeded generator on daily-challenge runs
+let genRng = Math.random;                         // swapped for a seeded generator when a level is built
 const gr = () => genRng();                        // generation-only random in [0,1)
 const grand = (a, b) => a + gr() * (b - a);
