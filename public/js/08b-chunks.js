@@ -73,6 +73,8 @@ function playMove([move, dx, type], row) {
     addGem(cx, genY - 165);
     if (featAlt.glass === undefined) featAlt.glass = alt;
   } else if (move === 'spin') {
+    const below = anchors[anchors.length - 1];          // the player swings from here while the rotor passes: an amber fuse (1.2 s) leaves no time to wait for a gap
+    if (below && below.type === 'fragile') below.type = 'std';
     const len = CFG.SPIN_LEN + row.tight * 14, cy = genY - 210, cx = clamp(mid, len + 24, W - len - 24);
     barriers.push({ kind: 'spinner', cx, cy, y: cy, h: 0, len, w: (gr() < 0.5 ? -1 : 1) * (1.0 + row.tight * 0.8), ph: grand(0, TAU), ang: 0, minD: 1e9 });
     addGem(cx + (cx < W / 2 ? 1 : -1) * (len + 26), cy - 30);
