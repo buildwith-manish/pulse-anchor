@@ -45,8 +45,9 @@ const LEVEL_TABLE = [
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
 /* Wider laser gates near the start of a level that the bot found too sharp (px added to the gap, fading to nothing by 'until').
-   Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths. */
-const GATE_EASE = { 10: { until: 3000, extra: 64 } };
+   Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.
+   Levels 8 and 13: the first gate caused most weak-player deaths. */
+const GATE_EASE = { 8: { until: 1500, extra: 40 }, 10: { until: 3000, extra: 64 }, 13: { until: 1200, extra: 40 } };
 const gateEase = (n, alt) => { const e = GATE_EASE[n]; return e && alt < e.until ? e.extra * (1 - alt / e.until * 0.35) : 0; };
 
 /* the mechanics that appear for the very first time in level n */
