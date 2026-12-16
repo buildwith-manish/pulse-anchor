@@ -413,7 +413,7 @@ function step(dt) {
   if (cfg.bonus) { bonusLeft -= dt; if (bonusLeft <= 0) { bonusLeft = 0; levelComplete(); return; } }
   const alt = -P.bestY;
   const prog = cfg.bonus ? 0 : clamp(alt / cfg.goal, 0, 1);
-  voidY -= (cfg.bonus ? CFG.VOID_BONUS_SPEED : CFG.VOID_SPEED + Math.min(CFG.VOID_LEVEL_CAP, cfg.n * CFG.VOID_PER_LEVEL) + prog * (CFG.VOID_PROG + Math.min(CFG.VOID_PROG_CAP, cfg.n * CFG.VOID_PROG_LEVEL))) * dt;
+  voidY -= (cfg.bonus ? CFG.VOID_BONUS_SPEED : levelRow(cfg.n).v0 + prog * (levelRow(cfg.n).v1 - levelRow(cfg.n).v0)) * dt;
   voidY = Math.min(voidY, P.bestY + CFG.VOID_GAP);
 
   /* moving anchors / gates */

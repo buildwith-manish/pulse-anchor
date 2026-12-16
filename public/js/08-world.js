@@ -8,7 +8,7 @@ const BUFFER_T = CFG.BUFFER_T, OD_T = CFG.OD_T, CHARGE_RATE = CFG.CHARGE_RATE, O
 const FRAGILE_T = CFG.FRAGILE_T, MIN_ORBIT = CFG.MIN_ORBIT, MAX_ORBIT = CFG.MAX_ORBIT, MAX_FLY = CFG.MAX_FLY;
 const ORBIT_BOOST = CFG.ORBIT_BOOST, HITSTOP = CFG.HITSTOP;
 const MAX_LIVES = CFG.MAX_LIVES, BONUS_TIME = CFG.BONUS_TIME, LEVELS_PER_BONUS = CFG.LEVELS_PER_BONUS, TOTAL_STAGES = CFG.TOTAL_STAGES;
-const GOAL_L1 = CFG.GOAL_L1, GOAL_STEP = CFG.GOAL_STEP, GOAL_MAX = CFG.GOAL_MAX, EST_PXS = CFG.EST_PXS;
+const EST_PXS = CFG.EST_PXS;
 
 /* ---------- Canvas sizing (safe-area aware: the canvas glues to the real viewport) ---------- */
 let VW = 0, VH = 0, dpr = 1, baseScale = 1;
@@ -67,8 +67,9 @@ const mult = () => Math.min(10, 1 + combo);
 const TASK_ORDER = ['combo', 'shards', 'glass', 'od', 'void', 'skim'];
 function levelTask(n) {
   let type = TASK_ORDER[(n - 1) % TASK_ORDER.length];
-  if (type === 'glass' && n < 3) type = 'combo';        // glass walls start showing up in level 2-3
-  if (type === 'skim' && n < 5) type = 'od';            // laser gates start at level 4
+  const row = levelRow(n);                              // never ask for a hazard the level doesn't have
+  if (type === 'glass' && !row.glass) type = 'combo';
+  if (type === 'skim' && !(row.gate || row.spinner || n % CFG.BOSS_EVERY === 0)) type = 'od';
   const k = Math.floor((n - 1) / 6);
   switch (type) {
     case 'combo':  { const t = Math.min(8, 3 + Math.floor((n - 1) / 3)); return { type, target: t, text: 'Reach x' + t + ' combo' }; }
@@ -103,7 +104,7 @@ function levelConfig(seq) {
   if (bonus) return { seq, bonus: true, n, time: BONUS_TIME, hue: BONUS_THEME.hue, goal: 0, theme: BONUS_THEME, boss: false };
   const themeIdx = (n - 1) % THEMES.length;   // level 1..6 -> theme 0..5, then repeats
   return {
-    seq, bonus: false, n, goal: Math.round(Math.min(GOAL_MAX, GOAL_L1 + (n - 1) * GOAL_STEP) / 500) * 500,
+    seq, bonus: false, n, goal: levelRow(n).len,
     hue: THEMES[themeIdx].hue, theme: THEMES[themeIdx], boss: n % CFG.BOSS_EVERY === 0, task: levelTask(n)
   };
 }
@@ -143,8 +144,7 @@ function genSegment() {
     for (let k = 1; k <= 3; k++) { const t = k / 4; addGem(lastGenX + (x - lastGenX) * t + Math.sin(t * Math.PI) * 42 * (k % 2 ? 1 : -1), genY + (y - genY) * t); }
     genY = y; lastGenX = x; return;
   }
-  const alt = -genY, p = clamp(alt / cfg.goal, 0, 1), t = (cfg.n - 1) + p;
-  const diff = clamp(0.05 + (cfg.n - 1) * 0.07 + p * 0.4, 0, 1), r = gr();
+  const alt = -genY, row = levelRow(cfg.n), diff = row.tight, r = gr();
   segCount++;
   if (alt > cfg.goal - 650) { mode = 'gemrun'; modeLeft = 1; }          // final stretch: no hazards, gem trail to the finish line
   else if (inBossZone(genY - 220)) mode = 'gemrun';                    // boss approach pocket: breather anchors only
@@ -157,21 +157,19 @@ function genSegment() {
     genY = y; lastGenX = x; return;
   }
   let pattern = 'anchor';
-  if (alt > CFG.HAZ_FIRST_ALT) {          // hazards are rarer than in endless mode
-    const pGate = hasF('gate', t) ? CFG.HAZ_GATE_MIN + diff * CFG.HAZ_GATE_DIFF : 0, pGlass = hasF('glass', t) ? CFG.HAZ_GLASS_MIN + diff * CFG.HAZ_GLASS_DIFF : 0;
-    const pSpin = hasF('spinner', t) ? 0.1 + diff * 0.06 : 0;
-    if (r < pGate) pattern = 'gate'; else if (r < pGate + pGlass) pattern = 'glass'; else if (r < pGate + pGlass + pSpin) pattern = 'spinner';
+  if (alt > CFG.HAZ_FIRST_ALT) {          // chances come straight from this level's table row
+    if (r < row.gate) pattern = 'gate'; else if (r < row.gate + row.glass) pattern = 'glass'; else if (r < row.gate + row.glass + row.spinner) pattern = 'spinner';
   }
   const tr = gr(), tb = gr(); let type = 'std';
-  if (alt > 300 && hasF('fragile', t) && tr < CFG.FRAGILE_BASE + diff * CFG.FRAGILE_DIFF) type = 'fragile';
-  else if (alt > 600 && hasF('moving', t) && tr < CFG.MOVING_BASE + diff * CFG.MOVING_DIFF) type = 'moving';
-  else if (alt > 400 && hasF('boost', t) && tb < 0.2) type = 'boost';
+  if (alt > 300 && tr < row.fragile) type = 'fragile';
+  else if (alt > 600 && tr >= row.fragile && tr < row.fragile + row.moving) type = 'moving';
+  else if (alt > 400 && tb < row.boost) type = 'boost';
   for (const id of [pattern, type]) if (id !== 'anchor' && id !== 'std' && featAlt[id] === undefined) featAlt[id] = alt;
   if (pattern === 'anchor') {
-    const y = genY - (185 + gr() * 50 + diff * 25), x = pickX(lastGenX);
+    const y = genY - (row.gap + gr() * 45), x = pickX(lastGenX);
     addAnchor(x, y, type);
     if (gr() < 0.65) addGem((lastGenX + x) / 2 + grand(-35, 35), (genY + y) / 2);
-    if (alt > 500 && hasF('wind', t) && gr() < 0.2) {       // wind zone over the flight to the next anchor
+    if (alt > 500 && gr() < row.wind) {       // wind zone over the flight to the next anchor
       zones.push({ y0: y - 40, y1: genY + 10, dir: gr() < 0.5 ? -1 : 1, seed: gr() * 10 });
       if (featAlt.wind === undefined) featAlt.wind = alt;
     }

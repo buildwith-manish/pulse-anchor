@@ -203,7 +203,7 @@ const stageDesc = i => {
   const c = levelConfig(i);
   if (c.bonus) return 'BONUS ROUND \u00B7 ' + BONUS_TIME + ' seconds \u00B7 no hazards \u00B7 2x shards \u00B7 survive to win back a life';
   const secs = c.goal / EST_PXS, dur = secs < 90 ? Math.round(secs / 10) * 10 + ' sec' : Math.round(secs / 30) / 2 + ' min';
-  const news = FEATURES.filter(f => f.t >= c.n - 1 && f.t < c.n).map(f => f.msg.replace('NEW: ', ''));
+  const news = introducedAt(c.n).map(id => FEATURES.find(f => f.id === id).msg.replace('NEW: ', ''));
   let s = 'Theme: ' + c.theme.name + ' \u00B7 Reach ' + (c.goal / 10).toLocaleString() + ' m \u00B7 about ' + dur;
   if (c.task) s += '<br><span style="color:' + (save.goals[i] ? '#9dffb0' : '#ffe27a') + '">\u25CE GOAL ' + (save.goals[i] ? '\u2713 ' : '') + c.task.text + (save.goals[i] ? '' : ' \u00B7 +' + CFG.GOAL_SHARDS + ' \u25C6') + '</span>';
   const hb = save.heights[i]; if (hb) s += '<br>BEST HEIGHT ' + Math.round(hb / 10).toLocaleString() + ' m';

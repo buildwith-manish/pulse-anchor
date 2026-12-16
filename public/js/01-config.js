@@ -46,30 +46,13 @@ const CFG = {
   TOTAL_STAGES: 36,        // stages on the map
   BONUS_TIME: 25,          // bonus round length (s)
   LEVEL_HUES: [235, 210, 265, 185, 285, 330, 160],
-  GOAL_L1: 6500,           // pixel climb goal of level 1
-  GOAL_STEP: 2200,         // extra goal per level
-  GOAL_MAX: 30000,
   EST_PXS: 130,            // typical climb speed (px/s) for the "about N min" estimate
   STAR_CLEAR: 40,          // score objective per level star
 
   /* --- hazards --- */
   HAZ_FIRST_ALT: 450,      // altitude before gates/glass can spawn
-  HAZ_GATE_MIN: 0.09,      // base gate chance (rises with difficulty)
-  HAZ_GATE_DIFF: 0.08,
-  HAZ_GLASS_MIN: 0.12,     // base glass chance
-  HAZ_GLASS_DIFF: 0.08,
-  FRAGILE_BASE: 0.22,      // amber anchor chance
-  FRAGILE_DIFF: 0.12,
-  MOVING_BASE: 0.42,
-  MOVING_DIFF: 0.10,
 
   /* --- void --- */
-  VOID_SPEED: 34,          // base rise speed (px/s)
-  VOID_PER_LEVEL: 3,       // + per level (capped)
-  VOID_LEVEL_CAP: 30,
-  VOID_PROG: 40,           // + scaled by progress
-  VOID_PROG_LEVEL: 4,
-  VOID_PROG_CAP: 40,
   VOID_GAP: 950,           // max distance below best height
   VOID_START: 850,
   VOID_BONUS_SPEED: 14,    // slow rise during bonus rounds
@@ -129,17 +112,16 @@ const CFG = {
   DAILY_GAP_MS: 36 * 3600 * 1000   // gaps longer than this reset the streak
 };
 
-/* static feature unlocks (in "level index" units, 0-based level number) */
+/* "new mechanic" messages (which level introduces each one comes from the level table) */
 const FEATURES = [
-  { id: 'fragile', t: 0.6, msg: 'NEW: AMBER ANCHORS EXPLODE' },
+  { id: 'fragile', msg: 'NEW: AMBER ANCHORS EXPLODE' },
   { id: 'glass',   t: 1.3, msg: 'NEW: GLASS WALLS - USE OVERDRIVE' },
   { id: 'moving',  t: 2.2, msg: 'NEW: PURPLE SLIDING ANCHORS' },
   { id: 'gate',    t: 3.2, msg: 'NEW: RED LASER GATES' },
   { id: 'boost',   t: 5.3, msg: 'NEW: GREEN BOOST ANCHORS' },
   { id: 'wind',    t: 8.3, msg: 'NEW: WIND ZONES PUSH YOU SIDEWAYS' },
-  { id: 'spinner', t: 11.3, msg: 'NEW: ROTATING LASERS' }
+  { id: 'spinner', msg: 'NEW: ROTATING LASERS' }
 ];
-const hasF = (id, t) => t >= FEATURES.find(f => f.id === id).t;
 
 /* skins: unlock by shard cost OR total-star requirement (whichever the player meets) */
 const SKINS = [
