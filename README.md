@@ -14,3 +14,7 @@ Game code is in `public/js/`, loaded in numbered order. Styles are in `src/style
     node tools/bot.js --chunks   # same for each hand-made chunk
 
 The bot is weaker or stronger than a person in places: use it to compare levels, then play the outliers.
+
+## Store art
+
+Thumbnails and a gameplay clip are in `store-art/` (see its README for specs and how to regenerate). Capture tools: `tools/store-art/`.
