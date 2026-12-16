@@ -2,24 +2,29 @@
 /* ======================================================================
    11. UI  (HUD, skins, achievements, settings, daily reward, level map)
    ====================================================================== */
-const el = { hud: $('hud'), score: $('score'), best: $('bestLine'), combo: $('combo'), od: $('odFill'), shards: $('shardCount'), blockHint: $('blockHint'), mute: $('btnMute'), lives: $('lives'), lvlLabel: $('lvlLabel'), lvlFill: $('lvlFill') };
+const el = { hud: $('hud'), score: $('score'), best: $('bestLine'), combo: $('combo'), od: $('odFill'), shards: $('shardCount'), blockHint: $('blockHint'), mute: $('btnMute'), lives: $('lives'), goalLine: $('goalLine'), lvlLabel: $('lvlLabel'), lvlFill: $('lvlFill') };
 comboEl = el.combo;
-const hc = { score: -1, combo: -1, shards: -1, hint: '', best: -1, od: -1, full: null, lives: -1, lbl: '', lw: -1 };
+const hc = { goal: null, gdone: null, score: -1, combo: -1, shards: -1, hint: '', best: -1, od: -1, full: null, lives: -1, lbl: '', lw: -1 };
 
 function updateHUD() {
   const sc = Math.floor(score);
   if (sc !== hc.score) { hc.score = sc; el.score.textContent = sc.toLocaleString(); }
-  const bs = Math.max(save.best, sc);
-  if (bs !== hc.best) { hc.best = bs; el.best.textContent = 'BEST ' + bs.toLocaleString(); }
+  const bs = Math.max(cfg.daily ? dailyRec(cfg.dailyKey).best : save.best, sc);
+  if (bs !== hc.best) { hc.best = bs; el.best.textContent = (cfg.daily ? 'TODAY ' : 'BEST ') + bs.toLocaleString(); }
   const m = mult();
   if (m !== hc.combo) { hc.combo = m; el.combo.textContent = 'x' + m; el.combo.classList.toggle('hot', m > 1); }
   const sh = save.shards + runShards - banked;
   if (sh !== hc.shards) { hc.shards = sh; el.shards.textContent = '\u25C6 ' + sh; }
   if (hc.lives !== lives) { hc.lives = lives; let t = ''; for (let i = 0; i < MAX_LIVES; i++) t += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>'; el.lives.innerHTML = t; }
-  const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : 'LV ' + cfg.n + ' \u00B7 ' + Math.floor(clamp(-P.bestY / cfg.goal, 0, 1) * 100) + '%';
+  const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : (cfg.daily ? 'DAILY' : 'LV ' + cfg.n) + ' \u00B7 ' + Math.floor(clamp(-P.bestY / cfg.goal, 0, 1) * 100) + '%';
   if (lbl !== hc.lbl) { hc.lbl = lbl; el.lvlLabel.textContent = lbl; el.lvlLabel.classList.toggle('bonus', !!cfg.bonus); el.lvlFill.classList.toggle('bonus', !!cfg.bonus); }
   const lw = Math.round(clamp(cfg.bonus ? bonusLeft / cfg.time : -P.bestY / cfg.goal, 0, 1) * 100);
   if (lw !== hc.lw) { hc.lw = lw; el.lvlFill.style.width = lw + '%'; }
+  /* small level goal under the progress bar */
+  let gt = '', gdone = false;
+  if (cfg.task && !cfg.bonus) { const t = cfg.task; gdone = !!lv.done; gt = '\u25CE ' + t.text + ' ' + Math.min(taskProgress(t), t.target) + '/' + t.target; }
+  if (gt !== hc.goal) { hc.goal = gt; el.goalLine.textContent = gt; el.goalLine.classList.toggle('hide', !gt); }
+  if (gdone !== hc.gdone) { hc.gdone = gdone; el.goalLine.classList.toggle('ok', gdone); }
   let w = 0, full = false;
   if (P.anchor) { w = P.charge * 100; full = P.charge >= OD_T; }
   else if (P.od > 0) { w = P.od / OD_TIME * 100; full = true; }
@@ -92,7 +97,17 @@ function renderSkins() {
     box.appendChild(b);
   });
 }
+/* ---------- Daily challenge button ---------- */
+const dailyUnlocked = () => (save.unlocked || 0) >= 1 || save.best > 0;
+function refreshDailyBtn() {
+  const b = $('btnDailyCh'); if (!b) return;
+  const d = dailyRec(), ok = dailyUnlocked();
+  b.disabled = !ok;
+  $('dcSub').textContent = !ok ? 'Clear level 1 to unlock'
+    : (d.best > 0 ? "TODAY'S BEST " + d.best.toLocaleString() + (d.done ? ' \u00B7 \u2713 CLEARED' : '') + ' \u00B7 beat it!' : 'Same layout all day \u00B7 one score to beat');
+}
 function refreshMenu() {
+  refreshDailyBtn();
   $('menuBest').textContent = save.best.toLocaleString();
   $('menuLevel').textContent = save.bestLevel || 1;
   $('menuShards').textContent = save.shards;
@@ -190,6 +205,8 @@ const stageDesc = i => {
   const secs = c.goal / EST_PXS, dur = secs < 90 ? Math.round(secs / 10) * 10 + ' sec' : Math.round(secs / 30) / 2 + ' min';
   const news = FEATURES.filter(f => f.t >= c.n - 1 && f.t < c.n).map(f => f.msg.replace('NEW: ', ''));
   let s = 'Theme: ' + c.theme.name + ' \u00B7 Reach ' + (c.goal / 10).toLocaleString() + ' m \u00B7 about ' + dur;
+  if (c.task) s += '<br><span style="color:' + (save.goals[i] ? '#9dffb0' : '#ffe27a') + '">\u25CE GOAL ' + (save.goals[i] ? '\u2713 ' : '') + c.task.text + (save.goals[i] ? '' : ' \u00B7 +' + CFG.GOAL_SHARDS + ' \u25C6') + '</span>';
+  const hb = save.heights[i]; if (hb) s += '<br>BEST HEIGHT ' + Math.round(hb / 10).toLocaleString() + ' m';
   if (c.boss) s += '<br><span style="color:#ff9aac">\u26A0 BOSS GATE before the finish line</span>';
   if (news.length) s += '<br>NEW: ' + news.join(', ');
   return s;
@@ -243,7 +260,7 @@ function renderMap() {
     if (!c.bonus && !locked) {
       const st = document.createElement('div'); st.className = 'nst'; st.style.left = pts[i].x + 'px'; st.style.top = (pts[i].y + 34) + 'px';
       const n = save.stars[i] || 0, dia = n === 3 && !!save.noHit[i];
-      st.innerHTML = [1, 2, 3].map(k => k > n ? '<span class="no">\u2605</span>' : (k === 3 && dia ? '<span class="nh">\u2726</span>' : '\u2605')).join('');
+      st.innerHTML = [1, 2, 3].map(k => k > n ? '<span class="no">\u2605</span>' : (k === 3 && dia ? '<span class="nh">\u2726</span>' : '\u2605')).join('') + '<span class="ng' + (save.goals[i] ? '' : ' no') + '" title="Level goal">\u25CE</span>';
       inner.appendChild(st);
     }
   }

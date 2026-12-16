@@ -16,7 +16,10 @@ const DEFAULT_SAVE = {
   ach: {},           // { id: 1 } unlocked achievements + _stats counters
   peakCombo: 1,      // best combo multiplier reached (lifetime)
   noHit: {},         // { seq: 1 } levels cleared without a scratch (bonus star record)
-  newStage: -1       // stage index of the newest unlocked stage ("NEW" badge), -1 = none
+  newStage: -1,      // stage index of the newest unlocked stage ("NEW" badge), -1 = none
+  goals: {},         // { seq: 1 } levels whose small goal has been completed
+  heights: {},       // { seq: px } best height reached per level (drawn as the glowing line)
+  dailyCh: { date: '', best: 0, plays: 0, height: 0, done: false }   // today's daily challenge record
 };
 
 function loadSave() {
@@ -31,7 +34,10 @@ function loadSave() {
   if (typeof s.newStage !== 'number') s.newStage = -1;
   if (!s.daily || typeof s.daily !== 'object') s.daily = { last: '', streak: 0 };
   if (!s.ach || typeof s.ach !== 'object') s.ach = {};
-  if (!s.ach._stats || typeof s.ach._stats !== 'object') s.ach._stats = { noHit: 0, boss: 0, glass: 0, shards: 0, perfect: 0 };
+  if (!s.ach._stats || typeof s.ach._stats !== 'object') s.ach._stats = { noHit: 0, boss: 0, glass: 0, shards: 0, perfect: 0, skims: 0 };
+  if (!s.goals || typeof s.goals !== 'object') s.goals = {};
+  if (!s.heights || typeof s.heights !== 'object') s.heights = {};
+  if (!s.dailyCh || typeof s.dailyCh !== 'object') s.dailyCh = { date: '', best: 0, plays: 0, height: 0, done: false };
   if (s.quality !== 'low') s.quality = 'high';
   if (!SKINS.some(k => k.id === s.skin)) s.skin = 'core';
   return s;

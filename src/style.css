@@ -156,6 +156,14 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #lcStars{font-size:26px;color:#ffd24a;letter-spacing:.18em;text-shadow:0 0 12px rgba(255,200,60,.7);margin:2px 0 4px}
   #lcStars .no{color:#fff;opacity:.2;text-shadow:none}
   #lcStars .nh{color:#ffe9a8;font-size:22px;text-shadow:0 0 14px #ffd24a}
+  #lcGoal{font-size:10px;letter-spacing:.12em;color:#ffe27a;margin:0 0 8px;line-height:1.5}
+  #lcGoal.ok{color:#9dffb0}
+  #goalLine{margin-top:5px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#ffe27a;max-width:150px;line-height:1.35;text-shadow:0 0 8px rgba(0,0,0,.8)}
+  #goalLine.ok{color:#9dffb0}
+  .btn.daily{background:linear-gradient(180deg,rgba(255,210,74,.22),rgba(255,138,31,.16));border-color:rgba(255,226,122,.7);color:#ffe9a8;font-size:14px}
+  .btn.daily:disabled{opacity:.45}
+  .nst .ng{color:#9dffb0;margin-left:5px;text-shadow:0 0 8px rgba(120,255,180,.8)}
+  .nst .ng.no{color:#fff;opacity:.25;text-shadow:none}
   #lcNoHit{font-size:10px;letter-spacing:.16em;color:#ffe9a8;margin:0 0 8px;opacity:.9}
   /* Debug HUD (only created when ?debug=1): a small chip in the top-right corner, expands on tap */
   #debugHud{position:fixed;right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 60px);z-index:70;

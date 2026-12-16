@@ -92,7 +92,7 @@ function latch(a, silent) {
   P.charge = 0; P.pinged = false; P.buffer = 0;
   a.latched = true; a.crack = 0;
   if (TUT.active && TUT.demo && !silent) TUT.demo = false;   // player took over: stop demoing
-  ringFx(a.x, a.y, a.type === 'fragile' ? '#ffb020' : a.type === 'moving' ? '#b45cff' : '#22e6ff', 60, 0.4);
+  ringFx(a.x, a.y, anchorCol(a), 60, 0.4);
   burst(a.x, a.y, 8, '#ffffff', 160, 0.35, 8);
   shake = Math.max(shake, 2.5);
   Snd.latch(); Snd.startHum(); if (!silent) Haptic.buzz('latch');
@@ -104,11 +104,16 @@ function releaseTether(forced) {
   const m = charged ? 1.45 : 1.15;
   P.vx *= m; P.vy *= m;
   if (a.type === 'moving') P.vx += a.vx * 0.8;                   // inherit track momentum
+  if (a.type === 'boost') {                                      // green boost anchor: extra launch speed
+    P.vx *= CFG.BOOST_LAUNCH; P.vy *= CFG.BOOST_LAUNCH;
+    pop(P.x, P.y - 56, 'BOOST!', '#3dff9a', 16); ringFx(P.x, P.y, '#3dff9a', 110, 0.45);
+  }
   const sp = Math.hypot(P.vx, P.vy);
   if (sp > MAX_FLY) { P.vx *= MAX_FLY / sp; P.vy *= MAX_FLY / sp; }
   if (charged) {
     P.od = OD_TIME; combo++;
     const mm = mult(); peakMult = Math.max(peakMult, mm);
+    lv.od++; lv.peak = Math.max(lv.peak, mm);
     if (mm > (save.peakCombo || 1)) { save.peakCombo = mm; }
     pop(P.x, P.y - 34, mm > 1 ? 'OVERDRIVE x' + mm : 'OVERDRIVE', '#ffe27a', 20);
     bumpCombo();
@@ -117,6 +122,7 @@ function releaseTether(forced) {
     shake = Math.max(shake, 5);
     Haptic.buzz('overdrive');
     if (mm >= 10) checkAchievements();           // 10x combo achievement
+    checkTask();
   } else {
     loseCombo(); P.od = 0;
     burst(P.x, P.y, 6, '#7ff0ff', 200, 0.3, 6);
@@ -145,6 +151,7 @@ function smash(b) {
   const pts = 500 * mult(); score += pts; pop(cx, cy - 14, '+' + pts, '#cfeaff', 24);
   Snd.shatter(); Haptic.buzz('smash');
   save.ach._stats.glass = (save.ach._stats.glass || 0) + 1;
+  lv.glass++; checkTask();
   checkAchievements();
 }
 
@@ -152,6 +159,7 @@ function collectGem(g) {
   g.got = true; const v = (1 + Math.floor(combo / 4)) * (cfg.bonus ? 2 : 1);
   runShards += v; score += 50 * mult();
   save.ach._stats.shards = (save.ach._stats.shards || 0) + v;
+  lv.shards += v; checkTask();
   burst(g.x, g.y, 8, '#ff6bd6', 180, 0.4, 6);
   pop(g.x, g.y - 10, '+' + v + ' \u25C6', '#ff8fe3', 14);
   Snd.shard(runShards);
@@ -161,15 +169,78 @@ function collectGem(g) {
 function bankRun() {
   const d = runShards - banked; if (d > 0) { save.shards += d; banked = runShards; }
   const sc = Math.floor(score);
-  if (sc > save.best) { save.best = sc; save.newBest = true; }
+  recordHeight();
+  if (cfg.daily) {                                  // the daily challenge keeps its own score to beat
+    const dr = dailyRec();
+    if (sc > dr.best) { dr.best = sc; save.newBest = true; }
+  } else if (sc > save.best) { save.best = sc; save.newBest = true; }
   persist();
   checkAchievements();
+}
+
+/* ---------- Best height line, level goals, daily record ---------- */
+function dailyRec(key) {
+  key = key || localDateKey(new Date());
+  const d = save.dailyCh;
+  if (d.date !== key) { d.date = key; d.best = 0; d.plays = 0; d.height = 0; d.done = false; }
+  return d;
+}
+function heightRecord() {                             // best height from earlier runs of THIS level (px)
+  if (cfg.daily) { const d = save.dailyCh; return d.date === cfg.dailyKey ? (d.height || 0) : 0; }
+  return save.heights[seq] || 0;
+}
+function recordHeight() {
+  const px = Math.floor(-P.bestY); if (px <= 0) return;
+  if (cfg.daily) { const d = dailyRec(cfg.dailyKey); if (px > d.height) { d.height = px; persist(); } }
+  else if (px > (save.heights[seq] || 0)) { save.heights[seq] = px; persist(); }
+}
+function checkTask() {
+  const t = cfg.task; if (!t || lv.done || cfg.bonus || cfg.daily) return;
+  if (taskProgress(t) < t.target) return;
+  lv.done = true; lv.first = !save.goals[seq];
+  save.goals[seq] = 1;
+  if (lv.first) { runShards += CFG.GOAL_SHARDS; score += CFG.GOAL_PTS; } else score += 500;
+  pop(P.x, P.y - 84, 'GOAL COMPLETE \u2713', '#9dffb0', 20);
+  pop(P.x, P.y - 58, lv.first ? '+' + CFG.GOAL_SHARDS + ' \u25C6  +' + CFG.GOAL_PTS : '+500', '#d8ffe4', 14);
+  ringFx(P.x, P.y, '#9dffb0', 130, 0.6); burst(P.x, P.y, 18, '#9dffb0', 340, 0.6, 8);
+  Snd.goal(); Haptic.buzz('star');
+  persist(); checkAchievements();
+}
+
+/* ---------- Near misses: skim a laser / escape the Void ---------- */
+function rewardNearMiss(kind, x, y) {
+  if (nearT < CFG.NEAR_GAP || cfg.bonus) return false;
+  nearT = 0;
+  const isVoid = kind === 'void', pts = Math.round((isVoid ? CFG.VOID_ESC_PTS : CFG.SKIM_PTS) * mult());
+  score += pts;
+  if (isVoid) lv.voidEsc++; else lv.skim++;
+  save.ach._stats.skims = (save.ach._stats.skims || 0) + 1;
+  slowT = CFG.SLOWMO_T;                                           // brief slow motion
+  const col = isVoid ? '#ff8aa8' : '#9dfff0';
+  pop(x, y - 40, (isVoid ? 'VOID ESCAPE' : 'CLOSE CALL') + ' +' + pts, col, 20);
+  ringFx(x, y, '#ffffff', 70, 0.35); ringFx(x, y, col, 130, 0.55); burst(x, y, 14, col, 340, 0.5, 7);
+  flash = Math.max(flash, 0.2); flashCol = '215,255,250';
+  Snd.nearMiss(isVoid); Haptic.buzz('star');
+  checkTask(); checkAchievements(); persist();
+  return true;
+}
+/* did the ball cross beam line y this step through the gap [L,R], shaving an edge without being hit? */
+function skimLine(y, L, R, px0, py0) {
+  if ((py0 - y) * (P.y - y) >= 0 || py0 === P.y) return false;
+  const k = (y - py0) / (P.y - py0), x = px0 + (P.x - px0) * k;
+  const clear = Math.min(x - L, R - x) - P.r * 0.8;
+  return clear >= 0 && clear < CFG.SKIM_CLEAR;
+}
+function distSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+  const t = clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1);
+  return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 }
 
 function die(reason) {
   if (state !== 'playing') return;
   state = 'dead'; deadT = 0; gameOverShown = false; held = false;
-  deathsThisLevel++;
+  deathsThisLevel++; slowT = 0; voidScare = false; recordHeight();
   if (reason === 'laser' || reason === 'boss') laserHits++;      // no-hit star is void once hit
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
   burst(P.x, P.y, CFG.BURST_DEATH_A, curSkin().c1, 480, 0.9, 10);
@@ -199,7 +270,7 @@ function relocate(od) {
   P.bestY = Math.min(P.bestY, P.y);
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);
   voidY = Math.max(voidY, P.y + CFG.VOID_RESPAWN_GAP);
-  lastAnchor = null; held = false;
+  lastAnchor = null; held = false; voidScare = false; nearT = 0;
   /* boss re-arms if we respawned below it */
   if (boss && !boss.passed) { boss.active = false; boss.cool = 0; }
   state = 'playing'; deadT = 0;
@@ -234,7 +305,8 @@ function levelComplete() {
   if (state !== 'playing' && state !== 'dead' && state !== 'finish') return;
   const died = state === 'dead', wasBonus = cfg.bonus;
   state = 'clear'; held = false; P.anchor = null; P.charge = 0; pendingClear = false;
-  Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear();
+  Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear(); slowT = 0;
+  if (cfg.daily) { dailyComplete(); return; }
   const got = runShards - levelShards0;
   let extra = 0, lifeBack = false;
   if (!wasBonus) { extra = 3 + cfg.n; runShards += extra; score += 1000 * cfg.n; }
@@ -292,12 +364,40 @@ function levelComplete() {
   }).join('');
   $('lcNoHit').textContent = noHit ? '+1 NO-HIT STAR \u2014 flawless run'
     : (wasBonus ? '' : 'No-hit star: clear without losing a life');
+  const gl = $('lcGoal'), tk = cfg.task;
+  if (tk && !wasBonus) {
+    const pr = Math.min(taskProgress(tk), tk.target);
+    gl.textContent = lv.done ? '\u25CE GOAL COMPLETE: ' + tk.text + (lv.first ? '  (+' + CFG.GOAL_SHARDS + ' \u25C6)' : '')
+      : (save.goals[seq] ? '\u25CE Goal done before \u2014 ' : '\u25CE GOAL MISSED: ') + tk.text + ' (' + pr + '/' + tk.target + ')';
+    gl.classList.toggle('ok', !!lv.done || !!save.goals[seq]); gl.classList.remove('hide');
+  } else gl.classList.add('hide');
   let h = ''; for (let i = 0; i < MAX_LIVES; i++) h += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>';
   $('lcLives').innerHTML = h;
   $('lcNext').textContent = next.bonus ? 'NEXT: BONUS ROUND - 2x shards, no hazards' : 'NEXT: LEVEL ' + next.n + (next.boss ? ' - BOSS GATE!' : ' - ' + next.theme.name.toLowerCase());
   $('btnNext').textContent = next.bonus ? 'BONUS ROUND' : 'NEXT LEVEL';
   if (noHit) setTimeout(() => { if (state === 'clear') Snd.starEarn(); }, 1050);
   $('levelclear').classList.remove('hide');
+}
+
+function dailyComplete() {                // finishing the daily challenge layout
+  const dr = dailyRec(cfg.dailyKey);
+  const first = !dr.done; dr.done = true;
+  if (first) runShards += CFG.DAILY_CH_FIRST;
+  score += 2000 + lives * 500;
+  const got = runShards - levelShards0;
+  flash = 0.5; flashCol = '255,226,122'; burst(P.x, P.y, 30, '#ffe27a', 420, 0.8, 9);
+  bankRun();
+  $('lcKicker').textContent = 'DAILY CHALLENGE';
+  $('lcTitle').textContent = 'CLEARED';
+  $('lcScore').textContent = Math.floor(score).toLocaleString();
+  $('lcShards').textContent = got;
+  $('lcLife').classList.add('hide'); $('lcStars').classList.add('hide'); $('lcGoal').classList.add('hide');
+  $('lcNoHit').textContent = (save.newBest ? '\u2605 NEW DAILY BEST \u2605  ' : '') + "TODAY'S BEST " + dr.best.toLocaleString() + (first ? '  \u00B7  +' + CFG.DAILY_CH_FIRST + ' \u25C6 first clear' : '');
+  let h = ''; for (let i = 0; i < MAX_LIVES; i++) h += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>';
+  $('lcLives').innerHTML = h;
+  $('lcNext').textContent = 'Same layout all day \u2014 beat your score!';
+  $('btnNext').textContent = 'PLAY AGAIN';
+  Snd.starEarn(); $('levelclear').classList.remove('hide');
 }
 
 function circleRect(cx, cy, r, rx, ry, rw, rh) {
@@ -307,7 +407,8 @@ function circleRect(cx, cy, r, rx, ry, rw, rh) {
 
 /* ---------- Simulation step ---------- */
 function step(dt) {
-  time += dt;
+  time += dt; nearT += dt;
+  const px0 = P.x, py0 = P.y;
   TUT.update(dt);                       // first-time tutorial watches what the player does
   if (cfg.bonus) { bonusLeft -= dt; if (bonusLeft <= 0) { bonusLeft = 0; levelComplete(); return; } }
   const alt = -P.bestY;
@@ -322,7 +423,10 @@ function step(dt) {
       a.dx = nx - a.x; a.vx = a.dx / dt; a.x = nx;
     }
   }
-  for (const b of barriers) if (b.kind === 'gate' && b.amp) b.cx = b.baseCx + Math.sin(time * b.spd + b.ph) * b.amp;
+  for (const b of barriers) {
+    if (b.kind === 'gate' && b.amp) b.cx = b.baseCx + Math.sin(time * b.spd + b.ph) * b.amp;
+    else if (b.kind === 'spinner') b.ang = b.ph + b.w * time;
+  }
   updateBoss(dt);
 
   const a = P.anchor;
@@ -342,7 +446,7 @@ function step(dt) {
     sp = clamp(sp, MIN_ORBIT, MAX_ORBIT); P.dir = sg;
     P.vx = tx * sp * sg; P.vy = ty * sp * sg;
 
-    P.charge = Math.min(1, P.charge + CHARGE_RATE * dt);
+    P.charge = Math.min(1, P.charge + CHARGE_RATE * (a.type === 'boost' ? CFG.BOOST_CHARGE : 1) * dt);
     Snd.setHum(P.charge);
     if (!P.pinged && P.charge >= OD_T) {
       P.pinged = true; Snd.ready(); ringFx(P.x, P.y, '#ffd24a', 60, 0.35); pop(P.x, P.y - 34, 'RELEASE!', '#ffe27a', 16);
@@ -360,6 +464,7 @@ function step(dt) {
   } else {
     // ---- Free flight ----
     P.vy += G_FREE * dt;
+    for (const z of zones) if (P.y > z.y0 && P.y < z.y1) P.vx += z.dir * CFG.WIND_ACCEL * dt;   // wind zones
     P.x += P.vx * dt; P.y += P.vy * dt;
     const sp = Math.hypot(P.vx, P.vy);
     if (sp > MAX_FLY * 1.15) { P.vx *= MAX_FLY * 1.15 / sp; P.vy *= MAX_FLY * 1.15 / sp; }
@@ -371,15 +476,19 @@ function step(dt) {
       if (P.od <= 0) { P.od = 0; Snd.stopSus('od'); loseCombo(); }
       else if (!Snd.sus.od) Snd.startSus('od');         // sustained Overdrive drone, built once per burst
     }
-    // input buffer + auto-latch
-    if (held && P.buffer > 0) {
-      P.buffer -= dt;
+    // holding keeps looking for an anchor for as long as the button is down (no more 0.12 s give-up)
+    if (held) {
       const t = findAnchor(); if (t) latch(t);
     }
   }
 
   // altitude score
   if (P.y < P.bestY) { score += (P.bestY - P.y) * 0.1 * mult(); P.bestY = P.y; }
+  if (!heightPassed && refBest > 300 && -P.bestY > refBest) {      // passed the glowing best-height line
+    heightPassed = true;
+    pop(P.x, P.y - 70, 'NEW BEST HEIGHT!', '#ffe27a', 20); ringFx(P.x, P.y, '#ffe27a', 150, 0.6);
+    burst(P.x, P.y, 18, '#ffe27a', 360, 0.6, 8); Snd.starEarn(); Haptic.buzz('star');
+  }
   if (!cfg.bonus && -P.bestY >= cfg.goal) { startFinish(); return; }
   for (const id in featAlt) {
     if (featShown[id] || -P.bestY < featAlt[id] - 450) continue;
@@ -408,10 +517,22 @@ function step(dt) {
       if (circleRect(P.x, P.y, P.r, b.x + 2, b.y + 2, b.w - 4, b.h - 4)) {
         if (smashing) smash(b); else { die('glass'); return; }
       }
+    } else if (b.kind === 'spinner') {
+      if (Math.abs(P.y - b.cy) > b.len + 140) { b.minD = 1e9; continue; }
+      const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len;
+      const d = distSeg(P.x, P.y, b.cx - ca, b.cy - sa, b.cx + ca, b.cy + sa);
+      if (d < pr + 4) { die('laser'); return; }
+      if (d < 90) b.minD = Math.min(b.minD, d);
+      else if (b.minD < 1e8) { if (b.minD < pr + 4 + CFG.SKIM_CLEAR + 2) rewardNearMiss('skim', P.x, P.y); b.minD = 1e9; }
     } else {
       const L = b.cx - b.gap / 2, R = b.cx + b.gap / 2;
       if (circleRect(P.x, P.y, pr, -3000, b.y - 5, L + 3000, 10) || circleRect(P.x, P.y, pr, R, b.y - 5, W + 3000 - R, 10)) { die('laser'); return; }
+      if (skimLine(b.y, L, R, px0, py0)) rewardNearMiss('skim', P.x, P.y);
     }
+  }
+  if (boss && boss.active && !boss.passed && boss.hitT <= 0) {      // threading the boss gate close to an emitter
+    const L = boss.cx - boss.gap / 2, R = boss.cx + boss.gap / 2;
+    if (skimLine(boss.y, L, R, px0, py0) || skimLine(boss.yTop, L, R, px0, py0)) rewardNearMiss('skim', P.x, P.y);
   }
   const magnet = P.od > 0 ? 70 : 28;
   for (const g of gems) {
@@ -420,6 +541,12 @@ function step(dt) {
     if (d2 < magnet * magnet) collectGem(g);
   }
   if (P.y + P.r > voidY) { die('void'); return; }
+  /* the Void got scary close, then you climbed away: reward the escape */
+  if (!cfg.bonus) {
+    const vd = voidY - P.y - P.r;
+    if (vd < CFG.VOID_SCARE) voidScare = true;
+    else if (voidScare && vd > CFG.VOID_ESCAPE && rewardNearMiss('void', P.x, P.y)) voidScare = false;
+  }
 }
 
 function wallHit() {
@@ -461,6 +588,7 @@ function updateFx(dt) {
     anchors = anchors.filter(a => !a.dead && a.y < lim);
     barriers = barriers.filter(b => (b.kind === 'gate' ? b.y : b.y + b.h) < lim && (b.kind !== 'glass' || b.alive));
     gems = gems.filter(g => !g.got && g.y < lim);
+    zones = zones.filter(z => z.y0 < lim);
   } else {
     anchors = anchors.filter(a => !a.dead);
   }

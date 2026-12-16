@@ -28,7 +28,7 @@ const CFG = {
   MAX_TETHER: 260,         // anchor targeting radius
   G_FREE: 380,             // gravity in free flight (px/s^2)
   G_SWING: 520,            // gravity while tethered
-  BUFFER_T: 0.12,          // input buffer (s)
+  BUFFER_T: 0.12,          // legacy input buffer (s). Holding now keeps searching for an anchor for as long as you hold
   OD_T: 0.75,              // charge needed for Overdrive
   CHARGE_RATE: 1.0,        // charge per second while orbiting
   OD_TIME: 2.6,            // overdrive duration after release (s)
@@ -103,6 +103,25 @@ const CFG = {
   SHAKE_MAX: 16,
   TRAIL_LEN: 0.42,
 
+  /* --- near misses (skim a laser / escape the Void) --- */
+  SKIM_CLEAR: 15,          // a safe pass this close (px) to a laser edge counts as a skim
+  SKIM_PTS: 300,           // x combo multiplier
+  VOID_SCARE: 70,          // distance to the Void that counts as "in danger"
+  VOID_ESCAPE: 230,        // distance you must regain to count as an escape
+  VOID_ESC_PTS: 500,       // x combo multiplier
+  SLOWMO_T: 0.55,          // real seconds the slow motion lasts
+  SLOWMO_SCALE: 0.3,       // simulation speed during the slow motion
+  NEAR_GAP: 2.5,           // min seconds between two near-miss rewards
+
+  /* --- level goals / daily challenge / surprises --- */
+  GOAL_SHARDS: 8,          // shards for completing a level goal for the first time
+  GOAL_PTS: 1500,
+  WIND_ACCEL: 250,         // sideways push in a wind zone (px/s^2)
+  BOOST_CHARGE: 2.4,       // boost anchors charge this much faster
+  BOOST_LAUNCH: 1.22,      // and add this much launch speed
+  SPIN_LEN: 66,            // half length of a rotating laser
+  DAILY_CH_FIRST: 15,      // shards the first time you reach the finish of the daily challenge each day
+
   /* --- economy --- */
   DAILY_BASE: 5,           // shards on day 1
   DAILY_STEP: 2,
@@ -115,7 +134,10 @@ const FEATURES = [
   { id: 'fragile', t: 0.6, msg: 'NEW: AMBER ANCHORS EXPLODE' },
   { id: 'glass',   t: 1.3, msg: 'NEW: GLASS WALLS - USE OVERDRIVE' },
   { id: 'moving',  t: 2.2, msg: 'NEW: PURPLE SLIDING ANCHORS' },
-  { id: 'gate',    t: 3.2, msg: 'NEW: RED LASER GATES' }
+  { id: 'gate',    t: 3.2, msg: 'NEW: RED LASER GATES' },
+  { id: 'boost',   t: 5.3, msg: 'NEW: GREEN BOOST ANCHORS' },
+  { id: 'wind',    t: 8.3, msg: 'NEW: WIND ZONES PUSH YOU SIDEWAYS' },
+  { id: 'spinner', t: 11.3, msg: 'NEW: ROTATING LASERS' }
 ];
 const hasF = (id, t) => t >= FEATURES.find(f => f.id === id).t;
 
@@ -150,7 +172,9 @@ const ACHIEVEMENTS = [
   { id: 'boss_down',    name: 'GATE CRASHER',       desc: 'Get past a boss gate',                ico: '\uD83D\uDD25', check: () => (save.ach._stats && save.ach._stats.boss > 0) },
   { id: 'glass_5',      name: 'GLASS CANNON',       desc: 'Smash 5 glass walls',                 ico: '\uD83D\uDCA5', check: () => (save.ach._stats && save.ach._stats.glass >= 5) },
   { id: 'shards_500',   name: 'SHARD MAGNATE',      desc: 'Collect 500 shards in total',         ico: '\uD83D\uDC8E', check: () => (save.ach._stats ? save.ach._stats.shards : save.shards) >= 500 },
-  { id: 'perfect_chain',name: 'ORBIT MASTER',       desc: 'Clear a level with 3 stars and no hits', ico: '\uD83C\uDFC6', check: () => (save.ach._stats && save.ach._stats.perfect > 0) }
+  { id: 'perfect_chain',name: 'ORBIT MASTER',       desc: 'Clear a level with 3 stars and no hits', ico: '\uD83C\uDFC6', check: () => (save.ach._stats && save.ach._stats.perfect > 0) },
+  { id: 'skimmer',      name: 'CLOSE SHAVE',        desc: 'Pull off 10 near misses',             ico: '\uD83D\uDE2E', check: () => (save.ach._stats && save.ach._stats.skims >= 10) },
+  { id: 'goal_5',       name: 'GOAL GETTER',        desc: 'Complete 5 level goals',              ico: '\uD83C\uDFAF', check: () => Object.keys(save.goals || {}).length >= 5 }
 ];
 
 const SAVE_KEY = 'pulseAnchor_v1';   // keep this key & every existing field name stable

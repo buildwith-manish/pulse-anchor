@@ -3,6 +3,9 @@
    12. FLOW  (level start, game over, pause, main loop, input, boot)
    ====================================================================== */
 function buildLevel() {
+  genRng = cfg.daily ? mulberry32(cfg.seed) : Math.random;      // daily challenge: identical layout every attempt, all day
+  zones = []; lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
+  slowT = 0; nearT = 99; voidScare = false;
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;
   anchors = []; barriers = []; gems = []; parts = []; pops = [];
   time = 0; shake = 0; hitStop = 0; flash = 0; combo = 0; held = false;
@@ -18,17 +21,20 @@ function buildLevel() {
   generate(camY - 700);
   bonusLeft = cfg.bonus ? cfg.time : 0;
   levelShards0 = runShards;
+  refBest = heightRecord(); heightPassed = refBest <= 0 || refBest >= cfg.goal - 60;   // best height from earlier runs -> glowing line
 }
 function startLevel() {
-  cfg = levelConfig(seq);
-  if (!cfg.bonus && cfg.n > (save.bestLevel || 1)) { save.bestLevel = cfg.n; persist(); }
+  cfg = seq < 0 ? dailyConfig() : levelConfig(seq);
+  if (!cfg.bonus && !cfg.daily && cfg.n > (save.bestLevel || 1)) { save.bestLevel = cfg.n; persist(); }
   buildLevel();
   $('levelclear').classList.add('hide');
   state = 'playing'; Portal.gameplayStart(); Snd.levelStart();
-  pop(W / 2, -300, cfg.bonus ? 'BONUS ROUND' : 'LEVEL ' + cfg.n, cfg.bonus ? '#ffd24a' : '#7ff0ff', 30);
+  pop(W / 2, -300, cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n, cfg.bonus ? '#ffd24a' : cfg.daily ? '#ffe27a' : '#7ff0ff', cfg.daily ? 24 : 30);
   pop(W / 2, -262, cfg.bonus ? 'COLLECT \u25C6  2x SHARDS' : 'REACH ' + (cfg.goal / 10).toLocaleString() + ' m', '#dff7ff', 13);
   if (!cfg.bonus) pop(W / 2, -230, cfg.theme.name + (cfg.boss ? ' \u00B7 BOSS GATE' : ''), cfg.theme.accent, 13);
-  hc.lives = hc.lbl = hc.lw = null;
+  if (cfg.task) pop(W / 2, -204, '\u25CE GOAL: ' + cfg.task.text.toUpperCase(), '#9dffb0', 12);
+  else if (cfg.daily) pop(W / 2, -204, "BEAT TODAY'S BEST: " + dailyRec(cfg.dailyKey).best.toLocaleString(), '#9dffb0', 12);
+  hc.lives = hc.lbl = hc.lw = hc.goal = null;
 }
 function startRun(i, forceTut) {
   Snd.init();
@@ -37,6 +43,7 @@ function startRun(i, forceTut) {
   el.hud.classList.remove('hide');
   score = 0; peakMult = 1; runShards = 0; banked = 0; revived = false; lives = MAX_LIVES; seq = i;
   save.newBest = false;
+  if (i < 0) { dailyRec().plays++; persist(); }
   /* first-time tutorial: only on a fresh save's first play of level 1, or when forced from settings */
   TUT.stop(false);
   const returning = save.tutDone || save.best > 0 || (save.unlocked || 0) > 0;
@@ -44,7 +51,11 @@ function startRun(i, forceTut) {
   startLevel();
   hc.score = hc.combo = hc.shards = hc.best = hc.od = -1;
 }
-function nextStage() { if (state !== 'clear') return; seq++; startLevel(); }
+function nextStage() {
+  if (state !== 'clear') return;
+  if (cfg.daily) { startRun(-1); return; }          // daily challenge: play the same layout again
+  seq++; startLevel();
+}
 
 function toMenu() {
   Snd.stopHum(); Portal.gameplayStop(); Snd.setIntensity(0); state = 'menu';
@@ -59,7 +70,13 @@ const TIPS = [
   'Purple anchors add their sideways speed to your launch.',
   'Chain Overdrive releases to build your combo up to x10.',
   'Red lasers never break. Swing wide and thread the gap.',
-  'Hold a little early: input is buffered for 120ms before an anchor is in range.',
+  'Hold early: while your finger is down the game keeps searching for an anchor, so you never need to time it.',
+  'Skim a laser or climb away from the Void for a CLOSE CALL: bonus points and a burst of slow motion.',
+  'Every level has a small goal. Finish it once for bonus shards, then chase it again on replays.',
+  'The glowing line shows your best height on this level. Just a bit further!',
+  'Green boost anchors charge faster and launch you harder.',
+  'Wind zones push you sideways in free flight. Lean into it or fight it.',
+  'The daily challenge uses the same layout all day: one score to beat.',
   'Hanging around is dangerous \u2014 the Void keeps rising.',
   'Boss gates hit you with one beam: watch the gap and swing through it.',
   'Clear a level without losing a life for a bonus NO-HIT star.'
@@ -75,11 +92,14 @@ function showGameOver() {
   $('btnRevive').classList.toggle('hide', revived);
   $('btnRevive').disabled = false;
   $('goTip').textContent = 'TIP: ' + TIPS[Math.floor(Math.random() * TIPS.length)];
+  const gd = $('goDaily');
+  if (cfg.daily) { const dr = dailyRec(cfg.dailyKey); gd.textContent = "DAILY CHALLENGE \u00B7 TODAY'S BEST " + dr.best.toLocaleString(); gd.classList.remove('hide'); }
+  else gd.classList.add('hide');
   $('gameover').classList.remove('hide');
 }
 function setPause(p) {
   if (p && state === 'playing') {
-    state = 'paused'; held = false; Snd.stopHum(); Portal.gameplayStop(); $('pause').classList.remove('hide');
+    state = 'paused'; held = false; recordHeight(); Snd.stopHum(); Portal.gameplayStop(); $('pause').classList.remove('hide');
     Snd.setMusicPaused(true);
   } else if (!p && state === 'paused') {
     state = 'playing'; $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now();
@@ -116,9 +136,12 @@ function frame(ts) {
   if (state === 'playing') {
     if (hitStop > 0) hitStop -= dt;
     else {
-      const n = Math.ceil(dt / 0.0167), sdt = dt / n;
+      /* near-miss slow motion: ease down fast, ease back up over the last 0.18 s */
+      let ts = 1;
+      if (slowT > 0) { ts = CFG.SLOWMO_SCALE + (1 - CFG.SLOWMO_SCALE) * (1 - Math.min(1, slowT / 0.18)); slowT = Math.max(0, slowT - dt); }
+      const sdtAll = dt * ts, n = Math.ceil(sdtAll / 0.0167), sdt = sdtAll / n;
       for (let i = 0; i < n && state === 'playing'; i++) step(sdt);
-      if (state === 'playing') updateFx(dt);
+      if (state === 'playing') updateFx(sdtAll);
       updateCamera(dt, false);
     }
   } else if (state === 'dead') {
@@ -225,12 +248,13 @@ const onScreen = id => !$(id).classList.contains('hide');
 
 $('btnPlay').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) openMap(); });
 $('btnRetry').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) startRun(seq); });
-$('btnMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) { bankRun(); openMap(); } });
+$('btnMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) { bankRun(); cfg.daily ? toMenu() : openMap(); } });
 $('mapBack').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('map')) toMenu(); });
 $('btnMapPlay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('map') && selSeq <= (save.unlocked || 0)) startRun(selSeq); });
-$('btnQuit').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('pause')) { Snd.setMusicPaused(false); bankRun(); openMap(); } });
+$('btnQuit').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('pause')) { Snd.setMusicPaused(false); bankRun(); cfg.daily ? toMenu() : openMap(); } });
 $('btnNext').addEventListener('click', e => { e.currentTarget.blur(); nextStage(); });
-$('btnLcMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) { bankRun(); openMap(); } });
+$('btnLcMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) { bankRun(); cfg.daily ? toMenu() : openMap(); } });
+$('btnDailyCh').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu') && dailyUnlocked()) startRun(-1); });
 $('btnResume').addEventListener('click', e => { e.currentTarget.blur(); setPause(false); });
 $('btnPause').addEventListener('click', e => { e.currentTarget.blur(); setPause(true); });
 $('btnMute').addEventListener('click', e => { Snd.init(); toggleMute(); e.currentTarget.blur(); });

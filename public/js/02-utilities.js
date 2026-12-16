@@ -13,3 +13,17 @@ const DEBUG = /[?&]debug=1(?:&|$)/.test(location.search || '');   // hidden debu
 /* persistent audio nodes that may need a cooldown-safe teardown (ad overlay etc.) */
 let adTimer = null;   // interval id of the placeholder ad; cleared on reset/quit
 let saveExistedAtBoot = false;   // runtime-only: true when a save was already in storage when the page loaded
+
+/* ---------- Seeded randomness (world generation only, so a daily layout is identical all day) ---------- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+let genRng = Math.random;                         // swapped for a seeded generator on daily-challenge runs
+const gr = () => genRng();                        // generation-only random in [0,1)
+const grand = (a, b) => a + gr() * (b - a);

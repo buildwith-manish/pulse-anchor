@@ -41,6 +41,10 @@ function glow(color, x, y, r, a) {
   ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2);
 }
 
+/* anchor colours by type (green boost anchors arrive at level 6) */
+const ANCHOR_COL = { std: '#22e6ff', fragile: '#ffb020', moving: '#b45cff', boost: '#3dff9a' };
+const anchorCol = a => ANCHOR_COL[a.type] || ANCHOR_COL.std;
+
 /* ---------- Game state ---------- */
 let state = 'menu';            // menu | playing | dead | paused | finish | clear | map
 let time = 0, shake = 0, hitStop = 0, flash = 0, flashCol = '255,40,70', wallFlash = 0, deadT = 0, gameOverShown = false;
@@ -51,10 +55,48 @@ let lastAnchor = null, lastAnchorT = -9, lastTs = performance.now();
 let deathsThisLevel = 0, laserHits = 0;          // no-hit star tracking (reset in startRun)
 let boss = null;                                 // boss gate object for the current level (null if none)
 let warnPulse = 0;                               // boss warning glow timer
+let zones = [];                                  // wind zones (free-flight sideways push)
+let lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false };   // per-level goal tracking
+let slowT = 0, nearT = 99, voidScare = false;    // near-miss slow motion / cooldown / "the Void got close" flag
+let refBest = 0, heightPassed = false;           // best height from earlier runs (glowing line) + "passed it" flag
 
 const mult = () => Math.min(10, 1 + combo);
 
 /* ---------- Levels / lives / bonus rounds / themes ---------- */
+/* ---------- Small per-level goals (a reason to replay cleared levels) ---------- */
+const TASK_ORDER = ['combo', 'shards', 'glass', 'od', 'void', 'skim'];
+function levelTask(n) {
+  let type = TASK_ORDER[(n - 1) % TASK_ORDER.length];
+  if (type === 'glass' && n < 3) type = 'combo';        // glass walls start showing up in level 2-3
+  if (type === 'skim' && n < 5) type = 'od';            // laser gates start at level 4
+  const k = Math.floor((n - 1) / 6);
+  switch (type) {
+    case 'combo':  { const t = Math.min(8, 3 + Math.floor((n - 1) / 3)); return { type, target: t, text: 'Reach x' + t + ' combo' }; }
+    case 'shards': { const t = Math.min(40, 8 + 2 * n); return { type, target: t, text: 'Collect ' + t + ' shards' }; }
+    case 'glass':  { const t = Math.min(5, 3 + k); return { type, target: t, text: 'Smash ' + t + ' glass walls' }; }
+    case 'od':     { const t = Math.min(10, 4 + Math.floor(n / 2)); return { type, target: t, text: 'Land ' + t + ' Overdrive launches' }; }
+    case 'void':   { const t = n < 12 ? 2 : 3; return { type, target: t, text: 'Escape the Void ' + t + ' times' }; }
+    default:       { const t = Math.min(4, 2 + Math.floor(k / 1)); return { type, target: t, text: 'Skim ' + t + ' lasers' }; }
+  }
+}
+function taskProgress(t) {
+  if (!t) return 0;
+  switch (t.type) {
+    case 'combo': return lv.peak; case 'shards': return lv.shards; case 'glass': return lv.glass;
+    case 'od': return lv.od; case 'void': return lv.voidEsc; default: return lv.skim;
+  }
+}
+
+/* ---------- Daily challenge: one fixed layout per local day ---------- */
+function dailyConfig() {
+  const key = localDateKey(new Date()), h = hashStr('pulse-anchor:' + key);
+  const n = 4 + (h % 8), theme = THEMES[(h >>> 8) % THEMES.length];     // level feel 4..11: hazards + the odd surprise
+  return {
+    seq: -1, daily: true, dailyKey: key, seed: h, bonus: false, n, goal: 7500 + ((h >>> 16) % 5) * 500,
+    hue: theme.hue, theme, boss: n % CFG.BOSS_EVERY === 0, task: null
+  };
+}
+
 function levelConfig(seq) {
   const bonus = (seq + 1) % (LEVELS_PER_BONUS + 1) === 0;
   const n = seq + 1 - Math.floor((seq + 1) / (LEVELS_PER_BONUS + 1));   // levels so far (bonus rounds excluded)
@@ -62,7 +104,7 @@ function levelConfig(seq) {
   const themeIdx = (n - 1) % THEMES.length;   // level 1..6 -> theme 0..5, then repeats
   return {
     seq, bonus: false, n, goal: Math.round(Math.min(GOAL_MAX, GOAL_L1 + (n - 1) * GOAL_STEP) / 500) * 500,
-    hue: THEMES[themeIdx].hue, theme: THEMES[themeIdx], boss: n % CFG.BOSS_EVERY === 0
+    hue: THEMES[themeIdx].hue, theme: THEMES[themeIdx], boss: n % CFG.BOSS_EVERY === 0, task: levelTask(n)
   };
 }
 let seq = 0, cfg = levelConfig(0), lives = MAX_LIVES, bonusLeft = 0, banked = 0, levelShards0 = 0, pendingClear = false;
@@ -78,16 +120,16 @@ const viewH = () => VH / (baseScale * zoom);
 
 /* ---------- World generation ---------- */
 function addAnchor(x, y, type) {
-  const a = { x, y, baseX: x, type, r: 13, phase: Math.random() * TAU, amp: 0, spd: 0, vx: 0, dx: 0, dead: false, crack: 0, latched: false, seed: Math.random() * 10 };
+  const a = { x, y, baseX: x, type, r: 13, phase: gr() * TAU, amp: 0, spd: 0, vx: 0, dx: 0, dead: false, crack: 0, latched: false, seed: gr() * 10 };
   if (type === 'moving') {
-    a.amp = 55 + Math.random() * 40; a.spd = 0.9 + Math.random() * 0.7;
+    a.amp = 55 + gr() * 40; a.spd = 0.9 + gr() * 0.7;
     a.baseX = clamp(x, a.amp + 50, W - a.amp - 50); a.x = a.baseX + Math.sin(a.phase) * a.amp;
   }
   anchors.push(a); return a;
 }
-const addGem = (x, y) => gems.push({ x: clamp(x, 30, W - 30), y, got: false, ph: Math.random() * TAU });
+const addGem = (x, y) => gems.push({ x: clamp(x, 30, W - 30), y, got: false, ph: gr() * TAU });
 function pickX(last) {
-  let x = last + (Math.random() * 2 - 1) * 170;
+  let x = last + (gr() * 2 - 1) * 170;
   if (Math.abs(x - last) < 60) x = last + (x >= last ? 60 : -60);
   return clamp(x, 85, W - 85);
 }
@@ -96,20 +138,20 @@ const inBossZone = y => !!(boss && Math.abs(y - boss.y) < 430);
 
 function genSegment() {
   if (cfg.bonus) {   // bonus round: safe anchors, lots of shards
-    const y = genY - (170 + Math.random() * 35), x = pickX(lastGenX);
+    const y = genY - (170 + gr() * 35), x = pickX(lastGenX);
     addAnchor(x, y, 'std');
     for (let k = 1; k <= 3; k++) { const t = k / 4; addGem(lastGenX + (x - lastGenX) * t + Math.sin(t * Math.PI) * 42 * (k % 2 ? 1 : -1), genY + (y - genY) * t); }
     genY = y; lastGenX = x; return;
   }
   const alt = -genY, p = clamp(alt / cfg.goal, 0, 1), t = (cfg.n - 1) + p;
-  const diff = clamp(0.05 + (cfg.n - 1) * 0.07 + p * 0.4, 0, 1), r = Math.random();
+  const diff = clamp(0.05 + (cfg.n - 1) * 0.07 + p * 0.4, 0, 1), r = gr();
   segCount++;
   if (alt > cfg.goal - 650) { mode = 'gemrun'; modeLeft = 1; }          // final stretch: no hazards, gem trail to the finish line
   else if (inBossZone(genY - 220)) mode = 'gemrun';                    // boss approach pocket: breather anchors only
   else if (modeLeft > 0) modeLeft--;
-  else { mode = 'normal'; if (segCount > 14 && Math.random() < 0.07) { mode = Math.random() < 0.5 ? 'sprint' : 'gemrun'; modeLeft = 6 + Math.floor(Math.random() * 3); } }
+  else { mode = 'normal'; if (segCount > 14 && gr() < 0.07) { mode = gr() < 0.5 ? 'sprint' : 'gemrun'; modeLeft = 6 + Math.floor(gr() * 3); } }
   if (mode !== 'normal') {               // breather sections: no hazards, close anchors / gem trails
-    const dy = mode === 'sprint' ? 150 + Math.random() * 25 : 175 + Math.random() * 35, y = genY - dy, x = pickX(lastGenX), k = mode === 'sprint' ? 1 : 3;
+    const dy = mode === 'sprint' ? 150 + gr() * 25 : 175 + gr() * 35, y = genY - dy, x = pickX(lastGenX), k = mode === 'sprint' ? 1 : 3;
     addAnchor(x, y, 'std');
     for (let i = 1; i <= k; i++) { const tt = i / (k + 1); addGem(lastGenX + (x - lastGenX) * tt + Math.sin(tt * Math.PI) * 38 * (i % 2 ? 1 : -1), genY + (y - genY) * tt); }
     genY = y; lastGenX = x; return;
@@ -117,28 +159,41 @@ function genSegment() {
   let pattern = 'anchor';
   if (alt > CFG.HAZ_FIRST_ALT) {          // hazards are rarer than in endless mode
     const pGate = hasF('gate', t) ? CFG.HAZ_GATE_MIN + diff * CFG.HAZ_GATE_DIFF : 0, pGlass = hasF('glass', t) ? CFG.HAZ_GLASS_MIN + diff * CFG.HAZ_GLASS_DIFF : 0;
-    if (r < pGate) pattern = 'gate'; else if (r < pGate + pGlass) pattern = 'glass';
+    const pSpin = hasF('spinner', t) ? 0.1 + diff * 0.06 : 0;
+    if (r < pGate) pattern = 'gate'; else if (r < pGate + pGlass) pattern = 'glass'; else if (r < pGate + pGlass + pSpin) pattern = 'spinner';
   }
-  const tr = Math.random(); let type = 'std';
+  const tr = gr(), tb = gr(); let type = 'std';
   if (alt > 300 && hasF('fragile', t) && tr < CFG.FRAGILE_BASE + diff * CFG.FRAGILE_DIFF) type = 'fragile';
   else if (alt > 600 && hasF('moving', t) && tr < CFG.MOVING_BASE + diff * CFG.MOVING_DIFF) type = 'moving';
+  else if (alt > 400 && hasF('boost', t) && tb < 0.2) type = 'boost';
   for (const id of [pattern, type]) if (id !== 'anchor' && id !== 'std' && featAlt[id] === undefined) featAlt[id] = alt;
   if (pattern === 'anchor') {
-    const y = genY - (185 + Math.random() * 50 + diff * 25), x = pickX(lastGenX);
+    const y = genY - (185 + gr() * 50 + diff * 25), x = pickX(lastGenX);
     addAnchor(x, y, type);
-    if (Math.random() < 0.65) addGem((lastGenX + x) / 2 + rand(-35, 35), (genY + y) / 2);
+    if (gr() < 0.65) addGem((lastGenX + x) / 2 + grand(-35, 35), (genY + y) / 2);
+    if (alt > 500 && hasF('wind', t) && gr() < 0.2) {       // wind zone over the flight to the next anchor
+      zones.push({ y0: y - 40, y1: genY + 10, dir: gr() < 0.5 ? -1 : 1, seed: gr() * 10 });
+      if (featAlt.wind === undefined) featAlt.wind = alt;
+    }
     genY = y; lastGenX = x;
   } else if (pattern === 'glass') {
-    const w = 120 + Math.random() * 50, y = genY - 320, x = pickX(lastGenX);
-    const cx = clamp((lastGenX + x) / 2 + rand(-30, 30), w / 2 + 16, W - w / 2 - 16);
+    const w = 120 + gr() * 50, y = genY - 320, x = pickX(lastGenX);
+    const cx = clamp((lastGenX + x) / 2 + grand(-30, 30), w / 2 + 16, W - w / 2 - 16);
     barriers.push({ kind: 'glass', x: cx - w / 2, y: genY - 173, w, h: 16, alive: true });
     addGem(cx, genY - 165);
     addAnchor(x, y, type);
     genY = y; lastGenX = x;
+  } else if (pattern === 'spinner') {       // rotating laser bar between two anchors
+    const y = genY - 330, x = pickX(lastGenX), len = CFG.SPIN_LEN + diff * 14, cy = genY - 175;
+    const cx = clamp((lastGenX + x) / 2 + grand(-40, 40), len + 24, W - len - 24);
+    barriers.push({ kind: 'spinner', cx, cy, y: cy, h: 0, len, w: (gr() < 0.5 ? -1 : 1) * (1.0 + diff * 0.8), ph: grand(0, TAU), ang: 0, minD: 1e9 });
+    addGem(cx + (cx < W / 2 ? 1 : -1) * (len + 26), cy - 30);
+    addAnchor(x, y, type);
+    genY = y; lastGenX = x;
   } else {
     const gap = Math.max(125, 175 - diff * 45);
-    const cx = clamp(lastGenX + rand(-120, 120), gap / 2 + 30, W - gap / 2 - 30), gy = genY - 180;
-    barriers.push({ kind: 'gate', y: gy, baseCx: cx, cx, gap, amp: diff > 0.35 ? 32 : 0, spd: 1.2, ph: rand(0, TAU) });
+    const cx = clamp(lastGenX + grand(-120, 120), gap / 2 + 30, W - gap / 2 - 30), gy = genY - 180;
+    barriers.push({ kind: 'gate', y: gy, baseCx: cx, cx, gap, amp: diff > 0.35 ? 32 : 0, spd: 1.2, ph: grand(0, TAU), side: 0 });
     const y = gy - 125;
     addAnchor(cx, y, 'std'); addGem(cx, gy);
     genY = y; lastGenX = cx;

@@ -365,6 +365,16 @@ const Snd = {
     this.noise(0.08, 0.15, 'highpass', 2600, 0, { rev: 0.15 });
     this.tone(NOTE.A4, NOTE.A3, 0.28, 'triangle', 0.08, 0.03, { rev: 0.2 });
   },
+  nearMiss(isVoid) {                          // sharp rising zing + low "time slows" thump
+    this.tone(1400, 5200, 0.1, 'sawtooth', 0.1, 0, { lp: 6000, rev: 0.2 });
+    this.tone(2800, 7800, 0.07, 'square', 0.04, 0.01);
+    this.noise(0.12, 0.12, 'highpass', 5200, 0, { rev: 0.2 });
+    this.tone(220, 70, 0.3, 'sine', 0.2, 0.02);
+    if (isVoid) this.bell(NOTE.E6, 0.09, 0.08, 0.4, { rev: 0.3 });
+  },
+  goal() {                                    // level goal complete: bright rising arpeggio
+    [NOTE.G5, NOTE.B5, NOTE.D6, NOTE.G6].forEach((f, i) => this.bell(f, i * 0.07, 0.1, 0.5, { rev: 0.32, dly: 0.18, pan: -0.3 + i * 0.2 }));
+  },
   starEarn() { this.bell(NOTE.E6, 0, 0.09, 0.4, { rev: 0.3 }); this.bell(NOTE.A6, 0.07, 0.07, 0.45, { rev: 0.35 }); },
   levelStart() {                              // soft rising fifth when a level begins
     this.tone(NOTE.G4, NOTE.G4, 0.24, 'triangle', 0.07, 0, { attack: 0.03, rev: 0.3 });
