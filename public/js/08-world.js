@@ -73,7 +73,7 @@ function levelTask(n) {
   const k = Math.floor((n - 1) / 6);
   switch (type) {
     case 'combo':  { const t = Math.min(8, 3 + Math.floor((n - 1) / 3)); return { type, target: t, text: 'Reach x' + t + ' combo' }; }
-    case 'shards': { const t = Math.min(40, 8 + 2 * n); return { type, target: t, text: 'Collect ' + t + ' shards' }; }
+    case 'shards': { const t = Math.min(30, 8 + 2 * n); return { type, target: t, text: 'Collect ' + t + ' shards' }; }
     case 'glass':  { const t = Math.min(5, 3 + k); return { type, target: t, text: 'Smash ' + t + ' glass walls' }; }
     case 'od':     { const t = Math.min(10, 4 + Math.floor(n / 2)); return { type, target: t, text: 'Land ' + t + ' Overdrive launches' }; }
     case 'void':   { const t = n < 12 ? 2 : 3; return { type, target: t, text: 'Escape the Void ' + t + ' times' }; }
