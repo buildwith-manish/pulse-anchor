@@ -1,6 +1,9 @@
-# Pulse Anchor (Phaser + TypeScript)
+# Pulse Anchor
 
-Core gameplay port. The full JavaScript game is on the `full-js-version` branch.
+Arcade game prototype (canvas + Web Audio).
 
     npm install
-    npm run dev
+    npm run dev            # add -- --host to open on your phone
+    npm run build          # output in dist/
+
+Game code is in `public/js/`, loaded in numbered order. Styles are in `src/style.css`.
