@@ -42,7 +42,7 @@ const CHUNKS = [
   C('gust pair',             'wind',    'medium', ['gust', 120], ['gust', -90]),
   C('crosswinds',            'wind',    'hard',   ['gust', 140], ['gust', -120], ['gust', 110])
 ];
-const MOVE_H = { glass: 320, gate: 305, spin: 330 };      // hop height comes from the table (row.gap)
+const MOVE_H = { glass: 320, gate: 305, spin: 390 };      // hop height comes from the table (row.gap)
 let forceChunk = null;                                    // testing only (tools/bot.js --chunks)
 const chunkHeight = (c, row) => c.moves.reduce((h, m) => h + (MOVE_H[m[0]] || row.gap + 45), 0);
 
@@ -73,7 +73,7 @@ function playMove([move, dx, type], row) {
     addGem(cx, genY - 165);
     if (featAlt.glass === undefined) featAlt.glass = alt;
   } else if (move === 'spin') {
-    const len = CFG.SPIN_LEN + row.tight * 14, cy = genY - 175, cx = clamp(mid, len + 24, W - len - 24);
+    const len = CFG.SPIN_LEN + row.tight * 14, cy = genY - 210, cx = clamp(mid, len + 24, W - len - 24);
     barriers.push({ kind: 'spinner', cx, cy, y: cy, h: 0, len, w: (gr() < 0.5 ? -1 : 1) * (1.0 + row.tight * 0.8), ph: grand(0, TAU), ang: 0, minD: 1e9 });
     addGem(cx + (cx < W / 2 ? 1 : -1) * (len + 26), cy - 30);
     if (featAlt.spinner === undefined) featAlt.spinner = alt;
