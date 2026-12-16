@@ -38,18 +38,19 @@ function startLevel() {
   else if (cfg.daily) pop(W / 2, -204, "BEAT TODAY'S BEST: " + dailyRec(cfg.dailyKey).best.toLocaleString(), '#9dffb0', 12);
   hc.lives = hc.lbl = hc.lw = hc.goal = null;
 }
+/* a returning player has finished the tutorial or already scored / cleared something (existing save fields only) */
+const isReturning = () => !!(save.tutDone || save.best > 0 || (save.unlocked || 0) > 0);
 function startRun(i, forceTut) {
   Snd.init();
   Portal.cancelAd();
-  ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'achievements', 'daily'].forEach(id => $(id).classList.add('hide'));
+  ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'skins', 'achievements', 'daily'].forEach(id => $(id).classList.add('hide'));
   el.hud.classList.remove('hide');
   score = 0; peakMult = 1; runShards = 0; banked = 0; revived = false; lives = MAX_LIVES; seq = i;
   save.newBest = false;
   if (i < 0) { dailyRec().plays++; persist(); }
   /* first-time tutorial: only on a fresh save's first play of level 1, or when forced from settings */
   TUT.stop(false);
-  const returning = save.tutDone || save.best > 0 || (save.unlocked || 0) > 0;
-  if (forceTut || (i === 0 && !returning)) TUT.start();
+  if (forceTut || (i === 0 && !isReturning())) TUT.start();
   startLevel();
   hc.score = hc.combo = hc.shards = hc.best = hc.od = -1;
 }
@@ -207,7 +208,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 
 function anyModalOpen() {
-  return ['settings', 'achievements', 'daily', 'adOverlay'].some(id => !$(id).classList.contains('hide'));
+  return ['settings', 'skins', 'achievements', 'daily', 'adOverlay'].some(id => !$(id).classList.contains('hide'));
 }
 window.addEventListener('keydown', e => {
   if (e.code === 'Space') {
@@ -216,6 +217,7 @@ window.addEventListener('keydown', e => {
     if (!$('adOverlay').classList.contains('hide')) return;
     if (!$('daily').classList.contains('hide')) { closeDaily(); return; }
     if (!$('settings').classList.contains('hide')) { closeSettings(); return; }
+    if (!$('skins').classList.contains('hide')) { closeSkins(); return; }
     if (!$('achievements').classList.contains('hide')) { closeAchievements(); return; }
     if (state === 'playing') pressInput();
     else if (state === 'menu') openMap();
@@ -270,6 +272,8 @@ $('btnRevive').addEventListener('click', e => {
 
 /* --- settings & menus --- */
 $('btnGear').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openSettings(); });
+$('btnSkins').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openSkins(); });
+$('btnSkinsClose').addEventListener('click', e => { e.currentTarget.blur(); closeSkins(); });
 $('btnAch').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openAchievements(); });
 $('btnSetClose').addEventListener('click', e => { e.currentTarget.blur(); closeSettings(); });
 $('btnAchClose').addEventListener('click', e => { e.currentTarget.blur(); closeAchievements(); });
@@ -301,7 +305,13 @@ $('btnHowTo').addEventListener('click', e => { e.currentTarget.blur(); $('settin
 applyQualityDefault();
 Snd.soundOn = save.sound !== false; Snd.musicOn = save.music !== false;
 setMuteIcon(); refreshMenu(); initMenuDemo();
-checkAchievements();      // returning players catch up on retroactive achievements (runs before the daily popup)
-checkDaily();             // first open of the local day -> shard bonus popup
 Debug.init();
+if (isReturning()) {
+  checkAchievements();    // returning players catch up on retroactive achievements (runs before the daily popup)
+  checkDaily();           // first open of the local day -> shard bonus popup
+} else {
+  /* first-time player: no menu, straight into level 1 with the tutorial.
+     The daily reward is not claimed yet, so it is waiting for them on their next visit. */
+  startRun(0);
+}
 requestAnimationFrame(frame);

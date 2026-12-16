@@ -69,6 +69,7 @@ function skinUnlocked(sk) { return save.owned.includes(sk.id) || (sk.stars > 0 &
 function renderSkins() {
   const box = $('skinList'); box.innerHTML = '';
   const ts = totalStars();
+  $('skinTot').innerHTML = '<span style="color:#ff8fe3">\u25C6 ' + save.shards + '</span> &nbsp; \u2605 ' + ts;
   SKINS.forEach(sk => {
     const on = save.skin === sk.id, owned = save.owned.includes(sk.id), viaStars = !owned && sk.stars > 0 && ts >= sk.stars;
     const b = document.createElement('button');
@@ -97,6 +98,8 @@ function renderSkins() {
     box.appendChild(b);
   });
 }
+function openSkins() { if (!$('skins').classList.contains('hide')) return; Snd.init(); renderSkins(); $('skins').classList.remove('hide'); }
+function closeSkins() { $('skins').classList.add('hide'); refreshMenu(); }
 /* ---------- Daily challenge button ---------- */
 const dailyUnlocked = () => (save.unlocked || 0) >= 1 || save.best > 0;
 function refreshDailyBtn() {
@@ -112,7 +115,7 @@ function refreshMenu() {
   $('menuLevel').textContent = save.bestLevel || 1;
   $('menuShards').textContent = save.shards;
   $('menuStars').textContent = totalStars();
-  renderSkins();
+  if (!$('skins').classList.contains('hide')) renderSkins();
 }
 function setMuteIcon() { el.mute.innerHTML = Snd.muted ? '&#128263;' : '&#128266;'; }
 
@@ -195,7 +198,7 @@ function closeDaily() { $('daily').classList.add('hide'); checkAchievements(); r
 
 /* ---------- Overlay helper ---------- */
 function closeAllOverlays(except) {
-  ['menu', 'map', 'gameover', 'levelclear', 'pause', 'settings', 'achievements', 'daily'].forEach(id => { if (!except || except.indexOf(id) < 0) $(id).classList.add('hide'); });
+  ['menu', 'map', 'gameover', 'levelclear', 'pause', 'settings', 'skins', 'achievements', 'daily'].forEach(id => { if (!except || except.indexOf(id) < 0) $(id).classList.add('hide'); });
 }
 
 /* ---------- Level map ---------- */

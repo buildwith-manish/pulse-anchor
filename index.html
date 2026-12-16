@@ -46,23 +46,9 @@
     <div class="stats">BEST <b id="menuBest">0</b> &nbsp;&middot;&nbsp; LEVEL <b id="menuLevel">1</b> &nbsp;&middot;&nbsp; <span class="sh">&#9670; <b id="menuShards" class="sh">0</b></span> &nbsp;&middot;&nbsp; <span class="stt">&#9733; <b id="menuStars" class="stt">0</b></span></div>
     <div class="mRow">
       <button id="btnGear" class="btn icon" aria-label="Settings" title="Settings">&#9881;</button>
+      <button id="btnSkins" class="btn">&#10022; SKINS</button>
       <button id="btnAch" class="btn">&#127942; ACHIEVEMENTS</button>
     </div>
-    <div class="lbl" style="margin-top:6px">CORE TRAILS</div>
-    <div class="skins" id="skinList"></div>
-    <ul class="howto">
-      <li><i style="color:#22e6ff">&#9679; Cyan</i> anchors hold forever.</li>
-      <li><i style="color:#ffb020">&#9679; Amber</i> anchors explode 1.2s after you latch.</li>
-      <li><i style="color:#b45cff">&#9679; Purple</i> anchors slide &mdash; they add momentum to your launch.</li>
-      <li><i style="color:#ffd24a">&#9889; Release above 75%</i> charge for OVERDRIVE: smash glass, chain combos.</li>
-      <li><i style="color:#ff4a6a">&#9632; Red lasers</i> never break. Thread the gap, and skim one (or escape the Void) for a slow-mo CLOSE CALL bonus.</li>
-      <li><i style="color:#9dffb0">&#9678; Every level has a small goal</i> &mdash; finish it for bonus shards. The glowing line shows your best height.</li>
-      <li><i style="color:#3dff9a">&#9679; Green</i> anchors boost your launch (level 6+) &middot; <i>wind zones</i> (level 9+) &middot; <i>spinning lasers</i> (level 12+).</li>
-      <li><i style="color:#ff5c7a">&#9829; 3 lives</i> per level. Reach the height goal on the level map &mdash; fewer lives lost means more stars.</li>
-      <li><i style="color:#ffd24a">&#9733; Bonus round</i> after every 3 levels: no hazards, 2x shards, and a lost life comes back.</li>
-      <li><i style="color:#ffd24a">&#10022; No-hit star</i>: clear a level without losing a life for a bonus star.</li>
-      <li>Control: mouse / touch / <i>SPACE</i> &nbsp;&middot;&nbsp; <i>P</i> pause &nbsp;&middot;&nbsp; <i>M</i> mute</li>
-    </ul>
   </div>
 </div>
 
@@ -134,6 +120,15 @@
     <button id="btnHowTo" class="btn">&#9654; HOW TO PLAY (REPLAY TUTORIAL)</button>
     <button id="btnReset" class="btn danger">RESET PROGRESS</button>
     <button id="btnSetClose" class="btn primary">DONE</button>
+  </div>
+</div>
+
+<!-- Skins -->
+<div id="skins" class="overlay modal hide" style="z-index:30">
+  <div class="panel">
+    <div class="hdrRow"><div class="ttl">CORE TRAILS</div><div class="starTot" id="skinTot"></div></div>
+    <div class="skins" id="skinList"></div>
+    <button id="btnSkinsClose" class="btn primary">DONE</button>
   </div>
 </div>
 
