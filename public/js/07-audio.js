@@ -1,6 +1,6 @@
 'use strict';
 /* ======================================================================
-   7. AUDIO  (all procedural, WebAudio only, no external files)
+   7. AUDIO  (WebAudio; generated sounds, with optional samples in public/sfx)
    ----------------------------------------------------------------------
    Graph:  voices -> sfxBus  -> master -> compressor -> out
                     -> humBus  -> master        (tether hum + drone)
@@ -83,6 +83,7 @@ const Snd = {
       this.sfxRev = this._buildReverb(this.sfxBus); this.musRev = this._buildReverb(this.musicBus);
       this.sfxDly = this._buildDelay(this.sfxBus, 0.30, 0.28, 2400); this.musDly = this._buildDelay(this.musicBus, 0.44, 0.34, 1900);
       this.vol();
+      this.loadSfx();
       if (this.wantMusic()) this.startMusic();   // first gesture unlocks audio; music starts right away
     } catch (e) { this.ctx = null; }
   },
@@ -555,6 +556,51 @@ const Snd = {
     this.musPluck(590, t, vol * 0.5, 0.05, 0);                       // woody tone on top
   }
 };
+/* ---------- Kenney CC0 samples (public/sfx) ----------
+   Each effect below plays its sample once decoded. Until then, or if the file
+   fails to load, the generated sound above plays instead. The tether hum,
+   Overdrive drone and music are always generated. */
+const SFX = {
+  /* method: [file, gain (level-matched to the generated sound), reverb send, pitch jitter] */
+  latch:      ['latch', 0.14, 0, 0.03],
+  release:    ['release', 0.25],
+  releaseHot: ['release-charged', 0.37, 0.18],
+  shatter:    ['smash', 0.77, 0.25, 0.04],
+  boom:       ['boom', 0.5, 0.25],
+  wall:       ['wall', 0.063, 0, 0.04],
+  ui:         ['ui', 0.059],
+  levelClear: ['level-clear', 0.16, 0.3]
+};
+Snd.buf = {};
+/* relative URLs, so they resolve under /pulse-anchor/ on GitHub Pages */
+const sfxFiles = Object.keys(SFX).map(key => [key, typeof fetch !== 'function' ? Promise.resolve(null) :
+  fetch('./sfx/' + SFX[key][0] + '.wav').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]);
+Snd.loadSfx = function () {
+  sfxFiles.forEach(([key, file]) => file.then(data => {
+    if (data) this.ctx.decodeAudioData(data, b => { this.buf[key] = b; }, () => {});
+  }).catch(() => {}));
+};
+Snd.sample = function (key) {
+  const b = this.buf[key], c = this.ctx;
+  if (!b || !c) return false;
+  if (!this.sfxAllowed()) return true;
+  const [, vol, rev, jitter] = SFX[key], s = c.createBufferSource(), g = c.createGain();
+  s.buffer = b; g.gain.value = vol;
+  if (jitter) s.playbackRate.value = 1 + (Math.random() * 2 - 1) * jitter;
+  s.connect(g); this._out(g, { rev });
+  s.start();
+  return true;
+};
+['latch', 'release', 'shatter', 'boom', 'wall', 'ui', 'levelClear'].forEach(name => {
+  const synth = Snd[name];
+  Snd[name] = function (...args) {
+    if (!this.sample(name === 'release' && args[0] ? 'releaseHot' : name)) synth.apply(this, args);
+  };
+});
+/* the rail clink is part of the generated wall hit, so it stays silent when the sample is used */
+const synthClink = Snd.clink;
+Snd.clink = function () { if (!this.buf.wall) synthClink.call(this); };
+
 [['release', 0.3, 0.12], ['shatter', 0.35, 0.2], ['boom', 0.55, 0.3], ['death', 0.75, 0.8], ['bossWarn', 0.5, 0.55],
  ['bossHit', 0.35, 0.15], ['levelClear', 0.6, 0.9], ['stageUnlock', 0.55, 0.7], ['revive', 0.5, 0.6]].forEach(([name, depth, hold]) => {
   const play = Snd[name];

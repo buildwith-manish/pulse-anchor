@@ -1,0 +1,21 @@
+Sound effects by Kenney (www.kenney.nl), Creative Commons Zero (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Converted to mono 16-bit 44.1 kHz WAV from these GitHub copies of Kenney's packs.
+
+Interface Sounds (see LICENSE-interface-sounds.txt)
+https://github.com/Calinou/kenney-interface-sounds
+  latch.wav            click_001
+  release.wav          maximize_006
+  release-charged.wav  maximize_002
+  ui.wav               click_003
+  level-clear.wav      confirmation_002
+
+Impact Sounds
+https://github.com/Boyquotes/kenney-impact-sounds-for-godot
+  smash.wav            impact_glass_heavy_000
+  wall.wav             impact_soft_medium_000
+
+Sci-fi Sounds
+https://github.com/Boyquotes/kenney-sci-fi-sounds-for-godot
+  boom.wav             explosion_crunch_002
