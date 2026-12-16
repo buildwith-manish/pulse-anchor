@@ -163,6 +163,15 @@ canvas.addEventListener('pointerdown', e => { e.preventDefault(); pointers.add(e
 window.addEventListener('pointerup', e => { pointers.delete(e.pointerId); if (pointers.size === 0) releaseInput(); });
 window.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); if (pointers.size === 0) releaseInput(); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+/* phones: a long hold must stay a hold. Stop the browser's own long-press and double-tap
+   gestures (iOS magnifier, callout), which can cancel the touch part-way through */
+['touchstart', 'touchend'].forEach(type => canvas.addEventListener(type, e => e.preventDefault(), { passive: false }));
+/* if a finger-lift was ever missed, a stale pointer would block release; no fingers down clears it */
+['touchend', 'touchcancel'].forEach(type => window.addEventListener(type, e => {
+  if (e.touches.length === 0 && pointers.size) { pointers.clear(); releaseInput(); }
+}));
+/* mobile browsers only unlock or resume audio when a finger lifts, not when it goes down */
+['pointerup', 'touchend'].forEach(type => window.addEventListener(type, () => { if (Snd.ctx) Snd.init(); }, true));
 /* touch never scrolls or zooms the page outside the scrollable overlays */
 document.addEventListener('touchmove', e => {
   const t = e.target;
