@@ -17,6 +17,12 @@ function resize() {
   VW = window.innerWidth; VH = window.innerHeight;
   canvas.width = Math.round(VW * dpr); canvas.height = Math.round(VH * dpr);
   baseScale = Math.min(VW / W, VH / 800);
+  /* wide frames (desktop, portal iframe): tell the CSS where the lane is so the HUD can sit over it and side panels can use the spare room.
+     Presentation only: baseScale, the lane width and the visible height above are untouched. */
+  const laneW = W * baseScale, side = (VW - laneW) / 2, wide = laneW >= 340 && side >= 24;
+  document.documentElement.style.setProperty('--lx', (wide ? Math.round(side) : 0) + 'px');
+  document.documentElement.style.setProperty('--ps', clamp(VH / 720, 1, 1.5).toFixed(2));   // side panels grow on big screens
+  document.body.classList.toggle('sides', wide && side >= 190);
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 120));

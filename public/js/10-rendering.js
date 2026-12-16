@@ -32,11 +32,43 @@ function drawBackground(s, speed) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
 
+/* Wide screens: the lane is narrow, so the areas beside it get a themed backdrop of their own
+   (vignette, wall glow, slow data streams that scroll with the climb). Screen space, drawn under the world. */
+const sideStreams = [];
+for (let i = 0; i < 28; i++) sideStreams.push({ u: ((i * 0.618034) % 1), y: (i * 0.377) % 1, len: 50 + ((i * 53) % 110), z: 0.25 + ((i * 37) % 70) / 100, a: 0.07 + ((i * 29) % 12) / 100 });
+function drawSides(s) {
+  const laneL = VW / 2 - W / 2 * s, laneR = laneL + W * s;
+  if (laneL < 6) return;
+  const th = curTheme(), rc = th.rail, glowOn = Q.profile.glow;
+  /* vignette: darker toward the screen edge */
+  for (const side of [0, 1]) {
+    const x0 = side ? laneR : 0, x1 = side ? VW : laneL, wallX = side ? laneR : laneL, edgeX = side ? VW : 0;
+    let g = ctx.createLinearGradient(wallX, 0, edgeX, 0);
+    g.addColorStop(0, 'rgba(2,3,14,0.30)'); g.addColorStop(0.55, 'rgba(2,3,14,0.55)'); g.addColorStop(1, 'rgba(1,2,8,0.82)');
+    ctx.fillStyle = g; ctx.fillRect(x0, 0, x1 - x0, VH);
+    /* soft glow bleeding out of the lane walls */
+    const gw = Math.min(x1 - x0, 150 + 60 * s);
+    g = ctx.createLinearGradient(wallX, 0, wallX + (side ? gw : -gw), 0);
+    g.addColorStop(0, 'rgba(' + rc + ',' + (0.20 * Q.glow + 0.04) + ')'); g.addColorStop(1, 'rgba(' + rc + ',0)');
+    ctx.fillStyle = g; ctx.fillRect(side ? wallX : wallX - gw, 0, gw, VH);
+  }
+  /* data streams: thin vertical dashes drifting down as you climb, each layer at its own parallax depth */
+  const n = glowOn ? sideStreams.length : 10;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const st = sideStreams[i], side = i & 1, room = side ? VW - laneR : laneL, margin = 14;
+    if (room < 40) continue;
+    const x = (side ? laneR : 0) + margin + st.u * (room - margin * 2);
+    const span = VH + st.len * 2, y = (((st.y * span - camY * st.z * baseScale * 0.9 + time * 14 * st.z) % span) + span) % span - st.len;
+    const fade = 1 - Math.abs(x - (side ? laneR : laneL)) / room;           // stronger near the lane
+    ctx.strokeStyle = 'rgba(' + rc + ',' + (st.a * (0.35 + 0.9 * fade)) + ')'; ctx.lineWidth = 1 + st.z * 1.6;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + st.len * st.z); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+
 function drawRails(top, bot, left, right) {
   const th = curTheme(), rc = th.rail;
-  ctx.fillStyle = 'rgba(0,0,10,0.38)';
-  if (left < 0) ctx.fillRect(left, top, -left, bot - top);
-  if (right > W) ctx.fillRect(W, top, right - W, bot - top);
   ctx.fillStyle = 'rgba(30,50,120,0.10)'; ctx.fillRect(0, top, W, bot - top);
   const fl = wallFlash;
   ctx.lineCap = 'butt';
@@ -409,6 +441,7 @@ function roundRect(x, y, w, h, r) {
 function render() {
   const speed = Math.hypot(P.vx, P.vy), s = baseScale * zoom;
   drawBackground(s, state === 'menu' || state === 'map' ? 0 : speed);
+  drawSides(s);
   const shx = (Math.random() - 0.5) * shake, shy = (Math.random() - 0.5) * shake;
   ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (VW / 2 - W / 2 * s + shx), dpr * (-camY * s + shy));
   const top = camY - 40, bot = camY + VH / s + 40, left = W / 2 - VW / (2 * s) - 10, right = W / 2 + VW / (2 * s) + 10;

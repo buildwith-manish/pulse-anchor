@@ -32,6 +32,23 @@
     <button class="ibtn" id="btnPause" aria-label="Pause">&#10074;&#10074;</button>
     <button class="ibtn" id="btnMute" aria-label="Mute">&#128266;</button>
   </div>
+  <!-- wide screens only (shown by body.sides): wordmark + controls on the left, level card on the right -->
+  <aside class="side" id="sideL">
+    <div class="sdMark">PULSE<span>ANCHOR</span></div>
+    <ul class="keys">
+      <li><kbd>HOLD</kbd><span>grapple</span></li>
+      <li><kbd>RELEASE</kbd><span>launch</span></li>
+      <li><kbd>SPACE</kbd><span>or mouse button</span></li>
+      <li><kbd>P</kbd><span>pause</span></li>
+      <li><kbd>M</kbd><span>mute</span></li>
+    </ul>
+  </aside>
+  <aside class="side" id="sideR">
+    <div class="sdKick" id="sdKick">LEVEL 1</div>
+    <div class="sdTheme" id="sdTheme">NEON DEPTHS</div>
+    <div class="sdRow"><span>GOAL</span><b id="sdGoal">650 m</b></div>
+    <div class="sdTask" id="sdTask"></div>
+  </aside>
 </div>
 <div id="blockHint" class="hide"></div>
 <div id="toasts"></div>

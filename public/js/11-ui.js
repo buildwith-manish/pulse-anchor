@@ -38,6 +38,16 @@ function updateHUD() {
   if (h !== hc.hint) { hc.hint = h; el.blockHint.textContent = h; el.blockHint.classList.toggle('hide', !h); }
 }
 
+/* ---------- Side panel level card (wide screens; harmless when the panels are hidden) ---------- */
+function updateSide() {
+  const th = cfg.theme || (cfg.bonus ? BONUS_THEME : THEMES[0]), r = $('sideR');
+  r.style.setProperty('--acc', th.accent); r.style.setProperty('--rail', th.rail); $('sideL').style.setProperty('--rail', th.rail);
+  $('sdKick').textContent = cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n + (cfg.boss ? ' \u00B7 BOSS' : '');
+  $('sdTheme').textContent = th.name;
+  $('sdGoal').textContent = cfg.bonus ? cfg.time + ' sec' : (cfg.goal / 10).toLocaleString() + ' m';
+  $('sdTask').textContent = cfg.task && !cfg.bonus ? '\u25CE ' + cfg.task.text : '';
+}
+
 /* ---------- Toasts & achievement toasts ---------- */
 let toastT = 0;
 function toast(msg) {

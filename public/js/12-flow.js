@@ -28,7 +28,7 @@ function buildLevel() {
 function startLevel() {
   cfg = seq < 0 ? dailyConfig() : levelConfig(seq);
   if (!cfg.bonus && !cfg.daily && cfg.n > (save.bestLevel || 1)) { save.bestLevel = cfg.n; persist(); }
-  buildLevel();
+  buildLevel(); updateSide();
   $('levelclear').classList.add('hide');
   state = 'playing'; Portal.gameplayStart(); Snd.levelStart();
   pop(W / 2, -300, cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n, cfg.bonus ? '#ffd24a' : cfg.daily ? '#ffe27a' : '#7ff0ff', cfg.daily ? 24 : 30);
