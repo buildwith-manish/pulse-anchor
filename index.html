@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pulse Anchor</title>
+<meta name="description" content="Pulse Anchor - a one-button orbital grapple arcade game. Hold to tether, release to slingshot, smash through glass in Overdrive.">
+<!-- External font is optional: the game falls back to system-ui and runs fully offline. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hide">
+  <div class="tl">
+    <div id="score">0</div>
+    <div id="bestLine">BEST 0</div>
+    <div id="lives"></div>
+    <div id="lvlRow"><div id="lvlLabel">LEVEL 1</div><div id="lvlBar"><div id="lvlFill"></div></div></div>
+  </div>
+  <div class="tc">
+    <div id="combo">x1</div>
+    <div id="odWrap"><div id="odFill"></div><div id="odMark"></div></div>
+  </div>
+  <div class="tr">
+    <span id="shardCount">&#9670; 0</span>
+    <button class="ibtn" id="btnPause" aria-label="Pause">&#10074;&#10074;</button>
+    <button class="ibtn" id="btnMute" aria-label="Mute">&#128266;</button>
+  </div>
+</div>
+<div id="blockHint" class="hide"></div>
+<div id="toasts"></div>
+
+<!-- Menu -->
+<div id="menu" class="overlay">
+  <div class="panel">
+    <h1 class="title">PULSE<span>ANCHOR</span></h1>
+    <p class="sub">HOLD TO GRAPPLE &middot; RELEASE TO LAUNCH</p>
+    <button id="btnPlay" class="btn primary">PLAY</button>
+    <div class="stats">BEST <b id="menuBest">0</b> &nbsp;&middot;&nbsp; LEVEL <b id="menuLevel">1</b> &nbsp;&middot;&nbsp; <span class="sh">&#9670; <b id="menuShards" class="sh">0</b></span> &nbsp;&middot;&nbsp; <span class="stt">&#9733; <b id="menuStars" class="stt">0</b></span></div>
+    <div class="mRow">
+      <button id="btnGear" class="btn icon" aria-label="Settings" title="Settings">&#9881;</button>
+      <button id="btnAch" class="btn">&#127942; ACHIEVEMENTS</button>
+    </div>
+    <div class="lbl" style="margin-top:6px">CORE TRAILS</div>
+    <div class="skins" id="skinList"></div>
+    <ul class="howto">
+      <li><i style="color:#22e6ff">&#9679; Cyan</i> anchors hold forever.</li>
+      <li><i style="color:#ffb020">&#9679; Amber</i> anchors explode 1.2s after you latch.</li>
+      <li><i style="color:#b45cff">&#9679; Purple</i> anchors slide &mdash; they add momentum to your launch.</li>
+      <li><i style="color:#ffd24a">&#9889; Release above 75%</i> charge for OVERDRIVE: smash glass, chain combos.</li>
+      <li><i style="color:#ff4a6a">&#9632; Red lasers</i> never break. Thread the gap.</li>
+      <li><i style="color:#ff5c7a">&#9829; 3 lives</i> per level. Reach the height goal on the level map &mdash; fewer lives lost means more stars.</li>
+      <li><i style="color:#ffd24a">&#9733; Bonus round</i> after every 3 levels: no hazards, 2x shards, and a lost life comes back.</li>
+      <li><i style="color:#ffd24a">&#10022; No-hit star</i>: clear a level without losing a life for a bonus star.</li>
+      <li>Control: mouse / touch / <i>SPACE</i> &nbsp;&middot;&nbsp; <i>P</i> pause &nbsp;&middot;&nbsp; <i>M</i> mute</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Game over -->
+<div id="gameover" class="overlay hide">
+  <div class="panel">
+    <div class="lbl">SIGNAL LOST</div>
+    <div class="big" id="goScore">0</div>
+    <div class="lbl">SCORE</div>
+    <div id="goNew" class="newbest hide" style="margin-top:8px">&#9733; NEW BEST &#9733;</div>
+    <div class="stats" style="margin-top:12px">BEST <b id="goBest">0</b> &nbsp;&middot;&nbsp; <span class="sh">+<b id="goShards" class="sh">0</b> &#9670;</span> &nbsp;&middot;&nbsp; PEAK <b id="goCombo">x1</b> &nbsp;&middot;&nbsp; LEVEL <b id="goLevel">1</b></div>
+    <button id="btnRevive" class="btn ad">&#9654; WATCH AD TO REVIVE<small>Back with 1 life &middot; once per run</small></button>
+    <button id="btnRetry" class="btn primary">RETRY</button>
+    <button id="btnMenu" class="btn">LEVEL MAP</button>
+    <div class="tip" id="goTip"></div>
+  </div>
+</div>
+
+<!-- Level map -->
+<div id="map" class="overlay hide">
+  <div id="mapTop"><button id="mapBack">&#8249; BACK</button><div class="mid"><div class="ttl">LEVEL MAP</div><div id="mapProg">0 / 27 LEVELS CLEARED</div></div><div class="tot" id="mapTotal">&#9733; 0</div></div>
+  <div id="mapScroll"><div id="mapInner"></div></div>
+  <div id="mapInfo">
+    <div class="t" id="miTitle">LEVEL 1</div>
+    <div class="d" id="miDesc"></div>
+    <button id="btnMapPlay" class="btn primary">PLAY</button>
+  </div>
+</div>
+
+<!-- Level clear -->
+<div id="levelclear" class="overlay hide">
+  <div class="panel">
+    <div class="lbl" id="lcKicker">LEVEL CLEAR</div>
+    <div class="big" id="lcTitle">LEVEL 1</div>
+    <div class="stats">SCORE <b id="lcScore">0</b> &nbsp;&middot;&nbsp; <span class="sh">+<b id="lcShards" class="sh">0</b> &#9670;</span></div>
+    <div id="lcStars"></div>
+    <div id="lcNoHit"></div>
+    <div id="lcLife" class="newbest hide" style="margin-bottom:8px">&#9829; +1 LIFE RESTORED</div>
+    <div id="lcLives"></div>
+    <div class="tip" id="lcNext"></div>
+    <button id="btnNext" class="btn primary">NEXT LEVEL</button>
+    <button id="btnLcMenu" class="btn">LEVEL MAP</button>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay hide" style="z-index:25">
+  <div class="panel">
+    <div class="big" style="font-size:40px">PAUSED</div>
+    <button id="btnResume" class="btn primary">RESUME</button>
+    <button id="btnQuit" class="btn">QUIT TO LEVEL MAP</button>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="settings" class="overlay modal hide" style="z-index:30">
+  <div class="panel">
+    <div class="hdrRow" style="justify-content:center"><div class="ttl">SETTINGS</div></div>
+    <div class="setRow"><div><div class="sl">SOUND</div><div class="sd">Latch, launch &amp; smash effects</div></div>
+      <div class="seg" id="setSound"><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
+    <div class="setRow"><div><div class="sl">MUSIC</div><div class="sd">Calm generated background track</div></div>
+      <div class="seg" id="setMusic"><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
+    <div class="setRow"><div><div class="sl">VIBRATION</div><div class="sd">Haptic feedback on mobile</div></div>
+      <div class="seg" id="setVibe"><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
+    <div class="setRow"><div><div class="sl">QUALITY</div><div class="sd">Low = fewer particles &amp; softer glow</div></div>
+      <div class="seg" id="setQual"><button data-v="high">HIGH</button><button data-v="low">LOW</button></div></div>
+    <button id="btnHowTo" class="btn">&#9654; HOW TO PLAY (REPLAY TUTORIAL)</button>
+    <button id="btnReset" class="btn danger">RESET PROGRESS</button>
+    <button id="btnSetClose" class="btn primary">DONE</button>
+  </div>
+</div>
+
+<!-- Achievements -->
+<div id="achievements" class="overlay modal hide" style="z-index:30">
+  <div class="panel">
+    <div class="hdrRow"><div class="ttl">ACHIEVEMENTS</div><div class="starTot" id="achCount">0 / 10</div></div>
+    <div id="achList"></div>
+    <button id="btnAchClose" class="btn primary">DONE</button>
+  </div>
+</div>
+
+<!-- Daily reward -->
+<div id="daily" class="overlay hide" style="z-index:45;background:rgba(3,4,16,.82)">
+  <div class="panel">
+    <div class="lbl">DAILY REWARD</div>
+    <div class="dailyGift">&#9670;</div>
+    <div class="big" id="dailyAmt" style="font-size:46px">+5</div>
+    <div class="lbl">SHARDS</div>
+    <div class="tip" id="dailyStreak"></div>
+    <button id="btnDaily" class="btn primary" style="margin-top:14px">COLLECT</button>
+  </div>
+</div>
+
+<!-- Ad placeholder -->
+<div id="adOverlay" class="overlay hide" style="z-index:50;background:rgba(0,0,0,.92)">
+  <div class="panel">
+    <div class="lbl">ADVERTISEMENT (PLACEHOLDER)</div>
+    <div class="big" id="adCount" style="margin:18px 0">3</div>
+    <div class="tip">Simulated rewarded video. On Poki / CrazyGames this is replaced by the real SDK call automatically.</div>
+  </div>
+</div>
+
+<script src="./js/01-config.js"></script>
+<script src="./js/02-utilities.js"></script>
+<script src="./js/03-save.js"></script>
+<script src="./js/04-quality.js"></script>
+<script src="./js/05-debug.js"></script>
+<script src="./js/06-haptics.js"></script>
+<script src="./js/07-audio.js"></script>
+<script src="./js/08-world.js"></script>
+<script src="./js/09-simulation.js"></script>
+<script src="./js/10-rendering.js"></script>
+<script src="./js/11-ui.js"></script>
+<script src="./js/12-flow.js"></script>
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
