@@ -172,46 +172,12 @@ function genSegment() {
     for (let i = 1; i <= k; i++) { const tt = i / (k + 1); addGem(lastGenX + (x - lastGenX) * tt + Math.sin(tt * Math.PI) * 38 * (i % 2 ? 1 : -1), genY + (y - genY) * tt); }
     genY = y; lastGenX = x; return;
   }
-  let pattern = 'anchor';
-  if (alt > CFG.HAZ_FIRST_ALT) {          // chances come straight from this level's table row
-    if (r < row.gate) pattern = 'gate'; else if (r < row.gate + row.glass) pattern = 'glass'; else if (r < row.gate + row.glass + row.spinner) pattern = 'spinner';
-  }
-  const tr = gr(), tb = gr(); let type = 'std';
-  if (alt > 300 && tr < row.fragile) type = 'fragile';
-  else if (alt > 600 && tr >= row.fragile && tr < row.fragile + row.moving) type = 'moving';
-  else if (alt > 400 && tb < row.boost) type = 'boost';
-  for (const id of [pattern, type]) if (id !== 'anchor' && id !== 'std' && featAlt[id] === undefined) featAlt[id] = alt;
-  if (pattern === 'anchor') {
-    const y = genY - (row.gap + gr() * 45), x = pickX(lastGenX);
-    addAnchor(x, y, type);
-    if (gr() < 0.65) addGem((lastGenX + x) / 2 + grand(-35, 35), (genY + y) / 2);
-    if (alt > 500 && gr() < row.wind) {       // wind zone over the flight to the next anchor
-      zones.push({ y0: y - 40, y1: genY + 10, dir: gr() < 0.5 ? -1 : 1, seed: gr() * 10 });
-      if (featAlt.wind === undefined) featAlt.wind = alt;
-    }
-    genY = y; lastGenX = x;
-  } else if (pattern === 'glass') {
-    const w = 120 + gr() * 50, y = genY - 320, x = pickX(lastGenX);
-    const cx = clamp((lastGenX + x) / 2 + grand(-30, 30), w / 2 + 16, W - w / 2 - 16);
-    barriers.push({ kind: 'glass', x: cx - w / 2, y: genY - 173, w, h: 16, alive: true });
-    addGem(cx, genY - 165);
-    addAnchor(x, y, type);
-    genY = y; lastGenX = x;
-  } else if (pattern === 'spinner') {       // rotating laser bar between two anchors
-    const y = genY - 330, x = pickX(lastGenX), len = CFG.SPIN_LEN + diff * 14, cy = genY - 175;
-    const cx = clamp((lastGenX + x) / 2 + grand(-40, 40), len + 24, W - len - 24);
-    barriers.push({ kind: 'spinner', cx, cy, y: cy, h: 0, len, w: (gr() < 0.5 ? -1 : 1) * (1.0 + diff * 0.8), ph: grand(0, TAU), ang: 0, minD: 1e9 });
-    addGem(cx + (cx < W / 2 ? 1 : -1) * (len + 26), cy - 30);
-    addAnchor(x, y, type);
-    genY = y; lastGenX = x;
-  } else {
-    const gap = Math.max(125, 175 - diff * 45);
-    const cx = clamp(lastGenX + grand(-120, 120), gap / 2 + 30, W - gap / 2 - 30), gy = genY - 180;
-    barriers.push({ kind: 'gate', y: gy, baseCx: cx, cx, gap, amp: diff > 0.35 ? 32 : 0, spd: 1.2, ph: grand(0, TAU), side: 0 });
-    const y = gy - 125;
-    addAnchor(cx, y, 'std'); addGem(cx, gy);
-    genY = y; lastGenX = cx;
-  }
+  /* everything else is built from hand-made chunks (see 08b-chunks.js) */
+  let chunk = forceChunk || pickChunk(row, alt > CFG.HAZ_FIRST_ALT);
+  const top = genY - chunkHeight(chunk, row);
+  const crowded = -top > cfg.goal - 500 || (boss && top < boss.y + 430 && genY > boss.y - 430);   // keep the finish and boss pockets clear
+  if (crowded) chunk = CHUNKS[0];
+  for (const m of chunk.moves) playMove(m, row);
 }
 function generate(topY) { let n = 0; while (genY > topY && n++ < 40 && (cfg.bonus || -genY < cfg.goal + 350)) genSegment(); }
 
