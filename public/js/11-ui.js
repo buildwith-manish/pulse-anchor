@@ -285,7 +285,7 @@ function renderMap() {
   }
   /* progress line + total stars */
   let cleared = 0; for (let i = 0; i < TOTAL_STAGES; i++) if (!levelConfig(i).bonus && (save.stars[i] || 0) > 0) cleared++;
-  $('mapProg').textContent = cleared + ' / 27 LEVELS CLEARED';
+  $('mapProg').textContent = cleared + ' / ' + LEVEL_TABLE.length + ' LEVELS CLEARED';
   $('mapTotal').innerHTML = '\u2605 ' + totalStars();
   selectStage(cur);
   /* gentle scroll-to-current-stage when the map opens */

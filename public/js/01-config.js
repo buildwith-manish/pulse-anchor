@@ -43,7 +43,7 @@ const CFG = {
   /* --- lives / levels --- */
   MAX_LIVES: 3,            // lives per level attempt
   LEVELS_PER_BONUS: 3,     // a bonus round after every N levels
-  TOTAL_STAGES: 36,        // stages on the map
+  TOTAL_STAGES: 48,        // stages on the map
   BONUS_TIME: 25,          // bonus round length (s)
   LEVEL_HUES: [235, 210, 265, 185, 285, 330, 160],
   EST_PXS: 130,            // typical climb speed (px/s) for the "about N min" estimate
