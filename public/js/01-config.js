@@ -66,9 +66,9 @@ const CFG = {
   BOSS_AMP_STEP: 12,       // + per boss tier
   BOSS_FREQ: 1.05,         // primary sweep speed (rad/s)
   BOSS_FREQ_STEP: 0.12,
-  BOSS_GAP_MIN: 104,       // gap width (px)
+  BOSS_GAP_MIN: 144,       // gap width (px)
   BOSS_GAP_STEP: 6,
-  BOSS_GAP_MAX: 150,
+  BOSS_GAP_MAX: 190,
   BOSS_BEAM_H: 10,         // half-height of the beam hitbox
   BOSS_SPLIT: 0.42,        // second beam (from the other end) when the blob is in the outer 42% of the lane
   BOSS_COOL: 0.22,         // seconds after a pass before it can hit again
@@ -99,9 +99,9 @@ const CFG = {
   /* --- level goals / daily challenge / surprises --- */
   GOAL_SHARDS: 8,          // shards for completing a level goal for the first time
   GOAL_PTS: 1500,
-  WIND_ACCEL: 250,         // sideways push in a wind zone (px/s^2)
+  WIND_ACCEL: 480,         // sideways push in a wind zone (px/s^2)
   BOOST_CHARGE: 2.4,       // boost anchors charge this much faster
-  BOOST_LAUNCH: 1.22,      // and add this much launch speed
+  BOOST_LAUNCH: 1.7,      // and add this much launch speed
   SPIN_LEN: 66,            // half length of a rotating laser
   MINE_R: 15,              // drifting mine radius (levels 21+)
   LASER_ARM_DIST: 800,     // a laser wakes up (starts its warning) when the player is this close, vertically

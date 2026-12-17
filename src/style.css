@@ -246,3 +246,15 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #btnSkinBuy{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:2}
   #btnSkinBuy:disabled{filter:grayscale(.7);opacity:.8}
   #menu #dcSub{display:none}
+
+  /* tether map: levels are anchors */
+  .node:not(.bonus)::after{content:'';position:absolute;inset:-9px;border-radius:50%;border:1px dashed rgba(170,210,255,.3);pointer-events:none}
+  .node.locked{opacity:.6;background:#0b0f26}
+  .node.sel{outline:0;box-shadow:0 0 0 4px #fff,0 0 28px #27e0ff}
+  .orbit{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;animation:spin 2.4s linear infinite}
+  .orbit::before{content:'';position:absolute;top:-6px;left:42px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 14px 5px var(--sk)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.orbit{animation:none}}
+  .sector{position:absolute;left:12px;right:12px;text-align:right;font-size:10px;font-weight:900;letter-spacing:.3em;color:#8fa4d8;border-bottom:1px solid rgba(143,164,216,.25);padding-bottom:5px}
+  #mapInfo{border-radius:22px 22px 0 0;background:#0d1130}
+  #map{background:#050718}

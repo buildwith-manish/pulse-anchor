@@ -237,9 +237,11 @@ function renderMap() {
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
   svg.id = 'mapSvg'; svg.setAttribute('viewBox', '0 0 ' + w + ' ' + total);
   let d = 'M' + pts[0].x + ' ' + pts[0].y;
-  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2; d += ' C' + a.x + ' ' + my + ' ' + b.x + ' ' + my + ' ' + b.x + ' ' + b.y; }
+  const at = Math.min(save.unlocked || 0, TOTAL_STAGES - 1); let lit = d;
+  for (let i = 1; i < pts.length; i++) { const s = ' L' + pts[i].x + ' ' + pts[i].y; d += s; if (i <= at) lit += s; }
   const mk = (stroke, wd, dash) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', wd); p.setAttribute('stroke-linecap', 'round'); if (dash) p.setAttribute('stroke-dasharray', dash); svg.appendChild(p); };
-  mk('rgba(60,200,255,.12)', 12); mk('rgba(160,230,255,.45)', 3, '2 9');
+  mk('rgba(160,200,255,.22)', 2, '3 8');
+  [[12, 'rgba(39,224,255,.18)'], [3, '#8ff2ff']].forEach(([wd, col]) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', lit); p.setAttribute('fill', 'none'); p.setAttribute('stroke', col); p.setAttribute('stroke-width', wd); p.setAttribute('stroke-linejoin', 'round'); svg.appendChild(p); });
   inner.appendChild(svg);
   const cur = Math.min(save.unlocked || 0, TOTAL_STAGES - 1);
   const newest = save.newStage;
@@ -250,9 +252,18 @@ function renderMap() {
     b.className = 'node' + (c.bonus ? ' bonus' : '') + (locked ? ' locked' : done ? ' done' : ' open') + (i === cur && !locked ? ' cur' : '');
     b.style.left = pts[i].x + 'px'; b.style.top = pts[i].y + 'px';
     if (!c.bonus) b.style.setProperty('--th', c.theme.hue);
-    b.innerHTML = '<span>' + (locked ? '\u{1F512}' : c.bonus ? '\u2605' : c.n) + '</span>';
+    b.innerHTML = '<span>' + (c.bonus ? '\u2605' : c.n) + '</span>';
     b.addEventListener('click', () => { Snd.init(); selectStage(i); });
     inner.appendChild(b);
+    if (!c.bonus && (i === 0 || (levelConfig(i - 1).boss || (levelConfig(i - 1).bonus && i > 1 && levelConfig(i - 2).boss)) && !c.bonus)) {
+      const sec = document.createElement('div'); sec.className = 'sector';
+      sec.textContent = 'SECTOR ' + (Math.floor((c.n - 1) / 5) + 1); sec.style.top = (pts[i].y + 42) + 'px';
+      inner.appendChild(sec);
+    }
+    if (i === cur) {                       // your core circles the anchor you are on
+      const o = document.createElement('div'); o.className = 'orbit'; o.style.left = pts[i].x + 'px'; o.style.top = pts[i].y + 'px';
+      o.style.setProperty('--sk', curSkin().c1); inner.appendChild(o);
+    }
     /* boss marker */
     if (c.boss && !c.bonus) {
       const bo = document.createElement('div'); bo.className = 'nboss';
