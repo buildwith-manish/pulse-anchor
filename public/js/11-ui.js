@@ -4,7 +4,7 @@
    ====================================================================== */
 const el = { hud: $('hud'), score: $('score'), best: $('bestLine'), combo: $('combo'), od: $('odFill'), shards: $('shardCount'), blockHint: $('blockHint'), mute: $('btnMute'), lives: $('lives'), goalLine: $('goalLine'), lvlLabel: $('lvlLabel'), lvlFill: $('lvlFill') };
 comboEl = el.combo;
-const hc = { goal: null, gdone: null, score: -1, combo: -1, shards: -1, hint: '', best: -1, od: -1, full: null, lives: -1, lbl: '', lw: -1 };
+const hc = { goal: null, gdone: null, score: -1, combo: -1, shards: -1, hint: '', best: -1, od: -1, full: null, lives: -1, lbl: '', lw: -1, near: null, gp: null };
 
 function updateHUD() {
   if ((state === 'dead' || state === 'finish' || state === 'clear') && (hazOn || hazQueue.length)) { hazQueue.length = 0; hideHazard(); }
@@ -12,19 +12,27 @@ function updateHUD() {
   if (sc !== hc.score) { hc.score = sc; el.score.textContent = sc.toLocaleString(); }
   const bs = Math.max(cfg.daily ? dailyRec(cfg.dailyKey).best : save.best, sc);
   if (bs !== hc.best) { hc.best = bs; el.best.textContent = (cfg.daily ? 'TODAY ' : 'BEST ') + bs.toLocaleString(); }
+  const near = bs > 0 && sc >= bs * 0.8;                      // BEST stays dim until you are close to beating it
+  if (near !== hc.near) { hc.near = near; el.best.classList.toggle('near', near); }
   const m = mult();
-  if (m !== hc.combo) { hc.combo = m; el.combo.textContent = 'x' + m; el.combo.classList.toggle('hot', m > 1); }
+  if (m !== hc.combo) { hc.combo = m; el.combo.textContent = 'x' + m; el.combo.classList.toggle('hot', m > 1); el.combo.classList.toggle('idle', m <= 1); }
   const sh = save.shards + runShards - banked;
   if (sh !== hc.shards) { hc.shards = sh; el.shards.textContent = '\u25C6 ' + sh; }
   if (hc.lives !== lives) { hc.lives = lives; let t = ''; for (let i = 0; i < MAX_LIVES; i++) t += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>'; el.lives.innerHTML = t; }
-  const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : (cfg.daily ? 'DAILY' : 'LV ' + cfg.n) + ' \u00B7 ' + Math.floor(clamp(-P.bestY / cfg.goal, 0, 1) * 100) + '%';
+  const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : cfg.daily ? 'DAILY' : 'LV ' + cfg.n;
   if (lbl !== hc.lbl) { hc.lbl = lbl; el.lvlLabel.textContent = lbl; el.lvlLabel.classList.toggle('bonus', !!cfg.bonus); el.lvlFill.classList.toggle('bonus', !!cfg.bonus); }
   const lw = Math.round(clamp(cfg.bonus ? bonusLeft / cfg.time : -P.bestY / cfg.goal, 0, 1) * 100);
   if (lw !== hc.lw) { hc.lw = lw; el.lvlFill.style.width = lw + '%'; }
-  /* small level goal under the progress bar */
+  /* level goal: full wording for the first few seconds, then a small counter that flashes when it changes */
   let gt = '', gdone = false;
-  if (cfg.task && !cfg.bonus) { const t = cfg.task; gdone = !!lv.done; gt = '\u25CE ' + t.text + ' ' + Math.min(taskProgress(t), t.target) + '/' + t.target; }
-  if (gt !== hc.goal) { hc.goal = gt; el.goalLine.textContent = gt; el.goalLine.classList.toggle('hide', !gt); }
+  if (cfg.task && !cfg.bonus) {
+    const t = cfg.task, p = Math.min(taskProgress(t), t.target); gdone = !!lv.done;
+    const full = time < 6 && !gdone;
+    gt = gdone ? '\u25CE \u2713' : full ? '\u25CE ' + t.text + ' ' + p + '/' + t.target : '\u25CE ' + p + '/' + t.target;
+    if (hc.gp !== null && hc.gp !== p + '/' + gdone && hc.goal) { el.goalLine.classList.remove('flash'); void el.goalLine.offsetWidth; el.goalLine.classList.add('flash'); }
+    hc.gp = p + '/' + gdone;
+  } else hc.gp = null;
+  if (gt !== hc.goal) { hc.goal = gt; el.goalLine.textContent = gt; el.goalLine.classList.toggle('hide', !gt); el.goalLine.classList.toggle('compact', !!gt && time >= 6 && !gdone); }
   if (gdone !== hc.gdone) { hc.gdone = gdone; el.goalLine.classList.toggle('ok', gdone); }
   let w = 0, full = false;
   if (P.anchor) { w = P.charge * 100; full = P.charge >= OD_T; }
@@ -37,6 +45,7 @@ function updateHUD() {
   if (state === 'playing' && boss && boss.banner > 0.5 && !boss.passed) h = 'BOSS GATE \u2014 SWING THROUGH THE GAP';
   if (TUT.active) h = '';
   if (state === 'playing' && awaitPress) h = 'PRESS AND HOLD TO CONTINUE';
+  if (hazOn) h = '';                       // shared message slot: the hazard banner wins
   if (h !== hc.hint) { hc.hint = h; el.blockHint.textContent = h; el.blockHint.classList.toggle('hide', !h); }
 }
 
@@ -148,7 +157,7 @@ function refreshMenu() {
   $('menuStars').textContent = totalStars();
   if (!$('skins').classList.contains('hide')) renderSkins();
 }
-function setMuteIcon() { el.mute.innerHTML = Snd.muted ? '&#128263;' : '&#128266;'; }
+function setMuteIcon() { el.mute.innerHTML = Snd.muted ? '&#128263; SOUND OFF' : '&#128266; SOUND ON'; }
 
 /* ---------- Achievements UI ---------- */
 function renderAchievements() {

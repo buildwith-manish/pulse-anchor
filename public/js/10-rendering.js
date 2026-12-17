@@ -422,7 +422,9 @@ function drawParts() {
 
 function drawPops() {
   ctx.textAlign = 'center'; ctx.globalCompositeOperation = 'source-over';
+  const busy = msgSlotBusy();
   for (const p of pops) {
+    if (busy && !p.aux) continue;
     const k = p.life / p.max; ctx.globalAlpha = Math.min(1, k * 2.2);
     ctx.font = '900 ' + p.size + 'px Orbitron, system-ui'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,20,0.8)';
     /* keep the whole label (plus its outline) inside the lane, so text near a wall is never cut off */
@@ -465,7 +467,8 @@ function drawTutorial() {
     ctx.strokeStyle = 'rgba(255,210,74,' + (0.8 - (TUT.stepT * 1.4) % 0.8) + ')'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(sx, sy, 28 + ((TUT.stepT * 60) % 46), 0, TAU); ctx.stroke();
   }
-  /* caption */
+  /* caption (yields to the hazard banner: one message at a time) */
+  if (typeof hazOn !== 'undefined' && hazOn) return;
   ctx.textAlign = 'center';
   const capY = Math.max(60, Math.min(VH - 96, sy + 108));
   const txt = gs.text, sub = gs.sub;

@@ -21,10 +21,10 @@
   <div class="tl">
     <div id="score">0</div>
     <div id="bestLine">BEST 0</div>
-    <div id="lives"></div>
-    <div id="lvlRow"><div id="lvlLabel">LEVEL 1</div><div id="lvlBar"><div id="lvlFill"></div></div></div>
+    <div id="statRow"><div id="lives"></div><div id="lvlLabel">LV 1</div></div>
     <div id="goalLine" class="hide"></div>
   </div>
+  <div id="progBar"><div id="lvlFill"></div></div>
   <div class="tc">
     <div id="combo">x1</div>
     <div id="odWrap"><div id="odFill"></div><div id="odMark"></div></div>
@@ -32,7 +32,6 @@
   <div class="tr">
     <span id="shardCount">&#9670; 0</span>
     <button class="ibtn" id="btnPause" aria-label="Pause">&#10074;&#10074;</button>
-    <button class="ibtn" id="btnMute" aria-label="Mute">&#128266;</button>
   </div>
   <!-- wide screens only (shown by body.sides): wordmark + controls on the left, level card on the right -->
   <aside class="side" id="sideL">
@@ -122,6 +121,7 @@
   <div class="panel">
     <div class="big" style="font-size:40px">PAUSED</div>
     <button id="btnResume" class="btn primary">RESUME</button>
+    <button id="btnMute" class="btn" aria-label="Toggle sound">&#128266; SOUND ON</button>
     <button id="btnQuit" class="btn">QUIT TO LEVEL MAP</button>
   </div>
 </div>

@@ -264,8 +264,12 @@ function ringFx(x, y, color, radius, life) { parts.push({ x, y, vx: 0, vy: 0, li
 /* Floating text. One main message at a time: a new main message fades the old one out fast, and a smaller one
    never cuts off a bigger message that is still fresh. aux = true for score/shard numbers and level-intro lines,
    which sit on their own lines and may coexist. */
+/* One shared message slot. Priority: hazard banner, then tutorial caption, then floating text.
+   A lower-priority message is dropped (not stacked) while a higher one is up. aux pops (score / shard numbers, level intro) are exempt. */
+function msgSlotBusy() { return (typeof hazOn !== 'undefined' && hazOn) || (TUT.active && state === 'playing'); }
 function pop(x, y, text, color, size, aux) {
   size = size || 18;
+  if (!aux && msgSlotBusy()) return;
   if (!aux) {
     for (const o of pops) if (!o.aux && o.size > size && o.life > o.max * 0.55) return;
     for (const o of pops) if (!o.aux) o.life = Math.min(o.life, 0.12);

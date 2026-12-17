@@ -34,8 +34,10 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .sdTask{font-size:10px;letter-spacing:.08em;line-height:1.55;color:#ffe27a;margin-top:10px;opacity:.9}
   .sdTask:empty{display:none}
   #score{font-weight:900;font-size:clamp(26px,5vw,38px);letter-spacing:.04em;text-shadow:0 0 14px rgba(80,220,255,.7)}
-  #bestLine{font-size:13px;opacity:.85;letter-spacing:.16em;margin-top:2px}
-  #combo{font-weight:900;font-size:clamp(22px,4.5vw,30px);color:#9fb4d6;transition:transform .12s,color .2s}
+  #bestLine{font-size:10px;opacity:.5;letter-spacing:.16em;margin-top:2px;transition:opacity .3s,color .3s}
+  #bestLine.near{opacity:.95;color:#ffe27a}
+  #combo{font-weight:900;font-size:clamp(22px,4.5vw,30px);color:#9fb4d6;transition:transform .12s,color .2s,opacity .2s}
+  #combo.idle{opacity:0}
   #combo.hot{color:#ffd24a;text-shadow:0 0 16px rgba(255,190,50,.85)}
   #combo.bump{transform:scale(1.35)}
   #odWrap{position:relative;height:8px;margin-top:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
@@ -101,10 +103,14 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .achToast.out{opacity:0;transform:translateY(-8px)}
   #lives{font-size:18px;letter-spacing:.12em;margin-top:4px;color:#ff5c7a;text-shadow:0 0 10px rgba(255,70,110,.7)}
   #lives .off{color:#fff;opacity:.18;text-shadow:none}
-  #lvlRow{margin-top:6px;width:120px}
+  #statRow{display:flex;align-items:center;gap:10px;margin-top:4px}
+  #statRow #lives{margin-top:0}
   #lvlLabel{font-size:13px;font-weight:700;letter-spacing:.12em;opacity:.95;white-space:nowrap}
   #lvlLabel.bonus{color:#ffd24a;opacity:1}
-  #lvlBar{height:4px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:4px;overflow:hidden}
+  /* level progress: a thin bar along the very top edge of the play area, no text */
+  #progBar{position:absolute;top:env(safe-area-inset-top);left:var(--lx,0px);right:var(--lx,0px);height:3px;background:rgba(255,255,255,.12)}
+  #progBar #lvlFill{box-shadow:0 0 8px rgba(80,200,255,.7)}
+  #progBar #lvlFill.bonus{box-shadow:0 0 8px rgba(255,170,40,.7)}
   #lvlFill{height:100%;width:0;background:linear-gradient(90deg,#7ff0ff,#2aa8ff)}
   #lvlFill.bonus{background:linear-gradient(90deg,#ffd24a,#ff8a1f)}
   #lcLives{font-size:22px;color:#ff5c7a;letter-spacing:.2em;text-shadow:0 0 10px rgba(255,70,110,.7)}
@@ -184,6 +190,11 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #lcGoal.ok{color:#9dffb0}
   #goalLine{margin-top:5px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#ffe27a;max-width:190px;line-height:1.35;text-shadow:0 0 8px rgba(0,0,0,.8)}
   #goalLine.ok{color:#9dffb0}
+  #goalLine.compact{font-size:12px;margin-top:3px}
+  #goalLine.flash{animation:goalFlash .9s ease-out}
+  @keyframes goalFlash{0%{transform:scale(1.35);color:#fff;text-shadow:0 0 14px #ffe27a}100%{transform:scale(1)}}
+  #goalLine{transform-origin:left center}
+  #pause .btn{box-sizing:border-box}
   .btn.daily{background:linear-gradient(180deg,rgba(255,210,74,.22),rgba(255,138,31,.16));border-color:rgba(255,226,122,.7);color:#ffe9a8;font-size:14px}
   .btn.daily:disabled{opacity:.45}
   .nst .ng{color:#9dffb0;margin-left:5px;text-shadow:0 0 8px rgba(120,255,180,.8)}

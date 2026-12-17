@@ -247,6 +247,7 @@ function die(reason) {
   state = 'dead'; deadT = 0; gameOverShown = false; held = false;
   deathsThisLevel++; slowT = 0; voidScare = false; recordHeight();
   if (reason === 'laser' || reason === 'boss' || reason === 'mine') laserHits++;      // no-hit star is void once hit
+  if (hazOn || hazQueue.length) { hazQueue.length = 0; hideHazard(); }
   pop(P.x, P.y - 58, DEATH_WHY[reason] || 'CRASHED', '#ffffff', 18);
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
   burst(P.x, P.y, CFG.BURST_DEATH_A, curSkin().c1, 480, 0.9, 10);
