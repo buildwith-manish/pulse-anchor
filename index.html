@@ -58,17 +58,17 @@
 <!-- Menu -->
 <div id="menu" class="overlay">
   <div class="panel">
+    <div class="wallet"><span class="sh">&#9670; <b id="menuShards">0</b></span><span class="stt">&#9733; <b id="menuStars">0</b></span></div>
+    <button id="btnGear" class="btn icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
     <h1 class="title">PULSE<span>ANCHOR</span></h1>
-    <p class="sub">HOLD TO GRAPPLE &middot; RELEASE TO LAUNCH</p>
     <button id="btnPlay" class="btn primary">PLAY</button>
-    <button id="btnLevels" class="btn">&#9638; LEVELS</button>
-    <button id="btnDailyCh" class="btn daily">&#128197; DAILY CHALLENGE<small id="dcSub">Same layout all day &middot; one score to beat</small></button>
-    <div class="stats">BEST <b id="menuBest">0</b> &nbsp;&middot;&nbsp; LEVEL <b id="menuLevel">1</b> &nbsp;&middot;&nbsp; <span class="sh">&#9670; <b id="menuShards" class="sh">0</b></span> &nbsp;&middot;&nbsp; <span class="stt">&#9733; <b id="menuStars" class="stt">0</b></span></div>
-    <div class="mRow">
-      <button id="btnGear" class="btn icon" aria-label="Settings" title="Settings">&#9881;</button>
-      <button id="btnSkins" class="btn">&#10022; SKINS</button>
-      <button id="btnAch" class="btn">&#127942; ACHIEVEMENTS</button>
+    <div class="dock">
+      <button id="btnLevels" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+      <button id="btnDailyCh" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Daily<small id="dcSub" hidden></small></button>
+      <button id="btnSkins" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>Skins</button>
+      <button id="btnAch" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 4 0 003 5M17 6h3a3 4 0 01-3 5M12 14v5M8 20h8"/></svg>Awards</button>
     </div>
+    <b id="menuBest" hidden></b><b id="menuLevel" hidden></b>
   </div>
 </div>
 
@@ -148,7 +148,8 @@
   <div class="panel">
     <div class="hdrRow"><div class="ttl">CORE TRAILS</div><div class="starTot" id="skinTot"></div></div>
     <div class="skins" id="skinList"></div>
-    <button id="btnSkinsClose" class="btn primary">DONE</button>
+    <button id="btnSkinBuy" class="btn primary">EQUIPPED</button>
+    <button id="btnSkinsClose" class="btn">&#8592; Back</button>
   </div>
 </div>
 

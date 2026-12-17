@@ -76,39 +76,32 @@ function checkAchievements() {
 
 /* ---------- Skins UI (shards OR total stars unlock a skin) ---------- */
 function skinUnlocked(sk) { return save.owned.includes(sk.id) || (sk.stars > 0 && totalStars() >= sk.stars); }
+let skinSel = null;
 function renderSkins() {
-  const box = $('skinList'); box.innerHTML = '';
-  const ts = totalStars();
+  const box = $('skinList'), ts = totalStars(); box.innerHTML = '';
   $('skinTot').innerHTML = '<span style="color:#ff8fe3">\u25C6 ' + save.shards + '</span> &nbsp; \u2605 ' + ts;
+  const sel = SKINS.find(k => k.id === (skinSel || save.skin)) || SKINS[0];
   SKINS.forEach(sk => {
-    const on = save.skin === sk.id, owned = save.owned.includes(sk.id), viaStars = !owned && sk.stars > 0 && ts >= sk.stars;
     const b = document.createElement('button');
-    b.className = 'skin ' + sk.rarity + (on ? ' on' : '');
-    let st;
-    if (on) st = 'EQUIPPED';
-    else if (owned) st = 'EQUIP';
-    else if (viaStars) st = '\u2605 UNLOCKED \u00B7 EQUIP';
-    else {
-      st = '\u25C6 ' + sk.cost + (sk.stars > 0 ? '<br><span class="dim">or \u2605 ' + Math.min(ts, sk.stars) + '/' + sk.stars + ' stars</span>' : '');
-    }
+    b.className = 'skin ' + sk.rarity + (sk === sel ? ' sel' : '');
     b.innerHTML = '<span class="sw" style="background:linear-gradient(90deg,transparent,' + sk.c1 + ',' + sk.c2 + ')"></span>' +
-      '<span class="nm">' + sk.name + '<em>' + sk.rarity.toUpperCase() + '</em></span>' +
-      '<span class="st">' + st + '</span>';
-    b.addEventListener('click', () => {
-      Snd.init();
-      if (owned) { save.skin = sk.id; }
-      else if (viaStars) { save.owned.push(sk.id); save.skin = sk.id; Snd.revive(); toast(sk.name + ' unlocked with \u2605 stars'); }
-      else if (save.shards >= sk.cost) { save.shards -= sk.cost; save.owned.push(sk.id); save.skin = sk.id; Snd.revive(); }
-      else {
-        const need = sk.stars > 0 ? 'Need \u25C6 ' + (sk.cost - save.shards) + ' more shards or \u2605 ' + (sk.stars - ts) + ' more stars' : 'Need \u25C6 ' + (sk.cost - save.shards) + ' more shards';
-        toast(need); return;
-      }
-      persist(); refreshMenu(); b.blur();
-    });
+      '<span class="nm">' + sk.name + '<em>' + (save.skin === sk.id ? '\u2713 EQUIPPED' : sk.rarity.toUpperCase()) + '</em></span>';
+    b.addEventListener('click', () => { Snd.init(); skinSel = sk.id; renderSkins(); });
     box.appendChild(b);
   });
+  const owned = save.owned.includes(sel.id), viaStars = !owned && sel.stars > 0 && ts >= sel.stars, act = $('btnSkinBuy');
+  act.textContent = save.skin === sel.id ? 'EQUIPPED' : owned || viaStars ? 'EQUIP' : 'UNLOCK  \u25C6 ' + sel.cost + '  (or \u2605 ' + sel.stars + ')';
+  act.disabled = save.skin === sel.id;
+  act.onclick = () => {
+    if (!owned && !viaStars) {
+      if (save.shards < sel.cost) { toast('Need \u25C6 ' + (sel.cost - save.shards) + ' more shards or \u2605 ' + (sel.stars - ts) + ' more stars'); return; }
+      save.shards -= sel.cost;
+    }
+    if (!owned) { save.owned.push(sel.id); Snd.revive(); }
+    save.skin = sel.id; persist(); refreshMenu(); renderSkins();
+  };
 }
-function openSkins() { if (!$('skins').classList.contains('hide')) return; Snd.init(); renderSkins(); $('skins').classList.remove('hide'); }
+function openSkins() { if (!$('skins').classList.contains('hide')) return; Snd.init(); skinSel = null; renderSkins(); $('skins').classList.remove('hide'); }
 function closeSkins() { $('skins').classList.add('hide'); refreshMenu(); }
 /* ---------- Daily challenge button ---------- */
 const dailyUnlocked = () => (save.unlocked || 0) >= 1 || save.best > 0;
