@@ -8,9 +8,9 @@ const TUT = {
   active: false, step: 0, t: 0, stepT: 0, demo: false,
   /* step 0: ghost finger -> HOLD. step 1: keep holding (grapple + charge). step 2: RELEASE at 75%+. step 3: overdrive done, fade out */
   GHOST: [
-    { text: 'HOLD to grapple',        sub: 'Press and keep your finger down',       at: 0 },
+    { text: 'HOLD anywhere',          sub: 'Keep your finger down',       at: 0 },
     { text: 'KEEP HOLDING',           sub: 'Orbit the anchor and build charge',     at: 0.55 },
-    { text: 'RELEASE AT 75%+',        sub: 'Overdrive smashes glass \u26A1',        at: 0.95 },
+    { text: 'NOW LET GO',        sub: 'Overdrive smashes glass \u26A1',        at: 0.95 },
     { text: 'OVERDRIVE!',             sub: 'Release above 75% charge to keep it up', at: 0 }
   ],
   start() { this.active = true; this.step = 0; this.t = 0; this.stepT = 0; this.demo = false; },
@@ -118,6 +118,8 @@ function releaseTether(forced) {
     pop(P.x, P.y - 34, mm > 1 ? 'OVERDRIVE x' + mm : 'OVERDRIVE', '#ffe27a', 20);
     bumpCombo();
     ringFx(P.x, P.y, '#ffd24a', 90, 0.5);
+    ringFx(P.x, P.y, '#ffffff', 55, 0.3);
+    flash = Math.max(flash, 0.18); flashCol = '255,210,80';
     burst(P.x, P.y, 16, '#ffd24a', 380, 0.5, 9);
     shake = Math.max(shake, 5);
     Haptic.buzz('overdrive');
@@ -237,11 +239,13 @@ function distSeg(px, py, ax, ay, bx, by) {
   return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 }
 
+const DEATH_WHY = { laser: 'HIT A LASER', glass: 'HIT GLASS', mine: 'HIT A MINE', void: 'THE VOID CAUGHT YOU', boss: 'HIT BY THE BOSS' };
 function die(reason) {
   if (state !== 'playing') return;
   state = 'dead'; deadT = 0; gameOverShown = false; held = false;
   deathsThisLevel++; slowT = 0; voidScare = false; recordHeight();
   if (reason === 'laser' || reason === 'boss' || reason === 'mine') laserHits++;      // no-hit star is void once hit
+  pop(P.x, P.y - 58, DEATH_WHY[reason] || 'CRASHED', '#ffffff', 18);
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
   burst(P.x, P.y, CFG.BURST_DEATH_A, curSkin().c1, 480, 0.9, 10);
   burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8);
@@ -350,31 +354,26 @@ function levelComplete() {
   const next = levelConfig(seq + 1);
   $('lcKicker').textContent = wasBonus ? (died ? 'BONUS ROUND OVER' : 'BONUS ROUND COMPLETE') : 'LEVEL CLEAR';
   $('lcTitle').textContent = wasBonus ? '+' + got + ' \u25C6' : 'LEVEL ' + cfg.n;
+  $('lcKicker').textContent = wasBonus ? $('lcKicker').textContent : 'LEVEL COMPLETE';
   $('lcScore').textContent = Math.floor(score).toLocaleString();
   $('lcShards').textContent = got + extra;
   $('lcLife').classList.toggle('hide', !lifeBack);
   $('lcStars').classList.toggle('hide', wasBonus);
   /* the third star is drawn as a diamond when it was earned as the no-hit bonus star */
   const totalNow = Math.max(starsNow, prevStars);
-  const diamond = totalNow === 3 && !!save.noHit[seq] && !wasBonus;
-  $('lcStars').innerHTML = [1, 2, 3].map(i => {
-    if (i > totalNow) return '<span class="no">\u2605</span>';
-    if (i === 3 && diamond) return '<span class="nh">\u2726</span>';
-    return '\u2605';
-  }).join('');
-  $('lcNoHit').textContent = noHit ? '+1 NO-HIT STAR \u2014 flawless run'
-    : (wasBonus ? '' : 'No-hit star: clear without losing a life');
+  $('lcStars').innerHTML = [1, 2, 3].map(i => '<span' + (i > totalNow ? ' class="no"' : '') + '>\u2605</span>').join('');
+  $('lcNoHit').textContent = wasBonus ? '' : noHit ? '\u2713 No lives lost: bonus star' : '\u2715 Lose no lives for a bonus star';
+  $('lcNoHit').classList.toggle('ok', noHit);
   const gl = $('lcGoal'), tk = cfg.task;
   if (tk && !wasBonus) {
     const pr = Math.min(taskProgress(tk), tk.target);
-    gl.textContent = lv.done ? '\u25CE GOAL COMPLETE: ' + tk.text + (lv.first ? '  (+' + CFG.GOAL_SHARDS + ' \u25C6)' : '')
-      : (save.goals[seq] ? '\u25CE Goal done before \u2014 ' : '\u25CE GOAL MISSED: ') + tk.text + ' (' + pr + '/' + tk.target + ')';
+    gl.textContent = (lv.done || save.goals[seq] ? '\u2713 ' + tk.text : '\u2715 ' + tk.text + ' (' + pr + '/' + tk.target + ')') + (lv.done && lv.first ? '  +' + CFG.GOAL_SHARDS + ' \u25C6' : '');
     gl.classList.toggle('ok', !!lv.done || !!save.goals[seq]); gl.classList.remove('hide');
   } else gl.classList.add('hide');
   let h = ''; for (let i = 0; i < MAX_LIVES; i++) h += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>';
   $('lcLives').innerHTML = h;
-  $('lcNext').textContent = next.bonus ? 'NEXT: BONUS ROUND - 2x shards, no hazards' : 'NEXT: LEVEL ' + next.n + (next.boss ? ' - BOSS GATE!' : ' - ' + next.theme.name.toLowerCase());
-  $('btnNext').textContent = next.bonus ? 'BONUS ROUND' : 'NEXT LEVEL';
+  $('lcNext').textContent = next.bonus ? 'NEXT: BONUS ROUND - 2x shards, no hazards' : 'Up next: ' + (next.boss ? 'Boss gate' : next.theme.name.toLowerCase());
+  $('btnNext').textContent = next.bonus ? 'PLAY BONUS ROUND' : 'PLAY LEVEL ' + next.n;
   if (noHit) setTimeout(() => { if (state === 'clear') Snd.starEarn(); }, 1050);
   $('levelclear').classList.remove('hide');
 }

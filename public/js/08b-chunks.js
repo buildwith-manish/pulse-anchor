@@ -23,6 +23,10 @@ const CHUNKS = [
   C('swing-wide gate',       'gate',    'medium', ['hop', -100], ['gate', 110]),
   C('gate switchback',       'gate',    'hard',   ['gate', 100], ['gate', -100]),
 
+  C('far-side gate',           'gate',    'easy',   ['gate', -40]),
+  C('hop then gate',           'gate',    'medium', ['hop', 100], ['gate', -110]),
+  C('gate, rest, gate',        'gate',    'hard',   ['gate', 70], ['hop', -100], ['gate', 90]),
+
   C('lone rotor',            'spinner', 'easy',   ['spin', 110]),
   C('hop into rotor',        'spinner', 'medium', ['hop', 110], ['spin', 120]),
   C('twin rotors',           'spinner', 'hard',   ['spin', 130], ['spin', -100]),
@@ -64,7 +68,8 @@ function pickChunk(row, allowHazard) {
   let tier = u < hard ? 2 : u < hard + med ? 1 : 0;
   if (introducedAt(cfg.n).includes(kind)) tier = 0;        // the level that introduces a hazard uses easy chunks
   const same = CHUNKS.filter(c => c.kind === kind);
-  return same.find(c => c.tier === tier) || same[same.length - 1];
+  const fits = same.filter(c => c.tier === tier);          // variants take turns by height: same level, same layout
+  return fits.length ? fits[Math.floor(Math.abs(genY) / 100) % fits.length] : same[same.length - 1];
 }
 
 function playMove([move, dx, type], row) {
