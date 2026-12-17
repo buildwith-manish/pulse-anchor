@@ -103,10 +103,14 @@
 </div>
 
 <!-- Level map -->
-<div id="map" class="overlay hide">
-  <div id="mapTop"><button id="mapBack" aria-label="Back"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button><div class="mid"><div class="ttl">LEVEL MAP</div><div id="mapProg">0 / 36 LEVELS CLEARED</div></div><div class="tot" id="mapTotal"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>0</div></div>
+<div id="map" class="overlay screen hide">
+  <header class="scrHead">
+    <button id="mapBack" class="ibtn" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button>
+    <div class="hTxt"><h2 class="ttl">LEVEL MAP</h2><div class="hSub" id="mapProg">0 of 36 levels cleared</div></div>
+    <div class="hTot" id="mapTotal"><span class="chip stt"><svg class="ic ic-f" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><b>0</b></span></div>
+  </header>
   <div id="mapScroll"><div id="mapInner"></div></div>
-  <div id="mapInfo">
+  <div id="mapInfo" class="scrFoot">
     <div class="t" id="miTitle">LEVEL 1</div>
     <div class="d" id="miDesc"></div>
     <button id="btnMapPlay" class="btn primary">PLAY</button>
@@ -143,7 +147,7 @@
 <!-- Settings -->
 <div id="settings" class="overlay modal hide" style="z-index:30">
   <div class="panel">
-    <div class="hdrRow" style="justify-content:center"><div class="ttl">SETTINGS</div></div>
+    <div class="hdrRow"><h2 class="ttl">SETTINGS</h2></div>
     <div class="setRow"><div><div class="sl">SOUND</div><div class="sd">Latch, launch &amp; smash effects</div></div>
       <div class="seg" id="setSound"><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
     <div class="setRow"><div><div class="sl">MUSIC</div><div class="sd">Calm generated background track</div></div>
@@ -159,22 +163,24 @@
 </div>
 
 <!-- Skins -->
-<div id="skins" class="overlay modal hide" style="z-index:30">
-  <div class="panel">
-    <div class="hdrRow"><div class="ttl">CORE TRAILS</div><div class="starTot" id="skinTot"></div></div>
-    <div class="skins" id="skinList"></div>
-    <button id="btnSkinBuy" class="btn primary">EQUIPPED</button>
-    <button id="btnSkinsClose" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Back</button>
-  </div>
+<div id="skins" class="overlay screen hide" style="z-index:30">
+  <header class="scrHead">
+    <button id="btnSkinsClose" class="ibtn" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button>
+    <div class="hTxt"><h2 class="ttl">SKINS</h2><div class="hSub">Core trails</div></div>
+    <div class="hTot" id="skinTot"></div>
+  </header>
+  <div class="scrBody"><div class="skins" id="skinList"></div></div>
+  <div class="scrFoot"><button id="btnSkinBuy" class="btn primary">EQUIPPED</button></div>
 </div>
 
 <!-- Achievements -->
-<div id="achievements" class="overlay modal hide" style="z-index:30">
-  <div class="panel">
-    <div class="hdrRow"><div class="ttl">ACHIEVEMENTS</div><div class="starTot" id="achCount">0 / 10</div></div>
-    <div id="achList"></div>
-    <button id="btnAchClose" class="btn primary"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-back"/></svg>BACK</button>
-  </div>
+<div id="achievements" class="overlay screen hide" style="z-index:30">
+  <header class="scrHead">
+    <button id="btnAchClose" class="ibtn" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button>
+    <div class="hTxt"><h2 class="ttl">AWARDS</h2><div class="hSub">Achievements</div></div>
+    <div class="hTot"><span class="chip stt"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg><b id="achCount">0 / 12</b></span></div>
+  </header>
+  <div class="scrBody"><div id="achList"></div></div>
 </div>
 
 <!-- Daily reward -->

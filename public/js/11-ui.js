@@ -187,7 +187,7 @@ function renderSkins() {
     save.skin = sel.id; persist(); refreshMenu(); renderSkins();
   };
 }
-function openSkins() { if (!$('skins').classList.contains('hide')) return; Snd.init(); skinSel = null; renderSkins(); $('skins').classList.remove('hide'); }
+function openSkins() { if (!$('skins').classList.contains('hide')) return; Snd.init(); skinSel = null; renderSkins(); $('skins').classList.remove('hide'); $('skins').querySelector('.scrBody').scrollTop = 0; }
 function closeSkins() { $('skins').classList.add('hide'); refreshMenu(); }
 /* ---------- Daily challenge button ---------- */
 const dailyUnlocked = () => (save.unlocked || 0) >= 1 || save.best > 0;
@@ -232,7 +232,7 @@ function renderAchievements() {
   }
   $('achCount').textContent = got + ' / ' + ACHIEVEMENTS.length;
 }
-function openAchievements() { if (!$('achievements').classList.contains('hide')) return; Snd.init(); renderAchievements(); $('achievements').classList.remove('hide'); }
+function openAchievements() { if (!$('achievements').classList.contains('hide')) return; Snd.init(); renderAchievements(); $('achievements').classList.remove('hide'); $('achievements').querySelector('.scrBody').scrollTop = 0; }
 function closeAchievements() { $('achievements').classList.add('hide'); refreshMenu(); }
 
 /* ---------- Settings UI ---------- */
@@ -303,7 +303,7 @@ function closeAllOverlays(except) {
 /* ---------- Level map ---------- */
 const stageDesc = i => {
   const c = levelConfig(i);
-  if (c.bonus) return 'BONUS ROUND \u00B7 ' + BONUS_TIME + ' seconds \u00B7 no hazards \u00B7 2x shards \u00B7 survive to win back a life';
+  if (c.bonus) return BONUS_TIME + ' seconds \u00B7 no hazards \u00B7 2x shards \u00B7 survive to win back a life';
   const secs = c.goal / EST_PXS, dur = secs < 90 ? Math.round(secs / 10) * 10 + ' sec' : Math.round(secs / 30) / 2 + ' min';
   const news = introducedAt(c.n).map(id => FEATURES.find(f => f.id === id).msg.replace('NEW: ', ''));
   let s = 'Theme: ' + c.theme.name + ' \u00B7 Reach ' + (c.goal / 10).toLocaleString() + ' m \u00B7 about ' + dur;
@@ -379,8 +379,8 @@ function renderMap() {
   }
   /* progress line + total stars */
   const cleared = levelsCleared();
-  $('mapProg').textContent = cleared + ' / ' + LEVEL_TABLE.length + ' LEVELS CLEARED';
-  $('mapTotal').innerHTML = ico('star', 'in') + totalStars();
+  $('mapProg').textContent = cleared + ' of ' + LEVEL_TABLE.length + ' levels cleared';
+  $('mapTotal').innerHTML = '<span class="chip stt">' + ico('star') + '<b>' + totalStars() + '</b></span>';
   selectStage(cur);
   /* gentle scroll-to-current-stage when the map opens */
   const scroller = $('mapScroll'), targetY = Math.max(0, pts[cur].y - scroller.clientHeight * 0.5);

@@ -120,8 +120,6 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .seg button.on{background:linear-gradient(180deg,#27e0ff,#0b8bff);color:#02121f;border-color:#9ff1ff}
   /* Achievements */
   .hdrRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;width:100%}
-  .hdrRow .ttl{font-weight:900;letter-spacing:.2em;font-size:15px}
-  .starTot{font-size:12px;letter-spacing:.1em;color:#ffd24a}
   .achRow{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);
     border:1px solid rgba(255,255,255,.12);margin:6px 0;text-align:left}
   .achRow .ai{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;
@@ -135,19 +133,6 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
     border-radius:20px;box-shadow:0 0 46px rgba(255,100,210,.28);padding:24px 18px 18px}
   .dailyGift{font-size:44px;margin:6px 0 0;color:#ff8fe3;text-shadow:0 0 18px rgba(255,100,210,.85)}
   /* Level map */
-  #map{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;
-    background:linear-gradient(180deg,rgba(4,6,22,.93),rgba(3,4,16,.97))}
-  #mapTop{display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:calc(env(safe-area-inset-top) + 10px) calc(var(--lx,0px) + env(safe-area-inset-right) + 14px) 10px calc(var(--lx,0px) + env(safe-area-inset-left) + 14px);
-    border-bottom:1px solid rgba(255,255,255,.1);background:rgba(5,8,30,.75)}
-  #mapTop .mid{text-align:center;flex:1;min-width:0}
-  #mapTop .ttl{font-weight:900;letter-spacing:.2em;font-size:15px}
-  #mapProg{font-size:10px;letter-spacing:.1em;opacity:.75;margin-top:3px;white-space:nowrap}
-  #mapTop .tot{font-size:12px;letter-spacing:.1em;color:#ffd24a;min-width:64px;text-align:right}
-  #mapBack{font-family:inherit;font-weight:700;letter-spacing:.12em;font-size:12px;color:#fff;cursor:pointer;min-width:64px;
-    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px}
-  #mapScroll{flex:1;overflow-y:auto;position:relative;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  #mapInner{position:relative;width:min(440px,100%);margin:0 auto}
   #mapSvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
   .node{--th:235;position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;cursor:pointer;font-family:inherit;
     font-weight:900;font-size:20px;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;
@@ -168,11 +153,6 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .nst .nh{color:#ffe9a8;text-shadow:0 0 9px #ffd24a;font-size:10px}
   .nboss{position:absolute;transform:translate(-50%,-50%);background:rgba(255,40,80,.22);border:1px solid rgba(255,90,120,.85);color:#ff9aac;
     font-weight:900;font-size:8px;letter-spacing:.12em;padding:2px 5px;border-radius:6px;white-space:nowrap;pointer-events:none;text-shadow:0 0 6px rgba(255,60,90,.8)}
-  #mapInfo{padding:12px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 16px);
-    background:rgba(5,8,30,.95);border-top:1px solid rgba(255,255,255,.14);text-align:center}
-  #mapInfo .t{font-weight:900;letter-spacing:.16em;font-size:16px}
-  #mapInfo .d{font-size:11px;letter-spacing:.07em;opacity:.78;margin:6px 0 2px;line-height:1.6}
-  #mapInfo .btn{margin:10px auto 0;max-width:340px}
   #mapInfo .btn:disabled{opacity:.4;cursor:default}
   #lcStars{font-size:26px;color:#ffd24a;letter-spacing:.18em;text-shadow:0 0 12px rgba(255,200,60,.7);margin:2px 0 4px}
   #lcStars .no{color:#fff;opacity:.2;text-shadow:none}
@@ -219,17 +199,13 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #levelclear #btnLcMenu{background:none;border:0;font-size:13px;opacity:.75;margin-bottom:0}
   body:has(#levelclear:not(.hide)) #toasts{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
   /* achievements: Back stays on screen, menu no longer shows through */
-  #achievements{background:#050718}
-  #btnAchClose{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:2;box-shadow:0 0 0 10px #050718}
 
   /* skin rarity */
-  .skin em{display:block;font-style:normal;font-size:9px;letter-spacing:.2em;margin-top:3px;color:var(--r)}
-  .skin.common{--r:#aab4d4}.skin.rare{--r:#4db8ff}.skin.legendary{--r:#ffc83d}
-  .skin.common,.skin.rare,.skin.legendary{border:1px solid var(--r);border-left-width:5px}
+  .skin em{display:block;font-style:normal;font-size:9px;letter-spacing:.2em;margin-top:3px;color:var(--rar)}
+  .skin.common{--rar:#aab4d4}.skin.rare{--rar:#4db8ff}.skin.legendary{--rar:#ffc83d}
+  .skin.common,.skin.rare,.skin.legendary{border:1px solid var(--rar);border-left-width:5px}
   .skin.legendary{background:linear-gradient(100deg,rgba(255,200,60,.16),rgba(255,200,60,.03));box-shadow:0 0 14px rgba(255,200,60,.3)}
   .skin.on{box-shadow:0 0 0 2px #7ff0ff}
-  #skins{background:#050718}
-  #btnSkinsClose{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:2}
 
   /* clean menu */
   #menu #btnPlay{padding:20px;font-size:19px}
@@ -241,8 +217,6 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .skins .skin{flex-direction:column;justify-content:center;padding:16px 8px;border-width:1px;text-align:center}
   .skins .skin .sw{width:80%}
   .skins .skin.sel{box-shadow:0 0 0 2px #fff;background:rgba(255,255,255,.1)}
-  #btnSkinsClose{position:static}
-  #btnSkinBuy{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:2}
   #btnSkinBuy:disabled{filter:grayscale(.7);opacity:.8}
   #menu #dcSub{display:none}
 
@@ -255,8 +229,6 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.orbit{animation:none}}
   .sector{position:absolute;left:12px;right:12px;text-align:right;font-size:10px;font-weight:900;letter-spacing:.3em;color:#8fa4d8;border-bottom:1px solid rgba(143,164,216,.25);padding-bottom:5px}
-  #mapInfo{border-radius:22px 22px 0 0;background:#0d1130}
-  #map{background:#050718}
 
   /* new-hazard banner: centred, above the play area, below overlays */
   #hazBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 22%);transform:translateX(-50%);z-index:12;pointer-events:none;text-align:center;
@@ -406,11 +378,51 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .nboss .ic{width:9px;height:9px;vertical-align:-1px;margin-right:2px}
   .node span{display:flex;align-items:center;justify-content:center}
   .node .ic{width:24px;height:24px}
-  #mapTotal .ic{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
-  #mapBack{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center}
   #btnMute .ic,#btnHowTo .ic{width:18px;height:18px}
   #btnHowTo .ic{width:14px;height:14px}
   #miDesc .ic{width:12px;height:12px;vertical-align:-2px;margin-right:2px}
   #miDesc .ic.in{width:13px;height:13px}
   #dbgToggle .ic{width:12px;height:12px;vertical-align:-2px}
   .dock .btn .ic{margin:0 auto 6px}
+
+  /* ---- shared screens: level map, skins, awards (same header, back button, side margins, cards and footer) ----
+     Content sits in one centred column (--col) and always clears the notch / rounded corners (safe-area insets). */
+  :root{--gap-s:8px;
+    --sideL:max(calc(env(safe-area-inset-left) + var(--pad)),calc((100% - var(--col)) / 2));
+    --sideR:max(calc(env(safe-area-inset-right) + var(--pad)),calc((100% - var(--col)) / 2))}
+  .ttl{margin:0;font-size:15px;font-weight:700;letter-spacing:.16em;line-height:1.2;font-family:var(--ui)}
+  .hdrRow{justify-content:center}
+  .overlay.screen{padding:0;overflow:hidden;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  #map.screen,#skins.screen,#achievements.screen{background:#050718;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .scrHead{flex:none;display:flex;align-items:center;gap:var(--gap);box-sizing:border-box;
+    padding:calc(env(safe-area-inset-top) + var(--pad)) var(--sideR) var(--pad) var(--sideL);
+    border-bottom:1px solid var(--line);background:rgba(12,16,44,.9)}
+  .hTxt{flex:1;min-width:0}
+  .hSub{margin-top:3px;font-size:12px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hTot{display:flex;gap:6px;flex:none}
+  .scrHead .chip{height:36px;padding:0 11px 0 10px;gap:6px;font-size:14px}
+  .scrHead .chip .ic{width:16px;height:16px}
+  .scrBody,#mapScroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  .scrBody{padding:var(--pad) var(--sideR) var(--pad) var(--sideL)}
+  #mapScroll{position:relative}
+  #mapInner{position:relative;width:min(var(--col),100%);margin:0 auto}
+  .scrFoot{flex:none;box-sizing:border-box;padding:var(--pad) var(--sideR) calc(env(safe-area-inset-bottom) + var(--pad)) var(--sideL);
+    border-top:1px solid var(--line);background:#0b0f2c;text-align:center}
+  .scrFoot .btn{margin:0}
+  #mapInfo .t{font-size:15px;font-weight:700;letter-spacing:.14em;line-height:1.3}
+  #mapInfo .d{font-size:12px;line-height:1.6;color:var(--muted);margin:6px 0 var(--gap)}
+  #mapInfo .btn{max-width:none}
+  /* cards */
+  .skin,.achRow{box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+  .skins{gap:var(--gap-s);margin:0}
+  .skins .skin{min-height:88px;padding:14px 8px}
+  .skin .nm{font-size:13px;letter-spacing:.06em}
+  .skin.common,.skin.rare,.skin.legendary{border:1px solid var(--line)}
+  .skin.legendary{background:linear-gradient(180deg,rgba(255,200,60,.12),rgba(255,200,60,.03));box-shadow:none}
+  .skins .skin.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:rgba(53,214,255,.09)}
+  .skin em{font-size:10px;letter-spacing:.14em}
+  #achList{display:grid;gap:var(--gap-s)}
+  .achRow{margin:0;padding:12px 14px;gap:12px}
+  .achRow .ai{width:40px;height:40px;border-radius:12px}
+  .achRow.got .ai{background:var(--star);color:#2a1200}
+  .achRow .an{font-size:13px;letter-spacing:.06em}
