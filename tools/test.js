@@ -5,3 +5,4 @@ const snap = i => G(`startRun(${i}); generate(-cfg.goal-400); JSON.stringify([an
 for (let i = 0; i < G('TOTAL_STAGES'); i++) assert.strictEqual(snap(i), snap(i), 'stage ' + i + ' layout changes between runs');
 assert.ok(G('LEVEL_TABLE.every(r => r.len <= 15000)'), 'level longer than the cap');
 console.log('OK: layouts fixed, length cap respected');
+require('./test-pause');            // pause -> resume -> hold (touch, mouse, Space)

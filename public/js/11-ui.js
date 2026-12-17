@@ -35,6 +35,7 @@ function updateHUD() {
   let h = '';
   if (state === 'playing' && boss && boss.banner > 0.5 && !boss.passed) h = 'BOSS GATE \u2014 SWING THROUGH THE GAP';
   if (TUT.active) h = '';
+  if (state === 'playing' && awaitPress) h = 'PRESS AND HOLD TO CONTINUE';
   if (h !== hc.hint) { hc.hint = h; el.blockHint.textContent = h; el.blockHint.classList.toggle('hide', !h); }
 }
 

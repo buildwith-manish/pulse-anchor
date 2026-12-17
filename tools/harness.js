@@ -23,15 +23,22 @@ function load() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const files = [...html.matchAll(/src="\.\/(js\/[^"]+)"/g)].map(m => m[1]);
   const code = files.map(f => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n');
-  const win = { innerWidth: 480, innerHeight: 800, devicePixelRatio: 1, addEventListener() {}, matchMedia: () => ({ matches: false }) };
+  /* record event listeners so tests can fire real events at the game's handlers: G.fire('window', 'keydown', {...}) */
+  const listeners = {};
+  const on = target => (type, fn) => { (listeners[target + ':' + type] = listeners[target + ':' + type] || []).push(fn); };
+  const canvasStub = stub(); canvasStub.addEventListener = on('canvas');
+  const doc = stub(); doc.addEventListener = on('document');
+  doc.getElementById = id => id === 'c' ? canvasStub : stub();
+  const win = { innerWidth: 480, innerHeight: 800, devicePixelRatio: 1, addEventListener: on('window'), matchMedia: () => ({ matches: false }) };
   const ctx = {
-    window: win, document: stub(), navigator: stub(), location: { search: '' },
+    window: win, document: doc, navigator: stub(), location: { search: '' },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     performance: { now: () => 0 }, requestAnimationFrame() {}, setTimeout: () => 0, clearTimeout() {},
     setInterval: () => 0, clearInterval() {}, console, Math: Object.create(Math)
   };
   vm.createContext(ctx);
   vm.runInContext(code + '\n;globalThis.G = src => eval(src);', ctx, { filename: 'game.js' });
+  ctx.G.fire = (target, type, ev) => (listeners[target + ':' + type] || []).forEach(fn => fn(ev));
   return ctx.G;                       // G('expression') evaluates inside the game
 }
 module.exports = { load };

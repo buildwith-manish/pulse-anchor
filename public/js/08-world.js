@@ -57,6 +57,7 @@ let time = 0, shake = 0, hitStop = 0, flash = 0, flashCol = '255,40,70', wallFla
 let anchors = [], barriers = [], gems = [], parts = [], pops = [];
 let genY = 0, lastGenX = W / 2, voidY = 800, camY = 0, zoom = 1;
 let score = 0, combo = 0, peakMult = 1, runShards = 0, revived = false, held = false;
+let awaitPress = false;     // resumed while on an anchor: the world waits (frozen) for the player's next fresh press
 let lastAnchor = null, lastAnchorT = -9, lastTs = performance.now();
 let deathsThisLevel = 0, laserHits = 0;          // no-hit star tracking (reset in startRun)
 let boss = null;                                 // boss gate object for the current level (null if none)

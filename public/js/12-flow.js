@@ -9,7 +9,7 @@ function buildLevel() {
   slowT = 0; nearT = 99; voidScare = false;
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;
   anchors = []; barriers = []; gems = []; parts = []; pops = [];
-  time = 0; shake = 0; hitStop = 0; flash = 0; combo = 0; held = false;
+  time = 0; shake = 0; hitStop = 0; flash = 0; combo = 0; held = false; awaitPress = false;
   deathsThisLevel = 0; laserHits = 0;
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
   Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, trail: [], bestY: 0, target: null, dir: 1, pinged: false });
@@ -61,7 +61,7 @@ function nextStage() {
 }
 
 function toMenu() {
-  Snd.stopHum(); Portal.gameplayStop(); Snd.setIntensity(0); state = 'menu';
+  awaitPress = false; Snd.stopHum(); Portal.gameplayStop(); Snd.setIntensity(0); state = 'menu';
   el.hud.classList.add('hide'); el.blockHint.classList.add('hide');
   closeAllOverlays(['menu']);
   $('menu').classList.remove('hide');
@@ -102,12 +102,16 @@ function showGameOver() {
 }
 function setPause(p) {
   if (p && state === 'playing') {
-    state = 'paused'; held = false; recordHeight(); Snd.stopHum(); Portal.gameplayStop(); $('pause').classList.remove('hide');
+    /* a pause forgets every press WITHOUT launching the ball: it stays on its anchor, and nothing that was
+       down when the game stopped (finger, mouse button, Space) can count as a press or release later */
+    state = 'paused'; dropInput(); awaitPress = false; recordHeight(); Snd.stopHum(); Portal.gameplayStop(); $('pause').classList.remove('hide');
     Snd.setMusicPaused(true);
   } else if (!p && state === 'paused') {
-    state = 'playing'; $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now();
+    state = 'playing'; dropInput(); $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now();
     Snd.setMusicPaused(false);
-    if (P.anchor) { Snd.startHum(); Snd.setHum(P.charge); }     // tether hum picks up where it left off
+    /* resumed on an anchor: keep the ball there and freeze the world until the player's next fresh press
+       (see pressInput), so it never carries on without them. A ball in free flight just carries on. */
+    awaitPress = !!P.anchor;
   }
 }
 
@@ -137,7 +141,8 @@ function frame(ts) {
   Debug.tick(dtMs);               // no-op unless ?debug=1
 
   if (state === 'playing') {
-    if (hitStop > 0) hitStop -= dt;
+    if (awaitPress) { /* resumed on an anchor: frozen until the next press */ }
+    else if (hitStop > 0) hitStop -= dt;
     else {
       /* near-miss slow motion: ease down fast, ease back up over the last 0.18 s */
       let ts = 1;
@@ -176,18 +181,33 @@ function frame(ts) {
 }
 
 /* ---------- Input ---------- */
-const pointers = new Set();
+/* Only presses the game actually counted (while 'playing') are tracked, so only they can count as a release later.
+   That keeps the Pause / Resume button taps, and anything held across a pause, out of the game's input. */
+const pointers = new Set();      // ids of counted pointers (finger / mouse) currently down
+let spaceDown = false;           // a counted Space press is currently down
 function pressInput() {
   Snd.init();
-  if (state === 'playing') { held = true; P.buffer = BUFFER_T; }
+  if (state !== 'playing') return false;
+  held = true; P.buffer = BUFFER_T;
+  if (awaitPress) {              // first fresh press after resuming on an anchor: the swing carries on from here
+    awaitPress = false;
+    if (P.anchor) { Snd.startHum(); Snd.setHum(P.charge); }
+  }
+  return true;
 }
 function releaseInput() {
   held = false;
   if (state === 'playing' && P.anchor) releaseTether(false);
 }
-canvas.addEventListener('pointerdown', e => { e.preventDefault(); pointers.add(e.pointerId); pressInput(); });
-window.addEventListener('pointerup', e => { pointers.delete(e.pointerId); if (pointers.size === 0) releaseInput(); });
-window.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); if (pointers.size === 0) releaseInput(); });
+/* forget every press without launching anything (pause, resume, tab switch, focus loss) */
+function dropInput() { held = false; pointers.clear(); spaceDown = false; }
+/* a lift only counts if it belongs to a press we counted, and only when nothing else is still down */
+function liftPointer(e) { if (pointers.delete(e.pointerId) && !pointers.size && !spaceDown) releaseInput(); }
+/* tab switch / focus loss: pause FIRST (the ball stays on its anchor), then forget the input */
+function suspendInput() { if (state === 'playing') setPause(true); dropInput(); }
+canvas.addEventListener('pointerdown', e => { e.preventDefault(); if (pressInput()) pointers.add(e.pointerId); });
+window.addEventListener('pointerup', liftPointer);
+window.addEventListener('pointercancel', liftPointer);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 /* phones: a long hold must stay a hold. Stop the browser's own long-press and double-tap
    gestures (iOS magnifier, callout), which can cancel the touch part-way through */
@@ -219,7 +239,7 @@ window.addEventListener('keydown', e => {
     if (!$('settings').classList.contains('hide')) { closeSettings(); return; }
     if (!$('skins').classList.contains('hide')) { closeSkins(); return; }
     if (!$('achievements').classList.contains('hide')) { closeAchievements(); return; }
-    if (state === 'playing') pressInput();
+    if (state === 'playing') { if (pressInput()) spaceDown = true; }
     else if (state === 'menu') openMap();
     else if (state === 'dead' && gameOverShown && deadT > 1.1) startRun(seq);
     else if (state === 'paused') setPause(false);
@@ -227,10 +247,14 @@ window.addEventListener('keydown', e => {
   } else if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) setPause(state === 'playing'); }
   else if (e.code === 'KeyM') toggleMute();
 });
-window.addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); releaseInput(); } });
-window.addEventListener('blur', () => { pointers.clear(); releaseInput(); if (state === 'playing') setPause(true); });
+window.addEventListener('keyup', e => {
+  if (e.code !== 'Space') return;
+  e.preventDefault();
+  if (spaceDown) { spaceDown = false; if (!pointers.size) releaseInput(); }    // a Space that was not counted (Resume, menus) is not a release
+});
+window.addEventListener('blur', suspendInput);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { pointers.clear(); releaseInput(); if (state === 'playing') setPause(true); Snd.setMusicPaused(true); }
+  if (document.hidden) { suspendInput(); Snd.setMusicPaused(true); }
   else { lastTs = performance.now(); Snd.setMusicPaused(state === 'paused'); }
 });
 
