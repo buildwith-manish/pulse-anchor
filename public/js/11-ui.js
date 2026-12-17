@@ -13,8 +13,8 @@ function updateHUD() {
   if ((state === 'dead' || state === 'finish' || state === 'clear') && (hazOn || hazQueue.length)) { hazQueue.length = 0; hideHazard(); }
   const sc = Math.floor(score);
   if (sc !== hc.score) { hc.score = sc; el.score.textContent = sc.toLocaleString(); }
-  const bs = Math.max(cfg.daily ? dailyRec(cfg.dailyKey).best : save.best, sc);
-  if (bs !== hc.best) { hc.best = bs; el.best.textContent = (cfg.daily ? 'TODAY ' : 'BEST ') + bs.toLocaleString(); }
+  const bs = Math.max(cfg.free ? save.freeBest : cfg.daily ? dailyRec(cfg.dailyKey).best : save.best, sc);
+  if (bs !== hc.best) { hc.best = bs; el.best.textContent = (cfg.daily && !cfg.free ? 'TODAY ' : 'BEST ') + bs.toLocaleString(); if (cfg.free) $('sdBest').textContent = bs.toLocaleString(); }
   const near = bs > 0 && sc >= bs * 0.8;                      // BEST stays dim until you are close to beating it
   if (near !== hc.near) { hc.near = near; el.best.classList.toggle('near', near); }
   const m = mult();
@@ -22,7 +22,7 @@ function updateHUD() {
   const sh = save.shards + runShards - banked;
   if (sh !== hc.shards) { hc.shards = sh; el.shards.innerHTML = ico('shard') + sh; }
   if (hc.lives !== lives) { hc.lives = lives; el.lives.innerHTML = heartsHTML(); }
-  const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : cfg.daily ? 'DAILY' : 'LV ' + cfg.n;
+  const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : cfg.free ? Math.max(0, Math.floor(-P.bestY / 10)).toLocaleString() + ' M' : cfg.daily ? 'DAILY' : 'LV ' + cfg.n;
   if (lbl !== hc.lbl) { hc.lbl = lbl; el.lvlLabel.textContent = lbl; el.lvlLabel.classList.toggle('bonus', !!cfg.bonus); el.lvlFill.classList.toggle('bonus', !!cfg.bonus); }
   const lw = Math.round(clamp(cfg.bonus ? bonusLeft / cfg.time : -P.bestY / cfg.goal, 0, 1) * 100);
   if (lw !== hc.lw) { hc.lw = lw; el.lvlFill.style.width = lw + '%'; }
@@ -56,9 +56,12 @@ function updateHUD() {
 function updateSide() {
   const th = cfg.theme || (cfg.bonus ? BONUS_THEME : THEMES[0]), r = $('sideR');
   r.style.setProperty('--acc', th.accent); r.style.setProperty('--rail', th.rail); $('sideL').style.setProperty('--rail', th.rail);
-  $('sdKick').textContent = cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n + (cfg.boss ? ' \u00B7 BOSS' : '');
+  document.body.classList.toggle('free', !!cfg.free);
+  $('sdBestRow').classList.toggle('hide', !cfg.free); $('sdBest').textContent = save.freeBest.toLocaleString();
+  $('sdGoal').previousElementSibling.textContent = cfg.free ? 'MODE' : 'GOAL';
+  $('sdKick').textContent = cfg.free ? 'FREE MODE' : cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n + (cfg.boss ? ' \u00B7 BOSS' : '');
   $('sdTheme').textContent = th.name;
-  $('sdGoal').textContent = cfg.bonus ? cfg.time + ' sec' : (cfg.goal / 10).toLocaleString() + ' m';
+  $('sdGoal').textContent = cfg.free ? 'ENDLESS' : cfg.bonus ? cfg.time + ' sec' : (cfg.goal / 10).toLocaleString() + ' m';
   $('sdTask').innerHTML = cfg.task && !cfg.bonus ? rich('{target} ' + cfg.task.text) : '';
 }
 

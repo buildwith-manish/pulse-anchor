@@ -4,7 +4,8 @@
    ====================================================================== */
 function buildLevel() {
   /* every layout is fixed: daily challenge by date, levels by level number, bonus rounds by stage */
-  genRng = mulberry32(cfg.daily ? cfg.seed : hashStr('pulse-anchor:' + (cfg.bonus ? 'bonus:' + cfg.seq : 'level:' + cfg.n)));
+  if (cfg.free) freeReset();
+  genRng = mulberry32(cfg.daily || cfg.free ? cfg.seed : hashStr('pulse-anchor:' + (cfg.bonus ? 'bonus:' + cfg.seq : 'level:' + cfg.n)));
   zones = []; lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
   slowT = 0; nearT = 99; voidScare = false;
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;
@@ -14,7 +15,7 @@ function buildLevel() {
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
   Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, trail: [], bestY: 0, target: null, dir: 1, pinged: false });
   voidY = CFG.VOID_START;
-  teachQ = cfg.bonus || cfg.daily ? [] : introducedAt(cfg.n).flatMap(id => [id, id]);
+  teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).flatMap(id => [id, id]);
   addAnchor(W / 2 + 70, -170, 'std'); addAnchor(W / 2 - 70, -380, 'std');
   addGem(W / 2 - 10, -280);
   genY = -380; lastGenX = W / 2 - 70;
@@ -26,11 +27,16 @@ function buildLevel() {
   refBest = heightRecord(); heightPassed = refBest <= 0 || refBest >= cfg.goal - 60;   // best height from earlier runs -> glowing line
 }
 function startLevel() {
-  cfg = seq < 0 ? dailyConfig() : levelConfig(seq);
-  if (!cfg.bonus && !cfg.daily && cfg.n > (save.bestLevel || 1)) { save.bestLevel = cfg.n; persist(); }
+  cfg = seq === FREE.SEQ ? freeConfig() : seq < 0 ? dailyConfig() : levelConfig(seq);
+  if (!cfg.bonus && !cfg.daily && !cfg.free && cfg.n > (save.bestLevel || 1)) { save.bestLevel = cfg.n; persist(); }
   buildLevel(); updateSide();
   $('levelclear').classList.add('hide');
   state = 'playing'; Portal.gameplayStart(); Snd.levelStart();
+  $('btnQuit').textContent = cfg.free ? 'QUIT TO MENU' : 'QUIT TO LEVEL MAP';
+  if (cfg.free) {
+    pop(W / 2, -300, 'FREE MODE', '#7ff0ff', 30, true); pop(W / 2, -262, 'ONE ENDLESS CLIMB', '#dff7ff', 13, true);
+    hc.lives = hc.lbl = hc.lw = hc.goal = hc.gp = null; return;
+  }
   pop(W / 2, -300, cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n, cfg.bonus ? '#ffd24a' : cfg.daily ? '#ffe27a' : '#7ff0ff', cfg.daily ? 24 : 30, true);
   if (!TUT.active) pop(W / 2, -262, cfg.bonus ? 'COLLECT {shard}  2x SHARDS' : 'REACH ' + (cfg.goal / 10).toLocaleString() + ' m', '#dff7ff', 13, true);
   if (!cfg.bonus && !TUT.active) pop(W / 2, -230, cfg.theme.name + (cfg.boss ? ' \u00B7 BOSS GATE' : ''), cfg.theme.accent, 13, true);
@@ -46,9 +52,9 @@ function startRun(i, forceTut) {
   Portal.cancelAd();
   ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'skins', 'achievements', 'daily'].forEach(id => $(id).classList.add('hide'));
   el.hud.classList.remove('hide');
-  score = 0; peakMult = 1; runShards = 0; banked = 0; revived = false; lives = MAX_LIVES; seq = i;
+  score = 0; peakMult = 1; runShards = 0; banked = 0; revived = false; lives = i === FREE.SEQ ? 1 : MAX_LIVES; seq = i;
   save.newBest = false;
-  if (i < 0) { dailyRec().plays++; persist(); }
+  if (i === -1) { dailyRec().plays++; persist(); }
   /* first-time tutorial: only on a fresh save's first play of level 1, or when forced from settings */
   TUT.stop(false);
   if (forceTut || (i === 0 && !isReturning())) TUT.start();
@@ -73,7 +79,7 @@ function replayLevel() {
 
 function toMenu() {
   awaitPress = false; Snd.stopHum(); Portal.gameplayStop(); Snd.setIntensity(0); state = 'menu';
-  el.hud.classList.add('hide'); el.blockHint.classList.add('hide');
+  el.hud.classList.add('hide'); el.blockHint.classList.add('hide'); document.body.classList.remove('free');
   closeAllOverlays(['menu']);
   $('menu').classList.remove('hide');
   refreshMenu(); initMenuDemo();
@@ -99,7 +105,13 @@ function showGameOver() {
   gameOverShown = true;
   Anim.skip();
   Anim.count($('goScore'), Math.floor(score), 800, 200);
-  $('goBest').textContent = save.best.toLocaleString();
+  const fr = !!cfg.free;
+  $('goBest').textContent = (fr ? save.freeBest : save.best).toLocaleString();
+  $('goCause').classList.toggle('hide', !fr); $('goCause').textContent = DEATH_WHY[lastDeath] || 'CRASHED';
+  $('goTHeight').classList.toggle('hide', !fr); $('goHeight').textContent = Math.max(0, Math.floor(-P.bestY / 10)).toLocaleString();
+  $('goTLevel').classList.toggle('hide', fr);
+  $('btnMenu').textContent = fr ? 'MENU' : 'LEVEL MAP';
+  $('reviveSub').textContent = fr ? 'Back at your last anchor \u00B7 once per run' : 'Back with 1 life \u00B7 once per run';
   Anim.count($('goShards'), runShards, 600, 350, v => String(Math.round(v)));
   $('goCombo').textContent = 'x' + peakMult;
   $('goLevel').textContent = cfg.n;
@@ -288,15 +300,16 @@ document.addEventListener('pointerdown', e => {
 const onScreen = id => !$(id).classList.contains('hide');
 
 $('btnPlay').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) startRun(save.unlocked || 0); });
+$('btnFree').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) startRun(FREE.SEQ); });
 $('btnLevels').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) openMap(); });
 $('btnRetry').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) startRun(seq); });
-$('btnMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) { bankRun(); cfg.daily ? toMenu() : openMap(); } });
+$('btnMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) { bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
 $('mapBack').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('map')) toMenu(); });
 $('btnMapPlay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('map') && selSeq <= (save.unlocked || 0)) startRun(selSeq); });
-$('btnQuit').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('pause')) { Snd.setMusicPaused(false); bankRun(); cfg.daily ? toMenu() : openMap(); } });
+$('btnQuit').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('pause')) { Snd.setMusicPaused(false); bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
 $('btnNext').addEventListener('click', e => { e.currentTarget.blur(); nextStage(); });
 $('btnReplay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) replayLevel(); });
-$('btnLcMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) { bankRun(); cfg.daily ? toMenu() : openMap(); } });
+$('btnLcMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) { bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
 $('btnDailyCh').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu') && dailyUnlocked()) startRun(-1); });
 $('btnResume').addEventListener('click', e => { e.currentTarget.blur(); setPause(false); });
 $('btnPause').addEventListener('click', e => { e.currentTarget.blur(); setPause(true); });

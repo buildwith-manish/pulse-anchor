@@ -7,4 +7,5 @@ assert.ok(G('LEVEL_TABLE.every(r => r.len <= 15000)'), 'level longer than the ca
 console.log('OK: layouts fixed, length cap respected');
 require('./test-pause');            // pause -> resume -> hold (touch, mouse, Space)
 require('./test-replay');           // replay level: same layout, best stars kept, goal and shards paid once
+require('./test-free');             // free mode: phases, caps, revive, own best score
 require('./layouts').check();            // normal levels, bonus rounds and daily layouts never change

@@ -48,6 +48,7 @@
     <div class="sdKick" id="sdKick">LEVEL 1</div>
     <div class="sdTheme" id="sdTheme">NEON DEPTHS</div>
     <div class="sdRow"><span>GOAL</span><b id="sdGoal">650 m</b></div>
+    <div class="sdRow hide" id="sdBestRow"><span>BEST</span><b id="sdBest">0</b></div>
     <div class="sdTask" id="sdTask"></div>
   </aside>
 </div>
@@ -71,6 +72,7 @@
       <div class="pgRow"><span id="menuProgTxt">0 of 36 levels cleared</span><b id="menuProgPct">0%</b></div>
       <div class="pgBar"><i id="menuProgFill"></i></div>
     </div>
+    <button id="btnFree" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-infinity"/></svg>FREE MODE<small>One endless climb</small></button>
     <div class="dock">
       <button id="btnLevels" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-grid"/></svg>Levels</button>
       <button id="btnDailyCh" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>Daily<small id="dcSub" hidden></small></button>
@@ -88,13 +90,15 @@
     <div class="big" id="goScore">0</div>
     <div class="lbl">SCORE</div>
     <div id="goNew" class="newbest hide" style="margin-top:8px"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>NEW BEST<svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></div>
+    <div id="goCause" class="goCause hide"></div>
     <div class="goTiles">
+      <div id="goTHeight" class="hide"><b><i id="goHeight">0</i> m</b><span>Height</span></div>
       <div><b id="goBest">0</b><span>Best</span></div>
       <div><b class="sh">+<i id="goShards">0</i><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-shard"/></svg></b><span>Shards</span></div>
       <div><b id="goCombo">x1</b><span>Peak combo</span></div>
-      <div><b id="goLevel">1</b><span>Level</span></div>
+      <div id="goTLevel"><b id="goLevel">1</b><span>Level</span></div>
     </div>
-    <button id="btnRevive" class="btn ad"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>WATCH AD TO REVIVE<small>Back with 1 life &middot; once per run</small></button>
+    <button id="btnRevive" class="btn ad"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>WATCH AD TO REVIVE<small id="reviveSub">Back with 1 life &middot; once per run</small></button>
     <button id="btnRetry" class="btn primary">RETRY</button>
     <button id="btnMenu" class="btn">LEVEL MAP</button>
     <div class="tip hide" id="goDaily" style="color:#ffe27a;opacity:.9"></div>
@@ -216,6 +220,7 @@
 <script src="./js/08a-levels.js"></script>
 <script src="./js/08b-chunks.js"></script>
 <script src="./js/08-world.js"></script>
+<script src="./js/08c-free.js"></script>
 <script src="./js/09-simulation.js"></script>
 <script src="./js/10-rendering.js"></script>
 <script src="./js/11-ui.js"></script>

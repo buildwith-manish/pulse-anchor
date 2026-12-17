@@ -21,6 +21,7 @@ const text = (page, id) => page.evaluate(i => (document.getElementById(i) || {})
 async function tap(page, sel, view) { const b = page.locator(sel); await b.scrollIntoViewIfNeeded(); view === 'phone' ? await b.tap() : await b.click(); }
 async function open(browser, name, seed, qs) {
   const ctx = await browser.newContext(VIEWS[name]); const page = await ctx.newPage();
+  await ctx.route('**/poki-sdk.js', r => r.abort());      // no portal SDK: with ?debug=1 the revive uses the 3 s placeholder ad
   const errors = []; const noise = /fonts|poki|net::|Cross-Origin-Opener|sandboxed and lacks/i;   // third-party SDK / font noise, not the game
   page.on('pageerror', e => { if (!noise.test(String(e))) errors.push(String(e)); }); page.on('console', m => { if (m.type() === 'error' && !noise.test(m.text())) errors.push(m.text()); });
   await page.addInitScript(s => { if (!localStorage.getItem('pulseAnchor_v1')) localStorage.setItem('pulseAnchor_v1', JSON.stringify(s)); }, seed);
@@ -61,6 +62,43 @@ SCENES.replay = async (browser, view) => {
     console.log(`  ${view} · ${label}: Replay level works (shards ${shardsAtClear} before and after, layout identical)`);
   }
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
+  await ctx.close();
+};
+
+SCENES.free = async (browser, view) => {
+  const { ctx, page, errors } = await open(browser, view, Object.assign({}, SEED));
+  assert.ok(await visible(page, 'menu'), 'menu not shown');
+  const fb = await page.evaluate(() => { const r = document.getElementById('btnFree').getBoundingClientRect(); return { h: r.height, top: r.top, bottom: r.bottom, vh: innerHeight, txt: document.getElementById('btnFree').textContent }; });
+  assert.ok(/FREE MODE/i.test(fb.txt) && fb.h >= 44 && fb.top >= 0 && fb.bottom <= fb.vh, 'Free mode button missing / too small / off screen ' + JSON.stringify(fb));
+  await shot(page, `free-${view}-menu`);
+  await tap(page, '#btnFree', view); await page.waitForTimeout(700);
+  const play = await page.evaluate(() => ({ state, free: !!cfg.free, lives, best: document.getElementById('bestLine').textContent, bestShown: !document.getElementById('bestLine').classList.contains('hide'), hearts: getComputedStyle(document.getElementById('lives')).display, prog: getComputedStyle(document.getElementById('progBar')).display, label: document.getElementById('lvlLabel').textContent }));
+  assert.ok(play.state === 'playing' && play.free && play.lives === 1, 'Free mode did not start: ' + JSON.stringify(play));
+  assert.ok(play.bestShown && /BEST/.test(play.best) && play.hearts === 'none' && play.prog === 'none' && /M$/.test(play.label), 'Free HUD wrong: ' + JSON.stringify(play));
+  await shot(page, `free-${view}-playing`);
+  const die = async () => { await page.evaluate(() => window.__PA.hurt('laser')); await page.waitForFunction(() => !document.getElementById('gameover').classList.contains('hide'), null, { timeout: 6000 }); await page.waitForTimeout(1200); };
+  await die();
+  const go = await page.evaluate(() => ({ cause: document.getElementById('goCause').textContent, causeShown: !document.getElementById('goCause').classList.contains('hide'), score: document.getElementById('goScore').textContent, height: document.getElementById('goHeight').textContent, heightShown: !document.getElementById('goTHeight').classList.contains('hide'), best: document.getElementById('goBest').textContent, revive: !document.getElementById('btnRevive').classList.contains('hide'), retryH: document.getElementById('btnRetry').getBoundingClientRect().height, retryBottom: document.getElementById('btnRetry').getBoundingClientRect().bottom, vh: innerHeight, freeBest: save.freeBest, oldBest: save.best }));
+  assert.ok(go.causeShown && /LASER/.test(go.cause) && go.heightShown && go.score && go.best === String(go.freeBest) && go.freeBest > 0, 'game over content wrong: ' + JSON.stringify(go));
+  assert.strictEqual(go.oldBest, SEED.best, 'old best score changed');
+  assert.ok(go.revive && go.retryH >= 44 && go.retryBottom <= go.vh, 'revive / retry not usable: ' + JSON.stringify(go));
+  await shot(page, `free-${view}-gameover`);
+  /* revive once (debug placeholder ad, 3 s) */
+  await tap(page, '#btnRevive', view); await page.waitForFunction(() => state === 'playing', null, { timeout: 9000 });
+  assert.ok(await page.evaluate(() => revived), 'revive flag not set');
+  await die();
+  assert.ok(!(await visible(page, 'btnRevive')), 'a second revive was offered in the same run');
+  await shot(page, `free-${view}-gameover-2`);
+  /* retry is one tap */
+  await tap(page, '#btnRetry', view); await page.waitForTimeout(400);
+  const again = await page.evaluate(() => ({ state, free: !!cfg.free, revived, lives }));
+  assert.ok(again.state === 'playing' && again.free && !again.revived && again.lives === 1, 'retry did not start a fresh Free run: ' + JSON.stringify(again));
+  /* the normal menu button still goes back to the menu */
+  await page.evaluate(() => window.__PA.hurt('void')); await page.waitForFunction(() => !document.getElementById('gameover').classList.contains('hide'), null, { timeout: 6000 }); await page.waitForTimeout(1200);
+  await tap(page, '#btnMenu', view); await page.waitForTimeout(300);
+  assert.ok(await visible(page, 'menu'), 'Menu button did not return to the menu');
+  assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
+  console.log(`  ${view}: Free mode ok (cause "${go.cause}", score ${go.score}, height ${go.height} m, best ${go.best}; one revive; one-tap retry)`);
   await ctx.close();
 };
 

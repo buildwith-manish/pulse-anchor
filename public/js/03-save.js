@@ -3,7 +3,7 @@
    3. SAVE  (every localStorage access is wrapped; works without storage)
    ====================================================================== */
 const DEFAULT_SAVE = {
-  best: 0, shards: 0, owned: ['core'], skin: 'core', muted: false, bestLevel: 1, unlocked: 0, stars: {}, seen: {},
+  best: 0, freeBest: 0, shards: 0, owned: ['core'], skin: 'core', muted: false, bestLevel: 1, unlocked: 0, stars: {}, seen: {},
   /* --- fields added by this version (old saves get these defaults via Object.assign) --- */
   sound: true,       // SFX on/off
   music: true,       // background music on/off
@@ -38,6 +38,7 @@ function loadSave() {
   if (!s.goals || typeof s.goals !== 'object') s.goals = {};
   if (!s.heights || typeof s.heights !== 'object') s.heights = {};
   if (!s.dailyCh || typeof s.dailyCh !== 'object') s.dailyCh = { date: '', best: 0, plays: 0, height: 0, done: false };
+  if (typeof s.freeBest !== 'number' || !(s.freeBest >= 0)) s.freeBest = 0;   // Free mode's own best score (starts at 0, separate from the old 'best')
   if (s.quality !== 'low') s.quality = 'high';
   if (!SKINS.some(k => k.id === s.skin)) s.skin = 'core';
   return s;

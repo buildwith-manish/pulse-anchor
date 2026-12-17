@@ -426,3 +426,9 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .achRow .ai{width:40px;height:40px;border-radius:12px}
   .achRow.got .ai{background:var(--star);color:#2a1200}
   .achRow .an{font-size:13px;letter-spacing:.06em}
+
+/* ---- Free mode ---- */
+.goCause{margin:4px 0 8px;font-size:15px;font-weight:700;letter-spacing:.14em;color:#ff8da3}
+body.free #progBar,body.free #lives{display:none!important}
+#btnFree{margin:0 0 4px}
+#btnFree small{margin-top:2px}

@@ -139,7 +139,7 @@ function drawAnchor(a) {
 }
 
 function drawFinish(top, bot, left, right) {
-  if (cfg.bonus || state === 'menu' || state === 'map') return;
+  if (cfg.bonus || cfg.free || state === 'menu' || state === 'map') return;
   const y = -cfg.goal;
   if (y < top - 260 || y > bot + 60) return;
   const L = left - 20, R = right + 20, sz = 16;

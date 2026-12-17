@@ -90,7 +90,7 @@ function latch(a, silent) {
   P.vx = tx * vt; P.vy = ty * vt;
   P.anchor = a; P.R = d; P.Rt = clamp(d, 85, 135);
   P.charge = 0; P.pinged = false; P.buffer = 0;
-  a.latched = true; a.crack = 0;
+  a.latched = true; a.crack = 0; lastLatched = a;
   if (TUT.active && TUT.demo && !silent) TUT.demo = false;   // player took over: stop demoing
   ringFx(a.x, a.y, anchorCol(a), 60, 0.4);
   burst(a.x, a.y, 8, '#ffffff', 160, 0.35, 8);
@@ -174,7 +174,8 @@ function bankRun() {
   const d = runShards - banked; if (d > 0) { save.shards += d; banked = runShards; }
   const sc = Math.floor(score);
   recordHeight();
-  if (cfg.daily) {                                  // the daily challenge keeps its own score to beat
+  if (cfg.free) { if (sc > save.freeBest) { save.freeBest = sc; save.newBest = true; } }          // Free mode keeps its own best score
+  else if (cfg.daily) {                             // the daily challenge keeps its own score to beat
     const dr = dailyRec();
     if (sc > dr.best) { dr.best = sc; save.newBest = true; }
   } else if (sc > save.best) { save.best = sc; save.newBest = true; }
@@ -190,11 +191,12 @@ function dailyRec(key) {
   return d;
 }
 function heightRecord() {                             // best height from earlier runs of THIS level (px)
+  if (cfg.free) return 0;
   if (cfg.daily) { const d = save.dailyCh; return d.date === cfg.dailyKey ? (d.height || 0) : 0; }
   return save.heights[seq] || 0;
 }
 function recordHeight() {
-  const px = Math.floor(-P.bestY); if (px <= 0) return;
+  const px = Math.floor(-P.bestY); if (px <= 0 || cfg.free) return;
   if (cfg.daily) { const d = dailyRec(cfg.dailyKey); if (px > d.height) { d.height = px; persist(); } }
   else if (px > (save.heights[seq] || 0)) { save.heights[seq] = px; persist(); }
 }
@@ -241,12 +243,12 @@ function distSeg(px, py, ax, ay, bx, by) {
   return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 }
 
-const DEATH_WHY = { laser: 'HIT A LASER', glass: 'HIT GLASS', mine: 'HIT A MINE', void: 'THE VOID CAUGHT YOU', boss: 'HIT BY THE BOSS' };
+const DEATH_WHY = { rotor: 'HIT A ROTOR', laser: 'HIT A LASER', glass: 'HIT GLASS', mine: 'HIT A MINE', void: 'THE VOID CAUGHT YOU', boss: 'HIT BY THE BOSS' };
 function die(reason) {
   if (state !== 'playing') return;
   state = 'dead'; deadT = 0; gameOverShown = false; held = false;
-  deathsThisLevel++; slowT = 0; voidScare = false; recordHeight();
-  if (reason === 'laser' || reason === 'boss' || reason === 'mine') laserHits++;      // no-hit star is void once hit
+  lastDeath = reason; deathsThisLevel++; slowT = 0; voidScare = false; recordHeight();
+  if (reason === 'laser' || reason === 'rotor' || reason === 'boss' || reason === 'mine') laserHits++;      // no-hit star is void once hit
   if (hazOn || hazQueue.length) { hazQueue.length = 0; hideHazard(); }
   pop(P.x, P.y - 58, DEATH_WHY[reason] || 'CRASHED', '#ffffff', 18);
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
@@ -264,15 +266,16 @@ function die(reason) {
   }
 }
 
-function relocate(od) {
+function relocate(od, at) {               // at: put the ball back at this anchor (Free mode revive: the last anchor it held)
   let best = null, bd = 1e9;
   const want = P.bestY + 250;               // respawn just below the best height reached (never deep enough for the Void)
-  for (const a of anchors) {
+  if (at && !at.dead && anchors.includes(at)) best = at;
+  else for (const a of anchors) {
     if (a.dead) continue;
     const d = Math.abs(a.y - want);
     if (d < bd) { bd = d; best = a; }
   }
-  if (best) { P.x = best.x; P.y = Math.min(best.y + 120, P.bestY + 480); } else { P.x = W / 2; P.y = P.bestY + 300; }
+  if (best) { P.x = best.x; P.y = best === at ? best.y + 120 : Math.min(best.y + 120, P.bestY + 480); } else { P.x = W / 2; P.y = P.bestY + 300; }
   P.vx = 0; P.vy = -380; P.anchor = null; P.charge = 0; P.od = od; P.buffer = 0; P.trail = [];
   P.bestY = Math.min(P.bestY, P.y);
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);
@@ -295,7 +298,7 @@ function respawn() {                      // lost a life, still have some left
 function revive() {                       // rewarded ad at game over: come back with 1 life
   revived = true; lives = 1;
   $('gameover').classList.add('hide');
-  relocate(4);
+  relocate(4, cfg.free ? lastLatched : null);
   pop(P.x, P.y - 40, 'REVIVED - OVERDRIVE!', '#ffe27a', 18);
 }
 
@@ -460,7 +463,7 @@ function step(dt) {
   if (cfg.bonus) { bonusLeft -= dt; if (bonusLeft <= 0) { bonusLeft = 0; levelComplete(); return; } }
   const alt = -P.bestY;
   const prog = cfg.bonus ? 0 : clamp(alt / cfg.goal, 0, 1);
-  voidY -= (cfg.bonus ? CFG.VOID_BONUS_SPEED : levelRow(cfg.n).v0 + prog * (levelRow(cfg.n).v1 - levelRow(cfg.n).v0)) * dt;
+  voidY -= (cfg.bonus ? CFG.VOID_BONUS_SPEED : cfg.free ? freeVoid(alt) : levelRow(cfg.n).v0 + prog * (levelRow(cfg.n).v1 - levelRow(cfg.n).v0)) * dt;
   voidY = Math.min(voidY, P.bestY + CFG.VOID_GAP);
 
   /* moving anchors / gates */
@@ -534,6 +537,7 @@ function step(dt) {
 
   // altitude score
   if (P.y < P.bestY) { score += (P.bestY - P.y) * 0.1 * mult(); P.bestY = P.y; }
+  if (cfg.free) freeTick();
   if (!heightPassed && refBest > 300 && -P.bestY > refBest) {      // passed the glowing best-height line
     heightPassed = true;
     pop(P.x, P.y - 70, 'NEW BEST HEIGHT!', '#ffe27a', 20); ringFx(P.x, P.y, '#ffe27a', 150, 0.6);
@@ -543,7 +547,7 @@ function step(dt) {
   for (const id in featAlt) {
     if (featShown[id] || -P.bestY < featAlt[id] - 450) continue;
     featShown[id] = 1;
-    if (!save.seen[id]) { save.seen[id] = 1; persist(); showHazard(FEATURES.find(f => f.id === id).msg); }
+    if (!save.seen[id] || cfg.free) { save.seen[id] = 1; persist(); showHazard(FEATURES.find(f => f.id === id).msg); }
   }
 
   // boss gate collision (a pass costs shards, not lives; brief invulnerability so one pass = one hit)
@@ -572,7 +576,7 @@ function step(dt) {
       if (Math.abs(P.y - b.cy) > b.len + 140) { b.minD = 1e9; continue; }
       const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len;
       const d = distSeg(P.x, P.y, b.cx - ca, b.cy - sa, b.cx + ca, b.cy + sa);
-      if (d < pr + 4) { die('laser'); return; }
+      if (d < pr + 4) { die('rotor'); return; }
       if (d < 90) b.minD = Math.min(b.minD, d);
       else if (b.minD < 1e8) { if (b.minD < pr + 4 + CFG.SKIM_CLEAR + 2) rewardNearMiss('skim', P.x, P.y); b.minD = 1e9; }
     } else {
@@ -653,7 +657,7 @@ function updateCamera(dt, snap) {
   camY += (target - camY) * (snap ? 1 : Math.min(1, dt * 9));
   generate(camY - 700);
   /* music intensity follows level progress (0 at start, 1 near the finish) + a little heat from the live combo */
-  const prog = cfg.bonus ? Math.min(1, 1 - bonusLeft / Math.max(1, cfg.time)) * 0.6 : clamp(-P.bestY / Math.max(1, cfg.goal), 0, 1);
+  const prog = cfg.bonus ? Math.min(1, 1 - bonusLeft / Math.max(1, cfg.time)) * 0.6 : clamp(-P.bestY / (cfg.free ? 60000 : Math.max(1, cfg.goal)), 0, 1);
   const heat = state === 'playing' ? Math.min(0.12, combo * 0.015) : 0;
   Snd.setIntensity(state === 'playing' ? clamp(prog * 0.92 + heat, 0, 1) : 0);
 }

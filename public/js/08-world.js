@@ -52,6 +52,7 @@ const ANCHOR_COL = { std: '#22e6ff', fragile: '#ffb020', moving: '#b45cff', boos
 const anchorCol = a => ANCHOR_COL[a.type] || ANCHOR_COL.std;
 
 /* ---------- Game state ---------- */
+let lastDeath = "";
 let state = 'menu';            // menu | playing | dead | paused | finish | clear | map
 let time = 0, shake = 0, hitStop = 0, flash = 0, flashCol = '255,40,70', wallFlash = 0, deadT = 0, gameOverShown = false;
 let anchors = [], barriers = [], gems = [], parts = [], pops = [];
@@ -168,7 +169,7 @@ function genSegment() {
     genY = y; lastGenX = x; return;
   }
   if (teachQ.length) { genTeach(teachQ.shift()); return; }
-  const alt = -genY, row = levelRow(cfg.n), diff = row.tight, r = gr();
+  const alt = -genY, row = cfg.free ? freeRow(alt) : levelRow(cfg.n), diff = row.tight, r = gr();
   segCount++;
   if (alt > cfg.goal - 650) { mode = 'gemrun'; modeLeft = 1; }          // final stretch: no hazards, gem trail to the finish line
   else if (inBossZone(genY - 220)) mode = 'gemrun';                    // boss approach pocket: breather anchors only
@@ -181,11 +182,13 @@ function genSegment() {
     genY = y; lastGenX = x; return;
   }
   /* everything else is built from hand-made chunks (see 08b-chunks.js) */
-  let chunk = forceChunk || pickChunk(row, alt > CFG.HAZ_FIRST_ALT);
+  let chunk = forceChunk || (cfg.free ? pickFreeChunk(alt) : pickChunk(row, alt > CFG.HAZ_FIRST_ALT));
   const top = genY - chunkHeight(chunk, row);
   const crowded = -top > cfg.goal - 500 || (boss && top < boss.y + 430 && genY > boss.y - 430);   // keep the finish and boss pockets clear
   if (crowded) chunk = CHUNKS[0];
+  const y0 = genY, nb = barriers.length;
   for (const m of chunk.moves) playMove(m, row);
+  if (cfg.free) freeNote(chunk, y0, genY, nb);
 }
 function generate(topY) { let n = 0; while (genY > topY && n++ < 40 && (cfg.bonus || -genY < cfg.goal + 350)) genSegment(); }
 

@@ -30,3 +30,11 @@ For local testing of the revive flow, open the game with `?debug=1`: the old 3 s
 - **Laser warning.** A laser (gate or rotor) sleeps dim and harmless until you are within `CFG.LASER_ARM_DIST` (800 px), then glows amber for `CFG.LASER_WARN_T` (0.8 s) before it turns dangerous. Practice lasers and the boss gate are unchanged.
 - **Drifting mines** (levels 21+, `mine` column in the level table). A spiked orb sliding across a hop. It kills on touch; Overdrive destroys it (+400).
 - `GATE_EASE` in `08a-levels.js` widens laser gates near the start of a chosen level (used for level 10).
+
+## Free mode
+
+One endless climb from the menu: no level screens, one life, a random course every run, built from the same chunks as the levels (`public/js/08c-free.js`). Basics for 1000 m, then gates, rotors, wind, glass and mines, each alone in its own 500 m stretch, then all mixed; early gates and rotors are wider/slower and ease back later, and Void speed, tightness and hard chunks are capped. After 3-4 hard chunks an easy one follows. Death shows the cause, score, height and best score; one rewarded-ad revive per run puts the ball back at the last anchor it held.
+
+    node tools/bot-free.js         # bot at 30 / 80 / 250 ms reaction delay: where runs end, which chunks kill, how early hazards were visible
+    node tools/test.js             # all rules, incl. layouts of every level / bonus / daily staying identical (tools/layouts.json)
+    node tools/browser-check.js free|replay    # real browser, phone + desktop (needs Playwright, see the file header)
