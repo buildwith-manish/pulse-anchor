@@ -129,10 +129,16 @@ const FEATURES = [
 
 /* skins: unlock by shard cost OR total-star requirement (whichever the player meets) */
 const SKINS = [
-  { id: 'core',    name: 'PULSE CORE',     cost: 0,   stars: 0,  c1: '#22e6ff', c2: '#ffffff' },
-  { id: 'solar',   name: 'SOLAR FLARE',    cost: 60,  stars: 10, c1: '#ff7a1a', c2: '#ffe066' },
-  { id: 'void',    name: 'VOID LIGHTNING', cost: 150, stars: 25, c1: '#a36bff', c2: '#f0e4ff' },
-  { id: 'emerald', name: 'EMERALD PULSE',  cost: 250, stars: 45, c1: '#2bff9a', c2: '#d6ffe9' }
+  { id: 'core', name: 'PULSE CORE', cost: 0, stars: 0, c1: '#22e6ff', c2: '#ffffff', rarity: 'common' },
+  { id: 'ice', name: 'FROST LINE', cost: 30, stars: 5, c1: '#8fb8ff', c2: '#e8f1ff', rarity: 'common' },
+  { id: 'mint', name: 'MINT DRIFT', cost: 45, stars: 8, c1: '#4fe3c1', c2: '#eafff8', rarity: 'common' },
+  { id: 'solar', name: 'SOLAR FLARE', cost: 60, stars: 10, c1: '#ff7a1a', c2: '#ffe066', rarity: 'rare' },
+  { id: 'void', name: 'VOID LIGHTNING', cost: 150, stars: 25, c1: '#a36bff', c2: '#f0e4ff', rarity: 'rare' },
+  { id: 'rose', name: 'ROSE COMET', cost: 200, stars: 35, c1: '#ff6fb5', c2: '#ffe3f1', rarity: 'rare' },
+  { id: 'emerald', name: 'EMERALD PULSE', cost: 250, stars: 45, c1: '#2bff9a', c2: '#d6ffe9', rarity: 'legendary' },
+  { id: 'nova', name: 'CRIMSON NOVA', cost: 400, stars: 60, c1: '#ff3d6e', c2: '#ffd24a', rarity: 'legendary' },
+  { id: 'gold', name: 'ROYAL GOLD', cost: 500, stars: 65, c1: '#ffb800', c2: '#fff6c8', rarity: 'legendary' },
+  { id: 'prism', name: 'PRISM SHIFT', cost: 650, stars: 70, c1: '#ff5cf0', c2: '#ffffff', rarity: 'legendary' }
 ];
 
 /* level themes, tied to the level number (after every bonus round the theme steps back one,

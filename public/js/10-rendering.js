@@ -359,11 +359,16 @@ function drawTrail() {
     let ax = a.x, ay = a.y, bx = b.x, by = b.y, w = 2 + 11 * k;
     if (sk.id === 'void') { const f = 1 - k; ax += a.jx * f; ay += a.jy * f; bx += b.jx * f; by += b.jy * f; w = 1.5 + 7 * k; }
     if (sk.id === 'emerald') w *= 0.75 + 0.35 * Math.sin(i * 0.9 - time * 14);
-    ctx.strokeStyle = c1; ctx.globalAlpha = k * 0.75; ctx.lineWidth = w;
+    ctx.strokeStyle = sk.id === 'prism' ? 'hsl(' + ((time * 160 + i * 14) % 360) + ',100%,62%)' : c1; ctx.globalAlpha = k * 0.75; ctx.lineWidth = w;
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
     ctx.strokeStyle = sk.c2; ctx.globalAlpha = k * 0.8; ctx.lineWidth = w * 0.38;
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
     if (sk.id === 'emerald' && i % 5 === 0) { ctx.strokeStyle = c1; ctx.globalAlpha = k * 0.6; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx, by, 6 + (1 - k) * 18, 0, TAU); ctx.stroke(); }
+    if ((sk.id === 'nova' || sk.id === 'gold') && i % 3 === 0) {          // twinkling sparks
+      const r = 2 + 5 * k, sx = bx + Math.sin(i * 7 + time * 9) * 14, sy = by + Math.cos(i * 5 + time * 7) * 14;
+      ctx.strokeStyle = sk.c2; ctx.globalAlpha = k; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(sx - r, sy); ctx.lineTo(sx + r, sy); ctx.moveTo(sx, sy - r); ctx.lineTo(sx, sy + r); ctx.stroke();
+    }
     if (sk.id === 'void' && i % 4 === 0 && Math.random() < 0.6) {
       ctx.strokeStyle = sk.c2; ctx.globalAlpha = k * 0.9; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, by);
       ctx.lineTo(bx + rand(-22, 22), by + rand(-22, 22)); ctx.stroke();

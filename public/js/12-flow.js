@@ -250,7 +250,8 @@ document.addEventListener('pointerdown', e => {
 /* guard: only act when the button's overlay is actually on screen (kills rapid double-taps) */
 const onScreen = id => !$(id).classList.contains('hide');
 
-$('btnPlay').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) openMap(); });
+$('btnPlay').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) startRun(save.unlocked || 0); });
+$('btnLevels').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) openMap(); });
 $('btnRetry').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) startRun(seq); });
 $('btnMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) { bankRun(); cfg.daily ? toMenu() : openMap(); } });
 $('mapBack').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('map')) toMenu(); });

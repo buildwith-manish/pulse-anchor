@@ -83,7 +83,7 @@ function renderSkins() {
   SKINS.forEach(sk => {
     const on = save.skin === sk.id, owned = save.owned.includes(sk.id), viaStars = !owned && sk.stars > 0 && ts >= sk.stars;
     const b = document.createElement('button');
-    b.className = 'skin' + (on ? ' on' : '');
+    b.className = 'skin ' + sk.rarity + (on ? ' on' : '');
     let st;
     if (on) st = 'EQUIPPED';
     else if (owned) st = 'EQUIP';
@@ -92,7 +92,7 @@ function renderSkins() {
       st = '\u25C6 ' + sk.cost + (sk.stars > 0 ? '<br><span class="dim">or \u2605 ' + Math.min(ts, sk.stars) + '/' + sk.stars + ' stars</span>' : '');
     }
     b.innerHTML = '<span class="sw" style="background:linear-gradient(90deg,transparent,' + sk.c1 + ',' + sk.c2 + ')"></span>' +
-      '<span class="nm">' + sk.name + '</span>' +
+      '<span class="nm">' + sk.name + '<em>' + sk.rarity.toUpperCase() + '</em></span>' +
       '<span class="st">' + st + '</span>';
     b.addEventListener('click', () => {
       Snd.init();
@@ -123,6 +123,8 @@ function refreshMenu() {
   refreshDailyBtn();
   $('menuBest').textContent = save.best.toLocaleString();
   $('menuLevel').textContent = save.bestLevel || 1;
+  const cur = levelConfig(save.unlocked || 0);
+  $('btnPlay').textContent = cur.bonus ? '\u25B6 PLAY BONUS ROUND' : '\u25B6 PLAY LEVEL ' + cur.n;
   $('menuShards').textContent = save.shards;
   $('menuStars').textContent = totalStars();
   if (!$('skins').classList.contains('hide')) renderSkins();
