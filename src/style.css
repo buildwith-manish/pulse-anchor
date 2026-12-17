@@ -432,3 +432,5 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
 body.free #progBar,body.free #lives{display:none!important}
 #btnFree{margin:0 0 4px}
 #btnFree small{margin-top:2px}
+
+.goTiles.n3{grid-template-columns:repeat(3,1fr)}

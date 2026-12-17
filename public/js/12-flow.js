@@ -24,7 +24,7 @@ function buildLevel() {
   generate(camY - 700);
   bonusLeft = cfg.bonus ? cfg.time : 0;
   levelShards0 = runShards;
-  refBest = heightRecord(); heightPassed = refBest <= 0 || refBest >= cfg.goal - 60;   // best height from earlier runs -> glowing line
+  refBest = 0; heightPassed = true;                 // no best-height marker any more (the saved heights stay in the save file)
 }
 function startLevel() {
   cfg = seq === FREE.SEQ ? freeConfig() : seq < 0 ? dailyConfig() : levelConfig(seq);
@@ -42,7 +42,7 @@ function startLevel() {
   if (!cfg.bonus && !TUT.active) pop(W / 2, -230, cfg.theme.name + (cfg.boss ? ' \u00B7 BOSS GATE' : ''), cfg.theme.accent, 13, true);
   if (TUT.active) { /* tutorial: just the level name, the caption does the teaching */ }
   else if (cfg.task) pop(W / 2, -204, '{target} GOAL: ' + cfg.task.text.toUpperCase(), '#9dffb0', 12, true);
-  else if (cfg.daily) pop(W / 2, -204, "BEAT TODAY'S BEST: " + dailyRec(cfg.dailyKey).best.toLocaleString(), '#9dffb0', 12, true);
+  else if (cfg.daily) pop(W / 2, -204, 'SAME LAYOUT ALL DAY', '#9dffb0', 12, true);
   hc.lives = hc.lbl = hc.lw = hc.goal = hc.gp = null;
 }
 /* a returning player has finished the tutorial or already scored / cleared something (existing save fields only) */
@@ -93,7 +93,6 @@ const TIPS = [
   'Hold early: while your finger is down the game keeps searching for an anchor, so you never need to time it.',
   'Skim a laser or climb away from the Void for a CLOSE CALL: bonus points and a burst of slow motion.',
   'Every level has a small goal. Finish it once for bonus shards, then chase it again on replays.',
-  'The glowing line shows your best height on this level. Just a bit further!',
   'Green boost anchors charge faster and launch you harder.',
   'Wind zones push you sideways in free flight. Lean into it or fight it.',
   'The daily challenge uses the same layout all day: one score to beat.',
@@ -106,7 +105,8 @@ function showGameOver() {
   Anim.skip();
   Anim.count($('goScore'), Math.floor(score), 800, 200);
   const fr = !!cfg.free;
-  $('goBest').textContent = (fr ? save.freeBest : save.best).toLocaleString();
+  $('goBest').textContent = save.freeBest.toLocaleString();
+  $('goTBest').classList.toggle('hide', !fr); $('goTiles').classList.toggle('n3', !fr);   // best score: Free mode only
   $('goCause').classList.toggle('hide', !fr); $('goCause').textContent = DEATH_WHY[lastDeath] || 'CRASHED';
   $('goTHeight').classList.toggle('hide', !fr); $('goHeight').textContent = Math.max(0, Math.floor(-P.bestY / 10)).toLocaleString();
   $('goTLevel').classList.toggle('hide', fr);
@@ -115,12 +115,12 @@ function showGameOver() {
   Anim.count($('goShards'), runShards, 600, 350, v => String(Math.round(v)));
   $('goCombo').textContent = 'x' + peakMult;
   $('goLevel').textContent = cfg.n;
-  $('goNew').classList.toggle('hide', !save.newBest);
+  $('goNew').classList.toggle('hide', !(fr && save.newBest));
   $('btnRevive').classList.toggle('hide', revived || !Portal.hasRewarded());   // no ad SDK -> no button
   $('btnRevive').disabled = false;
   $('goTip').textContent = 'TIP: ' + TIPS[Math.floor(Math.random() * TIPS.length)];
   const gd = $('goDaily');
-  if (cfg.daily) { const dr = dailyRec(cfg.dailyKey); gd.textContent = "DAILY CHALLENGE \u00B7 TODAY'S BEST " + dr.best.toLocaleString(); gd.classList.remove('hide'); }
+  if (cfg.daily) { const dr = dailyRec(cfg.dailyKey); gd.textContent = 'DAILY CHALLENGE'; gd.classList.remove('hide'); }
   else gd.classList.add('hide');
   $('gameover').classList.remove('hide');
 }

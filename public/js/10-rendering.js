@@ -311,25 +311,6 @@ function drawZone(z, left, right) {
   ctx.globalAlpha = 1;
 }
 
-/* glowing line at your best height on this level: "just a bit further" */
-function drawBestLine(top, bot, left, right) {
-  if (refBest <= 0 || state === 'menu' || state === 'map') return;
-  const y = -refBest; if (y < top - 60 || y > bot + 60) return;
-  const near = clamp(1 - Math.abs(P.y - y) / 420, 0, 1), a = (heightPassed ? 0.4 : 0.8 + 0.2 * Math.sin(time * 5)) * (0.7 + 0.3 * near);
-  const L = left - 20, R = right + 20;
-  ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createLinearGradient(0, y - 46, 0, y + 46);
-  g.addColorStop(0, 'rgba(255,226,122,0)'); g.addColorStop(0.5, 'rgba(255,226,122,' + 0.28 * a + ')'); g.addColorStop(1, 'rgba(255,226,122,0)');
-  ctx.fillStyle = g; ctx.fillRect(L, y - 46, R - L, 92);
-  ctx.globalAlpha = a; ctx.fillStyle = '#ffe27a'; ctx.fillRect(L, y - 2, R - L, 4);
-  ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#fff'; ctx.fillRect(L, y - 0.75, R - L, 1.5);
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, a + 0.1);
-  ctx.textAlign = 'center'; ctx.font = '900 13px Orbitron, system-ui'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,20,0.85)';
-  const lbl = (heightPassed ? 'PREVIOUS BEST ' : 'BEST ') + Math.round(refBest / 10).toLocaleString() + ' m';
-  ctx.strokeText(lbl, W / 2, y - 12); ctx.fillStyle = '#ffe27a'; ctx.fillText(lbl, W / 2, y - 12);
-  ctx.globalAlpha = 1;
-}
-
 function drawGem(g) {
   const bob = Math.sin(time * 3 + g.ph) * 3, x = g.x, y = g.y + bob, sz = 8 + Math.sin(time * 6 + g.ph) * 0.8;
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff6bd6', x, y, 26, 0.7);
@@ -498,7 +479,6 @@ function render() {
   drawRails(top, bot, left, right);
   drawFinish(top, bot, left, right);
   if (state !== 'menu' && state !== 'map') { for (const z of zones) if (z.y1 > top && z.y0 < bot) drawZone(z, left, right); }
-  drawBestLine(top, bot, left, right);
   if (state !== 'menu' && state !== 'map') drawVoid(top, bot, left, right);
   for (const g of gems) if (!g.got && g.y > top - 30 && g.y < bot + 30) drawGem(g);
   for (const b of barriers) {
@@ -532,17 +512,6 @@ function render() {
       const g = ctx.createLinearGradient(0, VH, 0, VH * 0.55);
       g.addColorStop(0, 'rgba(255,30,70,' + (danger * (0.45 + 0.15 * Math.sin(time * 12))) + ')'); g.addColorStop(1, 'rgba(255,30,70,0)');
       ctx.fillStyle = g; ctx.fillRect(0, VH * 0.55, VW, VH * 0.45);
-    }
-    /* best-height pointer: when the glowing line is just above the screen, hint how far it is */
-    if (refBest > 0 && !heightPassed) {
-      const sy = (-refBest - camY) * s;
-      if (sy < 0 && sy > -1100) {
-        const k = clamp(1 + sy / 1100, 0, 1);
-        ctx.globalAlpha = 0.35 + 0.65 * k; ctx.textAlign = 'center'; ctx.font = '900 11px Orbitron, system-ui';
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,20,.85)';
-        const t = '{up} BEST HEIGHT ' + Math.max(0, Math.round((-P.bestY < refBest ? refBest + P.bestY : 0) / 10)) + ' m AWAY';
-        drawRich(ctx, t, VW / 2, 112, 11, '#ffe27a'); ctx.globalAlpha = 1;
-      }
     }
     /* boss warning banner + red edge pulse while the gate is close */
     if (boss && boss.banner > 0.01 && !boss.passed) {

@@ -102,6 +102,43 @@ SCENES.free = async (browser, view) => {
   await ctx.close();
 };
 
+SCENES.best = async (browser, view) => {
+  const { ctx, page, errors } = await open(browser, view, Object.assign({}, SEED, { heights: { 2: 50000 }, dailyCh: { date: '2099-01-01', best: 999, plays: 1, height: 100, done: true } }));
+  const BEST = /best/i;
+  const seen = async (label) => { const t = await page.evaluate(() => document.body.innerText); assert.ok(!BEST.test(t), view + ' / ' + label + ': "best" is visible: ' + (t.match(/.{0,30}best.{0,30}/i) || [''])[0].replace(/\n/g, ' ')); };
+  const play = async (label, start) => { await page.evaluate(start); await page.waitForTimeout(500); assert.ok(await page.evaluate(() => document.getElementById('bestLine').classList.contains('hide') && refBest === 0), label + ': best line / best-height marker active'); await seen(label + ' (playing)'); };
+  await seen('menu');
+  await page.evaluate("document.getElementById('daily').classList.add('hide')");
+  await seen('menu (daily button)');
+  await page.evaluate('openMap(); selectStage(2)'); await page.waitForTimeout(300); await seen('level map (stage with a saved best height)');
+  await page.evaluate("document.getElementById('map').classList.add('hide')");
+  for (const [label, start] of [['normal level', 'startRun(2)'], ['bonus round', 'startRun(3)'], ['daily challenge', 'startRun(-1)']]) {
+    await play(label, start);
+    await page.evaluate(() => { if (cfg.bonus) bonusLeft = 0.05; else window.__PA.finishNow(); });
+    await page.waitForFunction(() => state === 'clear', null, { timeout: 8000 }); await page.waitForTimeout(1600);
+    await seen(label + ' level complete'); await shot(page, `best-${view}-${label.replace(' ', '-')}-clear`);
+  }
+  for (const [label, start] of [['normal level', 'startRun(2)'], ['daily challenge', 'startRun(-1)']]) {
+    await play(label, start);
+    for (let i = 0; i < 3; i++) { await page.evaluate(() => window.__PA.hurt('laser')); await page.waitForTimeout(1400); if (await visible(page, 'gameover')) break; }
+    await page.waitForFunction(() => !document.getElementById('gameover').classList.contains('hide'), null, { timeout: 6000 }); await page.waitForTimeout(1200);
+    await seen(label + ' game over'); await shot(page, `best-${view}-${label.replace(' ', '-')}-gameover`);
+    assert.ok(await page.evaluate(() => document.getElementById('goTBest').classList.contains('hide') && document.getElementById('goNew').classList.contains('hide')), label + ': best tile / NEW BEST shown');
+  }
+  /* Free mode is the one place a best score is shown */
+  await page.evaluate('startRun(FREE.SEQ)'); await page.waitForTimeout(600);
+  assert.ok(await page.evaluate(() => /BEST/.test(document.getElementById('bestLine').textContent) && !document.getElementById('bestLine').classList.contains('hide')), 'Free mode: best score missing in play');
+  await page.evaluate(() => { save.freeBest = 5; window.__PA.hurt('laser'); }); await page.waitForFunction(() => !document.getElementById('gameover').classList.contains('hide'), null, { timeout: 6000 }); await page.waitForTimeout(1200);
+  assert.ok(await page.evaluate(() => !document.getElementById('goTBest').classList.contains('hide')) && /best score/i.test(await page.evaluate(() => document.getElementById('gameover').innerText)), 'Free mode: best score missing on game over');
+  await shot(page, `best-${view}-free-gameover`);
+  /* old saved data is still there */
+  const kept = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('pulseAnchor_v1')); return { best: s.best, h: s.heights && s.heights[2], bestLevel: s.bestLevel }; });
+  assert.deepStrictEqual(kept, { best: SEED.best, h: 50000, bestLevel: SEED.bestLevel }, 'old saved data changed: ' + JSON.stringify(kept));
+  assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
+  console.log(`  ${view}: no best score / best height anywhere except Free mode; saved best ${kept.best}, height ${kept.h} kept`);
+  await ctx.close();
+};
+
 (async () => {
   const which = process.argv[2] || 'replay', { chromium } = playwright();
   if (!SCENES[which]) { console.error('unknown scene ' + which + ' (' + Object.keys(SCENES).join(', ') + ')'); process.exit(2); }

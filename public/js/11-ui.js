@@ -13,10 +13,15 @@ function updateHUD() {
   if ((state === 'dead' || state === 'finish' || state === 'clear') && (hazOn || hazQueue.length)) { hazQueue.length = 0; hideHazard(); }
   const sc = Math.floor(score);
   if (sc !== hc.score) { hc.score = sc; el.score.textContent = sc.toLocaleString(); }
-  const bs = Math.max(cfg.free ? save.freeBest : cfg.daily ? dailyRec(cfg.dailyKey).best : save.best, sc);
-  if (bs !== hc.best) { hc.best = bs; el.best.textContent = (cfg.daily && !cfg.free ? 'TODAY ' : 'BEST ') + bs.toLocaleString(); if (cfg.free) $('sdBest').textContent = bs.toLocaleString(); }
-  const near = bs > 0 && sc >= bs * 0.8;                      // BEST stays dim until you are close to beating it
-  if (near !== hc.near) { hc.near = near; el.best.classList.toggle('near', near); }
+  /* the best score is shown in Free mode only (in play and on its game-over screen) */
+  const fr = !!cfg.free;
+  if (fr !== hc.bshow) { hc.bshow = fr; el.best.classList.toggle('hide', !fr); hc.best = -1; hc.near = null; }
+  if (fr) {
+    const bs = Math.max(save.freeBest, sc);
+    if (bs !== hc.best) { hc.best = bs; el.best.textContent = 'BEST ' + bs.toLocaleString(); $('sdBest').textContent = bs.toLocaleString(); }
+    const near = bs > 0 && sc >= bs * 0.8;                      // BEST stays dim until you are close to beating it
+    if (near !== hc.near) { hc.near = near; el.best.classList.toggle('near', near); }
+  }
   const m = mult();
   if (m !== hc.combo) { hc.combo = m; el.combo.textContent = 'x' + m; el.combo.classList.toggle('hot', m > 1); el.combo.classList.toggle('idle', m <= 1); }
   const sh = save.shards + runShards - banked;
@@ -199,13 +204,12 @@ function refreshDailyBtn() {
   const d = dailyRec(), ok = dailyUnlocked();
   b.disabled = !ok;
   $('dcSub').textContent = !ok ? 'Clear level 1 to unlock'
-    : (d.best > 0 ? "TODAY'S BEST " + d.best.toLocaleString() + (d.done ? ' \u00B7 CLEARED' : '') + ' \u00B7 beat it!' : 'Same layout all day \u00B7 one score to beat');
+    : (d.done ? 'Cleared today \u00B7 play again' : 'Same layout all day');
 }
 /* number of real levels (not bonus rounds) cleared at least once */
 function levelsCleared() { let n = 0; for (let i = 0; i < TOTAL_STAGES; i++) if (!levelConfig(i).bonus && (save.stars[i] || 0) > 0) n++; return n; }
 function refreshMenu() {
   refreshDailyBtn();
-  $('menuBest').textContent = save.best.toLocaleString();
   $('menuLevel').textContent = save.bestLevel || 1;
   const cur = levelConfig(save.unlocked || 0);
   $('btnPlay').innerHTML = ico('play') + (cur.bonus ? 'PLAY BONUS ROUND' : 'PLAY LEVEL ' + cur.n);
@@ -311,7 +315,6 @@ const stageDesc = i => {
   const news = introducedAt(c.n).map(id => FEATURES.find(f => f.id === id).msg.replace('NEW: ', ''));
   let s = 'Theme: ' + c.theme.name + ' \u00B7 Reach ' + (c.goal / 10).toLocaleString() + ' m \u00B7 about ' + dur;
   if (c.task) s += '<br><span style="color:' + (save.goals[i] ? '#9dffb0' : '#ffe27a') + '">' + rich('{target} GOAL ' + (save.goals[i] ? '{check} ' : '') + c.task.text + (save.goals[i] ? '' : ' \u00B7 +' + CFG.GOAL_SHARDS + ' {shard}')) + '</span>';
-  const hb = save.heights[i]; if (hb) s += '<br>BEST HEIGHT ' + Math.round(hb / 10).toLocaleString() + ' m';
   if (c.boss) s += '<br><span style="color:#ff9aac">' + rich('{alert} BOSS GATE before the finish line') + '</span>';
   if (news.length) s += '<br>NEW: ' + news.join(', ');
   return s;
@@ -321,7 +324,7 @@ function selectStage(i) {
   document.querySelectorAll('#mapInner .node').forEach(n => n.classList.toggle('sel', +n.dataset.i === i));
   const c = levelConfig(i), locked = i > (save.unlocked || 0), st = save.stars[i] || 0;
   $('miTitle').textContent = c.bonus ? 'BONUS ROUND' : 'LEVEL ' + c.n + (c.boss ? ' \u00B7 BOSS' : '');
-  $('miDesc').innerHTML = locked ? 'Locked \u2014 clear the previous stage first.' : stageDesc(i) + (st && !c.bonus ? '<br>BEST ' + ico('star', 'in').repeat(st) + ico('star', 'in ic-o').repeat(3 - st) : '');
+  $('miDesc').innerHTML = locked ? 'Locked \u2014 clear the previous stage first.' : stageDesc(i) + (st && !c.bonus ? '<br>STARS ' + ico('star', 'in').repeat(st) + ico('star', 'in ic-o').repeat(3 - st) : '');
   $('btnMapPlay').disabled = locked;
   $('btnMapPlay').textContent = locked ? 'LOCKED' : (save.stars[i] ? 'PLAY AGAIN' : 'PLAY');
 }

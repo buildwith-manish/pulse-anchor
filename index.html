@@ -20,7 +20,7 @@
 <div id="hud" class="hide">
   <div class="tl">
     <div id="score">0</div>
-    <div id="bestLine">BEST 0</div>
+    <div id="bestLine" class="hide">BEST 0</div>
     <div id="statRow"><div id="lives"></div><div id="lvlLabel">LV 1</div></div>
     <div id="goalLine" class="hide"></div>
   </div>
@@ -79,7 +79,7 @@
       <button id="btnSkins" class="btn"><svg class="ic ic-o" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Skins</button>
       <button id="btnAch" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg>Awards</button>
     </div>
-    <b id="menuBest" hidden></b><b id="menuLevel" hidden></b>
+    <b id="menuLevel" hidden></b>
   </div>
 </div>
 
@@ -91,9 +91,9 @@
     <div class="lbl">SCORE</div>
     <div id="goNew" class="newbest hide" style="margin-top:8px"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>NEW BEST<svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></div>
     <div id="goCause" class="goCause hide"></div>
-    <div class="goTiles">
+    <div class="goTiles" id="goTiles">
       <div id="goTHeight" class="hide"><b><i id="goHeight">0</i> m</b><span>Height</span></div>
-      <div><b id="goBest">0</b><span>Best</span></div>
+      <div id="goTBest" class="hide"><b id="goBest">0</b><span>Best score</span></div>
       <div><b class="sh">+<i id="goShards">0</i><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-shard"/></svg></b><span>Shards</span></div>
       <div><b id="goCombo">x1</b><span>Peak combo</span></div>
       <div id="goTLevel"><b id="goLevel">1</b><span>Level</span></div>

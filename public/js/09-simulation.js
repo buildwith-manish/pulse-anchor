@@ -399,9 +399,9 @@ function dailyComplete() {                // finishing the daily challenge layou
   $('lcScore').textContent = Math.floor(score).toLocaleString();
   $('lcShards').textContent = got;
   $('lcLife').classList.add('hide'); $('lcStars').classList.add('hide'); $('lcGoal').classList.add('hide');
-  $('lcNoHit').innerHTML = rich((save.newBest ? '{star} NEW DAILY BEST {star}  ' : '') + "TODAY'S BEST " + dr.best.toLocaleString() + (first ? '  \u00B7  +' + CFG.DAILY_CH_FIRST + ' {shard} first clear' : ''));
+  $('lcNoHit').innerHTML = first ? rich('+' + CFG.DAILY_CH_FIRST + ' {shard} first clear') : '';
   $('lcLives').innerHTML = heartsHTML();
-  $('lcNext').textContent = 'Same layout all day \u2014 beat your score!';
+  $('lcNext').textContent = 'Same layout all day';
   $('btnNext').classList.add('hide'); $('btnReplay').classList.add('primary');      // no next level: Replay is the main action
   Snd.starEarn(); $('levelclear').classList.remove('hide');
   revealClear({ score: Math.floor(score), shards: got });
@@ -538,11 +538,6 @@ function step(dt) {
   // altitude score
   if (P.y < P.bestY) { score += (P.bestY - P.y) * 0.1 * mult(); P.bestY = P.y; }
   if (cfg.free) freeTick();
-  if (!heightPassed && refBest > 300 && -P.bestY > refBest) {      // passed the glowing best-height line
-    heightPassed = true;
-    pop(P.x, P.y - 70, 'NEW BEST HEIGHT!', '#ffe27a', 20); ringFx(P.x, P.y, '#ffe27a', 150, 0.6);
-    burst(P.x, P.y, 18, '#ffe27a', 360, 0.6, 8); Snd.starEarn(); Haptic.buzz('star');
-  }
   if (!cfg.bonus && -P.bestY >= cfg.goal) { startFinish(); return; }
   for (const id in featAlt) {
     if (featShown[id] || -P.bestY < featAlt[id] - 450) continue;
