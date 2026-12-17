@@ -59,6 +59,49 @@ function updateSide() {
   $('sdTask').textContent = cfg.task && !cfg.bonus ? '\u25CE ' + cfg.task.text : '';
 }
 
+/* ---------- Short UI animations: score count-up and star reveal ----------
+   Every job can be finished instantly (a tap on the result screen calls Anim.skip(), which jumps to the final values).
+   With prefers-reduced-motion nothing animates: values are shown at once. */
+const Anim = {
+  jobs: new Set(),
+  on() { return !prefersReducedMotion; },
+  busy() { return this.jobs.size > 0; },
+  /* run fn after ms; skip() runs it straight away with byTimer = false (so it can stay silent) */
+  later(fn, ms) {
+    const job = { done: false, t: 0, finish(byTimer) { if (job.done) return; job.done = true; clearTimeout(job.t); Anim.jobs.delete(job); fn(byTimer === true); } };
+    job.t = setTimeout(() => job.finish(true), ms); this.jobs.add(job); return job;
+  },
+  /* count el's text from 0 to `to` (ease-out) after `delay` ms */
+  count(el, to, ms, delay, fmt) {
+    fmt = fmt || (v => Math.round(v).toLocaleString());
+    if (!this.on() || !(to > 0)) { el.textContent = fmt(to); return; }
+    el.textContent = fmt(0);
+    const job = { done: false, raf: 0, finish() { if (job.done) return; job.done = true; cancelAnimationFrame(job.raf); Anim.jobs.delete(job); el.textContent = fmt(to); } };
+    const t0 = performance.now() + delay;
+    const tick = now => { if (job.done) return; const k = clamp((now - t0) / ms, 0, 1); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) job.raf = requestAnimationFrame(tick); else job.finish(); };
+    job.raf = requestAnimationFrame(tick); this.jobs.add(job);
+  },
+  skip() { [...this.jobs].forEach(j => j.finish(false)); }
+};
+/* any tap on a result screen jumps its animation to the end (buttons still work as usual) */
+['levelclear', 'gameover'].forEach(id => $(id).addEventListener('pointerdown', () => Anim.skip(), true));
+
+/* level-clear sequence: score and shards count up, then the earned stars light up one by one */
+function revealClear(o) {
+  Anim.skip();
+  const stars = [...document.querySelectorAll('#lcStars .lcStar')];
+  stars.forEach(st => st.classList.remove('got', 'pop'));
+  Anim.count($('lcScore'), o.score, 900, 250);
+  Anim.count($('lcShards'), o.shards, 700, 450, v => String(Math.round(v)));
+  let n = 0;
+  stars.forEach(st => {
+    if (st.dataset.on !== '1') return;
+    const k = n++;
+    if (!Anim.on()) { st.classList.add('got'); return; }
+    Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); if (state === 'clear') Snd.shard(1 + k * 2); } }, 450 + k * 300);
+  });
+}
+
 /* ---------- Toasts & achievement toasts ---------- */
 let toastT = 0;
 function toast(msg) {

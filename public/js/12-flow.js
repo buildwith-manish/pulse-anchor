@@ -42,7 +42,7 @@ function startLevel() {
 /* a returning player has finished the tutorial or already scored / cleared something (existing save fields only) */
 const isReturning = () => !!(save.tutDone || save.best > 0 || (save.unlocked || 0) > 0);
 function startRun(i, forceTut) {
-  Snd.init();
+  Snd.init(); Anim.skip();
   Portal.cancelAd();
   ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'skins', 'achievements', 'daily'].forEach(id => $(id).classList.add('hide'));
   el.hud.classList.remove('hide');
@@ -87,9 +87,10 @@ const TIPS = [
 ];
 function showGameOver() {
   gameOverShown = true;
-  $('goScore').textContent = Math.floor(score).toLocaleString();
+  Anim.skip();
+  Anim.count($('goScore'), Math.floor(score), 800, 200);
   $('goBest').textContent = save.best.toLocaleString();
-  $('goShards').textContent = runShards;
+  Anim.count($('goShards'), runShards, 600, 350, v => String(Math.round(v)));
   $('goCombo').textContent = 'x' + peakMult;
   $('goLevel').textContent = cfg.n;
   $('goNew').classList.toggle('hide', !save.newBest);
@@ -242,6 +243,7 @@ window.addEventListener('keydown', e => {
     if (!$('achievements').classList.contains('hide')) { closeAchievements(); return; }
     if (state === 'playing') { if (pressInput()) spaceDown = true; }
     else if (state === 'menu') openMap();
+    else if ((state === 'dead' || state === 'clear') && Anim.busy()) Anim.skip();      // first Space finishes the count-up, the next one acts
     else if (state === 'dead' && gameOverShown && deadT > 1.1) startRun(seq);
     else if (state === 'paused') setPause(false);
     else if (state === 'clear') nextStage();

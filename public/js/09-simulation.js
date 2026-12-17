@@ -364,7 +364,7 @@ function levelComplete() {
   $('lcStars').classList.toggle('hide', wasBonus);
   /* the third star is drawn as a diamond when it was earned as the no-hit bonus star */
   const totalNow = Math.max(starsNow, prevStars);
-  $('lcStars').innerHTML = [1, 2, 3].map(i => '<span' + (i > totalNow ? ' class="no"' : '') + '>\u2605</span>').join('');
+  $('lcStars').innerHTML = [1, 2, 3].map(i => '<span class="lcStar" data-on="' + (i <= totalNow ? 1 : 0) + '">' + ico('star') + '</span>').join('');
   $('lcNoHit').textContent = wasBonus ? '' : noHit ? '\u2713 No lives lost: bonus star' : '\u2715 Lose no lives for a bonus star';
   $('lcNoHit').classList.toggle('ok', noHit);
   const gl = $('lcGoal'), tk = cfg.task;
@@ -379,6 +379,7 @@ function levelComplete() {
   $('btnNext').textContent = next.bonus ? 'PLAY BONUS ROUND' : 'PLAY LEVEL ' + next.n;
   if (noHit) setTimeout(() => { if (state === 'clear') Snd.starEarn(); }, 1050);
   $('levelclear').classList.remove('hide');
+  revealClear({ score: Math.floor(score), shards: got + extra });
 }
 
 function dailyComplete() {                // finishing the daily challenge layout
@@ -400,6 +401,7 @@ function dailyComplete() {                // finishing the daily challenge layou
   $('lcNext').textContent = 'Same layout all day \u2014 beat your score!';
   $('btnNext').textContent = 'PLAY AGAIN';
   Snd.starEarn(); $('levelclear').classList.remove('hide');
+  revealClear({ score: Math.floor(score), shards: got });
 }
 
 /* ---------- Lasers wake up with a warning: harmless and dim until a glow has played, then dangerous ---------- */
