@@ -147,14 +147,22 @@ function refreshDailyBtn() {
   $('dcSub').textContent = !ok ? 'Clear level 1 to unlock'
     : (d.best > 0 ? "TODAY'S BEST " + d.best.toLocaleString() + (d.done ? ' \u00B7 \u2713 CLEARED' : '') + ' \u00B7 beat it!' : 'Same layout all day \u00B7 one score to beat');
 }
+/* number of real levels (not bonus rounds) cleared at least once */
+function levelsCleared() { let n = 0; for (let i = 0; i < TOTAL_STAGES; i++) if (!levelConfig(i).bonus && (save.stars[i] || 0) > 0) n++; return n; }
 function refreshMenu() {
   refreshDailyBtn();
   $('menuBest').textContent = save.best.toLocaleString();
   $('menuLevel').textContent = save.bestLevel || 1;
   const cur = levelConfig(save.unlocked || 0);
-  $('btnPlay').textContent = cur.bonus ? '\u25B6 PLAY BONUS ROUND' : '\u25B6 PLAY LEVEL ' + cur.n;
+  $('btnPlay').innerHTML = ico('play') + (cur.bonus ? 'PLAY BONUS ROUND' : 'PLAY LEVEL ' + cur.n);
   $('menuShards').textContent = save.shards;
   $('menuStars').textContent = totalStars();
+  /* progress under Play: levels cleared out of all levels (bonus rounds are not counted) */
+  const done = levelsCleared(), all = LEVEL_TABLE.length, pct = Math.round(done / all * 100);
+  $('menuProgTxt').textContent = done >= all ? 'All ' + all + ' levels cleared' : done + ' of ' + all + ' levels cleared';
+  $('menuProgPct').textContent = pct + '%';
+  $('menuProgFill').style.width = pct + '%';
+  $('menuProg').setAttribute('aria-label', done + ' of ' + all + ' levels cleared');
   if (!$('skins').classList.contains('hide')) renderSkins();
 }
 function setMuteIcon() { el.mute.innerHTML = Snd.muted ? '&#128263; SOUND OFF' : '&#128266; SOUND ON'; }
@@ -319,7 +327,7 @@ function renderMap() {
     }
   }
   /* progress line + total stars */
-  let cleared = 0; for (let i = 0; i < TOTAL_STAGES; i++) if (!levelConfig(i).bonus && (save.stars[i] || 0) > 0) cleared++;
+  const cleared = levelsCleared();
   $('mapProg').textContent = cleared + ' / ' + LEVEL_TABLE.length + ' LEVELS CLEARED';
   $('mapTotal').innerHTML = '\u2605 ' + totalStars();
   selectStage(cur);

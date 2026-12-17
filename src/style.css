@@ -71,17 +71,10 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .btn.ad{background:linear-gradient(180deg,#ffd24a,#ff8a1f);border-color:#ffe9a8;color:#2a1200;box-shadow:0 0 26px rgba(255,170,40,.5)}
   .btn.danger{background:rgba(255,60,90,.14);border-color:rgba(255,90,120,.55);color:#ffb3c2}
   .btn.danger.arm{background:linear-gradient(180deg,#ff5c7a,#c81e3f);color:#fff;border-color:#ffd0d8;animation:pulseT .7s infinite}
-  .btn.icon{width:56px;flex:none;padding:15px 0;font-size:20px;line-height:1}
   .btn small{display:block;font-weight:500;letter-spacing:.08em;font-size:10px;margin-top:3px;opacity:.8}
   .mRow{display:flex;gap:10px;margin:10px 0}
   .mRow .btn{margin:0}
   .mRow .btn{flex:1;min-width:0;padding-left:6px;padding-right:6px;font-size:clamp(11px,3.2vw,14px);letter-spacing:.06em;white-space:nowrap}
-  #menu .panel{position:relative}
-  #btnGear{position:absolute;top:12px;right:6px;width:44px;margin:0;padding:10px 0;font-size:18px;border-radius:12px}
-  .stats{font-size:13px;letter-spacing:.12em;opacity:.85;margin:6px 0 12px}
-  .stats b{color:#7ff0ff}
-  .stats .sh{color:#ff8fe3}
-  .stats .stt{color:#ffd24a}
   .skins{display:grid;gap:8px;margin:8px 0 14px;text-align:left}
   .skin{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
     background:rgba(255,255,255,.05);cursor:pointer;color:#fff;font-family:inherit;width:100%}
@@ -241,11 +234,6 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #btnSkinsClose{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:2}
 
   /* clean menu */
-  #menu .wallet{display:flex;gap:14px;font-size:14px;height:44px;align-items:center}
-  #menu .wallet .sh{color:#ff8fe3}#menu .wallet .stt{color:#ffd24a}
-  #menu #btnGear{position:absolute;top:18px;right:6px;width:44px;height:44px;padding:0;margin:0}
-  #menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto}
-  #menu .title{margin:48px 0 40px}
   #menu #btnPlay{padding:20px;font-size:19px}
   .dock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
   .dock .btn{margin:0;padding:12px 0;font-size:11px;font-weight:700;letter-spacing:.02em}
@@ -284,7 +272,8 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
 
   /* ---- UI polish: shared tokens, type and button hierarchy ---- */
   :root{--ui:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Orbitron',var(--ui);
-    --accent:#35d6ff;--ink:#eaf4ff;--muted:#93a3c4;--line:rgba(160,185,255,.16);--surface:rgba(150,170,255,.08);--r:14px}
+    --accent:#35d6ff;--ink:#eaf4ff;--muted:#93a3c4;--line:rgba(160,185,255,.16);--surface:rgba(150,170,255,.08);--r:14px;
+    --shard:#ff8fe3;--star:#ffd24a;--tap:44px;--col:380px;--gap:12px;--pad:16px}
   html,body{font-family:var(--ui)}
   #score,#combo,.title,.big,.sdMark,.sdTheme,.node{font-family:var(--display)}
   #score,.big,.goTiles b,.lcTiles b{font-variant-numeric:tabular-nums}
@@ -314,3 +303,34 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .goTiles .sh{color:#ff8fe3}
   .dock .btn{min-height:64px;letter-spacing:0;color:var(--muted)}
   @media (prefers-reduced-motion:reduce){.node.cur,#blockHint{animation:none}.btn{transition:none}}
+
+  /* ---- icons (one inline SVG set, see public/js/02a-icons.js) ---- */
+  .ic{width:20px;height:20px;flex:none;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ic.ic-f{fill:currentColor;stroke-width:1.4}
+  .ic.sm{width:14px;height:14px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* square icon button: the one tap target used by the menu, HUD and screen headers (44 px minimum) */
+  .ibtn{width:var(--tap);height:var(--tap);min-width:var(--tap);border-radius:var(--r);background:var(--surface);border:1px solid var(--line);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:var(--ui);flex:none}
+  .ibtn:hover{background:rgba(150,170,255,.16)}
+  .ibtn:active{background:rgba(150,170,255,.24)}
+
+  /* ---- main menu ---- */
+  #menu{padding-top:calc(env(safe-area-inset-top) + var(--tap) + var(--pad) + var(--gap))}
+  .topbar{position:absolute;top:calc(env(safe-area-inset-top) + var(--pad));left:50%;transform:translateX(-50%);
+    width:min(var(--col),calc(100% - var(--pad)*2 - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    display:flex;align-items:center;justify-content:space-between;gap:var(--gap)}
+  .chips{display:flex;gap:8px;min-width:0}
+  .chip{display:inline-flex;align-items:center;gap:7px;height:var(--tap);padding:0 14px 0 12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);
+    font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chip.sh{color:var(--shard)}.chip.stt{color:var(--star)}
+  .chip b{font-weight:700}
+  #menu .title{margin:var(--gap) 0 36px}
+  #menu #btnPlay{min-height:60px;font-size:17px;letter-spacing:.08em;margin-bottom:0}
+  #menu #btnPlay .ic{margin:-2px 8px 0 0;width:18px;height:18px}
+  .progress{margin:14px 2px 22px;text-align:left}
+  .pgRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .pgRow b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .pgBar{height:6px;border-radius:6px;background:var(--surface);overflow:hidden}
+  .pgBar i{display:block;height:100%;width:0;border-radius:6px;background:var(--accent)}
+  .dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto}

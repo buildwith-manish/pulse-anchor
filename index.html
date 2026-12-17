@@ -57,11 +57,20 @@
 
 <!-- Menu -->
 <div id="menu" class="overlay">
+  <header class="topbar">
+    <div class="chips" aria-label="Your collection">
+      <span class="chip sh" title="Shards"><svg class="ic ic-f" aria-hidden="true" focusable="false"><use href="#i-shard"/></svg><b id="menuShards">0</b><span class="sr">shards</span></span>
+      <span class="chip stt" title="Stars"><svg class="ic ic-f" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><b id="menuStars">0</b><span class="sr">stars</span></span>
+    </div>
+    <button id="btnGear" class="ibtn" aria-label="Settings" title="Settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button>
+  </header>
   <div class="panel">
-    <div class="wallet"><span class="sh">&#9670; <b id="menuShards">0</b></span><span class="stt">&#9733; <b id="menuStars">0</b></span></div>
-    <button id="btnGear" class="btn icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
     <h1 class="title">PULSE<span>ANCHOR</span></h1>
     <button id="btnPlay" class="btn primary">PLAY</button>
+    <div class="progress" id="menuProg" role="img" aria-label="Level progress">
+      <div class="pgRow"><span id="menuProgTxt">0 of 36 levels cleared</span><b id="menuProgPct">0%</b></div>
+      <div class="pgBar"><i id="menuProgFill"></i></div>
+    </div>
     <div class="dock">
       <button id="btnLevels" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
       <button id="btnDailyCh" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Daily<small id="dcSub" hidden></small></button>
@@ -191,6 +200,7 @@
 
 <script src="./js/01-config.js"></script>
 <script src="./js/02-utilities.js"></script>
+<script src="./js/02a-icons.js"></script>
 <script src="./js/03-save.js"></script>
 <script src="./js/04-quality.js"></script>
 <script src="./js/05-debug.js"></script>
