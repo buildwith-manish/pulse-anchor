@@ -281,3 +281,36 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #hazBanner .hzK{font-size:10px;font-weight:700;letter-spacing:.3em;color:#ffb020;margin-bottom:5px}
   #hazBanner .hzT{font-weight:900;font-size:clamp(14px,3.8vw,19px);letter-spacing:.08em;line-height:1.35;color:#fff3c4;text-shadow:0 0 12px rgba(255,190,50,.7)}
   @keyframes hazIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+  /* ---- UI polish: shared tokens, type and button hierarchy ---- */
+  :root{--ui:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Orbitron',var(--ui);
+    --accent:#35d6ff;--ink:#eaf4ff;--muted:#93a3c4;--line:rgba(160,185,255,.16);--surface:rgba(150,170,255,.08);--r:14px}
+  html,body{font-family:var(--ui)}
+  #score,#combo,.title,.big,.sdMark,.sdTheme,.node{font-family:var(--display)}
+  #score,.big,.goTiles b,.lcTiles b{font-variant-numeric:tabular-nums}
+  .overlay:not(#map){background:rgba(4,6,20,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .overlay .panel{width:min(380px,100%)}
+  .btn{font-weight:700;font-size:15px;letter-spacing:.06em;min-height:52px;padding:14px 18px;border-radius:var(--r);border-color:var(--line);background:var(--surface)}
+  .btn.primary{background:var(--accent);border-color:transparent;color:#03131f;box-shadow:0 6px 20px rgba(53,214,255,.22)}
+  .btn.primary:hover{background:#6ae2ff}
+  .btn.ad{box-shadow:none}
+  .btn.danger{background:transparent;border-color:transparent;color:#ff8da3;font-size:13px;min-height:44px}
+  .btn.danger.arm{background:#c8183f;color:#fff}
+  button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .title{filter:drop-shadow(0 0 10px rgba(60,200,255,.3))}
+  .big{text-shadow:none}
+  .lbl{letter-spacing:.14em;opacity:1;color:var(--muted)}
+  .setRow{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;margin:0;padding:14px 2px;text-align:left}
+  .setRow .sl{letter-spacing:.06em;font-size:13px}
+  .setRow .sd,.achRow .ad{color:var(--muted);opacity:1;font-size:11px;letter-spacing:0}
+  .seg{gap:2px;padding:3px;border-radius:12px;background:var(--surface)}
+  .seg button{border:0;background:transparent;color:var(--muted);min-width:48px;min-height:36px;border-radius:9px}
+  .seg button.on{background:var(--accent);color:#03131f}
+  .goTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+  .goTiles>div{padding:12px 2px;border-radius:12px;background:var(--surface)}
+  .goTiles b{display:block;font-size:16px}
+  .goTiles i{font-style:normal}
+  .goTiles span{display:block;margin-top:4px;font-size:10px;color:var(--muted)}
+  .goTiles .sh{color:#ff8fe3}
+  .dock .btn{min-height:64px;letter-spacing:0;color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){.node.cur,#blockHint{animation:none}.btn{transition:none}}

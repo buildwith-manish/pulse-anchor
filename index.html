@@ -8,7 +8,7 @@
 <!-- External font is optional: the game falls back to system-ui and runs fully offline. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./src/style.css">
 <!-- Poki SDK: loaded before the game. If it is blocked or missing, the game still runs and the rewarded-ad button stays hidden. -->
 <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
@@ -79,11 +79,16 @@
     <div class="big" id="goScore">0</div>
     <div class="lbl">SCORE</div>
     <div id="goNew" class="newbest hide" style="margin-top:8px">&#9733; NEW BEST &#9733;</div>
-    <div class="stats" style="margin-top:12px">BEST <b id="goBest">0</b> &nbsp;&middot;&nbsp; <span class="sh">+<b id="goShards" class="sh">0</b> &#9670;</span> &nbsp;&middot;&nbsp; PEAK <b id="goCombo">x1</b> &nbsp;&middot;&nbsp; LEVEL <b id="goLevel">1</b></div>
+    <div class="goTiles">
+      <div><b id="goBest">0</b><span>Best</span></div>
+      <div><b class="sh">+<i id="goShards">0</i> &#9670;</b><span>Shards</span></div>
+      <div><b id="goCombo">x1</b><span>Peak combo</span></div>
+      <div><b id="goLevel">1</b><span>Level</span></div>
+    </div>
     <button id="btnRevive" class="btn ad">&#9654; WATCH AD TO REVIVE<small>Back with 1 life &middot; once per run</small></button>
     <button id="btnRetry" class="btn primary">RETRY</button>
     <button id="btnMenu" class="btn">LEVEL MAP</button>
-    <div class="tip" id="goDaily" class="hide" style="color:#ffe27a;opacity:.9"></div>
+    <div class="tip hide" id="goDaily" style="color:#ffe27a;opacity:.9"></div>
     <div class="tip" id="goTip"></div>
   </div>
 </div>
