@@ -261,4 +261,14 @@ function burst(x, y, n, color, speed, life, size, kind, g) {
   }
 }
 function ringFx(x, y, color, radius, life) { parts.push({ x, y, vx: 0, vy: 0, life: life || 0.45, max: life || 0.45, size: radius, color, kind: 'ring', rot: 0, vr: 0, g: 0 }); }
-function pop(x, y, text, color, size) { pops.push({ x, y, text, color, size: size || 18, life: 1.1, max: 1.1 }); }
+/* Floating text. One main message at a time: a new main message fades the old one out fast, and a smaller one
+   never cuts off a bigger message that is still fresh. aux = true for score/shard numbers and level-intro lines,
+   which sit on their own lines and may coexist. */
+function pop(x, y, text, color, size, aux) {
+  size = size || 18;
+  if (!aux) {
+    for (const o of pops) if (!o.aux && o.size > size && o.life > o.max * 0.55) return;
+    for (const o of pops) if (!o.aux) o.life = Math.min(o.life, 0.12);
+  }
+  pops.push({ x, y, text, color, size, life: 1.1, max: 1.1, aux: !!aux });
+}

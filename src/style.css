@@ -8,6 +8,8 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #hud{position:fixed;inset:0;pointer-events:none;z-index:10;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   #hud .tl{position:absolute;left:calc(var(--lx,0px) + env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 12px)}
+  /* soft dark backing so height markers and anchors behind the info never hurt legibility */
+  #hud .tl{padding:8px 14px 10px 12px;margin:-8px 0 0 -12px;border-radius:16px;background:rgba(4,6,24,.55);box-shadow:0 0 16px 8px rgba(4,6,24,.55)}
   #hud .tc{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);text-align:center;width:160px}
   #hud .tr{position:absolute;right:calc(var(--lx,0px) + env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center;pointer-events:auto}
   /* wide screens: side panels (hidden unless body.sides, set from the canvas size) */
@@ -32,7 +34,7 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .sdTask{font-size:10px;letter-spacing:.08em;line-height:1.55;color:#ffe27a;margin-top:10px;opacity:.9}
   .sdTask:empty{display:none}
   #score{font-weight:900;font-size:clamp(26px,5vw,38px);letter-spacing:.04em;text-shadow:0 0 14px rgba(80,220,255,.7)}
-  #bestLine{font-size:11px;opacity:.6;letter-spacing:.2em;margin-top:2px}
+  #bestLine{font-size:13px;opacity:.85;letter-spacing:.16em;margin-top:2px}
   #combo{font-weight:900;font-size:clamp(22px,4.5vw,30px);color:#9fb4d6;transition:transform .12s,color .2s}
   #combo.hot{color:#ffd24a;text-shadow:0 0 16px rgba(255,190,50,.85)}
   #combo.bump{transform:scale(1.35)}
@@ -93,14 +95,14 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:41;background:rgba(0,0,0,.75);padding:10px 16px;border-radius:12px;font-size:12px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.2);white-space:nowrap;max-width:92vw;text-align:center}
   #toasts{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 88px);transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(360px,92vw)}
   .achToast{background:linear-gradient(180deg,rgba(44,32,6,.96),rgba(22,15,2,.96));border:1px solid rgba(255,210,74,.75);color:#ffe9a8;
-    padding:9px 14px;border-radius:12px;font-size:11px;font-weight:700;letter-spacing:.1em;display:flex;align-items:center;gap:8px;
+    padding:5px 10px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;gap:6px;
     box-shadow:0 0 18px rgba(255,180,40,.35);transition:opacity .3s,transform .3s}
-  .achToast .ico{font-size:15px}
+  .achToast .ico{font-size:12px}
   .achToast.out{opacity:0;transform:translateY(-8px)}
   #lives{font-size:18px;letter-spacing:.12em;margin-top:4px;color:#ff5c7a;text-shadow:0 0 10px rgba(255,70,110,.7)}
   #lives .off{color:#fff;opacity:.18;text-shadow:none}
-  #lvlRow{margin-top:6px;width:96px}
-  #lvlLabel{font-size:11px;font-weight:700;letter-spacing:.14em;opacity:.85;white-space:nowrap}
+  #lvlRow{margin-top:6px;width:120px}
+  #lvlLabel{font-size:13px;font-weight:700;letter-spacing:.12em;opacity:.95;white-space:nowrap}
   #lvlLabel.bonus{color:#ffd24a;opacity:1}
   #lvlBar{height:4px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:4px;overflow:hidden}
   #lvlFill{height:100%;width:0;background:linear-gradient(90deg,#7ff0ff,#2aa8ff)}
@@ -180,7 +182,7 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #lcStars .nh{color:#ffe9a8;font-size:22px;text-shadow:0 0 14px #ffd24a}
   #lcGoal{font-size:10px;letter-spacing:.12em;color:#ffe27a;margin:0 0 8px;line-height:1.5}
   #lcGoal.ok{color:#9dffb0}
-  #goalLine{margin-top:5px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#ffe27a;max-width:150px;line-height:1.35;text-shadow:0 0 8px rgba(0,0,0,.8)}
+  #goalLine{margin-top:5px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#ffe27a;max-width:190px;line-height:1.35;text-shadow:0 0 8px rgba(0,0,0,.8)}
   #goalLine.ok{color:#9dffb0}
   .btn.daily{background:linear-gradient(180deg,rgba(255,210,74,.22),rgba(255,138,31,.16));border-color:rgba(255,226,122,.7);color:#ffe9a8;font-size:14px}
   .btn.daily:disabled{opacity:.45}
@@ -258,3 +260,13 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .sector{position:absolute;left:12px;right:12px;text-align:right;font-size:10px;font-weight:900;letter-spacing:.3em;color:#8fa4d8;border-bottom:1px solid rgba(143,164,216,.25);padding-bottom:5px}
   #mapInfo{border-radius:22px 22px 0 0;background:#0d1130}
   #map{background:#050718}
+
+  /* new-hazard banner: centred, above the play area, below overlays */
+  #hazBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 22%);transform:translateX(-50%);z-index:12;pointer-events:none;text-align:center;
+    max-width:min(440px,90vw);padding:12px 22px 13px;border-radius:14px;background:rgba(30,20,4,.82);border:1px solid rgba(255,210,74,.75);
+    box-shadow:0 0 26px rgba(255,180,40,.35);opacity:0}
+  #hazBanner.in{animation:hazIn .3s ease-out forwards}
+  #hazBanner.out{opacity:0;transition:opacity .35s}
+  #hazBanner .hzK{font-size:10px;font-weight:700;letter-spacing:.3em;color:#ffb020;margin-bottom:5px}
+  #hazBanner .hzT{font-weight:900;font-size:clamp(14px,3.8vw,19px);letter-spacing:.08em;line-height:1.35;color:#fff3c4;text-shadow:0 0 12px rgba(255,190,50,.7)}
+  @keyframes hazIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}

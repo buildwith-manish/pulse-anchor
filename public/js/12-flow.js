@@ -31,11 +31,11 @@ function startLevel() {
   buildLevel(); updateSide();
   $('levelclear').classList.add('hide');
   state = 'playing'; Portal.gameplayStart(); Snd.levelStart();
-  pop(W / 2, -300, cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n, cfg.bonus ? '#ffd24a' : cfg.daily ? '#ffe27a' : '#7ff0ff', cfg.daily ? 24 : 30);
-  pop(W / 2, -262, cfg.bonus ? 'COLLECT \u25C6  2x SHARDS' : 'REACH ' + (cfg.goal / 10).toLocaleString() + ' m', '#dff7ff', 13);
-  if (!cfg.bonus) pop(W / 2, -230, cfg.theme.name + (cfg.boss ? ' \u00B7 BOSS GATE' : ''), cfg.theme.accent, 13);
-  if (cfg.task) pop(W / 2, -204, '\u25CE GOAL: ' + cfg.task.text.toUpperCase(), '#9dffb0', 12);
-  else if (cfg.daily) pop(W / 2, -204, "BEAT TODAY'S BEST: " + dailyRec(cfg.dailyKey).best.toLocaleString(), '#9dffb0', 12);
+  pop(W / 2, -300, cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n, cfg.bonus ? '#ffd24a' : cfg.daily ? '#ffe27a' : '#7ff0ff', cfg.daily ? 24 : 30, true);
+  pop(W / 2, -262, cfg.bonus ? 'COLLECT \u25C6  2x SHARDS' : 'REACH ' + (cfg.goal / 10).toLocaleString() + ' m', '#dff7ff', 13, true);
+  if (!cfg.bonus) pop(W / 2, -230, cfg.theme.name + (cfg.boss ? ' \u00B7 BOSS GATE' : ''), cfg.theme.accent, 13, true);
+  if (cfg.task) pop(W / 2, -204, '\u25CE GOAL: ' + cfg.task.text.toUpperCase(), '#9dffb0', 12, true);
+  else if (cfg.daily) pop(W / 2, -204, "BEAT TODAY'S BEST: " + dailyRec(cfg.dailyKey).best.toLocaleString(), '#9dffb0', 12, true);
   hc.lives = hc.lbl = hc.lw = hc.goal = null;
 }
 /* a returning player has finished the tutorial or already scored / cleared something (existing save fields only) */

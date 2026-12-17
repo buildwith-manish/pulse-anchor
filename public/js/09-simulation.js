@@ -152,7 +152,7 @@ function smash(b) {
   burst(cx, cy, 10, '#ffffff', 280, 0.45, 12);
   ringFx(cx, cy, '#9fdcff', 100, 0.45);
   hitStop = HITSTOP; shake = Math.max(shake, 9); flash = 0.25; flashCol = '200,235,255';
-  const pts = 500 * mult(); score += pts; pop(cx, cy - 14, '+' + pts, '#cfeaff', 24);
+  const pts = 500 * mult(); score += pts; pop(cx, cy - 14, '+' + pts, '#cfeaff', 24, true);
   Snd.shatter(); Haptic.buzz('smash');
   save.ach._stats.glass = (save.ach._stats.glass || 0) + 1;
   lv.glass++; checkTask();
@@ -165,7 +165,7 @@ function collectGem(g) {
   save.ach._stats.shards = (save.ach._stats.shards || 0) + v;
   lv.shards += v; checkTask();
   burst(g.x, g.y, 8, '#ff6bd6', 180, 0.4, 6);
-  pop(g.x, g.y - 10, '+' + v + ' \u25C6', '#ff8fe3', 14);
+  pop(g.x, g.y - 10, '+' + v + ' \u25C6', '#ff8fe3', 14, true);
   Snd.shard(runShards);
   if (save.shards + runShards - banked >= 100) checkAchievements();
 }
@@ -205,7 +205,7 @@ function checkTask() {
   save.goals[seq] = 1;
   if (lv.first) { runShards += CFG.GOAL_SHARDS; score += CFG.GOAL_PTS; } else score += 500;
   pop(P.x, P.y - 84, 'GOAL COMPLETE \u2713', '#9dffb0', 20);
-  pop(P.x, P.y - 58, lv.first ? '+' + CFG.GOAL_SHARDS + ' \u25C6  +' + CFG.GOAL_PTS : '+500', '#d8ffe4', 14);
+  pop(P.x, P.y - 58, lv.first ? '+' + CFG.GOAL_SHARDS + ' \u25C6  +' + CFG.GOAL_PTS : '+500', '#d8ffe4', 14, true);
   ringFx(P.x, P.y, '#9dffb0', 130, 0.6); burst(P.x, P.y, 18, '#9dffb0', 340, 0.6, 8);
   Snd.goal(); Haptic.buzz('star');
   persist(); checkAchievements();
@@ -421,7 +421,7 @@ function mineBreak(b) {
   ringFx(b.cx, b.cy, '#ffb347', 90, 0.4);
   hitStop = HITSTOP; shake = Math.max(shake, 7); flash = 0.2; flashCol = '255,190,90';
   if (b.safe) return;
-  const pts = 400 * mult(); score += pts; pop(b.cx, b.cy - 14, '+' + pts, '#ffd9a0', 22);
+  const pts = 400 * mult(); score += pts; pop(b.cx, b.cy - 14, '+' + pts, '#ffd9a0', 22, true);
   Snd.boom(); Haptic.buzz('smash');
 }
 
@@ -540,7 +540,7 @@ function step(dt) {
   for (const id in featAlt) {
     if (featShown[id] || -P.bestY < featAlt[id] - 450) continue;
     featShown[id] = 1;
-    if (!save.seen[id]) { save.seen[id] = 1; persist(); pop(P.x, P.y - 70, FEATURES.find(f => f.id === id).msg, '#ffe27a', 14); }
+    if (!save.seen[id]) { save.seen[id] = 1; persist(); showHazard(FEATURES.find(f => f.id === id).msg); }
   }
 
   // boss gate collision (a pass costs shards, not lives; brief invulnerability so one pass = one hit)

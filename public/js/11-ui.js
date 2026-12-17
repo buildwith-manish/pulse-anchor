@@ -7,6 +7,7 @@ comboEl = el.combo;
 const hc = { goal: null, gdone: null, score: -1, combo: -1, shards: -1, hint: '', best: -1, od: -1, full: null, lives: -1, lbl: '', lw: -1 };
 
 function updateHUD() {
+  if ((state === 'dead' || state === 'finish' || state === 'clear') && (hazOn || hazQueue.length)) { hazQueue.length = 0; hideHazard(); }
   const sc = Math.floor(score);
   if (sc !== hc.score) { hc.score = sc; el.score.textContent = sc.toLocaleString(); }
   const bs = Math.max(cfg.daily ? dailyRec(cfg.dailyKey).best : save.best, sc);
@@ -55,14 +56,38 @@ function toast(msg) {
   let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
   t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), 1600);
 }
-function achToast(a) {
-  const box = $('toasts'); if (!box) { toast('ACHIEVEMENT: ' + a.name); return; }
-  const d = document.createElement('div'); d.className = 'achToast';
-  d.innerHTML = '<span class="ico">' + a.ico + '</span><span>ACHIEVEMENT \u00B7 ' + a.name + '</span>';
-  box.appendChild(d);
-  while (box.children.length > 3) box.removeChild(box.firstChild);
-  setTimeout(() => { d.classList.add('out'); setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 350); }, 2600);
+/* Achievements are queued and shown one at a time, small, and only outside a live run
+   (game over, level clear, menu, map), so they never cover the HUD or stack up. */
+const achQueue = []; let achShown = null;
+function achToast(a) { achQueue.push(a); pumpAch(); }
+function dismissAch(d, requeue) {
+  if (!d || achShown !== d) return;
+  achShown = null; if (requeue && d._a) achQueue.unshift(d._a);
+  d.classList.add('out'); setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 350);
 }
+function pumpAch() {
+  const box = $('toasts'); if (!box) return;
+  const busy = state === 'playing' || state === 'finish' || state === 'paused';
+  if (achShown) { if (busy && performance.now() - achShown._t0 < 1000) dismissAch(achShown, true); else if (busy) dismissAch(achShown, false); return; }
+  if (busy || !achQueue.length) return;
+  const a = achQueue.shift(), d = document.createElement('div'); d.className = 'achToast'; d._a = a; d._t0 = performance.now();
+  d.innerHTML = '<span class="ico">' + a.ico + '</span><span>ACHIEVEMENT \u00B7 ' + a.name + '</span>';
+  box.appendChild(d); achShown = d;
+  setTimeout(() => dismissAch(d, false), 2400);
+}
+setInterval(pumpAch, 300);
+
+/* ---------- New-hazard banner: one centred banner at a time, queued ---------- */
+const hazQueue = []; let hazOn = false, hazT = 0;
+function showHazard(msg) { hazQueue.push(msg.replace(/^NEW:\s*/, '')); pumpHazard(); }
+function hideHazard() { hazOn = false; clearTimeout(hazT); const b = $('hazBanner'); if (b) b.classList.add('hide'); }
+function pumpHazard() {
+  const b = $('hazBanner'); if (!b || hazOn || !hazQueue.length) return;
+  $('hazText').textContent = hazQueue.shift();
+  hazOn = true; b.classList.remove('hide', 'out'); void b.offsetWidth; b.classList.add('in');
+  hazT = setTimeout(() => { b.classList.remove('in'); b.classList.add('out'); hazT = setTimeout(() => { hideHazard(); pumpHazard(); }, 350); }, 3000);
+}
+
 /* check every achievement; newly earned ones toast + persist */
 function checkAchievements() {
   let changed = false;
