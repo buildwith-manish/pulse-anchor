@@ -428,9 +428,9 @@ function drawPops() {
     const k = p.life / p.max; ctx.globalAlpha = Math.min(1, k * 2.2);
     ctx.font = '900 ' + p.size + 'px Orbitron, system-ui'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,20,0.8)';
     /* keep the whole label (plus its outline) inside the lane, so text near a wall is never cut off */
-    const half = ctx.measureText(p.text).width / 2 + 6;
+    const half = richWidth(ctx, p.text, p.size) / 2 + 6;
     const x = half * 2 >= W ? W / 2 : clamp(p.x, half, W - half);
-    ctx.strokeText(p.text, x, p.y); ctx.fillStyle = p.color; ctx.fillText(p.text, x, p.y);
+    drawRich(ctx, p.text, x, p.y, p.size, p.color);
   }
   ctx.globalAlpha = 1;
 }
@@ -540,8 +540,8 @@ function render() {
         const k = clamp(1 + sy / 1100, 0, 1);
         ctx.globalAlpha = 0.35 + 0.65 * k; ctx.textAlign = 'center'; ctx.font = '900 11px Orbitron, system-ui';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,20,.85)';
-        const t = '\u25B2 BEST HEIGHT ' + Math.max(0, Math.round((-P.bestY < refBest ? refBest + P.bestY : 0) / 10)) + ' m AWAY';
-        ctx.strokeText(t, VW / 2, 112); ctx.fillStyle = '#ffe27a'; ctx.fillText(t, VW / 2, 112); ctx.globalAlpha = 1;
+        const t = '{up} BEST HEIGHT ' + Math.max(0, Math.round((-P.bestY < refBest ? refBest + P.bestY : 0) / 10)) + ' m AWAY';
+        drawRich(ctx, t, VW / 2, 112, 11, '#ffe27a'); ctx.globalAlpha = 1;
       }
     }
     /* boss warning banner + red edge pulse while the gate is close */
@@ -553,8 +553,8 @@ function render() {
       ctx.textAlign = 'center'; ctx.font = '900 ' + Math.round(Math.min(22, VW / 18)) + 'px Orbitron, system-ui';
       ctx.globalAlpha = a * (warnOn ? 1 : 0.35);
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,0,6,.8)';
-      const wtxt = '! BOSS GATE AHEAD !';
-      ctx.strokeText(wtxt, VW / 2, Math.max(56, 92)); ctx.fillStyle = '#ff5c7a'; ctx.fillText(wtxt, VW / 2, Math.max(56, 92));
+      const wtxt = '{alert} BOSS GATE AHEAD {alert}', wsz = Math.round(Math.min(22, VW / 18));
+      drawRich(ctx, wtxt, VW / 2, Math.max(56, 92), wsz, '#ff5c7a');
       ctx.globalAlpha = 1;
     }
     if (boss && boss.active && !boss.passed) {

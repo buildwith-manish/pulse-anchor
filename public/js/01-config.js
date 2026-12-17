@@ -155,18 +155,18 @@ const BONUS_THEME = { name: 'BONUS ROUND', hue: 40, sky1: 'hsl(30,58%,8%)', sky2
 
 /* achievements (8-10 simple ones). check() runs after progress-changing events. */
 const ACHIEVEMENTS = [
-  { id: 'first_clear',  name: 'FIRST LIGHT',        desc: 'Clear your first level',              ico: '\uD83D\uDE80', check: () => totalCleared() >= 1 },
-  { id: 'three_stars',  name: 'PERFECT ORBIT',      desc: 'Earn 3 stars on a level',             ico: '\u2605',      check: () => Object.keys(save.stars).some(k => !levelConfig(+k).bonus && save.stars[k] >= 3) },
-  { id: 'combo_10',     name: 'CHAIN REACTION',     desc: 'Reach a 10x combo',                   ico: '\u26A1',      check: () => (save.peakCombo || 1) >= 10 },
-  { id: 'shards_100',   name: 'SHARD HOARDER',      desc: 'Hold 100 shards at once',             ico: '\u25C6',      check: () => save.shards >= 100 },
-  { id: 'bonus_done',   name: 'BONUS RUNNER',       desc: 'Finish a bonus round',                ico: '\u2726',      check: () => totalBonuses() >= 1 },
-  { id: 'no_hit',       name: 'UNTOUCHABLE',        desc: 'Clear a level without taking a hit',  ico: '\uD83D\uDEE1', check: () => (save.ach._stats && save.ach._stats.noHit > 0) },
-  { id: 'boss_down',    name: 'GATE CRASHER',       desc: 'Get past a boss gate',                ico: '\uD83D\uDD25', check: () => (save.ach._stats && save.ach._stats.boss > 0) },
-  { id: 'glass_5',      name: 'GLASS CANNON',       desc: 'Smash 5 glass walls',                 ico: '\uD83D\uDCA5', check: () => (save.ach._stats && save.ach._stats.glass >= 5) },
-  { id: 'shards_500',   name: 'SHARD MAGNATE',      desc: 'Collect 500 shards in total',         ico: '\uD83D\uDC8E', check: () => (save.ach._stats ? save.ach._stats.shards : save.shards) >= 500 },
-  { id: 'perfect_chain',name: 'ORBIT MASTER',       desc: 'Clear a level with 3 stars and no hits', ico: '\uD83C\uDFC6', check: () => (save.ach._stats && save.ach._stats.perfect > 0) },
-  { id: 'skimmer',      name: 'CLOSE SHAVE',        desc: 'Pull off 10 near misses',             ico: '\uD83D\uDE2E', check: () => (save.ach._stats && save.ach._stats.skims >= 10) },
-  { id: 'goal_5',       name: 'GOAL GETTER',        desc: 'Complete 5 level goals',              ico: '\uD83C\uDFAF', check: () => Object.keys(save.goals || {}).length >= 5 }
+  { id: 'first_clear',  name: 'FIRST LIGHT',        desc: 'Clear your first level',              ico: 'rocket', check: () => totalCleared() >= 1 },
+  { id: 'three_stars',  name: 'PERFECT ORBIT',      desc: 'Earn 3 stars on a level',             ico: 'star',      check: () => Object.keys(save.stars).some(k => !levelConfig(+k).bonus && save.stars[k] >= 3) },
+  { id: 'combo_10',     name: 'CHAIN REACTION',     desc: 'Reach a 10x combo',                   ico: 'bolt',      check: () => (save.peakCombo || 1) >= 10 },
+  { id: 'shards_100',   name: 'SHARD HOARDER',      desc: 'Hold 100 shards at once',             ico: 'shard',      check: () => save.shards >= 100 },
+  { id: 'bonus_done',   name: 'BONUS RUNNER',       desc: 'Finish a bonus round',                ico: 'spark',      check: () => totalBonuses() >= 1 },
+  { id: 'no_hit',       name: 'UNTOUCHABLE',        desc: 'Clear a level without taking a hit',  ico: 'shield', check: () => (save.ach._stats && save.ach._stats.noHit > 0) },
+  { id: 'boss_down',    name: 'GATE CRASHER',       desc: 'Get past a boss gate',                ico: 'flame', check: () => (save.ach._stats && save.ach._stats.boss > 0) },
+  { id: 'glass_5',      name: 'GLASS CANNON',       desc: 'Smash 5 glass walls',                 ico: 'burst', check: () => (save.ach._stats && save.ach._stats.glass >= 5) },
+  { id: 'shards_500',   name: 'SHARD MAGNATE',      desc: 'Collect 500 shards in total',         ico: 'gem', check: () => (save.ach._stats ? save.ach._stats.shards : save.shards) >= 500 },
+  { id: 'perfect_chain',name: 'ORBIT MASTER',       desc: 'Clear a level with 3 stars and no hits', ico: 'trophy', check: () => (save.ach._stats && save.ach._stats.perfect > 0) },
+  { id: 'skimmer',      name: 'CLOSE SHAVE',        desc: 'Pull off 10 near misses',             ico: 'eye', check: () => (save.ach._stats && save.ach._stats.skims >= 10) },
+  { id: 'goal_5',       name: 'GOAL GETTER',        desc: 'Complete 5 level goals',              ico: 'target', check: () => Object.keys(save.goals || {}).length >= 5 }
 ];
 
 const SAVE_KEY = 'pulseAnchor_v1';   // keep this key & every existing field name stable

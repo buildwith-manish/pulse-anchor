@@ -72,10 +72,10 @@
       <div class="pgBar"><i id="menuProgFill"></i></div>
     </div>
     <div class="dock">
-      <button id="btnLevels" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
-      <button id="btnDailyCh" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Daily<small id="dcSub" hidden></small></button>
-      <button id="btnSkins" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>Skins</button>
-      <button id="btnAch" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 4 0 003 5M17 6h3a3 4 0 01-3 5M12 14v5M8 20h8"/></svg>Awards</button>
+      <button id="btnLevels" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-grid"/></svg>Levels</button>
+      <button id="btnDailyCh" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>Daily<small id="dcSub" hidden></small></button>
+      <button id="btnSkins" class="btn"><svg class="ic ic-o" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Skins</button>
+      <button id="btnAch" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg>Awards</button>
     </div>
     <b id="menuBest" hidden></b><b id="menuLevel" hidden></b>
   </div>
@@ -87,14 +87,14 @@
     <div class="lbl">SIGNAL LOST</div>
     <div class="big" id="goScore">0</div>
     <div class="lbl">SCORE</div>
-    <div id="goNew" class="newbest hide" style="margin-top:8px">&#9733; NEW BEST &#9733;</div>
+    <div id="goNew" class="newbest hide" style="margin-top:8px"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>NEW BEST<svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></div>
     <div class="goTiles">
       <div><b id="goBest">0</b><span>Best</span></div>
-      <div><b class="sh">+<i id="goShards">0</i> &#9670;</b><span>Shards</span></div>
+      <div><b class="sh">+<i id="goShards">0</i><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-shard"/></svg></b><span>Shards</span></div>
       <div><b id="goCombo">x1</b><span>Peak combo</span></div>
       <div><b id="goLevel">1</b><span>Level</span></div>
     </div>
-    <button id="btnRevive" class="btn ad">&#9654; WATCH AD TO REVIVE<small>Back with 1 life &middot; once per run</small></button>
+    <button id="btnRevive" class="btn ad"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>WATCH AD TO REVIVE<small>Back with 1 life &middot; once per run</small></button>
     <button id="btnRetry" class="btn primary">RETRY</button>
     <button id="btnMenu" class="btn">LEVEL MAP</button>
     <div class="tip hide" id="goDaily" style="color:#ffe27a;opacity:.9"></div>
@@ -104,7 +104,7 @@
 
 <!-- Level map -->
 <div id="map" class="overlay hide">
-  <div id="mapTop"><button id="mapBack">&#8249; BACK</button><div class="mid"><div class="ttl">LEVEL MAP</div><div id="mapProg">0 / 36 LEVELS CLEARED</div></div><div class="tot" id="mapTotal">&#9733; 0</div></div>
+  <div id="mapTop"><button id="mapBack" aria-label="Back"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button><div class="mid"><div class="ttl">LEVEL MAP</div><div id="mapProg">0 / 36 LEVELS CLEARED</div></div><div class="tot" id="mapTotal"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>0</div></div>
   <div id="mapScroll"><div id="mapInner"></div></div>
   <div id="mapInfo">
     <div class="t" id="miTitle">LEVEL 1</div>
@@ -119,10 +119,10 @@
     <div class="lbl" id="lcKicker">LEVEL CLEAR</div>
     <div class="big" id="lcTitle">LEVEL 1</div>
     <div id="lcStars"></div>
-    <div class="lcTiles"><div><b id="lcScore">0</b><span>SCORE</span></div><div><b class="sh">+<i id="lcShards">0</i> &#9670;</b><span>SHARDS EARNED</span></div></div>
+    <div class="lcTiles"><div><b id="lcScore">0</b><span>SCORE</span></div><div><b class="sh">+<i id="lcShards">0</i><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-shard"/></svg></b><span>SHARDS EARNED</span></div></div>
     <div id="lcNoHit"></div>
     <div id="lcGoal" class="hide"></div>
-    <div id="lcLife" class="newbest hide" style="margin-bottom:8px">&#9829; +1 LIFE RESTORED</div>
+    <div id="lcLife" class="newbest hide" style="margin-bottom:8px"><svg class="ic ic-f in" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>+1 LIFE RESTORED</div>
     <div class="lcHearts"><span>LIVES</span><div id="lcLives"></div></div>
     <div class="tip" id="lcNext"></div>
     <button id="btnNext" class="btn primary">NEXT LEVEL</button>
@@ -135,7 +135,7 @@
   <div class="panel">
     <div class="big" style="font-size:40px">PAUSED</div>
     <button id="btnResume" class="btn primary">RESUME</button>
-    <button id="btnMute" class="btn" aria-label="Toggle sound">&#128266; SOUND ON</button>
+    <button id="btnMute" class="btn" aria-label="Toggle sound"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-sound"/></svg>SOUND ON</button>
     <button id="btnQuit" class="btn">QUIT TO LEVEL MAP</button>
   </div>
 </div>
@@ -152,7 +152,7 @@
       <div class="seg" id="setVibe"><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
     <div class="setRow"><div><div class="sl">QUALITY</div><div class="sd">Low = fewer particles &amp; softer glow</div></div>
       <div class="seg" id="setQual"><button data-v="high">HIGH</button><button data-v="low">LOW</button></div></div>
-    <button id="btnHowTo" class="btn">&#9654; HOW TO PLAY (REPLAY TUTORIAL)</button>
+    <button id="btnHowTo" class="btn"><svg class="ic ic-f " aria-hidden="true" focusable="false"><use href="#i-play"/></svg>REPLAY TUTORIAL</button>
     <button id="btnReset" class="btn danger">RESET PROGRESS</button>
     <button id="btnSetClose" class="btn primary">DONE</button>
   </div>
@@ -164,7 +164,7 @@
     <div class="hdrRow"><div class="ttl">CORE TRAILS</div><div class="starTot" id="skinTot"></div></div>
     <div class="skins" id="skinList"></div>
     <button id="btnSkinBuy" class="btn primary">EQUIPPED</button>
-    <button id="btnSkinsClose" class="btn">&#8592; Back</button>
+    <button id="btnSkinsClose" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-back"/></svg>Back</button>
   </div>
 </div>
 
@@ -173,7 +173,7 @@
   <div class="panel">
     <div class="hdrRow"><div class="ttl">ACHIEVEMENTS</div><div class="starTot" id="achCount">0 / 10</div></div>
     <div id="achList"></div>
-    <button id="btnAchClose" class="btn primary">&#8592; BACK</button>
+    <button id="btnAchClose" class="btn primary"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-back"/></svg>BACK</button>
   </div>
 </div>
 
@@ -181,7 +181,7 @@
 <div id="daily" class="overlay hide" style="z-index:45;background:rgba(3,4,16,.82)">
   <div class="panel">
     <div class="lbl">DAILY REWARD</div>
-    <div class="dailyGift">&#9670;</div>
+    <div class="dailyGift"><svg class="ic ic-f " aria-hidden="true" focusable="false"><use href="#i-shard"/></svg></div>
     <div class="big" id="dailyAmt" style="font-size:46px">+5</div>
     <div class="lbl">SHARDS</div>
     <div class="tip" id="dailyStreak"></div>

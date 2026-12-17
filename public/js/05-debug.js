@@ -8,11 +8,11 @@ const Debug = {
   init() {
     if (!this.on) return;
     const d = document.createElement('div'); d.id = 'debugHud';
-    d.innerHTML = '<button id="dbgToggle" aria-label="debug">\u2699</button>' +
+    d.innerHTML = '<button id="dbgToggle" aria-label="debug">' + ico('gear', 'sm') + '</button>' +
       '<div id="dbgPanel" class="hide"><div id="dbgTxt">FPS --</div>' +
       '<div><button class="db" id="dbgSkip">SKIP TO FINISH</button>' +
       '<button class="db" id="dbgUnlock">UNLOCK ALL</button>' +
-      '<button class="db" id="dbgStars">+3\u2605 ALL</button></div></div>';
+      '<button class="db" id="dbgStars">+3 stars ALL</button></div></div>';
     document.body.appendChild(d); this._el = d;
     $('dbgToggle').addEventListener('click', e => { e.currentTarget.blur(); $('dbgPanel').classList.toggle('hide'); });
     d.addEventListener('click', ev => {
@@ -46,12 +46,12 @@ const Debug = {
       this.fps = Math.round(1000 / (this._acc / this._frames)); this._acc = 0; this._frames = 0;
       const t = $('dbgTxt'), tg = $('dbgToggle');
       const prog = cfg.bonus ? ('bonus ' + Math.ceil(bonusLeft) + 's') : (cfg.n ? Math.round(clamp(-P.bestY / cfg.goal, 0, 1) * 100) + '%' : '-');
-      if (tg) tg.textContent = '\u2699 ' + this.fps + 'fps ' + prog;
+      if (tg) tg.innerHTML = ico('gear', 'sm') + ' ' + this.fps + 'fps ' + prog;
       if (t) t.textContent = 'FPS ' + this.fps + ' \u00B7 state ' + state + ' \u00B7 seq ' + seq + ' \u00B7 ' + prog + ' \u00B7 parts ' + parts.length + ' \u00B7 q ' + Q.profile.name;
     }
   },
   skipToFinish() {                      // jump to the finish line of the current stage (or instantly clear a bonus round)
-    if (state !== 'playing') { toast('\u2699 debug: start a level first'); return; }
+    if (state !== 'playing') { toast('debug: start a level first'); return; }
     if (cfg.bonus) { bonusLeft = 0.05; return; }
     P.bestY = -cfg.goal - 10; P.y = Math.min(P.y, -cfg.goal + 60);
     startFinish();
@@ -60,11 +60,11 @@ const Debug = {
     save.unlocked = Math.max(save.unlocked || 0, CFG.TOTAL_STAGES - 1);
     persist();
     if (!$('map').classList.contains('hide')) renderMap();
-    toast('\u2699 debug: all stages unlocked');
+    toast('debug: all stages unlocked');
   },
   starAll() {
     for (let i = 0; i < CFG.TOTAL_STAGES; i++) if (!levelConfig(i).bonus) save.stars[i] = 3;
     persist(); if (!$('map').classList.contains('hide')) renderMap(); if (!$('menu').classList.contains('hide')) refreshMenu();
-    toast('\u2699 debug: all stars set');
+    toast('debug: all stars set');
   }
 };

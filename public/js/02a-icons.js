@@ -9,15 +9,71 @@ const ICONS = {
   shard: 'M12 2.8l7 9.2-7 9.2-7-9.2z',
   star: 'M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z',
   pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
-  play: 'M7.5 4.8v14.4a.6.6 0 0 0 .9.5l11-7.2a.6.6 0 0 0 0-1L8.4 4.3a.6.6 0 0 0-.9.5z'
+  play: 'M7.5 4.8v14.4a.6.6 0 0 0 .9.5l11-7.2a.6.6 0 0 0 0-1L8.4 4.3a.6.6 0 0 0-.9.5z',
+  heart: 'M12 20.4s-8-4.8-8-10.9A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8 2.8c0 6.1-8 10.9-8 10.9z',
+  spark: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  x: 'M6 6l12 12M18 6L6 18',
+  back: 'M19 12H5M11 6l-6 6 6 6',
+  up: 'M12 19V5M6 11l6-6 6 6',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+  trophy: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 4 0 0 0 3 5M17 6h3a3 4 0 0 1-3 5M12 14v5M8 20h8',
+  sound: 'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+  mute: 'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5',
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
+  alert: 'M12 3.5L2.5 20h19zM12 10v4.5M12 17.3v.2',
+  skull: 'M12 3a8 8 0 0 0-8 8c0 2.6 1.2 4.4 3 5.6V20h10v-3.4c1.8-1.2 3-3 3-5.6a8 8 0 0 0-8-8zM9.5 10.5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM14.5 10.5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10 20v-2.5M14 20v-2.5',
+  rocket: 'M12 3c3.5 2 5 5.5 5 9l-2 3H9l-2-3c0-3.5 1.5-7 5-9zM9 15l-2.5 4.5L10 18M15 15l2.5 4.5L14 18M12 8.5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z',
+  bolt: 'M13 3L5 13.5h6L10 21l8-10.5h-6z',
+  shield: 'M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z',
+  flame: 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.2 1.8 2.5C10.5 8.5 11 5.5 12 3z',
+  burst: 'M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8',
+  gem: 'M6 4h12l3.5 5L12 21 2.5 9zM2.5 9h19M9 4L7 9l5 12 5-12-2-5',
+  eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'
 };
-/* these are drawn as solid shapes; everything else is an outline */
-const ICON_FILLED = { shard: 1, star: 1, play: 1, pause: 1 };
+/* these are drawn as solid shapes; everything else is an outline. Add class "ic-o" to draw a filled icon as an outline. */
+const ICON_FILLED = { shard: 1, star: 1, play: 1, pause: 1, heart: 1, spark: 1 };
 
 /* markup for one icon: ico('star') or ico('star', 'sm') */
 function ico(name, cls) {
-  return '<svg class="ic' + (ICON_FILLED[name] ? ' ic-f' : '') + (cls ? ' ' + cls : '') + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>';
+  const fill = ICON_FILLED[name] && !(cls && /(^| )ic-o( |$)/.test(cls));
+  return '<svg class="ic' + (fill ? ' ic-f' : '') + (cls ? ' ' + cls : '') + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>';
 }
+/* "{shard}" tokens inside a text string become inline icons (HTML). Only use with our own strings. */
+function rich(s) { return String(s).replace(/\{([a-z-]+)\}/g, (m, n) => ICONS[n] ? ico(n, 'in') : m); }
+
+/* ---- the same icons on the canvas (Path2D from the same path data), so floating labels match the DOM ---- */
+const _p2d = {};
+function drawIcon(c, name, cx, cy, size, color, halo, haloPx) {
+  const d = ICONS[name]; if (!d || typeof Path2D === 'undefined') return;   // no Path2D: skip the icon, the text still draws
+  const p = _p2d[name] || (_p2d[name] = new Path2D(d)), k = size / 24, f = !!ICON_FILLED[name], px = Math.max(1.5, size / 9);
+  c.save(); c.translate(cx - size / 2, cy - size / 2); c.scale(k, k);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  if (halo) { c.strokeStyle = halo; c.lineWidth = (px + 2 * (haloPx || 2)) / k; c.stroke(p); if (f) c.fill(p); }
+  c.strokeStyle = color; c.lineWidth = px / k;
+  if (f) { c.fillStyle = color; c.fill(p); }
+  c.stroke(p); c.restore();
+}
+/* text with {icon} tokens: the caller sets font, lineWidth (outline), strokeStyle (outline colour) and textAlign first */
+const _richSplit = t => t.split(/(\{[a-z-]+\})/).filter(Boolean).map(s => s[0] === '{' && ICONS[s.slice(1, -1)] ? { ic: s.slice(1, -1) } : { t: s });
+function richWidth(c, text, size) {
+  if (text.indexOf('{') < 0) return c.measureText(text).width;
+  let w = 0; for (const p of _richSplit(text)) w += p.ic ? size : c.measureText(p.t).width; return w;
+}
+function drawRich(c, text, x, y, size, color) {
+  if (text.indexOf('{') < 0) { c.strokeText(text, x, y); c.fillStyle = color; c.fillText(text, x, y); return; }
+  const align = c.textAlign, halo = c.strokeStyle, hw = c.lineWidth / 2, w = richWidth(c, text, size);
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  c.textAlign = 'left'; c.fillStyle = color;
+  for (const p of _richSplit(text)) {
+    if (p.ic) { drawIcon(c, p.ic, cx + size / 2, y - size * 0.36, size * 0.88, color, halo, hw); cx += size; c.strokeStyle = halo; c.lineWidth = hw * 2; c.fillStyle = color; }
+    else { c.strokeText(p.t, cx, y); c.fillText(p.t, cx, y); cx += c.measureText(p.t).width; }
+  }
+  c.textAlign = align;
+}
+
 (function injectSprite() {
   let s = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>';
   for (const k in ICONS) s += '<symbol id="i-' + k + '" viewBox="0 0 24 24"><path d="' + ICONS[k] + '"/></symbol>';

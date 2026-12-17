@@ -6,6 +6,9 @@ const el = { hud: $('hud'), score: $('score'), best: $('bestLine'), combo: $('co
 comboEl = el.combo;
 const hc = { goal: null, gdone: null, score: -1, combo: -1, shards: -1, hint: '', best: -1, od: -1, full: null, lives: -1, lbl: '', lw: -1, near: null, gp: null };
 
+/* lives as hearts: lit for lives left, dim for lives lost */
+function heartsHTML() { let h = ''; for (let i = 0; i < MAX_LIVES; i++) h += '<span class="' + (i < lives ? '' : 'off') + '">' + ico('heart') + '</span>'; return h; }
+
 function updateHUD() {
   if ((state === 'dead' || state === 'finish' || state === 'clear') && (hazOn || hazQueue.length)) { hazQueue.length = 0; hideHazard(); }
   const sc = Math.floor(score);
@@ -18,7 +21,7 @@ function updateHUD() {
   if (m !== hc.combo) { hc.combo = m; el.combo.textContent = 'x' + m; el.combo.classList.toggle('hot', m > 1); el.combo.classList.toggle('idle', m <= 1); }
   const sh = save.shards + runShards - banked;
   if (sh !== hc.shards) { hc.shards = sh; el.shards.innerHTML = ico('shard') + sh; }
-  if (hc.lives !== lives) { hc.lives = lives; let t = ''; for (let i = 0; i < MAX_LIVES; i++) t += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>'; el.lives.innerHTML = t; }
+  if (hc.lives !== lives) { hc.lives = lives; el.lives.innerHTML = heartsHTML(); }
   const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : cfg.daily ? 'DAILY' : 'LV ' + cfg.n;
   if (lbl !== hc.lbl) { hc.lbl = lbl; el.lvlLabel.textContent = lbl; el.lvlLabel.classList.toggle('bonus', !!cfg.bonus); el.lvlFill.classList.toggle('bonus', !!cfg.bonus); }
   const lw = Math.round(clamp(cfg.bonus ? bonusLeft / cfg.time : -P.bestY / cfg.goal, 0, 1) * 100);
@@ -28,11 +31,11 @@ function updateHUD() {
   if (cfg.task && !cfg.bonus) {
     const t = cfg.task, p = Math.min(taskProgress(t), t.target); gdone = !!lv.done;
     const full = time < 6 && !gdone && !TUT.active;      // the tutorial owns the message slot
-    gt = gdone ? '\u25CE \u2713' : full ? '\u25CE ' + t.text + ' ' + p + '/' + t.target : '\u25CE ' + p + '/' + t.target;
+    gt = gdone ? '{target} {check}' : full ? '{target} ' + t.text + ' ' + p + '/' + t.target : '{target} ' + p + '/' + t.target;
     if (hc.gp !== null && hc.gp !== p + '/' + gdone && hc.goal) { el.goalLine.classList.remove('flash'); void el.goalLine.offsetWidth; el.goalLine.classList.add('flash'); }
     hc.gp = p + '/' + gdone;
   } else hc.gp = null;
-  if (gt !== hc.goal) { hc.goal = gt; el.goalLine.textContent = gt; el.goalLine.classList.toggle('hide', !gt); el.goalLine.classList.toggle('compact', !!gt && time >= 6 && !gdone); }
+  if (gt !== hc.goal) { hc.goal = gt; el.goalLine.innerHTML = rich(gt); el.goalLine.classList.toggle('hide', !gt); el.goalLine.classList.toggle('compact', !!gt && time >= 6 && !gdone); }
   if (gdone !== hc.gdone) { hc.gdone = gdone; el.goalLine.classList.toggle('ok', gdone); }
   let w = 0, full = false;
   if (P.anchor) { w = P.charge * 100; full = P.charge >= OD_T; }
@@ -56,7 +59,7 @@ function updateSide() {
   $('sdKick').textContent = cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n + (cfg.boss ? ' \u00B7 BOSS' : '');
   $('sdTheme').textContent = th.name;
   $('sdGoal').textContent = cfg.bonus ? cfg.time + ' sec' : (cfg.goal / 10).toLocaleString() + ' m';
-  $('sdTask').textContent = cfg.task && !cfg.bonus ? '\u25CE ' + cfg.task.text : '';
+  $('sdTask').innerHTML = cfg.task && !cfg.bonus ? rich('{target} ' + cfg.task.text) : '';
 }
 
 /* ---------- Short UI animations: score count-up and star reveal ----------
@@ -106,7 +109,7 @@ function revealClear(o) {
 let toastT = 0;
 function toast(msg) {
   let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
-  t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), 1600);
+  t.innerHTML = rich(msg); t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), 1600);
 }
 /* Achievements are queued and shown one at a time, small, and only outside a live run
    (game over, level clear, menu, map), so they never cover the HUD or stack up. */
@@ -123,7 +126,7 @@ function pumpAch() {
   if (achShown) { if (busy && performance.now() - achShown._t0 < 1000) dismissAch(achShown, true); else if (busy) dismissAch(achShown, false); return; }
   if (busy || !achQueue.length) return;
   const a = achQueue.shift(), d = document.createElement('div'); d.className = 'achToast'; d._a = a; d._t0 = performance.now();
-  d.innerHTML = '<span class="ico">' + a.ico + '</span><span>ACHIEVEMENT \u00B7 ' + a.name + '</span>';
+  d.innerHTML = '<span class="ico">' + ico(a.ico) + '</span><span>ACHIEVEMENT \u00B7 ' + a.name + '</span>';
   box.appendChild(d); achShown = d;
   setTimeout(() => dismissAch(d, false), 2400);
 }
@@ -152,27 +155,32 @@ function checkAchievements() {
   if (!$('achievements').classList.contains('hide')) renderAchievements();
 }
 
+/* shard + star totals as the same chips the menu top bar uses */
+function chipsHTML(shards, stars) {
+  return '<span class="chip sh">' + ico('shard') + '<b>' + shards + '</b></span><span class="chip stt">' + ico('star') + '<b>' + stars + '</b></span>';
+}
+
 /* ---------- Skins UI (shards OR total stars unlock a skin) ---------- */
 function skinUnlocked(sk) { return save.owned.includes(sk.id) || (sk.stars > 0 && totalStars() >= sk.stars); }
 let skinSel = null;
 function renderSkins() {
   const box = $('skinList'), ts = totalStars(); box.innerHTML = '';
-  $('skinTot').innerHTML = '<span style="color:#ff8fe3">\u25C6 ' + save.shards + '</span> &nbsp; \u2605 ' + ts;
+  $('skinTot').innerHTML = chipsHTML(save.shards, ts);
   const sel = SKINS.find(k => k.id === (skinSel || save.skin)) || SKINS[0];
   SKINS.forEach(sk => {
     const b = document.createElement('button');
     b.className = 'skin ' + sk.rarity + (sk === sel ? ' sel' : '');
     b.innerHTML = '<span class="sw" style="background:linear-gradient(90deg,transparent,' + sk.c1 + ',' + sk.c2 + ')"></span>' +
-      '<span class="nm">' + sk.name + '<em>' + (save.skin === sk.id ? '\u2713 EQUIPPED' : sk.rarity.toUpperCase()) + '</em></span>';
+      '<span class="nm">' + sk.name + '<em>' + (save.skin === sk.id ? ico('check', 'in') + ' EQUIPPED' : sk.rarity.toUpperCase()) + '</em></span>';
     b.addEventListener('click', () => { Snd.init(); skinSel = sk.id; renderSkins(); });
     box.appendChild(b);
   });
   const owned = save.owned.includes(sel.id), viaStars = !owned && sel.stars > 0 && ts >= sel.stars, act = $('btnSkinBuy');
-  act.textContent = save.skin === sel.id ? 'EQUIPPED' : owned || viaStars ? 'EQUIP' : 'UNLOCK  \u25C6 ' + sel.cost + '  (or \u2605 ' + sel.stars + ')';
+  act.innerHTML = save.skin === sel.id ? 'EQUIPPED' : owned || viaStars ? 'EQUIP' : rich('UNLOCK  {shard} ' + sel.cost + '  (or {star} ' + sel.stars + ')');
   act.disabled = save.skin === sel.id;
   act.onclick = () => {
     if (!owned && !viaStars) {
-      if (save.shards < sel.cost) { toast('Need \u25C6 ' + (sel.cost - save.shards) + ' more shards or \u2605 ' + (sel.stars - ts) + ' more stars'); return; }
+      if (save.shards < sel.cost) { toast('Need {shard} ' + (sel.cost - save.shards) + ' more shards or {star} ' + (sel.stars - ts) + ' more stars'); return; }
       save.shards -= sel.cost;
     }
     if (!owned) { save.owned.push(sel.id); Snd.revive(); }
@@ -188,7 +196,7 @@ function refreshDailyBtn() {
   const d = dailyRec(), ok = dailyUnlocked();
   b.disabled = !ok;
   $('dcSub').textContent = !ok ? 'Clear level 1 to unlock'
-    : (d.best > 0 ? "TODAY'S BEST " + d.best.toLocaleString() + (d.done ? ' \u00B7 \u2713 CLEARED' : '') + ' \u00B7 beat it!' : 'Same layout all day \u00B7 one score to beat');
+    : (d.best > 0 ? "TODAY'S BEST " + d.best.toLocaleString() + (d.done ? ' \u00B7 CLEARED' : '') + ' \u00B7 beat it!' : 'Same layout all day \u00B7 one score to beat');
 }
 /* number of real levels (not bonus rounds) cleared at least once */
 function levelsCleared() { let n = 0; for (let i = 0; i < TOTAL_STAGES; i++) if (!levelConfig(i).bonus && (save.stars[i] || 0) > 0) n++; return n; }
@@ -208,7 +216,7 @@ function refreshMenu() {
   $('menuProg').setAttribute('aria-label', done + ' of ' + all + ' levels cleared');
   if (!$('skins').classList.contains('hide')) renderSkins();
 }
-function setMuteIcon() { el.mute.innerHTML = Snd.muted ? '&#128263; SOUND OFF' : '&#128266; SOUND ON'; }
+function setMuteIcon() { el.mute.innerHTML = Snd.muted ? ico('mute') + 'SOUND OFF' : ico('sound') + 'SOUND ON'; }
 
 /* ---------- Achievements UI ---------- */
 function renderAchievements() {
@@ -218,8 +226,8 @@ function renderAchievements() {
   for (const a of ACHIEVEMENTS) {
     const on = !!save.ach[a.id]; if (on) got++;
     const d = document.createElement('div'); d.className = 'achRow' + (on ? ' got' : '');
-    d.innerHTML = '<div class="ai">' + a.ico + '</div><div><div class="an">' + a.name + '</div><div class="ad">' + a.desc + '</div></div>' +
-      '<div style="margin-left:auto;font-size:12px;color:' + (on ? '#ffd24a' : '#fff') + ';opacity:' + (on ? 1 : .35) + '">' + (on ? '\u2713' : '\u2022') + '</div>';
+    d.innerHTML = '<div class="ai">' + ico(a.ico) + '</div><div><div class="an">' + a.name + '</div><div class="ad">' + a.desc + '</div></div>' +
+      '<div class="as">' + ico(on ? 'check' : 'lock', 'sm') + '</div>';
     box.appendChild(d);
   }
   $('achCount').textContent = got + ' / ' + ACHIEVEMENTS.length;
@@ -299,9 +307,9 @@ const stageDesc = i => {
   const secs = c.goal / EST_PXS, dur = secs < 90 ? Math.round(secs / 10) * 10 + ' sec' : Math.round(secs / 30) / 2 + ' min';
   const news = introducedAt(c.n).map(id => FEATURES.find(f => f.id === id).msg.replace('NEW: ', ''));
   let s = 'Theme: ' + c.theme.name + ' \u00B7 Reach ' + (c.goal / 10).toLocaleString() + ' m \u00B7 about ' + dur;
-  if (c.task) s += '<br><span style="color:' + (save.goals[i] ? '#9dffb0' : '#ffe27a') + '">\u25CE GOAL ' + (save.goals[i] ? '\u2713 ' : '') + c.task.text + (save.goals[i] ? '' : ' \u00B7 +' + CFG.GOAL_SHARDS + ' \u25C6') + '</span>';
+  if (c.task) s += '<br><span style="color:' + (save.goals[i] ? '#9dffb0' : '#ffe27a') + '">' + rich('{target} GOAL ' + (save.goals[i] ? '{check} ' : '') + c.task.text + (save.goals[i] ? '' : ' \u00B7 +' + CFG.GOAL_SHARDS + ' {shard}')) + '</span>';
   const hb = save.heights[i]; if (hb) s += '<br>BEST HEIGHT ' + Math.round(hb / 10).toLocaleString() + ' m';
-  if (c.boss) s += '<br><span style="color:#ff9aac">\u26A0 BOSS GATE before the finish line</span>';
+  if (c.boss) s += '<br><span style="color:#ff9aac">' + rich('{alert} BOSS GATE before the finish line') + '</span>';
   if (news.length) s += '<br>NEW: ' + news.join(', ');
   return s;
 };
@@ -310,7 +318,7 @@ function selectStage(i) {
   document.querySelectorAll('#mapInner .node').forEach(n => n.classList.toggle('sel', +n.dataset.i === i));
   const c = levelConfig(i), locked = i > (save.unlocked || 0), st = save.stars[i] || 0;
   $('miTitle').textContent = c.bonus ? 'BONUS ROUND' : 'LEVEL ' + c.n + (c.boss ? ' \u00B7 BOSS' : '');
-  $('miDesc').innerHTML = locked ? 'Locked \u2014 clear the previous stage first.' : stageDesc(i) + (st && !c.bonus ? '<br>BEST ' + '\u2605'.repeat(st) + '\u2606'.repeat(3 - st) : '');
+  $('miDesc').innerHTML = locked ? 'Locked \u2014 clear the previous stage first.' : stageDesc(i) + (st && !c.bonus ? '<br>BEST ' + ico('star', 'in').repeat(st) + ico('star', 'in ic-o').repeat(3 - st) : '');
   $('btnMapPlay').disabled = locked;
   $('btnMapPlay').textContent = locked ? 'LOCKED' : (save.stars[i] ? 'PLAY AGAIN' : 'PLAY');
 }
@@ -338,7 +346,7 @@ function renderMap() {
     b.className = 'node' + (c.bonus ? ' bonus' : '') + (locked ? ' locked' : done ? ' done' : ' open') + (i === cur && !locked ? ' cur' : '');
     b.style.left = pts[i].x + 'px'; b.style.top = pts[i].y + 'px';
     if (!c.bonus) b.style.setProperty('--th', c.theme.hue);
-    b.innerHTML = '<span>' + (c.bonus ? '\u2605' : c.n) + '</span>';
+    b.innerHTML = '<span>' + (c.bonus ? ico('star') : c.n) + '</span>';
     b.addEventListener('click', () => { Snd.init(); selectStage(i); });
     inner.appendChild(b);
     if (!c.bonus && (i === 0 || (levelConfig(i - 1).boss || (levelConfig(i - 1).bonus && i > 1 && levelConfig(i - 2).boss)) && !c.bonus)) {
@@ -353,7 +361,7 @@ function renderMap() {
     /* boss marker */
     if (c.boss && !c.bonus) {
       const bo = document.createElement('div'); bo.className = 'nboss';
-      bo.textContent = '\u2620 BOSS'; bo.style.left = pts[i].x + 'px'; bo.style.top = (pts[i].y - 42) + 'px';
+      bo.innerHTML = ico('skull', 'in') + ' BOSS'; bo.style.left = pts[i].x + 'px'; bo.style.top = (pts[i].y - 42) + 'px';
       inner.appendChild(bo);
     }
     /* NEW badge for the newest unlocked stage */
@@ -365,14 +373,14 @@ function renderMap() {
     if (!c.bonus && !locked) {
       const st = document.createElement('div'); st.className = 'nst'; st.style.left = pts[i].x + 'px'; st.style.top = (pts[i].y + 34) + 'px';
       const n = save.stars[i] || 0, dia = n === 3 && !!save.noHit[i];
-      st.innerHTML = [1, 2, 3].map(k => k > n ? '<span class="no">\u2605</span>' : (k === 3 && dia ? '<span class="nh">\u2726</span>' : '\u2605')).join('') + '<span class="ng' + (save.goals[i] ? '' : ' no') + '" title="Level goal">\u25CE</span>';
+      st.innerHTML = [1, 2, 3].map(k => k > n ? '<span class="no">' + ico('star') + '</span>' : (k === 3 && dia ? '<span class="nh">' + ico('spark') + '</span>' : ico('star'))).join('') + '<span class="ng' + (save.goals[i] ? '' : ' no') + '" title="Level goal">' + ico('target') + '</span>';
       inner.appendChild(st);
     }
   }
   /* progress line + total stars */
   const cleared = levelsCleared();
   $('mapProg').textContent = cleared + ' / ' + LEVEL_TABLE.length + ' LEVELS CLEARED';
-  $('mapTotal').innerHTML = '\u2605 ' + totalStars();
+  $('mapTotal').innerHTML = ico('star', 'in') + totalStars();
   selectStage(cur);
   /* gentle scroll-to-current-stage when the map opens */
   const scroller = $('mapScroll'), targetY = Math.max(0, pts[cur].y - scroller.clientHeight * 0.5);

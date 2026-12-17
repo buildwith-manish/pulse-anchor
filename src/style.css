@@ -371,3 +371,46 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
     .btn,.ibtn,.skin,.seg button,#lcStars .lcStar,.achToast{transition:none!important}
     .newbest,.btn.danger.arm,#goalLine.flash,#combo{animation:none!important;transition:none!important}
   }
+
+  /* ---- icons in text, lives, tiles, badges (all from the one sprite) ---- */
+  .ic.in{width:1.15em;height:1.15em;vertical-align:-.2em}
+  .btn .ic{margin:-3px 8px 0 0;vertical-align:middle}
+  .btn.ad .ic{width:16px;height:16px}
+  #lives,#lcLives{display:flex;align-items:center;gap:4px;font-size:0;letter-spacing:0;color:var(--heart)}
+  #lives span,#lcLives span{display:inline-flex}
+  #lives .ic{width:18px;height:18px}
+  #lcLives{gap:6px}#lcLives .ic{width:22px;height:22px}
+  :root{--heart:#ff5c7a}
+  .newbest{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .newbest .ic{width:14px;height:14px;margin:0}
+  .goTiles b.sh,.lcTiles b.sh{display:flex;align-items:center;justify-content:center;gap:4px}
+  .goTiles b.sh .ic,.lcTiles b.sh .ic{width:.8em;height:.8em}
+  #lcTitle .ic{width:.8em;height:.8em;vertical-align:-.05em}
+  #lcNoHit,#lcGoal{line-height:1.5}
+  #lcNoHit .ic,#lcGoal .ic{margin-right:4px}
+  #goalLine .ic,#sdTask .ic{width:13px;height:13px;margin-right:4px;vertical-align:-2px;filter:drop-shadow(0 0 2px rgba(2,4,18,.9))}
+  #goalLine .ic{width:14px;height:14px}
+  #toast .ic{width:14px;height:14px;margin:0 2px}
+  .achToast .ico{display:inline-flex}
+  .achToast .ico .ic{width:14px;height:14px}
+  .achRow .ai .ic{width:18px;height:18px}
+  .achRow .as{margin-left:auto;display:flex;color:var(--star);flex:none}
+  .achRow:not(.got) .as{color:#fff;opacity:.5}
+  .dailyGift{display:flex;justify-content:center;font-size:0;margin:6px 0 0;color:var(--shard);filter:drop-shadow(0 0 14px rgba(255,100,210,.6))}
+  .dailyGift .ic{width:52px;height:52px}
+  .skin em{display:flex;align-items:center;justify-content:center;gap:4px}
+  .skin em .ic{width:11px;height:11px}
+  .nst .ic{width:12px;height:12px;vertical-align:-2px}
+  .nst .nh .ic{width:13px;height:13px}
+  .nst .ng .ic{width:12px;height:12px}
+  .nboss .ic{width:9px;height:9px;vertical-align:-1px;margin-right:2px}
+  .node span{display:flex;align-items:center;justify-content:center}
+  .node .ic{width:24px;height:24px}
+  #mapTotal .ic{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
+  #mapBack{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center}
+  #btnMute .ic,#btnHowTo .ic{width:18px;height:18px}
+  #btnHowTo .ic{width:14px;height:14px}
+  #miDesc .ic{width:12px;height:12px;vertical-align:-2px;margin-right:2px}
+  #miDesc .ic.in{width:13px;height:13px}
+  #dbgToggle .ic{width:12px;height:12px;vertical-align:-2px}
+  .dock .btn .ic{margin:0 auto 6px}

@@ -165,7 +165,7 @@ function collectGem(g) {
   save.ach._stats.shards = (save.ach._stats.shards || 0) + v;
   lv.shards += v; checkTask();
   burst(g.x, g.y, 8, '#ff6bd6', 180, 0.4, 6);
-  pop(g.x, g.y - 10, '+' + v + ' \u25C6', '#ff8fe3', 14, true);
+  pop(g.x, g.y - 10, '+' + v + ' {shard}', '#ff8fe3', 14, true);
   Snd.shard(runShards);
   if (save.shards + runShards - banked >= 100) checkAchievements();
 }
@@ -204,8 +204,8 @@ function checkTask() {
   lv.done = true; lv.first = !save.goals[seq];
   save.goals[seq] = 1;
   if (lv.first) { runShards += CFG.GOAL_SHARDS; score += CFG.GOAL_PTS; } else score += 500;
-  pop(P.x, P.y - 84, 'GOAL COMPLETE \u2713', '#9dffb0', 20);
-  pop(P.x, P.y - 58, lv.first ? '+' + CFG.GOAL_SHARDS + ' \u25C6  +' + CFG.GOAL_PTS : '+500', '#d8ffe4', 14, true);
+  pop(P.x, P.y - 84, '{check} GOAL COMPLETE', '#9dffb0', 20);
+  pop(P.x, P.y - 58, lv.first ? '+' + CFG.GOAL_SHARDS + ' {shard}  +' + CFG.GOAL_PTS : '+500', '#d8ffe4', 14, true);
   ringFx(P.x, P.y, '#9dffb0', 130, 0.6); burst(P.x, P.y, 18, '#9dffb0', 340, 0.6, 8);
   Snd.goal(); Haptic.buzz('star');
   persist(); checkAchievements();
@@ -259,7 +259,7 @@ function die(reason) {
     pendingClear = true; pop(P.x, P.y - 30, 'BONUS OVER', '#ffd24a', 18);
   } else {
     lives = Math.max(0, lives - 1);
-    if (lives > 0) pop(P.x, P.y - 30, '\u2665 ' + lives + ' LEFT', '#ff7a94', 20);
+    if (lives > 0) pop(P.x, P.y - 30, '{heart} ' + lives + ' LEFT', '#ff7a94', 20);
     else bankRun();
   }
 }
@@ -319,9 +319,9 @@ function levelComplete() {
   if (!wasBonus) { extra = 3 + cfg.n; runShards += extra; score += 1000 * cfg.n; }
   else if (!died && lives < MAX_LIVES) { lives++; lifeBack = true; }
   /* ---- stars (1..3, shown as part of the star rating) ----
-     ★   = cleared the level
-     ★★  = cleared with 2 lives left (lost at most one life)
-     ★★✦ = NO-HIT bonus star: cleared without losing a life and without hitting a laser (the 3rd star is drawn as a diamond)
+     1 star  = cleared the level
+     2 stars = cleared with 2 lives left (lost at most one life)
+     3 stars = NO-HIT bonus star: cleared without losing a life and without hitting a laser (shown as a spark on the map)
      Bonus round: 1 star for finishing it alive. */
   const noLifeLost = deathsThisLevel === 0;
   const noHit = !wasBonus && noLifeLost && laserHits === 0;
@@ -356,7 +356,7 @@ function levelComplete() {
   /* --- fill the clear screen --- */
   const next = levelConfig(seq + 1);
   $('lcKicker').textContent = wasBonus ? (died ? 'BONUS ROUND OVER' : 'BONUS ROUND COMPLETE') : 'LEVEL CLEAR';
-  $('lcTitle').textContent = wasBonus ? '+' + got + ' \u25C6' : 'LEVEL ' + cfg.n;
+  $('lcTitle').innerHTML = wasBonus ? '+' + got + ' ' + ico('shard', 'in') : 'LEVEL ' + cfg.n;
   $('lcKicker').textContent = wasBonus ? $('lcKicker').textContent : 'LEVEL COMPLETE';
   $('lcScore').textContent = Math.floor(score).toLocaleString();
   $('lcShards').textContent = got + extra;
@@ -365,16 +365,15 @@ function levelComplete() {
   /* the third star is drawn as a diamond when it was earned as the no-hit bonus star */
   const totalNow = Math.max(starsNow, prevStars);
   $('lcStars').innerHTML = [1, 2, 3].map(i => '<span class="lcStar" data-on="' + (i <= totalNow ? 1 : 0) + '">' + ico('star') + '</span>').join('');
-  $('lcNoHit').textContent = wasBonus ? '' : noHit ? '\u2713 No lives lost: bonus star' : '\u2715 Lose no lives for a bonus star';
+  $('lcNoHit').innerHTML = wasBonus ? '' : noHit ? rich('{check} No lives lost: bonus star') : rich('{x} Lose no lives for a bonus star');
   $('lcNoHit').classList.toggle('ok', noHit);
   const gl = $('lcGoal'), tk = cfg.task;
   if (tk && !wasBonus) {
     const pr = Math.min(taskProgress(tk), tk.target);
-    gl.textContent = (lv.done || save.goals[seq] ? '\u2713 ' + tk.text : '\u2715 ' + tk.text + ' (' + pr + '/' + tk.target + ')') + (lv.done && lv.first ? '  +' + CFG.GOAL_SHARDS + ' \u25C6' : '');
+    gl.innerHTML = rich((lv.done || save.goals[seq] ? '{check} ' + tk.text : '{x} ' + tk.text + ' (' + pr + '/' + tk.target + ')') + (lv.done && lv.first ? '  +' + CFG.GOAL_SHARDS + ' {shard}' : ''));
     gl.classList.toggle('ok', !!lv.done || !!save.goals[seq]); gl.classList.remove('hide');
   } else gl.classList.add('hide');
-  let h = ''; for (let i = 0; i < MAX_LIVES; i++) h += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>';
-  $('lcLives').innerHTML = h;
+  $('lcLives').innerHTML = heartsHTML();
   $('lcNext').textContent = next.bonus ? 'NEXT: BONUS ROUND - 2x shards, no hazards' : 'Up next: ' + (next.boss ? 'Boss gate' : next.theme.name.toLowerCase());
   $('btnNext').textContent = next.bonus ? 'PLAY BONUS ROUND' : 'PLAY LEVEL ' + next.n;
   if (noHit) setTimeout(() => { if (state === 'clear') Snd.starEarn(); }, 1050);
@@ -395,9 +394,8 @@ function dailyComplete() {                // finishing the daily challenge layou
   $('lcScore').textContent = Math.floor(score).toLocaleString();
   $('lcShards').textContent = got;
   $('lcLife').classList.add('hide'); $('lcStars').classList.add('hide'); $('lcGoal').classList.add('hide');
-  $('lcNoHit').textContent = (save.newBest ? '\u2605 NEW DAILY BEST \u2605  ' : '') + "TODAY'S BEST " + dr.best.toLocaleString() + (first ? '  \u00B7  +' + CFG.DAILY_CH_FIRST + ' \u25C6 first clear' : '');
-  let h = ''; for (let i = 0; i < MAX_LIVES; i++) h += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>';
-  $('lcLives').innerHTML = h;
+  $('lcNoHit').innerHTML = rich((save.newBest ? '{star} NEW DAILY BEST {star}  ' : '') + "TODAY'S BEST " + dr.best.toLocaleString() + (first ? '  \u00B7  +' + CFG.DAILY_CH_FIRST + ' {shard} first clear' : ''));
+  $('lcLives').innerHTML = heartsHTML();
   $('lcNext').textContent = 'Same layout all day \u2014 beat your score!';
   $('btnNext').textContent = 'PLAY AGAIN';
   Snd.starEarn(); $('levelclear').classList.remove('hide');
