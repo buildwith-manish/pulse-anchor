@@ -33,7 +33,7 @@ function load() {
   const ctx = {
     window: win, document: doc, navigator: stub(), location: { search: '' },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    performance: { now: () => 0 }, requestAnimationFrame() {}, setTimeout: () => 0, clearTimeout() {},
+    performance: { now: () => 0 }, requestAnimationFrame() {}, cancelAnimationFrame() {}, setTimeout: () => 0, clearTimeout() {},
     setInterval: () => 0, clearInterval() {}, console, Math: Object.create(Math)
   };
   vm.createContext(ctx);

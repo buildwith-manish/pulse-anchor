@@ -57,8 +57,18 @@ function startRun(i, forceTut) {
 }
 function nextStage() {
   if (state !== 'clear') return;
-  if (cfg.daily) { startRun(-1); return; }          // daily challenge: play the same layout again
+  if (cfg.daily) { replayLevel(); return; }         // daily challenge: play the same layout again
   seq++; startLevel();
+}
+/* Replay level: the same level again, same layout (every layout comes from the level number or the date, so nothing has to be remembered).
+   It is a brand-new run: score 0, full lives, runShards = banked = 0. Nothing from the finished run can be paid twice:
+   - shards: the clear already banked them; bankRun() only ever banks the difference (runShards - banked), so calling it here adds 0
+   - stars: levelComplete() only raises save.stars[seq], never lowers it
+   - level goal: paid only while save.goals[seq] is unset, so a replay never pays it again */
+function replayLevel() {
+  if (state !== 'clear') return;
+  bankRun();
+  startRun(seq);
 }
 
 function toMenu() {
@@ -285,6 +295,7 @@ $('mapBack').addEventListener('click', e => { e.currentTarget.blur(); if (onScre
 $('btnMapPlay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('map') && selSeq <= (save.unlocked || 0)) startRun(selSeq); });
 $('btnQuit').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('pause')) { Snd.setMusicPaused(false); bankRun(); cfg.daily ? toMenu() : openMap(); } });
 $('btnNext').addEventListener('click', e => { e.currentTarget.blur(); nextStage(); });
+$('btnReplay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) replayLevel(); });
 $('btnLcMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) { bankRun(); cfg.daily ? toMenu() : openMap(); } });
 $('btnDailyCh').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu') && dailyUnlocked()) startRun(-1); });
 $('btnResume').addEventListener('click', e => { e.currentTarget.blur(); setPause(false); });

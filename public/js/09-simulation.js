@@ -365,8 +365,10 @@ function levelComplete() {
   /* the third star is drawn as a diamond when it was earned as the no-hit bonus star */
   const totalNow = Math.max(starsNow, prevStars);
   $('lcStars').innerHTML = [1, 2, 3].map(i => '<span class="lcStar" data-on="' + (i <= totalNow ? 1 : 0) + '">' + ico('star') + '</span>').join('');
-  $('lcNoHit').innerHTML = wasBonus ? '' : noHit ? rich('{check} No lives lost: bonus star') : rich('{x} Lose no lives for a bonus star');
-  $('lcNoHit').classList.toggle('ok', noHit);
+  const hadNoHit = !!save.noHit[seq];                 // a replay never takes a bonus star away
+  $('lcNoHit').innerHTML = wasBonus ? '' : noHit ? rich('{check} No lives lost: bonus star') : hadNoHit ? rich('{check} Bonus star already earned') : rich('{x} Lose no lives for a bonus star');
+  $('lcNoHit').classList.toggle('ok', noHit || (!wasBonus && hadNoHit));
+  $('btnNext').classList.remove('hide'); $('btnReplay').classList.remove('primary');
   const gl = $('lcGoal'), tk = cfg.task;
   if (tk && !wasBonus) {
     const pr = Math.min(taskProgress(tk), tk.target);
@@ -397,7 +399,7 @@ function dailyComplete() {                // finishing the daily challenge layou
   $('lcNoHit').innerHTML = rich((save.newBest ? '{star} NEW DAILY BEST {star}  ' : '') + "TODAY'S BEST " + dr.best.toLocaleString() + (first ? '  \u00B7  +' + CFG.DAILY_CH_FIRST + ' {shard} first clear' : ''));
   $('lcLives').innerHTML = heartsHTML();
   $('lcNext').textContent = 'Same layout all day \u2014 beat your score!';
-  $('btnNext').textContent = 'PLAY AGAIN';
+  $('btnNext').classList.add('hide'); $('btnReplay').classList.add('primary');      // no next level: Replay is the main action
   Snd.starEarn(); $('levelclear').classList.remove('hide');
   revealClear({ score: Math.floor(score), shards: got });
 }
