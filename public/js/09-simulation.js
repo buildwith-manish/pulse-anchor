@@ -8,10 +8,10 @@ const TUT = {
   active: false, step: 0, t: 0, stepT: 0, demo: false,
   /* step 0: ghost finger -> HOLD. step 1: keep holding (grapple + charge). step 2: RELEASE at 75%+. step 3: overdrive done, fade out */
   GHOST: [
-    { text: 'HOLD anywhere',          sub: 'Keep your finger down',       at: 0 },
-    { text: 'KEEP HOLDING',           sub: 'Orbit the anchor and build charge',     at: 0.55 },
-    { text: 'NOW LET GO',        sub: 'Overdrive smashes glass \u26A1',        at: 0.95 },
-    { text: 'OVERDRIVE!',             sub: 'Release above 75% charge to keep it up', at: 0 }
+    { text: 'HOLD',         sub: 'Press and hold anywhere', at: 0 },
+    { text: 'KEEP HOLDING', sub: 'Build up charge',        at: 0.55 },
+    { text: 'LET GO',       sub: 'Smash the glass',        at: 0.95 },
+    { text: 'OVERDRIVE!',   sub: 'Release above 75% to repeat', at: 0 }
   ],
   start() { this.active = true; this.step = 0; this.t = 0; this.stepT = 0; this.demo = false; },
   stop(completed) {
@@ -39,7 +39,7 @@ const TUT = {
     } else if (this.step === 3) {                            // finished one full cycle
       if (this.stepT > 1.6) {
         this.stop(true);
-        pop(P.x, P.y - 76, 'TUTORIAL COMPLETE \u2713', '#9dffb0', 15);
+        pop(P.x, P.y - 76, 'TUTORIAL DONE', '#9dffb0', 15);
       }
     }
     if (this.t > CFG.TUT_DUR) { this.demo = false; this.stop(true); }   // never block a player who wants to just play

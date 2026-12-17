@@ -472,13 +472,14 @@ function drawTutorial() {
   ctx.textAlign = 'center';
   const capY = Math.max(60, Math.min(VH - 96, sy + 108));
   const txt = gs.text, sub = gs.sub;
-  ctx.font = '900 19px Orbitron, system-ui';
-  const tw = ctx.measureText(txt).width;
-  ctx.fillStyle = 'rgba(0,0,20,0.55)';
-  const bx = VW / 2 - Math.min(VW * 0.42, Math.max(tw, 190) / 2 + 16), bw = Math.min(VW * 0.84, Math.max(tw, 190) + 32);
-  roundRect(bx, capY - 22, bw, sub ? 44 : 30, 12); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillText(txt, VW / 2, capY);
-  if (sub) { ctx.font = '700 10px Orbitron, system-ui'; ctx.fillStyle = '#9fd8ff'; ctx.fillText(sub, VW / 2, capY + 14); }
+  /* outlined text, no backing box (same treatment as the floating labels) */
+  ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(2,4,18,.9)';
+  ctx.font = '900 20px Orbitron, system-ui';
+  ctx.strokeText(txt, VW / 2, capY); ctx.fillStyle = '#fff'; ctx.fillText(txt, VW / 2, capY);
+  if (sub) {
+    ctx.font = '700 12px Sora, system-ui'; ctx.lineWidth = 4;
+    ctx.strokeText(sub, VW / 2, capY + 19); ctx.fillStyle = '#bfe8ff'; ctx.fillText(sub, VW / 2, capY + 19);
+  }
 }
 function roundRect(x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);

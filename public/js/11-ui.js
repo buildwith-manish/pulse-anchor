@@ -17,7 +17,7 @@ function updateHUD() {
   const m = mult();
   if (m !== hc.combo) { hc.combo = m; el.combo.textContent = 'x' + m; el.combo.classList.toggle('hot', m > 1); el.combo.classList.toggle('idle', m <= 1); }
   const sh = save.shards + runShards - banked;
-  if (sh !== hc.shards) { hc.shards = sh; el.shards.textContent = '\u25C6 ' + sh; }
+  if (sh !== hc.shards) { hc.shards = sh; el.shards.innerHTML = ico('shard') + sh; }
   if (hc.lives !== lives) { hc.lives = lives; let t = ''; for (let i = 0; i < MAX_LIVES; i++) t += '<span class="' + (i < lives ? '' : 'off') + '">\u2665</span>'; el.lives.innerHTML = t; }
   const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : cfg.daily ? 'DAILY' : 'LV ' + cfg.n;
   if (lbl !== hc.lbl) { hc.lbl = lbl; el.lvlLabel.textContent = lbl; el.lvlLabel.classList.toggle('bonus', !!cfg.bonus); el.lvlFill.classList.toggle('bonus', !!cfg.bonus); }
@@ -27,7 +27,7 @@ function updateHUD() {
   let gt = '', gdone = false;
   if (cfg.task && !cfg.bonus) {
     const t = cfg.task, p = Math.min(taskProgress(t), t.target); gdone = !!lv.done;
-    const full = time < 6 && !gdone;
+    const full = time < 6 && !gdone && !TUT.active;      // the tutorial owns the message slot
     gt = gdone ? '\u25CE \u2713' : full ? '\u25CE ' + t.text + ' ' + p + '/' + t.target : '\u25CE ' + p + '/' + t.target;
     if (hc.gp !== null && hc.gp !== p + '/' + gdone && hc.goal) { el.goalLine.classList.remove('flash'); void el.goalLine.offsetWidth; el.goalLine.classList.add('flash'); }
     hc.gp = p + '/' + gdone;
@@ -42,9 +42,9 @@ function updateHUD() {
   if (full !== hc.full) { hc.full = full; el.od.classList.toggle('full', full); }
   /* legacy text hint replaced by the guided tutorial; keep a block-hint for the boss gate */
   let h = '';
-  if (state === 'playing' && boss && boss.banner > 0.5 && !boss.passed) h = 'BOSS GATE \u2014 SWING THROUGH THE GAP';
+  if (state === 'playing' && boss && boss.banner > 0.5 && !boss.passed) h = 'BOSS GATE: SWING THROUGH THE GAP';
   if (TUT.active) h = '';
-  if (state === 'playing' && awaitPress) h = 'PRESS AND HOLD TO CONTINUE';
+  if (state === 'playing' && awaitPress) h = 'HOLD TO CONTINUE';
   if (hazOn) h = '';                       // shared message slot: the hazard banner wins
   if (h !== hc.hint) { hc.hint = h; el.blockHint.textContent = h; el.blockHint.classList.toggle('hide', !h); }
 }
