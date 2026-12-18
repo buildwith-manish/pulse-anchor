@@ -69,6 +69,7 @@ Colour roles: red = danger only, amber = warning + fragile, cyan = normal anchor
 - [x] 5. White ball with dark outline; skins tint trail + glow only; skin colours distinct from amber / purple / green anchors
 - [x] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`
   - Full 24-case / 20 s perf matrix passed with no blank frames or page errors. At dpr 2 / 4x CPU, average frame time vs the baseline: boss High 104.5 → 81.3 ms, boss Low 52.8 → 25.6 ms, dense High 93.5 → 79.9 ms, dense Low 46.6 → 22.0 ms.
+- [x] Follow-up: balanced premium glow for the two warm backgrounds. Solar Drift now has a layered sun halo, restrained luminous disc and cleaner rings; Bonus Round has a broad golden atmosphere behind brighter soft beams. LOW remains reduced and reduced-motion remains static.
 
 # Difficulty & content pass (2026-12-18, separate work stream from the anchor notes above)
 
