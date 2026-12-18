@@ -147,14 +147,14 @@ const SKINS = [
 /* level themes, tied to the level number (after every bonus round the theme steps back one,
    so every cycle of 4 stages shows 3 different themes) */
 const THEMES = [
-  { name: 'NEON DEPTHS',   hue: 235, sky1: 'hsl(250,58%,7%)',  sky2: 'hsl(235,55%,13%)', rail: '120,150,255', accent: '#7ff0ff' },
-  { name: 'SOLAR DRIFT',   hue: 22,  sky1: 'hsl(14,42%,8%)',   sky2: 'hsl(26,52%,14%)',  rail: '255,160,100', accent: '#ffd0a0' },
-  { name: 'VOID GARDEN',   hue: 288, sky1: 'hsl(292,55%,7%)',  sky2: 'hsl(282,55%,13%)', rail: '200,120,255', accent: '#e9b8ff' },
-  { name: 'ION STORM',     hue: 194, sky1: 'hsl(214,58%,5%)',  sky2: 'hsl(204,54%,10%)', rail: '100,210,255', accent: '#a8ecff' },
-  { name: 'EMBER CORE',    hue: 272, sky1: 'hsl(258,46%,7%)',  sky2: 'hsl(296,40%,13%)', rail: '255,190,225', accent: '#ffb8cc' },
-  { name: 'AURORA RIFT',   hue: 150, sky1: 'hsl(162,55%,6%)',  sky2: 'hsl(140,52%,11%)', rail: '110,255,180', accent: '#b4ffd8' }
+  { name: 'NEON DEPTHS',   hue: 235, sky1: 'hsl(250,58%,7%)',  sky2: 'hsl(235,55%,13%)', rail: '120,150,255', accent: '#7ff0ff', motif: 'planet' },
+  { name: 'SOLAR DRIFT',   hue: 22,  sky1: 'hsl(14,42%,8%)',   sky2: 'hsl(26,52%,14%)',  rail: '255,160,100', accent: '#ffd0a0', motif: 'sun' },
+  { name: 'VOID GARDEN',   hue: 288, sky1: 'hsl(292,55%,7%)',  sky2: 'hsl(282,55%,13%)', rail: '200,120,255', accent: '#e9b8ff', motif: 'spores' },
+  { name: 'ION STORM',     hue: 194, sky1: 'hsl(214,58%,5%)',  sky2: 'hsl(204,54%,10%)', rail: '100,210,255', accent: '#a8ecff', motif: 'rain' },
+  { name: 'EMBER CORE',    hue: 272, sky1: 'hsl(258,46%,7%)',  sky2: 'hsl(296,40%,13%)', rail: '255,190,225', accent: '#ffb8cc', motif: 'embers' },
+  { name: 'AURORA RIFT',   hue: 150, sky1: 'hsl(162,55%,6%)',  sky2: 'hsl(140,52%,11%)', rail: '110,255,180', accent: '#b4ffd8', motif: 'ribbons' }
 ];
-const BONUS_THEME = { name: 'BONUS ROUND', hue: 40, sky1: 'hsl(30,58%,8%)', sky2: 'hsl(42,62%,14%)', rail: '255,200,100', accent: '#ffe27a' };
+const BONUS_THEME = { name: 'BONUS ROUND', hue: 40, sky1: 'hsl(30,58%,8%)', sky2: 'hsl(42,62%,14%)', rail: '255,200,100', accent: '#ffe27a', motif: 'beams' };
 
 /* achievements (8-10 simple ones). check() runs after progress-changing events. */
 const ACHIEVEMENTS = [

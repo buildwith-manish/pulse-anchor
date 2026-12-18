@@ -67,4 +67,5 @@ Colour roles: red = danger only, amber = warning + fragile, cyan = normal anchor
 - [x] 3. Rails: soft glow + 1.8 px bright dashed line, altitude markers kept, still under reduced motion
 - [x] 4. Gem dark stroke, popup dark outline, brighter moving-anchor track
 - [x] 5. White ball with dark outline; skins tint trail + glow only; skin colours distinct from amber / purple / green anchors
-- [ ] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`
+- [x] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`
+  - Full 24-case / 20 s perf matrix passed with no blank frames or page errors. At dpr 2 / 4x CPU, average frame time vs the baseline: boss High 104.5 → 81.3 ms, boss Low 52.8 → 25.6 ms, dense High 93.5 → 79.9 ms, dense Low 46.6 → 22.0 ms.

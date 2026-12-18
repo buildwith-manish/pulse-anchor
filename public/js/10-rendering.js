@@ -51,6 +51,46 @@ function nebulaGradient(i, hue, r, alpha) {
   }
   return e.g;
 }
+const motifDots = [];
+for (let i = 0; i < 28; i++) motifDots.push({ x: (i * 0.618034) % 1, y: (i * 0.381966) % 1, z: 0.3 + (i * 47 % 70) / 100, p: (i * 2.39996) % TAU, r: 1 + (i * 13 % 5) });
+function drawThemeMotif(th) {
+  const m = th.motif, high = Q.profile.glow, t = prefersReducedMotion ? 0 : time;
+  ctx.globalCompositeOperation = 'lighter';
+  if (m === 'planet') {
+    const x = VW * 0.22, y = VH * 0.19, r = Math.min(VW, VH) * 0.085;
+    ctx.fillStyle = rad('motifPlanet', x - r * 0.25, y - r * 0.25, r * 0.05, x, y, r, [0, 'rgba(155,175,255,.24)', 1, 'rgba(55,65,180,.035)']);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(165,195,255,' + (high ? 0.2 : 0.12) + ')'; ctx.lineWidth = high ? 2 : 1.2;
+    ctx.beginPath(); ctx.ellipse(x, y, r * 1.9, r * 0.48, -0.35, 0, TAU); ctx.stroke();
+  } else if (m === 'sun') {
+    const x = VW * 0.52, y = VH * 0.25, r = Math.min(VW, VH) * 0.2;
+    ctx.fillStyle = rad('motifSun', x, y, r * 0.1, x, y, r * 1.45, [0, 'rgba(255,174,92,.22)', 0.55, 'rgba(255,112,52,.075)', 1, 'rgba(255,90,35,0)']);
+    ctx.fillRect(x - r * 1.5, y - r * 1.5, r * 3, r * 3);
+    ctx.strokeStyle = 'rgba(255,195,135,' + (high ? 0.14 : 0.08) + ')'; ctx.lineWidth = 1.4;
+    const rings = high ? 3 : 1; for (let i = 0; i < rings; i++) { ctx.beginPath(); ctx.arc(x, y, r * (0.7 + i * 0.3), 0, TAU); ctx.stroke(); }
+  } else if (m === 'spores' || m === 'embers') {
+    const n = high ? motifDots.length : 7, rising = m === 'spores' ? 11 : 34;
+    ctx.fillStyle = m === 'spores' ? 'rgba(220,165,255,.34)' : 'rgba(255,153,72,.56)';
+    for (let i = 0; i < n; i++) {
+      const p = motifDots[i], y = ((p.y * VH - t * rising * p.z) % (VH + 30) + VH + 30) % (VH + 30) - 15;
+      const x = p.x * VW + Math.sin(t * (m === 'spores' ? 0.45 : 1.1) + p.p) * (m === 'spores' ? 13 : 8);
+      ctx.globalAlpha = (m === 'spores' ? 0.32 : 0.48) * p.z; ctx.beginPath(); ctx.arc(x, y, (m === 'spores' ? 1.2 : 0.7) + p.r * (m === 'spores' ? 0.42 : 0.25), 0, TAU); ctx.fill();
+    }
+  } else if (m === 'rain') {
+    const n = high ? motifDots.length : 9; ctx.strokeStyle = 'rgba(155,225,255,' + (high ? 0.15 : 0.09) + ')'; ctx.lineWidth = 1.1; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const p = motifDots[i], y = ((p.y * VH + t * (220 + p.z * 230)) % (VH + 60)) - 30, x = p.x * VW; ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 12 + 18 * p.z); }
+    ctx.stroke();
+    if (high && !prefersReducedMotion) { const f = Math.pow(Math.max(0, Math.sin(t * 0.37 - 1.8)), 24); if (f > 0.02) { ctx.globalAlpha = f * 0.045; ctx.fillStyle = '#b9eaff'; ctx.fillRect(0, 0, VW, VH); } }
+  } else if (m === 'ribbons') {
+    const n = high ? 2 : 1;
+    for (let k = 0; k < n; k++) { ctx.strokeStyle = 'hsla(' + (148 + k * 42) + ',90%,65%,' + (high ? 0.07 : 0.04) + ')'; ctx.lineWidth = high ? 42 : 24; ctx.beginPath();
+      for (let x = -30; x <= VW + 30; x += 20) { const y = VH * (0.25 + k * 0.22) + Math.sin(x * 0.012 + t * 0.28 + k * 1.7) * VH * 0.045; if (x === -30) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }
+  } else if (m === 'beams') {
+    const n = high ? 3 : 1; ctx.fillStyle = 'rgba(255,220,135,' + (high ? 0.055 : 0.035) + ')';
+    for (let k = 0; k < n; k++) { const x = VW * (0.12 + k * 0.34) + Math.sin(t * 0.22 + k) * 24; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 54, 0); ctx.lineTo(x + VH * 0.34 + 120, VH); ctx.lineTo(x + VH * 0.34, VH); ctx.closePath(); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
 const _glassG = new Map(), _zoneG = new Map();             // by pane / zone height
 /* dash patterns: setLineDash() copies its argument, so one shared array per pattern is enough (no new array per call) */
 /* Danger red: one colour for every live hazard (lasers, rotors, mines, boss beams). Amber is only the warning phase. */
@@ -70,6 +110,7 @@ function drawBackground(s, speed) {
     ctx.fillStyle = nebulaGradient(i, hue + 40 * i, r, Q.profile.glow ? 0.11 : 0.07); ctx.fillRect(-r, -r, r * 2, r * 2);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawThemeMotif(th);                                      // one cheap, theme-specific background layer
   ctx.fillStyle = '#fff';
   const stretch = 1 + clamp(speed / 220, 0, 4);
   const starCount = Q.profile.glow ? stars.length : 60;    // LOW quality: fewer stars
