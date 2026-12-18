@@ -302,9 +302,50 @@ function checkDaily() {
 }
 function closeDaily() { $('daily').classList.add('hide'); checkAchievements(); refreshMenu(); }
 
+/* ---------- Level stats (hidden screen: long-press the version text in the menu) ----------
+   Everything is read from the local play log in save.attempts; nothing is sent anywhere. */
+function renderLevelStats() {
+  const rows = statsByLevel(), box = $('statsList');
+  const per = r => r.clears ? (r.attempts / r.clears).toFixed(1) : '\u2014';
+  const top = r => { const t = statsTopDeath(r); return t ? t.cause + ' x' + t.n : '\u2014'; };
+  const row = (label, r, cls) => '<tr class="st ' + (cls || '') + (r ? '' : ' none') + '">' +
+    '<td>' + label + '</td><td>' + (r ? r.attempts : 0) + '</td><td>' + (r ? r.clears : 0) + '</td>' +
+    '<td>' + (r ? per(r) : '\u2014') + '</td><td>' + (r ? top(r) : '\u2014') + '</td></tr>';
+  let html = '<table class="statTbl"><thead><tr><th>LEVEL</th><th>TRIES</th><th>CLEARS</th><th>PER CLEAR</th><th>TOP DEATH</th></tr></thead><tbody>';
+  let total = 0;
+  for (let n = 1; n <= LEVEL_TABLE.length; n++) { const r = rows[n]; if (r) total += r.attempts; html += row(n, r, n % CFG.BOSS_EVERY === 0 ? 'boss' : ''); }
+  const d = rows[0];                                       // 0 = the daily challenge
+  if (d) { total += d.attempts; html += row('DAILY', d, 'daily'); }
+  html += '</tbody></table>';
+  box.innerHTML = html;
+  $('statsSub').textContent = 'Latest ' + (save.attempts || []).length + ' attempts \u00B7 stored on this device only';
+  $('statsTot').innerHTML = '<span class="chip stt" title="Attempts recorded">' + ico('eye') + '<b>' + total + '</b></span>';
+}
+function openLevelStats() {
+  if (!$('levelstats').classList.contains('hide')) return;
+  Snd.init(); renderLevelStats();
+  $('levelstats').classList.remove('hide');
+  $('levelstats').querySelector('.scrBody').scrollTop = 0;
+}
+function closeLevelStats() { $('levelstats').classList.add('hide'); }
+async function copyStats() {
+  const txt = statsText();
+  let ok = false;
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); ok = true; } } catch (e) { ok = false; }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.readOnly = true; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+      ok = document.execCommand('copy'); document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+  }
+  toast(ok ? 'Level stats copied' : 'Could not copy \u2014 the log is in localStorage');
+}
+
 /* ---------- Overlay helper ---------- */
 function closeAllOverlays(except) {
-  ['menu', 'map', 'gameover', 'levelclear', 'pause', 'settings', 'skins', 'achievements', 'daily'].forEach(id => { if (!except || except.indexOf(id) < 0) $(id).classList.add('hide'); });
+  ['menu', 'map', 'gameover', 'levelclear', 'pause', 'settings', 'skins', 'achievements', 'daily', 'levelstats'].forEach(id => { if (!except || except.indexOf(id) < 0) $(id).classList.add('hide'); });
 }
 
 /* ---------- Level map ---------- */
@@ -402,6 +443,7 @@ function renderMap() {
 }
 let scrollAnim = 0;
 function openMap() {
+  noteAttempt(false, 'quit');             // play log: an attempt abandoned mid-run (no-op once it already has its record)
   Snd.stopHum(); Portal.gameplayStop(); Snd.setIntensity(0); state = 'map';
   el.hud.classList.add('hide'); el.blockHint.classList.add('hide');
   closeAllOverlays(['map']);
