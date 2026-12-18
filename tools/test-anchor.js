@@ -176,3 +176,11 @@ const trial = (...a) => G('__trial(' + a.join(',') + ')');
   assert.deepStrictEqual([r1.offset, r2.offset, r1.alpha], [0, 0, m1.alpha], 'under reduced motion the ring stands still');
   console.log('OK: ring only while flying in play; faint; static with reduced motion');
 }
+
+/* ---------- startRun() must not throw ----------
+   'use strict' turns an assignment to an undeclared name into a ReferenceError, which killed every run start once (anchorDied was used in 12-flow.js but not declared). */
+{
+  assert.strictEqual(G('anchorDied'), false, 'anchorDied must be declared (a ReferenceError here means startRun() crashes)');
+  G('startRun(2)');
+  console.log('OK: startRun() runs without a ReferenceError');
+}

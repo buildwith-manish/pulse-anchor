@@ -101,6 +101,9 @@ function pickAnchor(ball, list, env) {
   return best.a;
 }
 function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT: lastAnchorT, now: time }); }
+/* set whenever an anchor dies (fragile burnout), so updateFx() only pays for an anchors.filter() copy
+   on the rare frame that needs one, instead of every frame regardless of whether anything changed. */
+let anchorDied = false;
 
 /* One step of free flight for a ball { x, y, vx, vy, r, boosted }. step() runs it on the real ball; the target ring runs it on a
    copy to see where the ball will be at the next grab. One copy of the arithmetic, so the two cannot drift apart.
@@ -620,7 +623,7 @@ function step(dt) {
       a.crack += dt;
       if (Math.random() < 0.15) Snd.crack();
       if (a.crack >= FRAGILE_T) {
-        a.dead = true;
+        a.dead = true; anchorDied = true;
         burst(a.x, a.y, 26, '#ffb020', 420, 0.7, 9); burst(a.x, a.y, 10, '#ffffff', 300, 0.4, 8);
         ringFx(a.x, a.y, '#ffb020', 110, 0.5); shake = Math.max(shake, 8); Snd.boom();
         releaseTether(true);
@@ -742,11 +745,13 @@ function updateFx(dt) {
   if (anchors.length > 40 || barriers.length > 30 || gems.length > 60) {
     const lim = voidY + 500;
     anchors = anchors.filter(a => !a.dead && a.y < lim);
+    anchorDied = false;
     barriers = barriers.filter(b => (b.kind === 'gate' ? b.y : b.y + b.h) < lim && (b.kind !== 'glass' || b.alive));
     gems = gems.filter(g => !g.got && g.y < lim);
     zones = zones.filter(z => z.y0 < lim);
-  } else {
+  } else if (anchorDied) {
     anchors = anchors.filter(a => !a.dead);
+    anchorDied = false;
   }
 }
 function updateCamera(dt, snap) {
