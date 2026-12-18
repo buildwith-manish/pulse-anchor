@@ -97,9 +97,19 @@ function playMove([move, dx, type], row) {
     addGem(cx + (gr() < 0.5 ? -1 : 1) * (amp + 34), cy - 20);
     if (featAlt.mine === undefined) featAlt.mine = alt;
   } else if (move === 'gate') {
-    const gy = genY - 180;
-    barriers.push({ kind: 'gate', y: gy, baseCx: x, cx: x, gap: Math.max(125, 175 - row.tight * 45) + gateEase(cfg.n, alt) + (row.gateExtra || 0), amp: row.tight > 0.35 ? 32 : 0, spd: 1.2, ph: grand(0, TAU), side: 0, armT: -1 });
-    addGem(x, gy); type = 'std';
+    const gy = genY - 180, gap = Math.max(125, 175 - row.tight * 45) + gateEase(cfg.n, alt) + (row.gateExtra || 0);
+    /* Free mode only (row.gateWall, row.gateAnchor): a gap edge that would sit just inside a wall is pushed out to the wall (the gap only gets wider on that side),
+       so the ball can never be pinched between a wall and a laser while swinging round a wall-side anchor */
+    const amp = row.tight > 0.35 ? 32 : 0;
+    let gx = x, gw = gap;
+    if (row.gateWall) {
+      let L = Math.min(x - gap / 2, lastGenX - row.gateAnchor - amp), R = Math.max(x + gap / 2, lastGenX + row.gateAnchor + amp);   // the anchor the ball swings from stays well inside the gap (its swing tops out at the gate line)
+      const nearL = L < row.gateWall, nearR = R > W - row.gateWall;        // both near: only the nearer wall opens up, so a gate always keeps a laser
+      if (nearL && (!nearR || L <= W - R)) L = -10 - amp; else if (nearR) R = W + 10 + amp;
+      gx = (L + R) / 2; gw = R - L;
+    }
+    barriers.push({ kind: 'gate', y: gy, baseCx: gx, cx: gx, gap: gw, amp, spd: 1.2, ph: grand(0, TAU), side: 0, armT: -1 });
+    addGem(gx, gy); type = 'std';
     if (featAlt.gate === undefined) featAlt.gate = alt;
   } else {
     if (move === 'gust') {

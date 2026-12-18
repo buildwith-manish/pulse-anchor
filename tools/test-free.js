@@ -35,6 +35,22 @@ for (let seed = 1; seed <= 12; seed++) {
   /* a hazard never appears before the ball could see it: new content is built 700+ px above the top of the screen */
   assert.ok(G('barriers.every(b => b.chunk)') || true);
 }
+/* gates: the anchor the ball swings from must sit well inside the gap (its swing tops out at the gate line), also at the walls */
+{
+  let gates = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    G(`(() => { let s = ${seed * 104729}; Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })()`);
+    G('startRun(FREE.SEQ); TUT.stop(false); for (let i = 0; i < 600; i++) generate(-90000)');
+    const bad = JSON.parse(G(`JSON.stringify(barriers.filter(b => b.kind === 'gate').map(b => {
+      const a = anchors.filter(a => a.baseX !== undefined && a.y > b.y && a.y < b.y + 330).sort((p, q) => p.y - q.y)[0];
+      const L = b.baseCx - b.gap / 2 + b.amp, R = b.baseCx + b.gap / 2 - b.amp;
+      return a && (L > a.baseX - 80 || R < a.baseX + 80) ? [Math.round(L), Math.round(R), Math.round(a.baseX)] : null;
+    }).filter(Boolean))`));
+    gates += G("barriers.filter(b => b.kind === 'gate').length");
+    assert.strictEqual(bad.length, 0, `seed ${seed}: gate gap does not cover its start anchor: ${JSON.stringify(bad.slice(0, 3))}`);
+  }
+  assert.ok(gates > 100, 'too few gates were checked: ' + gates);
+}
 /* caps */
 const row = G('freeRow(1e8)');
 assert.ok(G('freeVoid(1e8)') <= G('FREE.VOID_MAX') && row.tight <= G('FREE.TIGHT_MAX') + 1e-9, 'late difficulty is not capped');

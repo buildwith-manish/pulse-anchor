@@ -26,7 +26,7 @@ const FREE = {
   RAMP_FROM_M: 300, RAMP_TO_M: 5800,          // difficulty ramps between these heights, flat afterwards
   VOID0: 38, VOID_MAX: 100, VOID_RAMP_M: 6000,// Void speed (px/s) at the start, its cap, and the height where the cap is reached
   GAP0: 188, GAP1: 206, TIGHT_MAX: 0.55,
-  GATE_EXTRA_MAX: 90, GATE_EXTRA_MIN: 30,     // extra gate width (px): generous when gates are new, never below the minimum
+  GATE_EXTRA_MAX: 90, GATE_EXTRA_MIN: 30, GATE_WALL: 60, GATE_ANCHOR: 85,     // extra gate width (px): generous when gates are new, never below the minimum
   GATE_EASE_M: 2500,                          // metres over which the extra width shrinks from its maximum to its minimum
   SPIN_SLOW: 0.15, SPIN_FULL: 0.75, SPIN_EASE_M: 2500,   // rotor speed factor when rotors are new, and later (never full speed)
   SPIN_SHORT: 0.4, SPIN_LONG: 0.75,                     // rotor blade length factor, same idea
@@ -44,6 +44,7 @@ function freeRow(alt) {
   const k = freeK(alt), v = freeVoid(alt);
   const m = alt / 10;
   return { len: 0, gap: FREE.GAP0 + (FREE.GAP1 - FREE.GAP0) * k, tight: FREE.TIGHT_MAX * k, v0: v, v1: v,
+    gateWall: FREE.GATE_WALL, gateAnchor: FREE.GATE_ANCHOR,
     gateExtra: FREE.GATE_EXTRA_MIN + (FREE.GATE_EXTRA_MAX - FREE.GATE_EXTRA_MIN) * clamp(1 - (m - FREE.BASIC_M) / FREE.GATE_EASE_M, 0, 1),
     spinMul: FREE.SPIN_SLOW + (FREE.SPIN_FULL - FREE.SPIN_SLOW) * clamp((m - FREE.BASIC_M - FREE.STEP_M) / FREE.SPIN_EASE_M, 0, 1),
     spinScale: FREE.SPIN_SHORT + (FREE.SPIN_LONG - FREE.SPIN_SHORT) * clamp((m - FREE.BASIC_M - FREE.STEP_M) / FREE.SPIN_EASE_M, 0, 1),

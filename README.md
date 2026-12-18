@@ -33,8 +33,9 @@ For local testing of the revive flow, open the game with `?debug=1`: the old 3 s
 
 ## Free mode
 
-One endless climb from the menu: no level screens, one life, a random course every run, built from the same chunks as the levels (`public/js/08c-free.js`). Basics for 1000 m, then gates, rotors, wind, glass and mines, each alone in its own 500 m stretch, then all mixed; early gates and rotors are wider/slower and ease back later, and Void speed, tightness and hard chunks are capped. After 3-4 hard chunks an easy one follows. Death shows the cause, score, height and best score; one rewarded-ad revive per run puts the ball back at the last anchor it held.
+One endless climb from the menu: no level screens, one life, a random course every run, built from the same chunks as the levels (`public/js/08c-free.js`). Basics for 1000 m, then gates, rotors, wind, glass and mines, each alone in its own 500 m stretch, then all mixed; early gates and rotors are wider/slower and ease back later, and Void speed, tightness and hard chunks are capped. After 3-4 hard chunks an easy one follows. Free-mode gates always cover the anchor the ball swings from (a gap edge near a wall opens up to the wall), because a rope swing tops out at the gate line. Death shows the cause, score, height and best score; one rewarded-ad revive per run puts the ball back at the last anchor it held.
 
     node tools/bot-free.js         # bot at 30 / 80 / 250 ms reaction delay: where runs end, which chunks kill, how early hazards were visible
+    node tools/bot-free.js --stress # every hazard chunk on its own, repeated all climb: deaths per 100 plays by height band
     node tools/test.js             # all rules, incl. layouts of every level / bonus / daily staying identical (tools/layouts.json)
     node tools/browser-check.js free|replay    # real browser, phone + desktop (needs Playwright, see the file header)
