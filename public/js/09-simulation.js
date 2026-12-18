@@ -92,9 +92,6 @@ function pickAnchor(ball, list, env) {
   return best.a;
 }
 function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT: lastAnchorT, now: time }); }
-/* set whenever an anchor dies (fragile burnout), so updateFx() only pays for an anchors.filter() copy
-   on the rare frame that needs one, instead of every frame regardless of whether anything changed. */
-let anchorDied = false;
 
 function latch(a, silent) {
   const dx = P.x - a.x, dy = P.y - a.y, d = Math.max(Math.hypot(dx, dy), 30);
@@ -195,6 +192,54 @@ function bankRun() {
   } else if (sc > save.best) { save.best = sc; save.newBest = true; }
   persist();
   checkAchievements();
+}
+
+/* ---------- Play log: every level / daily attempt, local only ----------
+   One record per attempt (a run of one level from startRun to its end):
+     lv     level number, 0 = the daily challenge (bonus rounds and Free mode are not attempts)
+     ok     1 = cleared, 0 = died or quit
+     cause  death cause: laser | rotor | glass | mine | void | boss | quit ('' when cleared)
+     h      height reached (m)      s  attempt length (s, game clock)
+   Nothing here ever leaves the device. A rewarded-ad revive takes the just-written death record
+   back out, because the attempt goes on; its real end (clear or a later game over) is recorded then. */
+let attemptStat = false;                  // the current attempt already has its record
+function pushAttempt(rec) {
+  save.attempts.push(rec);
+  if (save.attempts.length > CFG.ATTEMPTS_MAX) save.attempts.splice(0, save.attempts.length - CFG.ATTEMPTS_MAX);
+  persist();
+}
+function noteAttempt(ok, cause) {
+  if (attemptStat || cfg.bonus || cfg.free) return;
+  if (!ok && cause === 'quit' && state !== 'playing' && state !== 'paused' && state !== 'dead' && state !== 'finish') return;
+  attemptStat = true;
+  pushAttempt({ lv: cfg.daily ? 0 : cfg.n, ok: ok ? 1 : 0, cause: ok ? '' : (cause || 'crash'),
+    h: Math.max(0, Math.floor(-P.bestY / 10)), s: Math.max(0, Math.round(time)) });
+}
+/* per level (key 0 = daily): attempts, clears, attempts per clear, average height / seconds, death counts */
+function statsByLevel() {
+  const rows = {};
+  for (const a of (save.attempts || [])) {
+    const k = a.lv | 0;
+    const r = rows[k] || (rows[k] = { attempts: 0, clears: 0, h: 0, s: 0, deaths: {} });
+    r.attempts++; if (a.ok) r.clears++;
+    r.h += a.h || 0; r.s += a.s || 0;
+    if (!a.ok && a.cause) r.deaths[a.cause] = (r.deaths[a.cause] || 0) + 1;
+  }
+  for (const k in rows) { const r = rows[k]; r.avgH = r.attempts ? Math.round(r.h / r.attempts) : 0; r.avgS = r.attempts ? Math.round(r.s / r.attempts) : 0; }
+  return rows;
+}
+const DEATH_SHORT = { laser: 'LASER', rotor: 'ROTOR', glass: 'GLASS', mine: 'MINE', void: 'VOID', boss: 'BOSS', quit: 'QUIT', crash: 'CRASH' };
+function statsTopDeath(r) { const t = Object.entries(r.deaths).sort((a, b) => b[1] - a[1])[0]; return t ? { cause: DEATH_SHORT[t[0]] || t[0], n: t[1] } : null; }
+/* the "Copy as text" payload: tab-separated, one line per level, parseable by tools/difficulty.js */
+function statsText() {
+  const rows = statsByLevel(), out = ['PULSE ANCHOR PLAYER STATS', '# local attempt log, nothing leaves this device',
+    '# lv attempts clears per_clear avg_height_m avg_seconds top_death'];
+  for (const k of Object.keys(rows).map(Number).sort((a, b) => a - b)) {
+    const r = rows[k], top = statsTopDeath(r);
+    out.push([k === 0 ? 'daily' : k, r.attempts, r.clears, r.clears ? (r.attempts / r.clears).toFixed(1) : '-',
+      r.avgH, r.avgS, top ? top.cause.toLowerCase() + '(' + top.n + ')' : '-'].join('\t'));
+  }
+  return out.join('\n');
 }
 
 /* ---------- Best height line, level goals, daily record ---------- */
@@ -311,6 +356,10 @@ function respawn() {                      // lost a life, still have some left
 
 function revive() {                       // rewarded ad at game over: come back with 1 life
   revived = true; lives = 1;
+  if (attemptStat && save.attempts.length && save.attempts[save.attempts.length - 1].lv === (cfg.daily ? 0 : cfg.n)) {
+    save.attempts.pop();                  // the run goes on: the game-over record was not the attempt's end
+    attemptStat = false;
+  }
   $('gameover').classList.add('hide');
   relocate(4, cfg.free ? lastLatched : null);
   pop(P.x, P.y - 40, 'REVIVED - OVERDRIVE!', '#ffe27a', 18);
@@ -328,6 +377,7 @@ function startFinish() {                  // crossing the line: short celebratio
 function levelComplete() {
   if (state !== 'playing' && state !== 'dead' && state !== 'finish') return;
   const died = state === 'dead', wasBonus = cfg.bonus;
+  noteAttempt(true, '');                                  // play log: attempt cleared (bonus / free are skipped inside)
   state = 'clear'; held = false; P.anchor = null; P.charge = 0; pendingClear = false;
   Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear(); slowT = 0;
   if (cfg.daily) { dailyComplete(); return; }
@@ -521,7 +571,7 @@ function step(dt) {
       a.crack += dt;
       if (Math.random() < 0.15) Snd.crack();
       if (a.crack >= FRAGILE_T) {
-        a.dead = true; anchorDied = true;
+        a.dead = true;
         burst(a.x, a.y, 26, '#ffb020', 420, 0.7, 9); burst(a.x, a.y, 10, '#ffffff', 300, 0.4, 8);
         ringFx(a.x, a.y, '#ffb020', 110, 0.5); shake = Math.max(shake, 8); Snd.boom();
         releaseTether(true);
@@ -653,10 +703,8 @@ function updateFx(dt) {
     barriers = barriers.filter(b => (b.kind === 'gate' ? b.y : b.y + b.h) < lim && (b.kind !== 'glass' || b.alive));
     gems = gems.filter(g => !g.got && g.y < lim);
     zones = zones.filter(z => z.y0 < lim);
-    anchorDied = false;
-  } else if (anchorDied) {
+  } else {
     anchors = anchors.filter(a => !a.dead);
-    anchorDied = false;
   }
 }
 function updateCamera(dt, snap) {
