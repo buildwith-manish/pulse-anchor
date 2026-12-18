@@ -46,26 +46,32 @@ const idx = (list, a) => list.indexOf(a);
 }
 console.log('OK: anchor picking is consistent (1000 identical calls, no randomness, ties by anchor order)');
 
-/* ---------- upward preference, capped (ball at rest, so the approach-angle term is out of the picture) ---------- */
+/* ---------- the rule: nearest, unless a higher anchor is almost as near and the ball moves toward it ---------- */
 {
-  const b = ball(200, 0), e = env();
-  /* a much closer anchor beats a far one that is only a little higher (either list order) */
-  const close = A(130, -20), farHigh = A(435, -60);                 // 73 px away, 20 up   vs   242 px away, 60 up (only 40 px higher)
-  assert.strictEqual(pick(b, [close, farHigh], e), close, 'a much closer anchor must beat a far one that is only slightly higher');
-  assert.strictEqual(pick(b, [farHigh, close], e), close, 'same, far one listed first');
-  /* a clearly closer anchor beats a slightly higher one even when the gap is modest: 150 px level vs 192 px and 40 px higher */
-  const near = A(350, 0), slightlyUp = A(387.8, -40);
-  assert.strictEqual(pick(b, [slightlyUp, near], e), near, 'closer anchor must win over one 40 px higher and 42 px farther');
-  /* the bonus is capped: past UP_SPAN of height, more height earns nothing, so the slightly closer one wins */
-  const capped = A(335.6, -210), taller = A(200, -250);             // 248 px / 210 up  vs  250 px / 250 up
-  assert.strictEqual(pick(b, [taller, capped], e), capped, 'height beyond the cap must not outweigh a slightly closer anchor');
-  /* ...but "above" is still favoured: at equal reach the higher anchor wins, and one below loses to one above */
-  const level = A(350, 0), above = A(200 + Math.sqrt(150 * 150 - 100 * 100), -100), below = A(200 + Math.sqrt(150 * 150 - 100 * 100), 100);
-  assert.strictEqual(pick(b, [level, above], e), above, 'equal reach: the anchor above must win');
-  assert.strictEqual(pick(b, [below, level], e), level, 'equal reach: the anchor below must lose to a level one');
-  assert.strictEqual(pick(b, [below, above], e), above, 'equal reach: above beats below');
-  /* guard: nobody should quietly turn the cap back into a big bonus */
-  const up = G('CFG.UP_BONUS'), span = G('CFG.UP_SPAN');
-  assert.ok(up <= 30 && span >= 120, 'the upward bonus must stay small and capped');
+  const R = G('CFG.NEAR_RATIO'), e = env();
+  /* the reported case (screenshot): ball moving down-left, purple (moving) anchor 129 px away below, blue 218 px away above (1.69x farther) */
+  const purple = A(489, 432, { type: 'moving' }), blue = A(501, 141), b = ball(583, 343, -180, 150);
+  assert.strictEqual(pick(b, [purple, blue], e), purple, 'the nearer anchor must win in the reported case');
+  assert.strictEqual(pick(b, [blue, purple], e), purple, 'same, other list order');
+  /* nearest wins when nothing above is close enough */
+  const rest = ball(200, 0), near = A(330, 0), highFar = A(200, -(130 * R + 12));
+  assert.strictEqual(pick(rest, [highFar, near], e), near, 'an anchor above but clearly farther must lose');
+  /* a higher anchor wins inside the ratio (ball at rest, or moving toward it) */
+  const level = A(330, 0), higher = A(200 + Math.sqrt(150 * 150 - 100 * 100), -100);       // 150 px vs 130 px: inside 1.5x
+  assert.strictEqual(pick(rest, [level, higher], e), higher, 'inside the ratio, the higher anchor must win (ball at rest)');
+  assert.strictEqual(pick(ball(200, 0, 40, -300), [level, higher], e), higher, 'moving toward the higher one: it must win');
+  /* ...but not when the ball is flying away from it */
+  assert.strictEqual(pick(ball(200, 0, 150, 260), [level, higher], e), level, 'flying away from the higher anchor: the nearer one must win');
+  /* among several higher anchors in range, the highest wins; a lower one never beats the nearest */
+  const h1 = A(230, -100), h2 = A(260, -140), below = A(200, 100);
+  assert.strictEqual(pick(rest, [h1, h2, level], e), h2, 'the highest anchor inside the ratio must win');
+  assert.strictEqual(pick(rest, [below, level], e), below, 'nothing above: the nearest wins, even if it is below');
+  /* the anchor just released: skipped during the cooldown, then counts as 1.3x farther */
+  const last = A(200, -60), other = A(200 + 70, 0);
+  assert.strictEqual(pick(rest, [last, other], env({ last, lastT: 9.9, now: 10 })), other, 'cooldown: the just-released anchor is skipped');
+  assert.strictEqual(pick(rest, [last, other], env({ last, lastT: 5, now: 10 })), last, 'after the cooldown a clearly nearer last anchor can be grabbed again');
+  /* no randomness: the same input gives the same anchor */
+  for (let i = 0; i < 200; i++) assert.strictEqual(pick(b, [purple, blue], e), purple);
+  assert.ok(R >= 1.3 && R <= 2, 'NEAR_RATIO should stay between 1.3 and 2');
 }
-console.log('OK: upward preference is kept but capped (closer beats slightly higher)');
+console.log('OK: anchor rule (nearest wins unless a higher one is almost as near and ahead of the ball)');

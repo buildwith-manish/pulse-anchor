@@ -62,28 +62,34 @@ const TUT = {
 /* Which anchor would the ball grab right now?
    findAnchor() is the ONE place that decides: the grab (press / hold), the tutorial demo, the bot and the target ring all call it,
    so they cannot disagree. pickAnchor() does the work and is a pure function of its input: no randomness, no state is changed,
-   and a score tie goes to the anchor that comes first in the list. Same position + velocity + world = same anchor, every time.
+   and a tie goes to the anchor that comes first in the list. Same position + velocity + world = same anchor, every time.
      ball  { x, y, vx, vy }      list  anchors in world order
-     env   { last, lastT, now }  the anchor just released, when, and the game clock */
+     env   { last, lastT, now }  the anchor just released, when, and the game clock
+   The rule: take the nearest anchor. A HIGHER anchor may win instead only if it is almost as near (within CFG.NEAR_RATIO times the
+   nearest distance) and the ball is moving toward it (angle under 90 deg; a ball at rest counts as moving toward everything).
+   Among those, the highest wins. So a clearly nearer anchor is never skipped for a farther one, and the ring never points at an
+   anchor the ball is flying away from. The anchor just released counts as 1.3x farther, so the ball does not grab it straight back. */
 function pickAnchor(ball, list, env) {
-  let best = null, bs = -Infinity;
-  const sp = Math.hypot(ball.vx, ball.vy);
+  const sp = Math.hypot(ball.vx, ball.vy), el = [];
+  let nearest = null, dn = Infinity;
   for (const a of list) {
     if (a.dead) continue;
     const dx = a.x - ball.x, dy = a.y - ball.y, d = Math.hypot(dx, dy);
     if (d > MAX_TETHER || d < 22) continue;
     if (a === env.last && env.now - env.lastT < 0.3) continue;
-    let sc = (1 - d / MAX_TETHER) * 40;                       // closeness
-    sc += clamp((ball.y - a.y) / CFG.UP_SPAN, -1, 1) * CFG.UP_BONUS;   // favour anchors above, but capped: height never outweighs a much shorter reach
-    if (sp > 40) {                                              // favour ~perpendicular approach (60-120deg)
-      const cos = (ball.vx * dx + ball.vy * dy) / (sp * d);
-      const ang = Math.acos(clamp(cos, -1, 1)) * 180 / Math.PI, off = Math.abs(ang - 90);
-      sc += off <= 30 ? 40 : Math.max(0, 40 * (1 - (off - 30) / 60));
-    }
-    if (a === env.last) sc -= 25;
-    if (sc > bs) { bs = sc; best = a; }                         // strict >: the earlier anchor wins a tie
+    const e = { a, dx, dy, d: a === env.last ? d * 1.3 : d };
+    el.push(e);
+    if (e.d < dn) { dn = e.d; nearest = e; }                    // strict <: the earlier anchor wins a tie
   }
-  return best;
+  if (!nearest) return null;
+  let best = nearest;
+  for (const e of el) {
+    if (e === nearest || e.d > dn * CFG.NEAR_RATIO || e.dy >= 0) continue;          // only anchors above the ball, and almost as near
+    if (sp > 40 && ball.vx * e.dx + ball.vy * e.dy <= 0) continue;                  // ...that the ball is moving toward
+    const bestUp = best !== nearest || best.dy < 0;
+    if (!bestUp || e.dy < best.dy || (e.dy === best.dy && e.d < best.d)) best = e;   // highest wins; then nearer; then list order
+  }
+  return best.a;
 }
 function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT: lastAnchorT, now: time }); }
 
