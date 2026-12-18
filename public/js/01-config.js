@@ -160,9 +160,9 @@ const BONUS_THEME = { name: 'BONUS ROUND', hue: 40, sky1: 'hsl(30,58%,8%)', sky2
 const ACHIEVEMENTS = [
   { id: 'first_clear',  name: 'FIRST LIGHT',        desc: 'Clear your first level',              ico: 'rocket', check: () => totalCleared() >= 1 },
   { id: 'three_stars',  name: 'PERFECT ORBIT',      desc: 'Earn 3 stars on a level',             ico: 'star',      check: () => Object.keys(save.stars).some(k => !levelConfig(+k).bonus && save.stars[k] >= 3) },
-  { id: 'combo_10',     name: 'CHAIN REACTION',     desc: 'Reach a 10x combo',                   ico: 'bolt', check: () => (save.peakCombo || 1) >= 10 },
+  { id: 'combo_10',     name: 'CHAIN REACTION',     desc: 'Reach a 10x combo',                   ico: 'bolt',      check: () => (save.peakCombo || 1) >= 10 },
   { id: 'shards_100',   name: 'SHARD HOARDER',      desc: 'Hold 100 shards at once',             ico: 'shard',      check: () => save.shards >= 100 },
-  { id: 'bonus_done',   name: 'BONUS RUNNER',       desc: 'Finish a bonus round',                ico: 'spark', check: () => totalBonuses() >= 1 },
+  { id: 'bonus_done',   name: 'BONUS RUNNER',       desc: 'Finish a bonus round',                ico: 'spark',      check: () => totalBonuses() >= 1 },
   { id: 'no_hit',       name: 'UNTOUCHABLE',        desc: 'Clear a level without taking a hit',  ico: 'shield', check: () => (save.ach._stats && save.ach._stats.noHit > 0) },
   { id: 'boss_down',    name: 'GATE CRASHER',       desc: 'Get past a boss gate',                ico: 'flame', check: () => (save.ach._stats && save.ach._stats.boss > 0) },
   { id: 'glass_5',      name: 'GLASS CANNON',       desc: 'Smash 5 glass walls',                 ico: 'burst', check: () => (save.ach._stats && save.ach._stats.glass >= 5) },
