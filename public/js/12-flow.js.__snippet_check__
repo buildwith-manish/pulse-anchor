@@ -1,0 +1,5 @@
+  /* Replay level: the same level again, same layout (every layout comes from the level number or the date, so nothing has to be remembered).
+   It is a brand-new run: score 0, full lives, runShards = banked = 0. Nothing from the finished run can be paid twice:
+   - shards: the clear already banked them; bankRun() only ever banks the difference (runShards - banked), so calling it here adds 0
+   - stars: levelComplete() only raises save.stars[seq], never lowers it
+   - level goal: paid only while save.goals[seq] is unset, so a replay never pays it again */
