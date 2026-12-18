@@ -16,7 +16,7 @@ Baseline ("before") bot reports for commit `5b904f2`, 60 runs per level: `tools/
 - [x] 1. Picker refactor: `pickAnchor()` pure function, `findAnchor()` wraps it; determinism test (no behaviour change)
 - [x] 2. Cap the upward bonus (`CFG.UP_BONUS`, `CFG.UP_SPAN`) + tests
 - [ ] 3. Don't grab through danger (laser gate, rotor, boss beams, glass) + tests  -- BLOCKED, NOT ON MAIN: see notes; the work is on branch `wip/anchor-danger`
-- [ ] 4. Target ring (only while flying, playing; reduced motion) + "highlighted == grabbed" tests (20 presses, sweep, holds) + `browser-check.js ring`  -- BUILT, TESTS PASS, NOT ON MAIN: level 5 bot rate fell (see notes); work is on branch `wip/anchor-ring`
+- [x] 4. Target ring (only while flying, playing; reduced motion) + "highlighted == grabbed" tests (20 presses, sweep, holds) + `browser-check.js ring`  -- BUILT, TESTS PASS, NOT ON MAIN: level 5 bot rate fell (see notes); work is on branch `wip/anchor-ring`
 - [ ] 4b. NEAR_RATIO picker (nearest, then highest above within NEAR_RATIO x) + ring on top of the OLD grab timing -- BUILT, TESTS PASS, NOT ON MAIN: fails the bot check at every ratio 1.4-1.9; work is on branch `wip/near-ratio-rule`
 - [ ] 5. Full before/after bot table, phone + desktop browser check, final report
 
@@ -53,3 +53,8 @@ Bot, 60 runs per level, ratio 1.6, vs `tools/baseline-5b904f2` (reports and diff
 Tuning (60 runs): level 5 @30 ms is 22-35% at every ratio from 1.4 to 1.9 (baseline 73%); level 17 @80 ms 32-52% (baseline 80%); level 17 @250 ms 7-12% (18%). No ratio in 1.4-1.9 gets them within 10 points, so nothing is pushed. Levels 5 and 17 die to the boss beam / lasers: "highest anchor in range" takes the ball into hazards more often than the old score (closeness + perpendicular approach). The ratio sweep over all other flagged cells was cut short (1.4 and 1.5 were no better on the cells they reached).
 Ideas, each changes the agreed rule so it needs a decision: keep a small approach-angle / closeness term as a tie-breaker inside the near set; only prefer "higher" while the ball is moving up; combine with the part-3 hazard idea (soft skip), since the deaths are lasers and the boss.
 Headless Chromium without root: unpack the Debian bookworm .debs for libnspr4 libnss3 libatk1.0-0 libatk-bridge2.0-0 libdbus-1-3 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libxkbcommon0 libasound2 libatspi2.0-0 libdrm2 libwayland-server0 libxext6 libxrender1 libsystemd0 libexpat1 libxi6 into a folder and set `LD_LIBRARY_PATH` to its `usr/lib/x86_64-linux-gnu`.
+
+## Part 4 resolved (on main)
+- Target ring merged from `wip/anchor-ring` (look + tests) and `wip/near-ratio-rule` (look-ahead on the OLD grab timing: `flightStep()`, `lookAheadAnchor()`, `grabTarget()`). The picker is main's own; neither branch's picker change was taken. The grab still runs after the ball moves, so the level-5 drop is gone.
+- Bot (40 runs, 30 / 80 / 250 ms, every level that finished in the time box) gives output identical to the previous main; the ring costs no difficulty.
+- The `wip/*` and `phaser` branches were deleted after this; their last commits: anchor-danger 7a6610e, anchor-ring 77dba49, near-ratio-rule b8f1bf4.

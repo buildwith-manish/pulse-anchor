@@ -69,6 +69,15 @@ const TUT = {
    nearest distance) and the ball is moving toward it (angle under 90 deg; a ball at rest counts as moving toward everything).
    Among those, the highest wins. So a clearly nearer anchor is never skipped for a farther one, and the ring never points at an
    anchor the ball is flying away from. The anchor just released counts as 1.3x farther, so the ball does not grab it straight back. */
+/* Can this anchor be grabbed from here at all? The same exclusions pickAnchor() applies (alive, within reach, not too close, not the anchor
+   just released). grabTarget() uses it to honour the ringed anchor. */
+function anchorEligible(a, ball, env) {
+  if (a.dead) return false;
+  const d = Math.hypot(a.x - ball.x, a.y - ball.y);
+  if (d > MAX_TETHER || d < 22) return false;
+  if (a === env.last && env.now - env.lastT < 0.3) return false;
+  return true;
+}
 function pickAnchor(ball, list, env) {
   const sp = Math.hypot(ball.vx, ball.vy), el = [];
   let nearest = null, dn = Infinity;
@@ -92,6 +101,45 @@ function pickAnchor(ball, list, env) {
   return best.a;
 }
 function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT: lastAnchorT, now: time }); }
+
+/* One step of free flight for a ball { x, y, vx, vy, r, boosted }. step() runs it on the real ball; the target ring runs it on a
+   copy to see where the ball will be at the next grab. One copy of the arithmetic, so the two cannot drift apart.
+   onWall(): called when the ball hits a side rail hard (the real step plays the sound; the copy passes nothing). */
+function flightStep(b, dt, onWall) {
+  b.vy += G_FREE * dt;
+  for (const z of zones) if (b.y > z.y0 && b.y < z.y1) b.vx += z.dir * CFG.WIND_ACCEL * (z.k || 1) * dt;   // wind zones
+  b.x += b.vx * dt; b.y += b.vy * dt;
+  const sp = Math.hypot(b.vx, b.vy);
+  const lim = MAX_FLY * 1.15;
+  if (sp > lim) { b.vx *= lim / sp; b.vy *= lim / sp; }
+  // soft side rails
+  if (b.x < b.r) { b.x = b.r; if (b.vx < -100 && onWall) onWall(); b.vx = Math.abs(b.vx) * 0.7; }
+  else if (b.x > W - b.r) { b.x = W - b.r; if (b.vx > 100 && onWall) onWall(); b.vx = -Math.abs(b.vx) * 0.7; }
+}
+
+/* The target ring: the anchor the NEXT grab will take. The grab runs inside step(), right after the ball has moved, so the ring
+   looks one step ahead: the ball is moved one step on a copy (same flightStep()), moving anchors are put where they will be,
+   and the same pickAnchor() is asked. `dt` is the frame's step length, split the way the main loop splits it. */
+function lookAheadAnchor(dt) {
+  const n = Math.max(1, Math.ceil(dt / 0.0167)), sdt = dt / n, t1 = time + sdt;
+  const ball = { x: P.x, y: P.y, vx: P.vx, vy: P.vy, r: P.r, boosted: P.boosted };
+  flightStep(ball, sdt);
+  const list = anchors.map(a => a.type === 'moving' ? Object.assign({}, a, { x: a.baseX + Math.sin(t1 * a.spd + a.phase) * a.amp, src: a }) : a);
+  const last = lastAnchor ? list[anchors.indexOf(lastAnchor)] || null : null;     // the cooldown compares by identity: point it at the copy
+  const t = pickAnchor(ball, list, { last, lastT: lastAnchorT, now: t1 });
+  return t && (t.src || t);
+}
+
+/* The grab (called from step() while the button is held and the ball is free), at its old time: after the ball has moved.
+   What you saw is what you get: `seen` is the ring that was on screen when the press arrived (P.target as updateFx() left it).
+   The look-ahead guesses the length of the next step from the last one; if the real step came out a little different and the pick
+   flipped, the anchor on the ring is still the one grabbed, as long as it can be grabbed at all (alive, in reach, not on cooldown).
+   With equal step lengths (the bot, the tests, steady 60 Hz) the two always agree and this changes nothing. */
+function grabTarget(seen) {
+  const t = findAnchor();
+  if (seen && seen !== t && anchorEligible(seen, P, { last: lastAnchor, lastT: lastAnchorT, now: time })) return seen;
+  return t;
+}
 
 function latch(a, silent) {
   const dx = P.x - a.x, dy = P.y - a.y, d = Math.max(Math.hypot(dx, dy), 30);
@@ -335,7 +383,7 @@ function relocate(od, at) {               // at: put the ball back at this ancho
     if (d < bd) { bd = d; best = a; }
   }
   if (best) { P.x = best.x; P.y = best === at ? best.y + 120 : Math.min(best.y + 120, P.bestY + 480); } else { P.x = W / 2; P.y = P.bestY + 300; }
-  P.vx = 0; P.vy = -380; P.anchor = null; P.charge = 0; P.od = od; P.buffer = 0; P.trail = [];
+  P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; P.trail = [];
   P.bestY = Math.min(P.bestY, P.y);
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);
   voidY = Math.max(voidY, P.y + CFG.VOID_RESPAWN_GAP);
@@ -521,6 +569,7 @@ function practiceTouch(b, smashing) {
 
 /* ---------- Simulation step ---------- */
 function step(dt) {
+  const seen = P.target; P.target = null;   // the ring drawn last frame covers only the first step after it (updateFx() sets it again)
   time += dt; nearT += dt;
   const px0 = P.x, py0 = P.y;
   TUT.update(dt);                       // first-time tutorial watches what the player does
@@ -579,14 +628,7 @@ function step(dt) {
     }
   } else {
     // ---- Free flight ----
-    P.vy += G_FREE * dt;
-    for (const z of zones) if (P.y > z.y0 && P.y < z.y1) P.vx += z.dir * CFG.WIND_ACCEL * (z.k || 1) * dt;   // wind zones
-    P.x += P.vx * dt; P.y += P.vy * dt;
-    const sp = Math.hypot(P.vx, P.vy);
-    if (sp > MAX_FLY * 1.15) { P.vx *= MAX_FLY * 1.15 / sp; P.vy *= MAX_FLY * 1.15 / sp; }
-    // soft side rails
-    if (P.x < P.r) { P.x = P.r; if (P.vx < -100) wallHit(); P.vx = Math.abs(P.vx) * 0.7; }
-    else if (P.x > W - P.r) { P.x = W - P.r; if (P.vx > 100) wallHit(); P.vx = -Math.abs(P.vx) * 0.7; }
+    flightStep(P, dt, wallHit);
     if (P.od > 0) {
       P.od -= dt;
       if (P.od <= 0) { P.od = 0; Snd.stopSus('od'); loseCombo(); }
@@ -594,7 +636,7 @@ function step(dt) {
     }
     // holding keeps looking for an anchor for as long as the button is down (no more 0.12 s give-up)
     if (held) {
-      const t = findAnchor(); if (t) latch(t);
+      const t = grabTarget(seen); if (t) latch(t);
     }
   }
 
@@ -689,7 +731,7 @@ function updateParts(dt) {
 function updateFx(dt) {
   updateParts(dt);
   pushTrail();
-  P.target = (!P.anchor && state === 'playing') ? findAnchor() : null;
+  P.target = (!P.anchor && state === 'playing') ? lookAheadAnchor(dt) : null;      // the ring: the anchor the next grab takes (see lookAheadAnchor)
   const sk = curSkin();
   const fxMul = Q.profile.particleMul;
   if (sk.id === 'solar' && state === 'playing' && Math.hypot(P.vx, P.vy) > 120 && Math.random() < 0.7 * fxMul && parts.length < Q.profile.maxParts) {

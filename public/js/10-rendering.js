@@ -142,11 +142,18 @@ function drawAnchor(a) {
     ctx.moveTo(x - a.r - 10, y); ctx.lineTo(x - a.r - 3, y - 5); ctx.lineTo(x - a.r - 3, y + 5); ctx.closePath();
     ctx.moveTo(x + a.r + 10, y); ctx.lineTo(x + a.r + 3, y - 5); ctx.lineTo(x + a.r + 3, y + 5); ctx.closePath(); ctx.fill();
   }
-  if (P.target === a) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5; ctx.setLineDash([7, 7]); ctx.lineDashOffset = -time * 30;
+  if (ringTarget() === a) {
+    const st = targetRingStyle(time, prefersReducedMotion);
+    ctx.strokeStyle = 'rgba(255,255,255,' + st.alpha + ')'; ctx.lineWidth = st.width; ctx.setLineDash(st.dash); ctx.lineDashOffset = st.offset;
     ctx.beginPath(); ctx.arc(x, y, a.r + 17, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   }
 }
+
+/* The "this is the one you will grab" ring. Only while the ball is flying free in play: never attached, paused, dead, finished or in a menu.
+   P.target comes from updateFx() -> lookAheadAnchor(): the anchor the next grab takes, from the same pickAnchor() the grab uses. */
+const ringTarget = () => (state === 'playing' && !P.anchor) ? P.target : null;
+/* Faint, thin, dashed. The dashes crawl slowly; with reduced motion they stand still (nothing about the ring moves or pulses). */
+const targetRingStyle = (t, reduced) => ({ alpha: 0.4, width: 1.5, dash: [7, 7], offset: reduced ? 0 : -t * 30 });
 
 function drawFinish(top, bot, left, right) {
   if (cfg.bonus || cfg.free || state === 'menu' || state === 'map') return;

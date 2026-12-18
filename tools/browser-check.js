@@ -5,6 +5,7 @@
      node tools/browser-check.js replay     level-complete screen: Replay level (normal, bonus, daily)
      node tools/browser-check.js free       Free mode: menu, play, game over, revive, retry, best score
      node tools/browser-check.js best       best score / best height shown only in Free mode
+     node tools/browser-check.js ring       anchor target ring: only while flying, grab == ring over 20 real presses, reduced motion
    Screenshots go to $SHOTS (default /tmp/shots). */
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const URL = process.env.GAME_URL || 'http://localhost:4173/';
@@ -137,6 +138,67 @@ SCENES.best = async (browser, view) => {
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
   console.log(`  ${view}: no best score / best height anywhere except Free mode; saved best ${kept.best}, height ${kept.h} kept`);
   await ctx.close();
+};
+
+SCENES.ring = async (browser, view) => {
+  const { ctx, page, errors } = await open(browser, view, Object.assign({}, SEED));
+  await page.evaluate('startRun(2)'); await page.waitForTimeout(400);
+  /* a calm stretch: no hazards, no Void in the way; hook the frame update and the grab to remember what the ring showed */
+  await page.evaluate(() => {
+    barriers = []; boss = null; voidY = P.y + 5000; TUT.stop(false);
+    window.__lastRing = -1; window.__grabs = [];
+    const ufx = updateFx; updateFx = function (dt) { ufx(dt); window.__lastRing = ringTarget() ? anchors.indexOf(ringTarget()) : -1; };
+    const lat = latch; latch = function (a, s) { window.__grabs.push({ grab: anchors.indexOf(a), ring: window.__lastRing }); return lat(a, s); };
+    window.__place = () => { const a = anchors[3]; P.x = a.x + 40; P.y = a.y + 150; P.vx = -40; P.vy = -200; P.anchor = null; P.target = null; held = false; lastAnchor = null; lastAnchorT = -9; P.bestY = P.y; voidY = P.y + 5000; };
+  });
+  const canvas = await page.locator('canvas').first().boundingBox();
+  const cx = canvas.x + canvas.width / 2, cy = canvas.y + canvas.height / 2;
+
+  /* 1. flying: a ring is on the anchor findAnchor() picks (frozen frame so the screenshot is steady) */
+  await page.evaluate(() => { window.__place(); updateFx(0.016); hitStop = 60; });
+  await page.waitForTimeout(350);
+  const fly = await page.evaluate(() => ({ ring: ringTarget() && anchors.indexOf(ringTarget()), pick: anchors.indexOf(findAnchor()), state }));
+  assert.ok(fly.ring >= 0 && fly.ring === fly.pick && fly.state === 'playing', view + ': ring should be on findAnchor()\'s pick while flying: ' + JSON.stringify(fly));
+  await shot(page, `ring-${view}-flying`);
+  /* 2. paused: no ring */
+  await page.evaluate(() => setPause(true)); await page.waitForTimeout(250);
+  assert.strictEqual(await page.evaluate(() => ringTarget()), null, view + ': ring shown while paused');
+  await shot(page, `ring-${view}-paused`);
+  await page.evaluate(() => { setPause(false); hitStop = 0; });
+  /* 3. 20 real presses from the same spot: the anchor grabbed is the one the ring showed on the frame before */
+  await page.evaluate(() => { window.__grabs = []; });
+  let shotAttached = false;
+  for (let i = 0; i < 20; i++) {
+    await page.evaluate(() => { window.__place(); updateFx(0.016); hitStop = 60; });      // ring drawn, frame frozen: the press lands on exactly this spot
+    await page.mouse.move(cx, cy); await page.mouse.down();
+    await page.evaluate(() => { hitStop = 0; });                                         // the next real frame: the ball moves, then the grab
+    await page.waitForFunction(n => window.__grabs.length > n, i, { timeout: 3000 });
+    if (!shotAttached) { await page.waitForTimeout(120); assert.strictEqual(await page.evaluate(() => ringTarget()), null, view + ': ring shown while attached'); await shot(page, `ring-${view}-attached`); shotAttached = true; }
+    await page.mouse.up(); await page.waitForTimeout(30);
+  }
+  const g = await page.evaluate(() => window.__grabs);
+  assert.strictEqual(g.length, 20, view + ': expected 20 grabs, got ' + g.length);
+  for (const [i, x] of g.entries()) assert.strictEqual(x.grab, x.ring, view + ': press ' + i + ' grabbed ' + x.grab + ' but the ring showed ' + x.ring);
+  assert.strictEqual(new Set(g.map(x => x.grab)).size, 1, view + ': 20 presses from the same spot should grab one anchor: ' + g.map(x => x.grab));
+  /* 4. dead: no ring */
+  await page.evaluate(() => { window.__place(); updateFx(0.016); window.__PA.hurt('laser'); }); await page.waitForTimeout(300);
+  assert.strictEqual(await page.evaluate(() => ringTarget()), null, view + ': ring shown while dead');
+  assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
+  console.log(`  ${view}: ring on the picked anchor while flying; none while paused / attached / dead; 20 real presses all grabbed anchor ${g[0].grab} = the ring`);
+  await ctx.close();
+  /* 5. reduced motion: the ring is still, not crawling */
+  const saved = VIEWS[view]; VIEWS[view] = Object.assign({}, saved, { reducedMotion: 'reduce' });
+  try {
+    const r = await open(browser, view, Object.assign({}, SEED));
+    assert.ok(await r.page.evaluate(() => prefersReducedMotion), view + ': reduced motion not picked up');
+    const offs = await r.page.evaluate(() => [0, 1.3, 9.9].map(t => targetRingStyle(t, prefersReducedMotion).offset));
+    assert.deepStrictEqual(offs, [0, 0, 0], view + ': ring moves with reduced motion');
+    await r.page.evaluate('startRun(2)'); await r.page.waitForTimeout(300);
+    await r.page.evaluate(() => { barriers = []; boss = null; const a = anchors[3]; P.x = a.x + 40; P.y = a.y + 150; P.vx = -40; P.vy = -200; P.anchor = null; updateFx(0.016); hitStop = 60; });
+    await r.page.waitForTimeout(300); await shot(r.page, `ring-${view}-reduced-motion`);
+    console.log(`  ${view}: reduced motion: ring dash offset stays ${offs[0]}`);
+    await r.ctx.close();
+  } finally { VIEWS[view] = saved; }
 };
 
 (async () => {
