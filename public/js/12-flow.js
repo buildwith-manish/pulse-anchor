@@ -9,11 +9,11 @@ function buildLevel() {
   zones = []; lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
   slowT = 0; nearT = 99; voidScare = false;
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;
-  anchors = []; barriers = []; gems = []; parts = []; pops = []; anchorDied = false;
+  anchors = []; barriers = []; gems = []; partN = 0; popN = 0; anchorDied = false;
   time = 0; shake = 0; hitStop = 0; flash = 0; combo = 0; held = false; awaitPress = false;
   deathsThisLevel = 0; laserHits = 0;
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
-  Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, trail: [], bestY: 0, target: null, dir: 1, pinged: false });
+  Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, bestY: 0, target: null, dir: 1, pinged: false }); trailClear();
   voidY = CFG.VOID_START;
   teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).flatMap(id => [id, id]);
   addAnchor(W / 2 + 70, -170, 'std'); addAnchor(W / 2 - 70, -380, 'std');
@@ -143,7 +143,7 @@ function setPause(p) {
 const demoA = { x: W / 2, y: 0, type: 'std', r: 13, seed: 1, latched: false, dead: false, crack: 0, baseX: W / 2, amp: 0, vx: 0, dx: 0 };
 let demoAng = 0;
 function initMenuDemo() {
-  anchors = [demoA]; barriers = []; gems = []; parts = []; pops = []; P.anchor = null; P.trail = []; P.od = 0; P.charge = 0; P.vx = 0; P.vy = 0; P.target = null;
+  anchors = [demoA]; barriers = []; gems = []; partN = 0; popN = 0; P.anchor = null; trailClear(); P.od = 0; P.charge = 0; P.vx = 0; P.vy = 0; P.target = null;
   zoom = 1; camY = 0; hitStop = 0; shake = 0; flash = 0; boss = null;
 }
 function menuDemo(dt) {

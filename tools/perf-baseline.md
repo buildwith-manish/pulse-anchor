@@ -54,3 +54,25 @@ before → after, same matrix (20 s per run). Mixed: boss scenes gain 8-12 % avg
 | boss | low | 2 | 4x | 29.2 → 33.1 | 34.4 → 30.4 | 50.1 → 50 | 624 → 544 | 99 → 99 | 0.71 → 0.65 | 1.35 → 1.55 | 488x1055 → 488x1055 |
 | dense | high | 2 | 4x | 10 → 10.1 | 100.9 → 100.2 | 150 → 150 | 1021 → 1027 | 100 → 100 | 0.2 → 0.21 | 0.99 → 0.93 | 780x1688 → 780x1688 |
 | dense | low | 2 | 4x | 35.9 → 36.9 | 28.1 → 27.3 | 50 → 50 | 491 → 471 | 99 → 99 | 0.64 → 0.64 | 1.4 → 1.2 | 488x1055 → 488x1055 |
+
+### Step 3: object pools (particles / rings / pops), trail ring buffer, allocation-free anchor pick + target-ring look-ahead (20 s per run, dpr 2, 4x CPU; before = main @ 4cb072c rebuilt in this session)
+
+| scenario | quality | dpr | cpu | fps | avg ms | p95 ms | dropped | script ms/frame | alloc MB/s | GC/s | heap mean MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| boss | high | 2 | 4x | 9.3 → 10.4 | 107.4 → 96.9 (-10%) | 166.7 → 133.2 | 1023 → 1011 | 1.88 → 1.41 (-25%) | 0.22 → 0.24 | 0.84 → 0.84 | 5 → 5.1 |
+| boss | low | 2 | 4x | 32.2 → 31.4 | 31.3 → 32.2 (+3%) | 50 → 50 | 566 → 586 | 2.15 → 2 (-7%) | 0.73 → 0.66 | 1.3 → 1.5 | 5.4 → 5.3 |
+| dense | high | 2 | 4x | 10.1 → 10.4 | 99.6 → 97.1 (-3%) | 150.1 → 133.4 | 1040 → 1014 | 1.54 → 1.6 (+4%) | 0.2 → 0.18 | 0.97 → 0.99 | 5.1 → 4.4 |
+| dense | low | 2 | 4x | 33.7 → 34.6 | 29.8 → 29 (-3%) | 50 → 50 | 532 → 512 | 1.94 → 1.66 (-14%) | 0.6 → 0.58 | 1.5 → 1.3 | 5.1 → 5.2 |
+
+Step 3 reading. The full-game rows are pixel-fill bound (software rasteriser; script time is only ~2 ms of a 30-100 ms frame), so pooling is
+mostly invisible in frame time: High boss -10 %, the other three rows within the ±5 % run-to-run noise (script ms/frame: -25 / -7 / +4 / -14 %).
+The JS-only micro benchmark (`node tools/perf-micro.js`, 4000 iterations of 2 bursts + ring + pop + particle update + trail push + target-ring pick on level 36, 4x CPU, no drawing)
+shows the actual effect:
+
+| quality | before: ms/iteration, GCs | after: ms/iteration, GCs |
+|---|---|---|
+| high | 0.0542, 21 | 0.0335 (-38 %), 9 |
+| low | 0.0317, 13 | 0.0157 (-50 %), 7 |
+
+Checks: tests pass; bot 30/80/250 (40 runs) and bot-free (20 runs) output byte-identical to the previous main; smoke (phone/desktop x High/Low) and `browser-check.js ring` pass;
+18 screenshots (tools/shot-compare.js) pixel-identical on High, Low differs only in the random burst scenes (same build vs itself differs by the same amount).

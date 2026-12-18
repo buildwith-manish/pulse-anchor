@@ -47,7 +47,7 @@ const Debug = {
       const t = $('dbgTxt'), tg = $('dbgToggle');
       const prog = cfg.bonus ? ('bonus ' + Math.ceil(bonusLeft) + 's') : (cfg.n ? Math.round(clamp(-P.bestY / cfg.goal, 0, 1) * 100) + '%' : '-');
       if (tg) tg.innerHTML = ico('gear', 'sm') + ' ' + this.fps + 'fps ' + prog;
-      if (t) t.textContent = 'FPS ' + this.fps + ' \u00B7 state ' + state + ' \u00B7 seq ' + seq + ' \u00B7 ' + prog + ' \u00B7 parts ' + parts.length + ' \u00B7 q ' + Q.profile.name;
+      if (t) t.textContent = 'FPS ' + this.fps + ' \u00B7 state ' + state + ' \u00B7 seq ' + seq + ' \u00B7 ' + prog + ' \u00B7 parts ' + partN + ' \u00B7 q ' + Q.profile.name;
     }
   },
   skipToFinish() {                      // jump to the finish line of the current stage (or instantly clear a bonus round)

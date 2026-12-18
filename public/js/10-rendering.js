@@ -402,14 +402,15 @@ function drawRope() {
 }
 
 function drawTrail() {
-  const t = P.trail; if (t.length < 2) return;
+  if (trN < 2) return;
   const sk = curSkin(), od = P.od > 0 || (P.anchor && P.charge >= OD_T);
   ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const c1 = od && sk.id === 'core' ? '#ffd24a' : sk.c1;
-  for (let i = 1; i < t.length; i++) {
-    const a = t[i - 1], b = t[i], k = clamp(1 - (time - b.t) / CFG.TRAIL_LEN, 0, 1);
-    let ax = a.x, ay = a.y, bx = b.x, by = b.y, w = 2 + 11 * k;
-    if (sk.id === 'void') { const f = 1 - k; ax += a.jx * f; ay += a.jy * f; bx += b.jx * f; by += b.jy * f; w = 1.5 + 7 * k; }
+  const mask = trCap - 1;
+  for (let i = 1; i < trN; i++) {
+    const ia = (trHead + i - 1) & mask, ib = (trHead + i) & mask, k = clamp(1 - (time - trT[ib]) / CFG.TRAIL_LEN, 0, 1);
+    let ax = trX[ia], ay = trY[ia], bx = trX[ib], by = trY[ib], w = 2 + 11 * k;
+    if (sk.id === 'void') { const f = 1 - k; ax += trJx[ia] * f; ay += trJy[ia] * f; bx += trJx[ib] * f; by += trJy[ib] * f; w = 1.5 + 7 * k; }
     if (sk.id === 'emerald') w *= 0.75 + 0.35 * Math.sin(i * 0.9 - time * 14);
     ctx.strokeStyle = sk.id === 'prism' ? 'hsl(' + ((time * 160 + i * 14) % 360) + ',100%,62%)' : c1; ctx.globalAlpha = k * 0.75; ctx.lineWidth = w;
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
@@ -450,8 +451,8 @@ function drawPlayer() {
 }
 
 function drawParts() {
-  for (const p of parts) {
-    const k = p.life / p.max;
+  for (let pi = 0; pi < partN; pi++) {
+    const p = parts[pi], k = p.life / p.max;
     if (p.kind === 'shard') {
       const z = p.size; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, k * 1.6); ctx.fillStyle = p.color;
       ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.rot) * z, p.y + Math.sin(p.rot) * z);
@@ -475,7 +476,8 @@ function drawParts() {
 function drawPops() {
   ctx.textAlign = 'center'; ctx.globalCompositeOperation = 'source-over';
   const busy = msgSlotBusy();
-  for (const p of pops) {
+  for (let pi = 0; pi < popN; pi++) {
+    const p = pops[pi];
     if (busy && !p.aux) continue;
     const k = p.life / p.max; ctx.globalAlpha = Math.min(1, k * 2.2);
     ctx.font = '900 ' + p.size + 'px Orbitron, system-ui'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,20,0.8)';

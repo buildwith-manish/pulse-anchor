@@ -8,7 +8,7 @@
    Scenarios (real mouse input: press and hold, release, repeat; the run restarts when the ball dies):
      boss    level 30 (boss gate), the ball is put in front of the boss gate at every start and every 8 s
      dense   level 36 (grand finale, many anchors / hazards) plus two particle bursts every 300 ms
-   Reported per run: average / p95 / p99 frame time (rAF to rAF), dropped frames (missed 60 Hz slots), main-thread busy %
+   Reported per run: average / p95 / p99 frame time (rAF to rAF), dropped frames (missed 60 Hz slots), script ms/frame (CDP ScriptDuration per delivered frame; the part of a frame that is JS, which is what pooling / caching changes), main-thread busy %
    (CDP Performance TaskDuration / wall time), JS heap used (mean / max), allocation rate (MB/s, sum of heap growth between
    samples), GC count (V8 MinorGC + MajorGC trace events).
    The auto quality downgrade is frozen so a run measures the quality it asked for. */
@@ -98,7 +98,7 @@ async function one(browser, url, scen, quality, dpr, thr) {
   const gc = await gcCount(cdp, true);
   const r = await page.evaluate(() => { window.__perf.on = false; return { d: window.__perf.d, h: window.__perf.h }; });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  const info = await page.evaluate(() => ({ state, seq, quality: save.quality, dpr, w: canvas.width, h: canvas.height, parts: parts.length }));
+  const info = await page.evaluate(() => ({ state, seq, quality: save.quality, dpr, w: canvas.width, h: canvas.height, parts: typeof partN !== 'undefined' ? partN : parts.length }));
   const blank = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.drawImage(canvas, 0, 0, 64, 64); const px = g.getImageData(0, 0, 64, 64).data; let s = 0; for (let i = 0; i < px.length; i += 4) s += px[i] + px[i + 1] + px[i + 2]; return s === 0; });
   await ctx.close();
   const d = r.d.slice().sort((a, b) => a - b), mean = r.d.reduce((a, b) => a + b, 0) / Math.max(1, r.d.length);
@@ -107,7 +107,7 @@ async function one(browser, url, scen, quality, dpr, thr) {
   const hm = r.h.length ? r.h.reduce((a, b) => a + b, 0) / r.h.length / 1048576 : 0;
   return {
     scen, quality, dpr, thr, frames: r.d.length, fps: +(r.d.length / wall).toFixed(1), avg: +mean.toFixed(1), p95: +pct(d, 0.95).toFixed(1), p99: +pct(d, 0.99).toFixed(1),
-    dropped, busy: +(100 * (m1.TaskDuration - m0.TaskDuration) / (m1.Timestamp - m0.Timestamp)).toFixed(0), heapMean: +hm.toFixed(1),
+    dropped, scriptMs: +(1000 * (m1.ScriptDuration - m0.ScriptDuration) / Math.max(1, r.d.length)).toFixed(2), busy: +(100 * (m1.TaskDuration - m0.TaskDuration) / (m1.Timestamp - m0.Timestamp)).toFixed(0), heapMean: +hm.toFixed(1),
     heapMax: +(Math.max(0, ...r.h) / 1048576).toFixed(1), allocMBs: +(alloc / 1048576 / wall).toFixed(2), gc, gcPerS: +(gc / wall).toFixed(2),
     canvas: info.w + 'x' + info.h, blank, errors
   };
@@ -124,8 +124,8 @@ async function one(browser, url, scen, quality, dpr, thr) {
     if (r.errors.length) console.log('  PAGE ERRORS: ' + r.errors.join(' | '));
   }
   await browser.close(); srv.close();
-  const hdr = '| scenario | quality | dpr | cpu | canvas | fps | avg ms | p95 ms | p99 ms | dropped | busy % | heap mean / max MB | alloc MB/s | GC (per s) |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n';
-  const md = hdr + rows.map(r => `| ${r.scen} | ${r.quality} | ${r.dpr} | ${r.thr}x | ${r.canvas} | ${r.fps} | ${r.avg} | ${r.p95} | ${r.p99} | ${r.dropped} | ${r.busy} | ${r.heapMean} / ${r.heapMax} | ${r.allocMBs} | ${r.gc} (${r.gcPerS}) |`).join('\n') + '\n';
+  const hdr = '| scenario | quality | dpr | cpu | canvas | fps | avg ms | p95 ms | p99 ms | dropped | script ms/frame | busy % | heap mean / max MB | alloc MB/s | GC (per s) |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n';
+  const md = hdr + rows.map(r => `| ${r.scen} | ${r.quality} | ${r.dpr} | ${r.thr}x | ${r.canvas} | ${r.fps} | ${r.avg} | ${r.p95} | ${r.p99} | ${r.dropped} | ${r.scriptMs} | ${r.busy} | ${r.heapMean} / ${r.heapMax} | ${r.allocMBs} | ${r.gc} (${r.gcPerS}) |`).join('\n') + '\n';
   console.log('\n### ' + label + '\n' + md);
   if (arg('json', '')) fs.writeFileSync(arg('json', ''), JSON.stringify(rows, null, 1));
   if (arg('append', '')) fs.appendFileSync(path.resolve(ROOT, arg('append', '')), '\n### ' + label + ' (' + SECS + ' s per run, ' + new Date().toISOString().slice(0, 10) + ')\n\n' + md);

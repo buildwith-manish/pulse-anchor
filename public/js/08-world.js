@@ -56,6 +56,22 @@ let lastDeath = "";
 let state = 'menu';            // menu | playing | dead | paused | finish | clear | map
 let time = 0, shake = 0, hitStop = 0, flash = 0, flashCol = '255,40,70', wallFlash = 0, deadT = 0, gameOverShown = false;
 let anchors = [], barriers = [], gems = [], parts = [], pops = [];
+/* Particles, rings and floating texts live in pools: parts[0..partN) and pops[0..popN) are the live ones, anything after that is a spare
+   object waiting for reuse. Nothing is allocated per particle once the pool has grown to its peak (maxParts + a few rings).
+   The live order is exactly what the old push / swap-remove arrays gave (draw order is unchanged). Reset = partN = popN = 0. */
+let partN = 0, popN = 0;
+function newPart() {
+  if (partN < parts.length) return parts[partN++];
+  const p = { x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 0, size: 0, color: '#fff', kind: 'spark', rot: 0, vr: 0, g: 0 };
+  parts.push(p); partN++; return p;
+}
+function newPop() {
+  if (popN < pops.length) return pops[popN++];
+  const p = { x: 0, y: 0, text: '', color: '#fff', size: 0, life: 0, max: 0, aux: false };
+  pops.push(p); popN++; return p;
+}
+/* order-preserving removal (the texts overlap in order, like the old splice) */
+function dropPop(i) { const o = pops[i]; for (let j = i; j < popN - 1; j++) pops[j] = pops[j + 1]; pops[popN - 1] = o; popN--; o.text = ''; }
 let genY = 0, lastGenX = W / 2, voidY = 800, camY = 0, zoom = 1;
 let score = 0, combo = 0, peakMult = 1, runShards = 0, revived = false, held = false;
 let awaitPress = false;     // resumed while on an anchor: the world waits (frozen) for the player's next fresh press
@@ -120,7 +136,7 @@ let seq = 0, cfg = levelConfig(0), lives = MAX_LIVES, bonusLeft = 0, banked = 0,
 let featAlt = {}, featShown = {}, segCount = 0, mode = 'normal', modeLeft = 0, selSeq = 0;
 
 const P = { x: W / 2, y: 0, vx: 0, vy: 0, r: 9, anchor: null, R: 0, Rt: 0, dir: 1, charge: 0, od: 0, buffer: 0,
-            trail: [], bestY: 0, target: null, pinged: false };
+            bestY: 0, target: null, pinged: false };
 
 const stars = [];
 for (let i = 0; i < 110; i++) stars.push({ x: Math.random(), y: Math.random(), z: 0.1 + Math.random() * 0.6, s: 1 + Math.random() * 1.6, a: 0.3 + Math.random() * 0.7, tw: 1 + Math.random() * 3 });
@@ -269,12 +285,17 @@ const pm = () => Q.profile.particleMul;
 function burst(x, y, n, color, speed, life, size, kind, g) {
   n = Math.max(1, Math.round(n * pm()));
   for (let i = 0; i < n; i++) {
-    if (parts.length > Q.profile.maxParts) break;
+    if (partN > Q.profile.maxParts) break;
     const a = Math.random() * TAU, sp = speed * (0.3 + Math.random() * 0.7), l = life * (0.6 + Math.random() * 0.4);
-    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: l, max: l, size: size * (0.6 + Math.random() * 0.7), color, kind: kind || 'spark', rot: Math.random() * TAU, vr: rand(-10, 10), g: g || 0 });
+    const p = newPart();                                       // same order of Math.random() calls as the old object literal
+    p.x = x; p.y = y; p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp; p.life = l; p.max = l; p.size = size * (0.6 + Math.random() * 0.7);
+    p.color = color; p.kind = kind || 'spark'; p.rot = Math.random() * TAU; p.vr = rand(-10, 10); p.g = g || 0;
   }
 }
-function ringFx(x, y, color, radius, life) { parts.push({ x, y, vx: 0, vy: 0, life: life || 0.45, max: life || 0.45, size: radius, color, kind: 'ring', rot: 0, vr: 0, g: 0 }); }
+function ringFx(x, y, color, radius, life) {
+  const p = newPart(), l = life || 0.45;
+  p.x = x; p.y = y; p.vx = 0; p.vy = 0; p.life = l; p.max = l; p.size = radius; p.color = color; p.kind = 'ring'; p.rot = 0; p.vr = 0; p.g = 0;
+}
 /* Floating text. One main message at a time: a new main message fades the old one out fast, and a smaller one
    never cuts off a bigger message that is still fresh. aux = true for score/shard numbers and level-intro lines,
    which sit on their own lines and may coexist. */
@@ -285,8 +306,9 @@ function pop(x, y, text, color, size, aux) {
   size = size || 18;
   if (!aux && msgSlotBusy()) return;
   if (!aux) {
-    for (const o of pops) if (!o.aux && o.size > size && o.life > o.max * 0.55) return;
-    for (const o of pops) if (!o.aux) o.life = Math.min(o.life, 0.12);
+    for (let i = 0; i < popN; i++) { const o = pops[i]; if (!o.aux && o.size > size && o.life > o.max * 0.55) return; }
+    for (let i = 0; i < popN; i++) { const o = pops[i]; if (!o.aux) o.life = Math.min(o.life, 0.12); }
   }
-  pops.push({ x, y, text, color, size, life: 1.1, max: 1.1, aux: !!aux });
+  const o = newPop();
+  o.x = x; o.y = y; o.text = text; o.color = color; o.size = size; o.life = 1.1; o.max = 1.1; o.aux = !!aux;
 }
