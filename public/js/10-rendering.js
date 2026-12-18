@@ -175,7 +175,7 @@ function drawAnchor(a) {
   if (a.type === 'fragile' && a.latched) { k = a.crack / FRAGILE_T; ox = (Math.random() - 0.5) * k * 5; oy = (Math.random() - 0.5) * k * 5; }
   const x = a.x + ox, y = a.y + oy, pulse = 1 + 0.08 * Math.sin(time * 4 + a.seed);
   if (a.type === 'moving') {
-    ctx.strokeStyle = 'rgba(180,100,255,0.28)'; ctx.lineWidth = 2; ctx.setLineDash(DASH_MOVER);
+    ctx.strokeStyle = 'rgba(180,100,255,0.55)'; ctx.lineWidth = 2; ctx.setLineDash(DASH_MOVER);
     ctx.beginPath(); ctx.moveTo(a.baseX - a.amp, a.y); ctx.lineTo(a.baseX + a.amp, a.y); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   }
   ctx.globalCompositeOperation = 'lighter';
@@ -394,8 +394,10 @@ function drawGem(g) {
   const bob = Math.sin(time * 3 + g.ph) * 3, x = g.x, y = g.y + bob, sz = 8 + Math.sin(time * 6 + g.ph) * 0.8;
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff6bd6', x, y, 26, 0.7);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#ff9fe9'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(x, y - sz); ctx.lineTo(x + sz * 0.7, y); ctx.lineTo(x, y + sz); ctx.lineTo(x - sz * 0.7, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff9fe9';
+  ctx.beginPath(); ctx.moveTo(x, y - sz); ctx.lineTo(x + sz * 0.7, y); ctx.lineTo(x, y + sz); ctx.lineTo(x - sz * 0.7, y); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(8,4,20,.9)'; ctx.lineWidth = 3.8; ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
 }
 
 function drawRope() {
@@ -488,11 +490,11 @@ function drawPops() {
     const p = pops[pi];
     if (busy && !p.aux) continue;
     const k = p.life / p.max; ctx.globalAlpha = Math.min(1, k * 2.2);
-    ctx.font = '900 ' + p.size + 'px Orbitron, system-ui'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,20,0.8)';
+    ctx.font = '900 ' + p.size + 'px Orbitron, system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(8,4,20,.85)';
     /* keep the whole label (plus its outline) inside the lane, so text near a wall is never cut off */
     const half = richWidth(ctx, p.text, p.size) / 2 + 6;
     const x = half * 2 >= W ? W / 2 : clamp(p.x, half, W - half);
-    drawRich(ctx, p.text, x, p.y, p.size, p.color);
+    drawRich(ctx, p.text, x, p.y, p.size, '#f7f5ff');
   }
   ctx.globalAlpha = 1;
 }
