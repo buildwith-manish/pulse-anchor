@@ -74,7 +74,7 @@ function pickAnchor(ball, list, env) {
     if (d > MAX_TETHER || d < 22) continue;
     if (a === env.last && env.now - env.lastT < 0.3) continue;
     let sc = (1 - d / MAX_TETHER) * 40;                       // closeness
-    sc += clamp((ball.y - a.y) / MAX_TETHER, -1, 1) * 45;      // favour anchors ahead (above)
+    sc += clamp((ball.y - a.y) / CFG.UP_SPAN, -1, 1) * CFG.UP_BONUS;   // favour anchors above, but capped: height never outweighs a much shorter reach
     if (sp > 40) {                                              // favour ~perpendicular approach (60-120deg)
       const cos = (ball.vx * dx + ball.vy * dy) / (sp * d);
       const ang = Math.acos(clamp(cos, -1, 1)) * 180 / Math.PI, off = Math.abs(ang - 90);

@@ -26,6 +26,8 @@ const CFG = {
   /* --- world / physics --- */
   W: 480,                  // logical lane width
   MAX_TETHER: 260,         // anchor targeting radius
+  UP_BONUS: 24,            // most points an anchor can earn for being above the ball (and lose for being below): capped, so closeness still decides
+  UP_SPAN: 200,            // ...reached at this many px above; the bonus grows 0.12 pt/px, closeness is worth 0.154 pt/px, so a clearly closer anchor beats a slightly higher one
   G_FREE: 380,             // gravity in free flight (px/s^2)
   G_SWING: 520,            // gravity while tethered
   BUFFER_T: 0.12,          // legacy input buffer (s). Holding now keeps searching for an anchor for as long as you hold
