@@ -1,0 +1,43 @@
+                                  clear  deaths  time  most deaths
+level 1                            100%     0.0    32s  
+level 2                            100%     0.0    35s  
+level 3                            100%     0.0    40s  
+level 4                            100%     0.0    44s  
+level 5 (boss)                      50%     1.6    48s  boss at 80% x94
+  ^ SPIKE: 50 points harder than the level before
+level 6                            100%     0.2    56s  laser at 60% x11
+level 7                            100%     0.3    61s  laser at 0% x19, laser at 10% x1
+level 8                             68%     1.2    57s  laser at 60% x71, laser at 50% x2
+  ^ SPIKE: 32 points harder than the level before
+level 9                            100%     0.0    60s  void at 60% x2
+level 10 (boss)                     65%     1.8    68s  boss at 80% x76, laser at 90% x21
+  ^ SPIKE: 35 points harder than the level before
+level 11                            90%     0.8    69s  laser at 70% x32, void at 70% x13
+level 12                           100%     0.5    72s  rotor at 40% x12, rotor at 80% x6
+level 13                            97%     0.5    73s  rotor at 80% x11, laser at 20% x6
+level 14                            92%     0.8    71s  rotor at 60% x20, laser at 30% x16
+level 15 (boss)                     72%     1.8    75s  boss at 80% x49, laser at 30% x27
+level 16                            90%     1.2    80s  laser at 50% x34, laser at 70% x30
+level 17                            67%     1.7    68s  laser at 50% x34, laser at 10% x20
+level 18                            90%     1.0    74s  laser at 30% x30, laser at 10% x16
+level 19                            77%     1.3    73s  laser at 50% x43, laser at 60% x15
+level 20 (boss)                     25%     2.6    66s  boss at 80% x66, rotor at 30% x40
+  ^ SPIKE: 52 points harder than the level before
+level 21                            83%     1.3    73s  laser at 40% x20, rotor at 10% x17
+level 22                            68%     1.6    71s  rotor at 10% x25, laser at 30% x16
+level 23                            73%     1.6    70s  laser at 30% x29, rotor at 30% x23
+level 24                            72%     1.6    65s  rotor at 20% x37, rotor at 10% x22
+level 25 (boss)                     27%     2.6    65s  laser at 10% x52, laser at 60% x39
+  ^ SPIKE: 45 points harder than the level before
+level 26                            73%     1.8    78s  laser at 0% x26, rotor at 60% x23
+level 27                            48%     2.3    65s  laser at 50% x52, rotor at 40% x35
+level 28                            85%     1.3    73s  rotor at 30% x31, rotor at 40% x21
+level 29                            92%     0.9    70s  laser at 30% x35, void at 30% x9
+level 30 (boss)                     48%     2.0    72s  boss at 80% x33, laser at 50% x19
+  ^ SPIKE: 44 points harder than the level before
+level 31                            87%     1.3    75s  laser at 40% x34, laser at 80% x21
+level 32                            73%     1.9    66s  rotor at 10% x86, rotor at 80% x14
+level 33                            75%     1.4    69s  laser at 40% x53, laser at 30% x27
+level 34                            62%     1.6    69s  laser at 40% x29, rotor at 10% x25
+level 35 (boss)                     37%     2.4    66s  boss at 80% x51, laser at 20% x35
+level 36                            35%     2.5    50s  rotor at 30% x51, laser at 0% x28
