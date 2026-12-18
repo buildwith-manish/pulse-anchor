@@ -64,7 +64,7 @@ Rule for every step: no gameplay / physics / collision / layout / difficulty / b
 Colour roles: red = danger only, amber = warning + fragile, cyan = normal anchor, purple = moving, green = boost, pink = gems. Ball body is always white with a dark outline; skins tint only trail + glow.
 - [x] 1. Red lasers: live = `#ff4d5e` + white-hot core + red glow (gate, rotor, boss, mine); warning stays amber and pulsing; sleeping stays dim; Void deeper crimson and dimmer than the laser. Timings (`LASER_ARM_DIST`, `LASER_WARN_T`) untouched. Cleared boss beams are now dimmed red (were green, which is the boost colour).
 - [x] 2. Themes: Ember Core aubergine-indigo, Solar Drift less saturated, Ion Storm darker/bluer
-- [ ] 3. Rails: soft glow + 1.8 px bright dashed line, altitude markers kept, still under reduced motion
+- [x] 3. Rails: soft glow + 1.8 px bright dashed line, altitude markers kept, still under reduced motion
 - [ ] 4. Gem dark stroke, popup dark outline, brighter moving-anchor track
 - [ ] 5. White ball with dark outline; skins tint trail + glow only; skin colours distinct from amber / purple / green anchors
 - [ ] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`

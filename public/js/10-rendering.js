@@ -55,7 +55,7 @@ const _glassG = new Map(), _zoneG = new Map();             // by pane / zone hei
 /* dash patterns: setLineDash() copies its argument, so one shared array per pattern is enough (no new array per call) */
 /* Danger red: one colour for every live hazard (lasers, rotors, mines, boss beams). Amber is only the warning phase. */
 const LASER_RED = '#ff4d5e', LASER_GLOW = '#ff2f45', LASER_BODY = '#2a0b14', WARN_AMBER = '#ffb347';
-const DASH_RAIL = [36, 22], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8];
+const DASH_RAIL = [34, 9], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8];
 function drawBackground(s, speed) {
   const alt = Math.max(0, -camY), th = curTheme(), hue = (cfg.hue || 235) + 20 * Math.sin(alt / 2500);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -116,7 +116,8 @@ function drawSides(s) {
     const st = sideStreams[i], side = i & 1, room = side ? VW - laneR : laneL, margin = 14;
     if (room < 40) continue;
     const x = (side ? laneR : 0) + margin + st.u * (room - margin * 2);
-    const span = VH + st.len * 2, y = (((st.y * span - camY * st.z * baseScale * 0.9 + time * 14 * st.z) % span) + span) % span - st.len;
+    const drift = prefersReducedMotion ? 0 : time * 14 * st.z;
+    const span = VH + st.len * 2, y = (((st.y * span - camY * st.z * baseScale * 0.9 + drift) % span) + span) % span - st.len;
     const fade = 1 - Math.abs(x - (side ? laneR : laneL)) / room;           // stronger near the lane
     ctx.strokeStyle = 'rgba(' + rc + ',' + (st.a * (0.35 + 0.9 * fade)) + ')'; ctx.lineWidth = 1 + st.z * 1.6;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + st.len * st.z); ctx.stroke();
@@ -124,20 +125,25 @@ function drawSides(s) {
   ctx.lineCap = 'butt';
 }
 
-let _railRc = '', _railFl = -1, _railC1 = '', _railC2 = '';
+let _railRc = '', _railFl = -1, _railOuter = '', _railInner = '', _railLine = '';
 function drawRails(top, bot, left, right) {
   const th = curTheme(), rc = th.rail;
   ctx.fillStyle = 'rgba(30,50,120,0.10)'; ctx.fillRect(0, top, W, bot - top);
   const fl = wallFlash;
-  if (rc !== _railRc || fl !== _railFl) {                   // the two rail colours only change with the theme or while the wall flashes
-    _railRc = rc; _railFl = fl; _railC1 = 'rgba(' + rc + ',' + (0.12 + fl * 0.3) + ')'; _railC2 = 'rgba(' + rc + ',' + (0.5 + fl * 0.5) + ')';
+  if (rc !== _railRc || fl !== _railFl) {                   // rail colours only change with the theme or while the wall flashes
+    _railRc = rc; _railFl = fl;
+    _railOuter = 'rgba(' + rc + ',' + Math.min(1, 0.07 + fl * 0.18) + ')';
+    _railInner = 'rgba(' + rc + ',' + Math.min(1, 0.20 + fl * 0.35) + ')';
+    _railLine = 'rgba(' + rc + ',' + Math.min(1, 0.95 + fl * 0.05) + ')';
   }
-  ctx.lineCap = 'butt';
+  ctx.lineCap = 'butt'; ctx.lineDashOffset = 0;              // rail dashes never crawl (including reduced motion)
   for (let k = 0; k < 2; k++) {
     const x = k ? W : 0;
-    ctx.strokeStyle = _railC1; ctx.lineWidth = 12;
+    ctx.strokeStyle = _railOuter; ctx.lineWidth = 14;
     ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
-    ctx.strokeStyle = _railC2; ctx.lineWidth = 2.5; ctx.setLineDash(DASH_RAIL);
+    ctx.strokeStyle = _railInner; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+    ctx.strokeStyle = _railLine; ctx.lineWidth = 1.8; ctx.setLineDash(DASH_RAIL);
     ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   }
   // altitude markers (use the theme accent for a hint of colour)
