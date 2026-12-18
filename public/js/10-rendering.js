@@ -63,19 +63,21 @@ function drawThemeMotif(th) {
     ctx.strokeStyle = 'rgba(165,195,255,' + (high ? 0.2 : 0.12) + ')'; ctx.lineWidth = high ? 2 : 1.2;
     ctx.beginPath(); ctx.ellipse(x, y, r * 1.9, r * 0.48, -0.35, 0, TAU); ctx.stroke();
   } else if (m === 'sun') {
-    /* A sun is a light source, not a disc: a wide soft halo, a hot but transparent core that fades at the rim,
-       and thin rings that fade out. Nothing here has a hard edge, so the motif never reads as a solid ball. */
-    const x = VW * 0.52, y = VH * 0.25, r = Math.min(VW, VH) * 0.2;
-    ctx.fillStyle = rad('motifSunHalo', x, y, r * 0.1, x, y, r * 2.6, [0, 'rgba(255,196,110,.20)', 0.22, 'rgba(255,158,72,.10)', 0.5, 'rgba(255,120,46,.045)', 1, 'rgba(255,96,36,0)']);
-    ctx.fillRect(x - r * 2.7, y - r * 2.7, r * 5.4, r * 5.4);
-    ctx.fillStyle = rad('motifSunCore', x, y, 0, x, y, r * 0.62, [0, 'rgba(255,236,196,.30)', 0.32, 'rgba(255,196,120,.16)', 0.68, 'rgba(255,150,70,.06)', 1, 'rgba(255,130,60,0)']);
-    ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,214,160,' + (high ? 0.12 : 0.07) + ')'; ctx.lineWidth = high ? 1.1 : 0.9;
-    const rings = high ? 3 : 1; for (let i = 0; i < rings; i++) {
-      const rr = r * (0.9 + i * 0.42);
-      ctx.globalAlpha = (high ? 1 : 0.7) * (1 - i * 0.24); ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.stroke();
+    /* The sun sits off-screen beyond the top-right corner: only its corona and limb light reach the play area,
+       so it reads as distant sky lighting and never as a disc / ring that could be mistaken for a gameplay object. */
+    const x = VW + Math.min(VW, VH) * 0.08, y = -Math.min(VW, VH) * 0.1, r = Math.min(VW, VH) * 0.34, R = Math.hypot(VW, VH) * 0.72;
+    ctx.fillStyle = rad('motifSunHaze', x, y, r * 0.4, x, y, R, [0, 'rgba(255,176,92,.14)', 0.32, 'rgba(255,128,58,.05)', 0.7, 'rgba(255,92,40,.018)', 1, 'rgba(255,80,30,0)']);
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.fillStyle = rad('motifSunLimb', x, y, r * 0.55, x, y, r * 1.12, [0, 'rgba(255,224,160,.22)', 0.55, 'rgba(255,190,110,.09)', 1, 'rgba(255,150,70,0)']);
+    ctx.fillRect(x - r * 1.15, y - r * 1.15, r * 2.3, r * 2.3);
+    if (high) {
+      /* light shafts fade out along their length (one cached gradient), so they never end in a hard edge */
+      const a0 = 2.1 + Math.sin(t * 0.08) * 0.05, L = R * 1.05;
+      ctx.fillStyle = rad('motifSunShaft', x, y, r * 0.5, x, y, L, [0, 'rgba(255,214,150,.05)', 0.5, 'rgba(255,190,120,.022)', 1, 'rgba(255,170,90,0)']);
+      ctx.beginPath();
+      for (let k = 0; k < 3; k++) { const a = a0 + k * 0.22, w = 0.03 + k * 0.01; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a - w) * L, y + Math.sin(a - w) * L); ctx.lineTo(x + Math.cos(a + w) * L, y + Math.sin(a + w) * L); ctx.closePath(); }
+      ctx.fill();
     }
-    ctx.globalAlpha = 1;
   } else if (m === 'spores' || m === 'embers') {
     const n = high ? motifDots.length : 7, rising = m === 'spores' ? 11 : 34;
     ctx.fillStyle = m === 'spores' ? 'rgba(220,165,255,.34)' : 'rgba(255,153,72,.56)';
