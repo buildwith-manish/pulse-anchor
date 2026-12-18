@@ -21,7 +21,7 @@ const LEVEL_TABLE = [
   [ 10500,  194,  .21,  43,   96,  .12,  .15,  .14,    0,    0,    0,    0, 0], // 5  BOSS
   [ 11000, 192, .05, 41, 91, 0, 0, 0, .07, 0, 0, 0, 0], // 6  after boss: ease off
   [ 11500,  193,  .18,  42,   94,  .12,  .15,  .13,  .10,  .16,    0,    0, 0], // 7
-  [ 12000,  196,  .26,  45,  100,  .13,  .16,  .14,  .11,  .16,    0,    0, 0], // 8
+  [ 12000,  196,  .22,  44,   97,  .13,  .15,  .13,  .09,  .16,    0,    0, 0], // 8
   [ 12500,  198,  .32,  47,  104,    0,    0,    0,    0,    0,  .16,    0, 0], // 9
   [ 13000, 196, .15, 45, 99, .13, .1, .14, .08, .16, .15, 0, 0], // 10  after bonus
   [ 13500,  195,  .23,  44,   97,  .13,  .16,  .14,  .11,  .16,  .15,    0, 0], // 11  after boss
@@ -55,8 +55,9 @@ const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
 /* Wider laser gates near the start of a level that the bot found too sharp (px added to the gap, fading to nothing by 'until').
    Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.
-   Levels 8 and 13: the first gate caused most weak-player deaths. */
-const GATE_EASE = { 8: { until: 1500, extra: 40 }, 10: { until: 3000, extra: 64 }, 13: { until: 1200, extra: 40 } };
+   Levels 8 and 13: the first gate caused most weak-player deaths.
+   Level 17: weak players died in its first laser region (10% height); the row itself is the intended climb between 16 and 18, so only its early gates are widened, keeping the rest of the course intact. */
+const GATE_EASE = { 8: { until: 1500, extra: 40 }, 10: { until: 3000, extra: 64 }, 13: { until: 1200, extra: 40 }, 17: { until: 7500, extra: 72 } };
 const gateEase = (n, alt) => { const e = GATE_EASE[n]; return e && alt < e.until ? e.extra * (1 - alt / e.until * 0.35) : 0; };
 
 /* the mechanics that appear for the very first time in level n */
