@@ -58,3 +58,13 @@ Headless Chromium without root: unpack the Debian bookworm .debs for libnspr4 li
 - Target ring merged from `wip/anchor-ring` (look + tests) and `wip/near-ratio-rule` (look-ahead on the OLD grab timing: `flightStep()`, `lookAheadAnchor()`, `grabTarget()`). The picker is main's own; neither branch's picker change was taken. The grab still runs after the ball moves, so the level-5 drop is gone.
 - Bot (40 runs, 30 / 80 / 250 ms, every level that finished in the time box) gives output identical to the previous main; the ring costs no difficulty.
 - The `wip/*` and `phaser` branches were deleted after this; their last commits: anchor-danger 7a6610e, anchor-ring 77dba49, near-ratio-rule b8f1bf4.
+
+## Visual polish (visual only, straight on `main`)
+Rule for every step: no gameplay / physics / collision / layout / difficulty / bot change. Per step: `node tools/test.js` (layouts identical), render check at LOW quality (`Q.profile.glow` off) and with prefers-reduced-motion, commit, `git pull --ff-only origin main`, push.
+Colour roles: red = danger only, amber = warning + fragile, cyan = normal anchor, purple = moving, green = boost, pink = gems. Ball body is always white with a dark outline; skins tint only trail + glow.
+- [x] 1. Red lasers: live = `#ff4d5e` + white-hot core + red glow (gate, rotor, boss, mine); warning stays amber and pulsing; sleeping stays dim; Void deeper crimson and dimmer than the laser. Timings (`LASER_ARM_DIST`, `LASER_WARN_T`) untouched. Cleared boss beams are now dimmed red (were green, which is the boost colour).
+- [ ] 2. Themes: Ember Core aubergine-indigo, Solar Drift less saturated, Ion Storm darker/bluer
+- [ ] 3. Rails: soft glow + 1.8 px bright dashed line, altitude markers kept, still under reduced motion
+- [ ] 4. Gem dark stroke, popup dark outline, brighter moving-anchor track
+- [ ] 5. White ball with dark outline; skins tint trail + glow only; skin colours distinct from amber / purple / green anchors
+- [ ] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`

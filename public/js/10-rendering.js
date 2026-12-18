@@ -53,6 +53,8 @@ function nebulaGradient(i, hue, r, alpha) {
 }
 const _glassG = new Map(), _zoneG = new Map();             // by pane / zone height
 /* dash patterns: setLineDash() copies its argument, so one shared array per pattern is enough (no new array per call) */
+/* Danger red: one colour for every live hazard (lasers, rotors, mines, boss beams). Amber is only the warning phase. */
+const LASER_RED = '#ff4d5e', LASER_GLOW = '#ff2f45', LASER_BODY = '#2a0b14', WARN_AMBER = '#ffb347';
 const DASH_RAIL = [36, 22], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8];
 function drawBackground(s, speed) {
   const alt = Math.max(0, -camY), th = curTheme(), hue = (cfg.hue || 235) + 20 * Math.sin(alt / 2500);
@@ -147,7 +149,7 @@ function drawRails(top, bot, left, right) {
   }
 }
 
-const VOID_STOPS = [0, 'rgba(255,30,80,0)', 0.75, 'rgba(255,30,80,0.38)', 1, 'rgba(25,0,12,0.96)'];
+const VOID_STOPS = [0, 'rgba(165,18,52,0)', 0.75, 'rgba(165,18,52,0.30)', 1, 'rgba(22,0,10,0.96)'];   // deeper + dimmer than the laser red
 function drawVoid(top, bot, left, right) {
   const t = time * 2;
   ctx.translate(0, voidY);                                   // the gradient is built once, relative to the Void line
@@ -156,8 +158,8 @@ function drawVoid(top, bot, left, right) {
   ctx.fillStyle = 'rgba(18,0,10,0.97)'; ctx.fillRect(left, voidY + 69, right - left, Math.max(0, bot - voidY) + 400);
   ctx.beginPath(); ctx.moveTo(left, voidY + 6);
   for (let x = left; x <= right; x += 14) ctx.lineTo(x, voidY + Math.sin(x * 0.03 + t) * 5 + Math.sin(x * 0.011 - t * 0.7) * 6);
-  ctx.strokeStyle = 'rgba(255,90,120,0.95)'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,40,80,0.25)'; ctx.lineWidth = 12; ctx.stroke();
+  ctx.strokeStyle = 'rgba(185,32,64,0.78)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = 'rgba(140,14,44,0.22)'; ctx.lineWidth = 12; ctx.stroke();
 }
 
 let _ringA = -1, _ringCol = '';
@@ -253,15 +255,15 @@ function drawGate(g) {
   ctx.globalCompositeOperation = 'lighter';
   for (let k = 0; k < 2; k++) {
     const s0 = k ? R : -3000, w = (k ? W + 3000 : L) - s0;
-    if (look.warn > 0) { ctx.globalAlpha = 0.4 * look.warn; ctx.fillStyle = '#ffb347'; ctx.fillRect(s0, y - 22, w, 44); }
-    ctx.globalAlpha = 0.33 * fl * la; ctx.fillStyle = '#ff2a4a'; ctx.fillRect(s0, y - 10, w, 20);
-    ctx.globalAlpha = fl * la; ctx.fillStyle = '#ff4d6d'; ctx.fillRect(s0, y - 3.5, w, 7);
-    ctx.globalAlpha = 0.9 * la; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1, w, 2);
+    if (look.warn > 0) { ctx.globalAlpha = 0.4 * look.warn; ctx.fillStyle = WARN_AMBER; ctx.fillRect(s0, y - 22, w, 44); }
+    ctx.globalAlpha = 0.33 * fl * la; ctx.fillStyle = LASER_GLOW; ctx.fillRect(s0, y - 10, w, 20);
+    ctx.globalAlpha = fl * la; ctx.fillStyle = LASER_RED; ctx.fillRect(s0, y - 3.5, w, 7);
+    ctx.globalAlpha = la; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1.2, w, 2.4);   // white-hot core
   }
-  glow('#ff2a4a', L, y, 34, la); glow('#ff2a4a', R, y, 34, la);
-  if (look.warn > 0) { glow('#ffb347', L, y, 52, look.warn); glow('#ffb347', R, y, 52, look.warn); }
+  glow(LASER_GLOW, L, y, 34, la); glow(LASER_GLOW, R, y, 34, la);
+  if (look.warn > 0) { glow(WARN_AMBER, L, y, 52, look.warn); glow(WARN_AMBER, R, y, 52, look.warn); }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#2a0b14'; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4060'; ctx.lineWidth = 2.5;
+  ctx.fillStyle = LASER_BODY; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2.5;
   for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(k ? R : L, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
   if (la >= 1 && Math.random() < 0.3) { const sx = Math.random() < 0.5 ? L : R; ctx.fillStyle = '#fff'; ctx.fillRect(sx + rand(-14, 14), y + rand(-10, 10), 2, 2); }
 }
@@ -278,13 +280,13 @@ function drawBoss(top, bot) {
   for (let yi = 0; yi < 2; yi++) {
     const y = yi ? b.yTop : b.y, fl = 0.75 + 0.25 * Math.sin(t * 42 + y * 0.05);
     ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
-    /* emerald tint when passed, red when live */
-    const main = b.passed ? '#3dff9a' : '#ff2a4a', core = b.passed ? '#c8ffe0' : '#ff4d6d';
+    /* same red when live or cleared; `dim` carries the state */
+    const main = LASER_GLOW, core = LASER_RED;   // cleared gates are the same red, just dimmed (green is reserved for boost anchors)
     for (let k = 0; k < 2; k++) {
       const s0 = k ? R : -3000, s1 = k ? W + 3000 : L, w = s1 - s0;
       ctx.globalAlpha = 0.30 * fl * dim; ctx.fillStyle = main; ctx.fillRect(s0, y - 12, w, 24);
       ctx.globalAlpha = fl * dim; ctx.fillStyle = core; ctx.fillRect(s0, y - 4, w, 8);
-      ctx.globalAlpha = 0.9 * dim; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1, w, 2);
+      ctx.globalAlpha = dim; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1.2, w, 2.4);   // white-hot core
       /* moving energy dashes */
       ctx.globalAlpha = 0.55 * dim; ctx.fillStyle = core;
       const dashOff = ((t * 130 + (y > b.y ? 40 : 0)) % 64);
@@ -293,16 +295,16 @@ function drawBoss(top, bot) {
     glow(main, L, y, 40, dim); glow(main, R, y, 40, dim);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     /* emitter pods at the gap edges */
-    ctx.fillStyle = b.passed ? '#0c2a18' : '#2a0b14'; ctx.strokeStyle = core; ctx.lineWidth = 2.5;
+    ctx.fillStyle = LASER_BODY; ctx.strokeStyle = core; ctx.lineWidth = 2.5;
     for (let k = 0; k < 2; k++) {
       const x = k ? R : L;
       ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, TAU); ctx.fill(); ctx.fillStyle = b.passed ? '#0c2a18' : '#2a0b14';
+      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, TAU); ctx.fill(); ctx.fillStyle = LASER_BODY;
     }
   }
   /* emitter spine connecting the two beam lines at the gap (rotating energy ring) */
   ctx.globalCompositeOperation = 'source-over';
-  ctx.strokeStyle = b.passed ? 'rgba(61,255,154,.5)' : 'rgba(255,90,120,.75)'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = b.passed ? 'rgba(255,77,94,.3)' : 'rgba(255,77,94,.75)'; ctx.lineWidth = 1.5;
   ctx.setLineDash(DASH_SPINE); ctx.beginPath();
   for (let i = -1; i <= 1; i += 2) { ctx.moveTo(b.cx + i * b.gap / 2, b.yTop); ctx.lineTo(b.cx + i * b.gap / 2, b.y); }
   ctx.stroke(); ctx.setLineDash(DASH_NONE);
@@ -311,7 +313,7 @@ function drawBoss(top, bot) {
   ctx.font = '900 22px Orbitron, system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,20,0.85)';
   const label = b.passed ? 'GATE CLEARED' : 'BOSS GATE';
   const lblY = b.yTop - 34;
-  ctx.strokeText(label, W / 2, lblY); ctx.fillStyle = b.passed ? '#9dffb0' : '#ff9aac'; ctx.fillText(label, W / 2, lblY);
+  ctx.strokeText(label, W / 2, lblY); ctx.fillStyle = b.passed ? '#d6d9ee' : '#ff9aa6'; ctx.fillText(label, W / 2, lblY);
   if (b.tier > 1) { ctx.font = '700 12px Orbitron, system-ui'; ctx.fillStyle = '#ffd0d8'; ctx.fillText('TIER ' + b.tier, W / 2, lblY + 18); }
   /* hit ping */
   if (b.hitT > 0) { ctx.globalAlpha = b.hitT * 3; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, P.y, 26 + (0.3 - b.hitT) * 120, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -324,38 +326,38 @@ function drawSpinner(b) {
   const look = laserLook(b), la = look.a;
   ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
   if (look.warn > 0) {
-    ctx.strokeStyle = '#ffb347'; ctx.globalAlpha = 0.4 * look.warn; ctx.lineWidth = 38; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.strokeStyle = WARN_AMBER; ctx.globalAlpha = 0.4 * look.warn; ctx.lineWidth = 38; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   }
-  ctx.strokeStyle = '#ff2a4a'; ctx.globalAlpha = 0.3 * fl * la; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  ctx.strokeStyle = '#ff4d6d'; ctx.globalAlpha = fl * la; ctx.lineWidth = 7; ctx.stroke();
-  ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.9 * la; ctx.lineWidth = 2; ctx.stroke();
-  glow('#ff2a4a', x1, y1, 30, 0.9 * la); glow('#ff2a4a', x2, y2, 30, 0.9 * la);
-  if (look.warn > 0) { glow('#ffb347', x1, y1, 46, look.warn); glow('#ffb347', x2, y2, 46, look.warn); }
-  ctx.globalAlpha = 0.14 + 0.5 * look.warn; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4d6d'; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_SWEEP);   // faint sweep circle
+  ctx.strokeStyle = LASER_GLOW; ctx.globalAlpha = 0.3 * fl * la; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = LASER_RED; ctx.globalAlpha = fl * la; ctx.lineWidth = 7; ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.globalAlpha = la; ctx.lineWidth = 2.4; ctx.stroke();   // white-hot core
+  glow(LASER_GLOW, x1, y1, 30, 0.9 * la); glow(LASER_GLOW, x2, y2, 30, 0.9 * la);
+  if (look.warn > 0) { glow(WARN_AMBER, x1, y1, 46, look.warn); glow(WARN_AMBER, x2, y2, 46, look.warn); }
+  ctx.globalAlpha = 0.14 + 0.5 * look.warn; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_SWEEP);   // faint sweep circle
   ctx.beginPath(); ctx.arc(b.cx, b.cy, b.len, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#2a0b14'; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4060'; ctx.lineWidth = 2.5;
+  ctx.fillStyle = LASER_BODY; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(b.cx, b.cy, 9, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(b.cx, b.cy, 3.5, 0, TAU); ctx.fill();
+  ctx.fillStyle = LASER_RED; ctx.beginPath(); ctx.arc(b.cx, b.cy, 3.5, 0, TAU); ctx.fill();
 }
 
 /* drifting mine: a spiked orange orb sliding along a faint track. Overdrive destroys it. */
 function drawMine(b) {
   const r = b.r, spin = time * 1.6 + b.ph, pulse = 0.5 + 0.5 * Math.sin(time * 6 + b.ph);
   ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = b.safe ? 0.12 : 0.2; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2; ctx.setLineDash(DASH_MINE); ctx.lineCap = 'round';
+  ctx.globalAlpha = b.safe ? 0.12 : 0.2; ctx.strokeStyle = LASER_RED; ctx.lineWidth = 2; ctx.setLineDash(DASH_MINE); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(b.baseCx - b.amp, b.cy); ctx.lineTo(b.baseCx + b.amp, b.cy); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff8a1a', b.cx, b.cy, r * 3, 0.55 + 0.25 * pulse);
+  ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow(LASER_GLOW, b.cx, b.cy, r * 3, 0.55 + 0.25 * pulse);
   ctx.globalCompositeOperation = 'source-over';
-  ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 3;
+  ctx.strokeStyle = LASER_RED; ctx.lineWidth = 3;
   for (let i = 0; i < 8; i++) {
     const a = spin + i * TAU / 8, c = Math.cos(a), sn = Math.sin(a);
     ctx.beginPath(); ctx.moveTo(b.cx + c * (r - 2), b.cy + sn * (r - 2)); ctx.lineTo(b.cx + c * (r + 8), b.cy + sn * (r + 8)); ctx.stroke();
   }
-  ctx.fillStyle = '#2a1204'; ctx.strokeStyle = '#ff9a2a'; ctx.lineWidth = 2.5;
+  ctx.fillStyle = LASER_BODY; ctx.strokeStyle = LASER_RED; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(b.cx, b.cy, r, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,' + Math.round(150 + 80 * pulse) + ',60,' + (0.7 + 0.3 * pulse) + ')';
+  ctx.fillStyle = 'rgba(255,' + Math.round(77 + 100 * pulse) + ',' + Math.round(94 + 90 * pulse) + ',' + (0.7 + 0.3 * pulse) + ')';
   ctx.beginPath(); ctx.arc(b.cx, b.cy, r * 0.42, 0, TAU); ctx.fill();
 }
 
