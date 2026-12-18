@@ -70,6 +70,7 @@ Colour roles: red = danger only, amber = warning + fragile, cyan = normal anchor
 - [x] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`
   - Full 24-case / 20 s perf matrix passed with no blank frames or page errors. At dpr 2 / 4x CPU, average frame time vs the baseline: boss High 104.5 → 81.3 ms, boss Low 52.8 → 25.6 ms, dense High 93.5 → 79.9 ms, dense Low 46.6 → 22.0 ms.
 - [x] Follow-up: balanced premium glow for the two warm backgrounds. Solar Drift now has a layered sun halo, restrained luminous disc and cleaner rings; Bonus Round has a broad golden atmosphere behind brighter soft beams. LOW remains reduced and reduced-motion remains static.
+- [x] Follow-up fix: the Solar Drift sun read as an opaque brown ball (hard-edged core + stacked rings under `lighter`). It is now a real light source — a wide soft halo, a core gradient that fades to zero at the rim, and rings whose alpha falls off outward, so nothing has a hard edge. Bonus Round shafts now fade at their sides (linear gradient across each shaft) instead of ending on hard polygon edges. Verified at HIGH/LOW and with reduced motion.
 
 # Difficulty & content pass (2026-12-18, separate work stream from the anchor notes above)
 

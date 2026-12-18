@@ -63,12 +63,19 @@ function drawThemeMotif(th) {
     ctx.strokeStyle = 'rgba(165,195,255,' + (high ? 0.2 : 0.12) + ')'; ctx.lineWidth = high ? 2 : 1.2;
     ctx.beginPath(); ctx.ellipse(x, y, r * 1.9, r * 0.48, -0.35, 0, TAU); ctx.stroke();
   } else if (m === 'sun') {
+    /* A sun is a light source, not a disc: a wide soft halo, a hot but transparent core that fades at the rim,
+       and thin rings that fade out. Nothing here has a hard edge, so the motif never reads as a solid ball. */
     const x = VW * 0.52, y = VH * 0.25, r = Math.min(VW, VH) * 0.2;
-    ctx.fillStyle = rad('motifSun', x, y, r * 0.06, x, y, r * 1.55, [0, 'rgba(255,205,125,.34)', 0.28, 'rgba(255,157,76,.16)', 0.66, 'rgba(255,108,48,.06)', 1, 'rgba(255,90,35,0)']);
-    ctx.fillRect(x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2);
-    ctx.globalAlpha = high ? 0.16 : 0.1; ctx.fillStyle = '#ffd08a'; ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(255,214,160,' + (high ? 0.2 : 0.11) + ')'; ctx.lineWidth = high ? 1.5 : 1.2;
-    const rings = high ? 3 : 1; for (let i = 0; i < rings; i++) { ctx.beginPath(); ctx.arc(x, y, r * (0.7 + i * 0.3), 0, TAU); ctx.stroke(); }
+    ctx.fillStyle = rad('motifSunHalo', x, y, r * 0.1, x, y, r * 2.6, [0, 'rgba(255,196,110,.20)', 0.22, 'rgba(255,158,72,.10)', 0.5, 'rgba(255,120,46,.045)', 1, 'rgba(255,96,36,0)']);
+    ctx.fillRect(x - r * 2.7, y - r * 2.7, r * 5.4, r * 5.4);
+    ctx.fillStyle = rad('motifSunCore', x, y, 0, x, y, r * 0.62, [0, 'rgba(255,236,196,.30)', 0.32, 'rgba(255,196,120,.16)', 0.68, 'rgba(255,150,70,.06)', 1, 'rgba(255,130,60,0)']);
+    ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,214,160,' + (high ? 0.12 : 0.07) + ')'; ctx.lineWidth = high ? 1.1 : 0.9;
+    const rings = high ? 3 : 1; for (let i = 0; i < rings; i++) {
+      const rr = r * (0.9 + i * 0.42);
+      ctx.globalAlpha = (high ? 1 : 0.7) * (1 - i * 0.24); ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   } else if (m === 'spores' || m === 'embers') {
     const n = high ? motifDots.length : 7, rising = m === 'spores' ? 11 : 34;
     ctx.fillStyle = m === 'spores' ? 'rgba(220,165,255,.34)' : 'rgba(255,153,72,.56)';
@@ -87,12 +94,22 @@ function drawThemeMotif(th) {
     for (let k = 0; k < n; k++) { ctx.strokeStyle = 'hsla(' + (148 + k * 42) + ',90%,65%,' + (high ? 0.07 : 0.04) + ')'; ctx.lineWidth = high ? 42 : 24; ctx.beginPath();
       for (let x = -30; x <= VW + 30; x += 20) { const y = VH * (0.25 + k * 0.22) + Math.sin(x * 0.012 + t * 0.28 + k * 1.7) * VH * 0.045; if (x === -30) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }
   } else if (m === 'beams') {
+    /* Warm stage light: one broad golden atmosphere plus soft-edged shafts. Each shaft fades out at its sides
+       instead of ending on a hard polygon edge, so the backdrop stays airy rather than looking like flat slabs. */
     const gx = VW * 0.5, gy = VH * 0.16, gr = Math.max(VW, VH) * 0.72;
     ctx.globalAlpha = high ? 1 : 0.62;
     ctx.fillStyle = rad('motifBonusGlow', gx, gy, 0, gx, gy, gr, [0, 'rgba(255,225,145,.15)', 0.38, 'rgba(255,187,88,.055)', 1, 'rgba(255,160,55,0)']);
     ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
-    const n = high ? 3 : 1; ctx.fillStyle = 'rgba(255,232,170,' + (high ? 0.075 : 0.045) + ')';
-    for (let k = 0; k < n; k++) { const x = VW * (0.12 + k * 0.34) + Math.sin(t * 0.22 + k) * 24; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 54, 0); ctx.lineTo(x + VH * 0.34 + 120, VH); ctx.lineTo(x + VH * 0.34, VH); ctx.closePath(); ctx.fill(); }
+    const n = high ? 3 : 1;
+    for (let k = 0; k < n; k++) {
+      const x = VW * (0.12 + k * 0.34) + Math.sin(t * 0.22 + k) * 24, w = 54, skew = VH * 0.34 + 120;
+      const g = ctx.createLinearGradient(x, 0, x + w, 0);       // across the shaft: transparent -> warm -> transparent
+      g.addColorStop(0, 'rgba(255,232,170,0)');
+      g.addColorStop(0.5, 'rgba(255,232,170,' + (high ? 0.085 : 0.05) + ')');
+      g.addColorStop(1, 'rgba(255,232,170,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + w, 0); ctx.lineTo(x + skew + w, VH); ctx.lineTo(x + skew, VH); ctx.closePath(); ctx.fill();
+    }
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
