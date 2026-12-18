@@ -190,7 +190,18 @@ function genSegment() {
   for (const m of chunk.moves) playMove(m, row);
   if (cfg.free) freeNote(chunk, y0, genY, nb);
 }
-function generate(topY) { let n = 0; while (genY > topY && n++ < 40 && (cfg.bonus || -genY < cfg.goal + 350)) genSegment(); }
+/* A green anchor is a reward, so it must never fling the player into a hazard: once the world above it is built,
+   any boost anchor with a laser, rotor, mine, glass wall or boss within reach above it turns into a normal anchor.
+   Uses no random numbers, so every layout stays the same apart from that colour. */
+function safeBoost() {
+  for (const a of anchors) {
+    if (a.type !== 'boost' || a.boostChecked || a.latched || genY > a.y - CFG.BOOST_SAFE) continue;
+    a.boostChecked = true;
+    const hit = y => y < a.y - 20 && y > a.y - CFG.BOOST_SAFE;
+    if (barriers.some(b => b.alive !== false && hit(b.y)) || (boss && hit(boss.y))) a.type = 'std';
+  }
+}
+function generate(topY) { let n = 0; while (genY > topY && n++ < 40 && (cfg.bonus || -genY < cfg.goal + 350)) genSegment(); safeBoost(); }
 
 /* ---------- Boss gate (every 5th level, just below the finish line) ---------- */
 function spawnBoss() {

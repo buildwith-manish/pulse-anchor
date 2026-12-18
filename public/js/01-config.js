@@ -103,6 +103,7 @@ const CFG = {
   GOAL_PTS: 1500,
   WIND_ACCEL: 480,         // sideways push in a wind zone (px/s^2)
   BOOST_CHARGE: 2.4,       // boost anchors charge this much faster
+  BOOST_SAFE: 520,        // a green anchor must have no hazard within this many px above it, or it becomes a normal anchor
   BOOST_LAUNCH: 1.7,      // and add this much launch speed
   SPIN_LEN: 66,            // half length of a rotating laser
   MINE_R: 15,              // drifting mine radius (levels 21+)
