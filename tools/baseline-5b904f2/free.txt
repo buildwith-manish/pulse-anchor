@@ -1,0 +1,24 @@
+
+=== reaction delay up to 30 ms · 40 runs · cap 600 s ===
+height (m): min 1349 · p25 4702 · median 8397 · p75 12569 · max 13485   alive at the cap: 6/40
+runs ended per 500 m band: 1000+:1  1500+:5  2000+:1  3500+:3  4500+:1  5500+:2  6000+:1  6500+:1  7000+:3  7500+:1  8000+:2  8500+:3  9000+:1  10500+:1  11000+:2  11500+:2  12500+:4
+cause: rotor x32, laser x2
+chunks deaths happened in: twin rotors (hard) x16 | hop into rotor (medium) x10 | lone rotor (easy) x6 | far-side gate (easy) x1 | gate, rest, gate (hard) x1
+deaths per 100 plays (chunks played >= 25x): twin rotors 18.0% (n=89) | hop into rotor 5.5% (n=181) | lone rotor 4.5% (n=132) | gate, rest, gate 1.5% (n=67) | far-side gate 1.4% (n=73)
+hazard lead time on screen (s), min / p5 / median: gate 1.18/1.52/1.85 (n=722)  spinner 1.22/1.83/2.68 (n=616)  glass 1.27/1.68/1.87 (n=685)  mine 1.15/1.62/1.88 (n=734)   pop-ins: 0
+
+=== reaction delay up to 80 ms · 40 runs · cap 600 s ===
+height (m): min 1103 · p25 4560 · median 7146 · p75 9787 · max 13280   alive at the cap: 4/40
+runs ended per 500 m band: 1000+:2  1500+:6  3500+:2  4500+:2  5000+:1  5500+:2  6000+:1  6500+:3  7000+:2  7500+:4  8000+:1  8500+:2  9000+:2  9500+:2  10500+:2  11500+:1  12000+:1
+cause: rotor x33, laser x3
+chunks deaths happened in: twin rotors (hard) x16 | hop into rotor (medium) x10 | lone rotor (easy) x7 | open gate (easy) x1 | far-side gate (easy) x1 | gate, rest, gate (hard) x1
+deaths per 100 plays (chunks played >= 25x): twin rotors 22.9% (n=70) | hop into rotor 5.7% (n=175) | lone rotor 5.1% (n=138) | gate, rest, gate 2.0% (n=49) | open gate 1.5% (n=68)
+hazard lead time on screen (s), min / p5 / median: gate 1.23/1.53/1.87 (n=591)  spinner 1.60/1.87/2.75 (n=528)  glass 1.25/1.72/1.88 (n=563)  mine 0.93/1.65/1.93 (n=572)   pop-ins: 0
+
+=== reaction delay up to 250 ms · 40 runs · cap 600 s ===
+height (m): min 835 · p25 1763 · median 3631 · p75 5388 · max 8540   alive at the cap: 0/40
+runs ended per 500 m band: 500+:1  1000+:3  1500+:13  2000+:3  3500+:5  4500+:2  5000+:4  5500+:6  6500+:1  8000+:1  8500+:1
+cause: rotor x29, void x7, laser x4
+chunks deaths happened in: lone rotor (easy) x16 | hop into rotor (medium) x9 | twin rotors (hard) x7 | open gate (easy) x2 | far-side gate (easy) x2 | - x1
+deaths per 100 plays (chunks played >= 25x): hop into rotor 13.0% (n=69) | lone rotor 10.5% (n=152) | open gate 2.4% (n=84) | far-side gate 2.1% (n=97) | long zigzag 1.0% (n=103)
+hazard lead time on screen (s), min / p5 / median: gate 1.53/1.67/2.10 (n=299)  spinner 1.33/1.97/2.62 (n=247)  glass 1.58/1.80/2.20 (n=188)  mine 1.15/1.70/2.08 (n=254)   pop-ins: 0

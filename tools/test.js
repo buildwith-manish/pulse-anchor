@@ -8,4 +8,5 @@ console.log('OK: layouts fixed, length cap respected');
 require('./test-pause');            // pause -> resume -> hold (touch, mouse, Space)
 require('./test-replay');           // replay level: same layout, best stars kept, goal and shards paid once
 require('./test-free');             // free mode: phases, caps, revive, own best score
+require('./test-anchor');           // anchor picking: consistent, capped upward bonus, no grab through danger, ring == grab
 require('./layouts').check();            // normal levels, bonus rounds and daily layouts never change

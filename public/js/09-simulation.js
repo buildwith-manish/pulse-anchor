@@ -59,26 +59,33 @@ const TUT = {
 };
 
 /* ---------- Core mechanics ---------- */
-function findAnchor() {
-  let best = null, bs = -1e9;
-  const sp = Math.hypot(P.vx, P.vy);
-  for (const a of anchors) {
+/* Which anchor would the ball grab right now?
+   findAnchor() is the ONE place that decides: the grab (press / hold), the tutorial demo, the bot and the target ring all call it,
+   so they cannot disagree. pickAnchor() does the work and is a pure function of its input: no randomness, no state is changed,
+   and a score tie goes to the anchor that comes first in the list. Same position + velocity + world = same anchor, every time.
+     ball  { x, y, vx, vy }      list  anchors in world order
+     env   { last, lastT, now }  the anchor just released, when, and the game clock */
+function pickAnchor(ball, list, env) {
+  let best = null, bs = -Infinity;
+  const sp = Math.hypot(ball.vx, ball.vy);
+  for (const a of list) {
     if (a.dead) continue;
-    const dx = a.x - P.x, dy = a.y - P.y, d = Math.hypot(dx, dy);
+    const dx = a.x - ball.x, dy = a.y - ball.y, d = Math.hypot(dx, dy);
     if (d > MAX_TETHER || d < 22) continue;
-    if (a === lastAnchor && time - lastAnchorT < 0.3) continue;
+    if (a === env.last && env.now - env.lastT < 0.3) continue;
     let sc = (1 - d / MAX_TETHER) * 40;                       // closeness
-    sc += clamp((P.y - a.y) / MAX_TETHER, -1, 1) * 45;         // favour anchors ahead (above)
+    sc += clamp((ball.y - a.y) / MAX_TETHER, -1, 1) * 45;      // favour anchors ahead (above)
     if (sp > 40) {                                              // favour ~perpendicular approach (60-120deg)
-      const cos = (P.vx * dx + P.vy * dy) / (sp * d);
+      const cos = (ball.vx * dx + ball.vy * dy) / (sp * d);
       const ang = Math.acos(clamp(cos, -1, 1)) * 180 / Math.PI, off = Math.abs(ang - 90);
       sc += off <= 30 ? 40 : Math.max(0, 40 * (1 - (off - 30) / 60));
     }
-    if (a === lastAnchor) sc -= 25;
-    if (sc > bs) { bs = sc; best = a; }
+    if (a === env.last) sc -= 25;
+    if (sc > bs) { bs = sc; best = a; }                         // strict >: the earlier anchor wins a tie
   }
   return best;
 }
+function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT: lastAnchorT, now: time }); }
 
 function latch(a, silent) {
   const dx = P.x - a.x, dy = P.y - a.y, d = Math.max(Math.hypot(dx, dy), 30);
