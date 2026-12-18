@@ -116,9 +116,7 @@ function releaseTether(forced) {
     pop(P.x, P.y - 56, 'BOOST!', '#3dff9a', 16); ringFx(P.x, P.y, '#3dff9a', 110, 0.45);
   }
   const sp = Math.hypot(P.vx, P.vy);
-  P.boosted = a.type === 'boost';
-  const top = MAX_FLY * (P.boosted ? 1.4 : 1);                    // green launches may go faster than the usual cap
-  if (sp > top) { P.vx *= top / sp; P.vy *= top / sp; }
+  if (sp > MAX_FLY) { P.vx *= MAX_FLY / sp; P.vy *= MAX_FLY / sp; }
   if (charged) {
     P.od = OD_TIME; combo++;
     const mm = mult(); peakMult = Math.max(peakMult, mm);
@@ -526,8 +524,7 @@ function step(dt) {
     for (const z of zones) if (P.y > z.y0 && P.y < z.y1) P.vx += z.dir * CFG.WIND_ACCEL * (z.k || 1) * dt;   // wind zones
     P.x += P.vx * dt; P.y += P.vy * dt;
     const sp = Math.hypot(P.vx, P.vy);
-    const lim = MAX_FLY * (P.boosted ? 1.45 : 1.15);
-    if (sp > lim) { P.vx *= lim / sp; P.vy *= lim / sp; }
+    if (sp > MAX_FLY * 1.15) { P.vx *= MAX_FLY * 1.15 / sp; P.vy *= MAX_FLY * 1.15 / sp; }
     // soft side rails
     if (P.x < P.r) { P.x = P.r; if (P.vx < -100) wallHit(); P.vx = Math.abs(P.vx) * 0.7; }
     else if (P.x > W - P.r) { P.x = W - P.r; if (P.vx > 100) wallHit(); P.vx = -Math.abs(P.vx) * 0.7; }
