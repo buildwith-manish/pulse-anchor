@@ -80,6 +80,8 @@
       <button id="btnAch" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg>Awards</button>
     </div>
     <b id="menuLevel" hidden></b>
+    <!-- long-press this to open the hidden Level stats screen -->
+    <div id="verTxt" class="ver">v0.1</div>
   </div>
 </div>
 
@@ -183,9 +185,20 @@
   <header class="scrHead">
     <button id="btnAchClose" class="ibtn" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button>
     <div class="hTxt"><h2 class="ttl">AWARDS</h2><div class="hSub">Achievements</div></div>
-    <div class="hTot"><span class="chip stt"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg><b id="achCount">0 / 12</b></span></div>
+    <div class="hTot"><span class="chip stt"><svg class="ic ic-f" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg><b id="achCount">0 / 12</b></span></div>
   </header>
   <div class="scrBody"><div id="achList"></div></div>
+</div>
+
+<!-- Level stats (hidden: long-press the version text in the menu) -->
+<div id="levelstats" class="overlay screen hide" style="z-index:30">
+  <header class="scrHead">
+    <button id="btnStatsClose" class="ibtn" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button>
+    <div class="hTxt"><h2 class="ttl">LEVEL STATS</h2><div class="hSub" id="statsSub">Local play history</div></div>
+    <div class="hTot" id="statsTot"></div>
+  </header>
+  <div class="scrBody"><div id="statsList"></div></div>
+  <div class="scrFoot"><button id="btnStatsCopy" class="btn primary"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>COPY AS TEXT<small>for tools/difficulty.js</small></button></div>
 </div>
 
 <!-- Daily reward -->
