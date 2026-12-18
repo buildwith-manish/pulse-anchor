@@ -43,3 +43,14 @@ before → after, same matrix (20 s per run). High rows are the control (unchang
 | boss | low | 2 | 4x | 19.1 → 29.2 | 52.8 → 34.4 | 83.3 → 50.1 | 828 → 624 | 100 → 99 | 0.42 → 0.71 | 1.55 → 1.35 | 780x1688 → 488x1055 |
 | dense | high | 2 | 4x | 10.8 → 10 | 93.5 → 100.9 | 133.4 → 150 | 1010 → 1021 | 100 → 100 | 0.16 → 0.2 | 1.23 → 0.99 | 780x1688 → 780x1688 |
 | dense | low | 2 | 4x | 21.5 → 35.9 | 46.6 → 28.1 | 83.3 → 50 | 774 → 491 | 100 → 99 | 0.44 → 0.64 | 1.15 → 1.4 | 780x1688 → 488x1055 |
+
+### Step 2: gradient cache (all 12 gradient sites in 10-rendering.js; there is no shadowBlur anywhere)
+
+before → after, same matrix (20 s per run). Mixed: boss scenes gain 8-12 % avg frame time, dense is within run-to-run noise (about 5 %); allocation / GC rate unchanged because the dominant cost in this software-rasteriser setup is pixel fill, not gradient construction. Anchors, ball and gems have no gradients (glow sprites were already cached in glowSprite()), so there was nothing to pre-draw there. Screenshots (tools/shot-compare.js, 9 scenes x High/Low incl. skins prism/void/nova/emerald/solar/gold): static content differs by at most 5/255 per channel (mean < 0.12); only the random burst particles of two scenes differ between two captures of the same build. Bot / bot-free output identical, tests, smoke, ring check pass.
+
+| scenario | quality | dpr | cpu | fps | avg ms | p95 ms | dropped | busy % | alloc MB/s | GC/s | canvas |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| boss | high | 2 | 4x | 9.9 → 10.7 | 101.8 → 93.9 | 133.4 → 133.3 | 1016 → 1005 | 100 → 100 | 0.22 → 0.21 | 0.9 → 0.99 | 780x1688 → 780x1688 |
+| boss | low | 2 | 4x | 29.2 → 33.1 | 34.4 → 30.4 | 50.1 → 50 | 624 → 544 | 99 → 99 | 0.71 → 0.65 | 1.35 → 1.55 | 488x1055 → 488x1055 |
+| dense | high | 2 | 4x | 10 → 10.1 | 100.9 → 100.2 | 150 → 150 | 1021 → 1027 | 100 → 100 | 0.2 → 0.21 | 0.99 → 0.93 | 780x1688 → 780x1688 |
+| dense | low | 2 | 4x | 35.9 → 36.9 | 28.1 → 27.3 | 50 → 50 | 491 → 471 | 99 → 99 | 0.64 → 0.64 | 1.4 → 1.2 | 488x1055 → 488x1055 |

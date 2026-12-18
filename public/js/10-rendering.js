@@ -6,16 +6,54 @@ const curTheme = () => (cfg.theme || THEMES[0]);
 
 /* The sky gradient only changes when the theme or the viewport height changes (a handful of times per
    run), never per frame. Rebuilding the CanvasGradient on every one of 60 frames/sec was pure waste. */
-let _skyGrad = null, _skyGradKey = '';
+let _skyGrad = null, _skyTh = null, _skyVH = -1;
 function skyGradient(th) {
-  const key = th.sky1 + '|' + th.sky2 + '|' + VH;
-  if (key !== _skyGradKey) {
+  if (th !== _skyTh || VH !== _skyVH) {                    // compared by identity: no per-frame key string either
     _skyGrad = ctx.createLinearGradient(0, 0, 0, VH);
     _skyGrad.addColorStop(0, th.sky1); _skyGrad.addColorStop(1, th.sky2);
-    _skyGradKey = key;
+    _skyTh = th; _skyVH = VH;
   }
   return _skyGrad;
 }
+
+/* ---------- Gradient cache ----------
+   A CanvasGradient only has to be built when what it depends on changes. Everything below is built once per key and reused:
+   - gradients that only slide up or down with the world are built at the origin and moved with translate();
+   - gradients whose strength changes every frame are built at full strength and faded with globalAlpha (the same colour at both ends,
+     so alpha * (a -> 0) is exactly the old (alpha*a -> 0) ramp);
+   - the nebula blobs depend on a slowly drifting hue, which is rounded to whole degrees (an imperceptible step at 0.11 alpha). */
+const _gcache = {};
+function lin(name, x0, y0, x1, y1, stops) {              // linear gradient cached by name; rebuilt when its geometry changes
+  let e = _gcache[name];
+  if (!e || e.x0 !== x0 || e.y0 !== y0 || e.x1 !== x1 || e.y1 !== y1) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    for (let i = 0; i < stops.length; i += 2) g.addColorStop(stops[i], stops[i + 1]);
+    e = _gcache[name] = { x0, y0, x1, y1, g };
+  }
+  return e.g;
+}
+function rad(name, x0, y0, r0, x1, y1, r1, stops) {
+  let e = _gcache[name];
+  if (!e || e.x0 !== x0 || e.y0 !== y0 || e.x1 !== x1 || e.y1 !== y1 || e.r0 !== r0 || e.r1 !== r1) {
+    const g = ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
+    for (let i = 0; i < stops.length; i += 2) g.addColorStop(stops[i], stops[i + 1]);
+    e = _gcache[name] = { x0, y0, x1, y1, r0, r1, g };
+  }
+  return e.g;
+}
+const _nebG = [{ h: NaN, r: -1, a: -1, g: null }, { h: NaN, r: -1, a: -1, g: null }, { h: NaN, r: -1, a: -1, g: null }];
+function nebulaGradient(i, hue, r, alpha) {
+  const e = _nebG[i], h = Math.round(hue);
+  if (e.h !== h || e.r !== r || e.a !== alpha) {
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, 'hsla(' + h + ',80%,45%,' + alpha + ')'); g.addColorStop(1, 'hsla(' + h + ',80%,45%,0)');
+    e.h = h; e.r = r; e.a = alpha; e.g = g;
+  }
+  return e.g;
+}
+const _glassG = new Map(), _zoneG = new Map();             // by pane / zone height
+/* dash patterns: setLineDash() copies its argument, so one shared array per pattern is enough (no new array per call) */
+const DASH_RAIL = [36, 22], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8];
 function drawBackground(s, speed) {
   const alt = Math.max(0, -camY), th = curTheme(), hue = (cfg.hue || 235) + 20 * Math.sin(alt / 2500);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -26,10 +64,10 @@ function drawBackground(s, speed) {
   for (let i = 0; i < neb; i++) {
     const z = 0.08 + i * 0.05, bx = VW * (0.2 + 0.3 * i * (neb === 1 ? 1.4 : 1));
     const by = (((i * 0.37 * VH - camY * z * baseScale) % span) + span) % span - VH * 0.2, r = Math.max(VW, VH) * 0.45;
-    const rg = ctx.createRadialGradient(bx, by, 0, bx, by, r);
-    rg.addColorStop(0, 'hsla(' + (hue + 40 * i) + ',80%,45%,' + (Q.profile.glow ? 0.11 : 0.07) + ')'); rg.addColorStop(1, 'hsla(' + (hue + 40 * i) + ',80%,45%,0)');
-    ctx.fillStyle = rg; ctx.fillRect(bx - r, by - r, r * 2, r * 2);
+    ctx.setTransform(dpr, 0, 0, dpr, bx * dpr, by * dpr);          // gradient is built at the origin, the blob is moved
+    ctx.fillStyle = nebulaGradient(i, hue + 40 * i, r, Q.profile.glow ? 0.11 : 0.07); ctx.fillRect(-r, -r, r * 2, r * 2);
   }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#fff';
   const stretch = 1 + clamp(speed / 220, 0, 4);
   const starCount = Q.profile.glow ? stars.length : 60;    // LOW quality: fewer stars
@@ -46,22 +84,29 @@ function drawBackground(s, speed) {
    (vignette, wall glow, slow data streams that scroll with the climb). Screen space, drawn under the world. */
 const sideStreams = [];
 for (let i = 0; i < 28; i++) sideStreams.push({ u: ((i * 0.618034) % 1), y: (i * 0.377) % 1, len: 50 + ((i * 53) % 110), z: 0.25 + ((i * 37) % 70) / 100, a: 0.07 + ((i * 29) % 12) / 100 });
+const SIDE_VIG = [0, 'rgba(2,3,14,0.30)', 0.55, 'rgba(2,3,14,0.55)', 1, 'rgba(1,2,8,0.82)'];
+let _sgRc = '', _sgG = null;
+function sideGlow(rc) {
+  if (rc !== _sgRc) { _sgG = ctx.createLinearGradient(0, 0, 1, 0); _sgG.addColorStop(0, 'rgba(' + rc + ',1)'); _sgG.addColorStop(1, 'rgba(' + rc + ',0)'); _sgRc = rc; }
+  return _sgG;
+}
 function drawSides(s) {
   const laneL = VW / 2 - W / 2 * s, laneR = laneL + W * s;
   if (laneL < 6) return;
   const th = curTheme(), rc = th.rail, glowOn = Q.profile.glow;
-  /* vignette: darker toward the screen edge */
-  for (const side of [0, 1]) {
+  /* vignette: darker toward the screen edge. The gradients are built once in unit space (0 at the lane wall, 1 at the far end) and
+     stretched onto the lane / screen edge by the transform, because the lane width follows the zoom every frame. */
+  for (let side = 0; side < 2; side++) {
     const x0 = side ? laneR : 0, x1 = side ? VW : laneL, wallX = side ? laneR : laneL, edgeX = side ? VW : 0;
-    let g = ctx.createLinearGradient(wallX, 0, edgeX, 0);
-    g.addColorStop(0, 'rgba(2,3,14,0.30)'); g.addColorStop(0.55, 'rgba(2,3,14,0.55)'); g.addColorStop(1, 'rgba(1,2,8,0.82)');
-    ctx.fillStyle = g; ctx.fillRect(x0, 0, x1 - x0, VH);
-    /* soft glow bleeding out of the lane walls */
-    const gw = Math.min(x1 - x0, 150 + 60 * s);
-    g = ctx.createLinearGradient(wallX, 0, wallX + (side ? gw : -gw), 0);
-    g.addColorStop(0, 'rgba(' + rc + ',' + (0.20 * Q.glow + 0.04) + ')'); g.addColorStop(1, 'rgba(' + rc + ',0)');
-    ctx.fillStyle = g; ctx.fillRect(side ? wallX : wallX - gw, 0, gw, VH);
+    const vg = lin('sideV', 0, 0, 1, 0, SIDE_VIG);
+    ctx.setTransform(dpr * (edgeX - wallX), 0, 0, dpr, dpr * wallX, 0);
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, 1, VH);
+    /* soft glow bleeding out of the lane walls: full-strength rail colour, faded by globalAlpha (0.20 * Q.glow + 0.04) */
+    const gw = Math.min(x1 - x0, 150 + 60 * s), dir = side ? gw : -gw;
+    ctx.setTransform(dpr * dir, 0, 0, dpr, dpr * wallX, 0);
+    ctx.globalAlpha = 0.20 * Q.glow + 0.04; ctx.fillStyle = sideGlow(rc); ctx.fillRect(0, 0, 1, VH); ctx.globalAlpha = 1;
   }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   /* data streams: thin vertical dashes drifting down as you climb, each layer at its own parallax depth */
   const n = glowOn ? sideStreams.length : 10;
   ctx.lineCap = 'round';
@@ -77,16 +122,21 @@ function drawSides(s) {
   ctx.lineCap = 'butt';
 }
 
+let _railRc = '', _railFl = -1, _railC1 = '', _railC2 = '';
 function drawRails(top, bot, left, right) {
   const th = curTheme(), rc = th.rail;
   ctx.fillStyle = 'rgba(30,50,120,0.10)'; ctx.fillRect(0, top, W, bot - top);
   const fl = wallFlash;
+  if (rc !== _railRc || fl !== _railFl) {                   // the two rail colours only change with the theme or while the wall flashes
+    _railRc = rc; _railFl = fl; _railC1 = 'rgba(' + rc + ',' + (0.12 + fl * 0.3) + ')'; _railC2 = 'rgba(' + rc + ',' + (0.5 + fl * 0.5) + ')';
+  }
   ctx.lineCap = 'butt';
-  for (const x of [0, W]) {
-    ctx.strokeStyle = 'rgba(' + rc + ',' + (0.12 + fl * 0.3) + ')'; ctx.lineWidth = 12;
+  for (let k = 0; k < 2; k++) {
+    const x = k ? W : 0;
+    ctx.strokeStyle = _railC1; ctx.lineWidth = 12;
     ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
-    ctx.strokeStyle = 'rgba(' + rc + ',' + (0.5 + fl * 0.5) + ')'; ctx.lineWidth = 2.5; ctx.setLineDash([36, 22]);
-    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = _railC2; ctx.lineWidth = 2.5; ctx.setLineDash(DASH_RAIL);
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   }
   // altitude markers (use the theme accent for a hint of colour)
   ctx.fillStyle = 'rgba(180,200,255,0.28)'; ctx.font = '700 12px Orbitron, system-ui'; ctx.textAlign = 'left';
@@ -97,11 +147,12 @@ function drawRails(top, bot, left, right) {
   }
 }
 
+const VOID_STOPS = [0, 'rgba(255,30,80,0)', 0.75, 'rgba(255,30,80,0.38)', 1, 'rgba(25,0,12,0.96)'];
 function drawVoid(top, bot, left, right) {
   const t = time * 2;
-  const g = ctx.createLinearGradient(0, voidY - 140, 0, voidY + 70);
-  g.addColorStop(0, 'rgba(255,30,80,0)'); g.addColorStop(0.75, 'rgba(255,30,80,0.38)'); g.addColorStop(1, 'rgba(25,0,12,0.96)');
-  ctx.fillStyle = g; ctx.fillRect(left, voidY - 140, right - left, 210);
+  ctx.translate(0, voidY);                                   // the gradient is built once, relative to the Void line
+  ctx.fillStyle = lin('void', 0, -140, 0, 70, VOID_STOPS); ctx.fillRect(left, -140, right - left, 210);
+  ctx.translate(0, -voidY);
   ctx.fillStyle = 'rgba(18,0,10,0.97)'; ctx.fillRect(left, voidY + 69, right - left, Math.max(0, bot - voidY) + 400);
   ctx.beginPath(); ctx.moveTo(left, voidY + 6);
   for (let x = left; x <= right; x += 14) ctx.lineTo(x, voidY + Math.sin(x * 0.03 + t) * 5 + Math.sin(x * 0.011 - t * 0.7) * 6);
@@ -109,14 +160,15 @@ function drawVoid(top, bot, left, right) {
   ctx.strokeStyle = 'rgba(255,40,80,0.25)'; ctx.lineWidth = 12; ctx.stroke();
 }
 
+let _ringA = -1, _ringCol = '';
 function drawAnchor(a) {
   const col = anchorCol(a);
   let ox = 0, oy = 0, k = 0;
   if (a.type === 'fragile' && a.latched) { k = a.crack / FRAGILE_T; ox = (Math.random() - 0.5) * k * 5; oy = (Math.random() - 0.5) * k * 5; }
   const x = a.x + ox, y = a.y + oy, pulse = 1 + 0.08 * Math.sin(time * 4 + a.seed);
   if (a.type === 'moving') {
-    ctx.strokeStyle = 'rgba(180,100,255,0.28)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-    ctx.beginPath(); ctx.moveTo(a.baseX - a.amp, a.y); ctx.lineTo(a.baseX + a.amp, a.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(180,100,255,0.28)'; ctx.lineWidth = 2; ctx.setLineDash(DASH_MOVER);
+    ctx.beginPath(); ctx.moveTo(a.baseX - a.amp, a.y); ctx.lineTo(a.baseX + a.amp, a.y); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   }
   ctx.globalCompositeOperation = 'lighter';
   glow(col, x, y, 46 * pulse * (1 + k * 0.4), 0.8);
@@ -144,8 +196,9 @@ function drawAnchor(a) {
   }
   if (ringTarget() === a) {
     const st = targetRingStyle(time, prefersReducedMotion);
-    ctx.strokeStyle = 'rgba(255,255,255,' + st.alpha + ')'; ctx.lineWidth = st.width; ctx.setLineDash(st.dash); ctx.lineDashOffset = st.offset;
-    ctx.beginPath(); ctx.arc(x, y, a.r + 17, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    if (st.alpha !== _ringA) { _ringA = st.alpha; _ringCol = 'rgba(255,255,255,' + st.alpha + ')'; }
+    ctx.strokeStyle = _ringCol; ctx.lineWidth = st.width; ctx.setLineDash(st.dash); ctx.lineDashOffset = st.offset;
+    ctx.beginPath(); ctx.arc(x, y, a.r + 17, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   }
 }
 
@@ -153,16 +206,15 @@ function drawAnchor(a) {
    P.target comes from updateFx() -> lookAheadAnchor(): the anchor the next grab takes, from the same pickAnchor() the grab uses. */
 const ringTarget = () => (state === 'playing' && !P.anchor) ? P.target : null;
 /* Faint, thin, dashed. The dashes crawl slowly; with reduced motion they stand still (nothing about the ring moves or pulses). */
-const targetRingStyle = (t, reduced) => ({ alpha: 0.4, width: 1.5, dash: [7, 7], offset: reduced ? 0 : -t * 30 });
+const targetRingStyle = (t, reduced) => ({ alpha: 0.4, width: 1.5, dash: DASH_TARGET, offset: reduced ? 0 : -t * 30 });   // dash array is shared (setLineDash copies it)
 
+const FINISH_STOPS = [0, 'rgba(255,226,122,0)', 1, 'rgba(255,226,122,0.38)'];
 function drawFinish(top, bot, left, right) {
   if (cfg.bonus || cfg.free || state === 'menu' || state === 'map') return;
   const y = -cfg.goal;
   if (y < top - 260 || y > bot + 60) return;
   const L = left - 20, R = right + 20, sz = 16;
-  const g = ctx.createLinearGradient(0, y - 240, 0, y);
-  g.addColorStop(0, 'rgba(255,226,122,0)'); g.addColorStop(1, 'rgba(255,226,122,0.38)');
-  ctx.fillStyle = g; ctx.fillRect(L, y - 240, R - L, 240);
+  ctx.translate(0, y); ctx.fillStyle = lin('finish', 0, -240, 0, 0, FINISH_STOPS); ctx.fillRect(L, -240, R - L, 240); ctx.translate(0, -y);
   for (let r = 0; r < 2; r++) for (let x = L, i = 0; x < R; x += sz, i++) {
     ctx.fillStyle = (i + r) % 2 ? '#ffffff' : '#141c3e'; ctx.fillRect(x, y - sz + r * sz, sz, sz);
   }
@@ -175,9 +227,9 @@ function drawGlass(b) {
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; ctx.fillStyle = 'rgba(110,190,255,0.16)'; ctx.globalAlpha = 1;
   ctx.fillRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
   ctx.globalCompositeOperation = 'source-over';
-  const g = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
-  g.addColorStop(0, 'rgba(210,240,255,0.55)'); g.addColorStop(1, 'rgba(110,170,255,0.25)');
-  ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w, b.h);
+  let g = _glassG.get(b.h);                                   // one gradient per pane height, drawn relative to the pane's top
+  if (!g) { g = ctx.createLinearGradient(0, 0, 0, b.h); g.addColorStop(0, 'rgba(210,240,255,0.55)'); g.addColorStop(1, 'rgba(110,170,255,0.25)'); _glassG.set(b.h, g); }
+  ctx.translate(b.x, b.y); ctx.fillStyle = g; ctx.fillRect(0, 0, b.w, b.h); ctx.translate(-b.x, -b.y);
   ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 1.5; ctx.strokeRect(b.x, b.y, b.w, b.h);
   ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath();
   for (let x = b.x + 12; x < b.x + b.w - 6; x += 26) { ctx.moveTo(x, b.y + b.h); ctx.lineTo(x + 10, b.y); }
@@ -199,18 +251,18 @@ function drawGate(g) {
   const y = g.y, L = g.cx - g.gap / 2, R = g.cx + g.gap / 2, fl = 0.82 + 0.18 * Math.sin(time * 50 + g.ph);
   const look = laserLook(g), la = look.a;
   ctx.globalCompositeOperation = 'lighter';
-  for (const seg of [[-3000, L], [R, W + 3000]]) {
-    const w = seg[1] - seg[0];
-    if (look.warn > 0) { ctx.globalAlpha = 0.4 * look.warn; ctx.fillStyle = '#ffb347'; ctx.fillRect(seg[0], y - 22, w, 44); }
-    ctx.globalAlpha = 0.33 * fl * la; ctx.fillStyle = '#ff2a4a'; ctx.fillRect(seg[0], y - 10, w, 20);
-    ctx.globalAlpha = fl * la; ctx.fillStyle = '#ff4d6d'; ctx.fillRect(seg[0], y - 3.5, w, 7);
-    ctx.globalAlpha = 0.9 * la; ctx.fillStyle = '#fff'; ctx.fillRect(seg[0], y - 1, w, 2);
+  for (let k = 0; k < 2; k++) {
+    const s0 = k ? R : -3000, w = (k ? W + 3000 : L) - s0;
+    if (look.warn > 0) { ctx.globalAlpha = 0.4 * look.warn; ctx.fillStyle = '#ffb347'; ctx.fillRect(s0, y - 22, w, 44); }
+    ctx.globalAlpha = 0.33 * fl * la; ctx.fillStyle = '#ff2a4a'; ctx.fillRect(s0, y - 10, w, 20);
+    ctx.globalAlpha = fl * la; ctx.fillStyle = '#ff4d6d'; ctx.fillRect(s0, y - 3.5, w, 7);
+    ctx.globalAlpha = 0.9 * la; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1, w, 2);
   }
   glow('#ff2a4a', L, y, 34, la); glow('#ff2a4a', R, y, 34, la);
   if (look.warn > 0) { glow('#ffb347', L, y, 52, look.warn); glow('#ffb347', R, y, 52, look.warn); }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#2a0b14'; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4060'; ctx.lineWidth = 2.5;
-  for (const x of [L, R]) { ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
+  for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(k ? R : L, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
   if (la >= 1 && Math.random() < 0.3) { const sx = Math.random() < 0.5 ? L : R; ctx.fillStyle = '#fff'; ctx.fillRect(sx + rand(-14, 14), y + rand(-10, 10), 2, 2); }
 }
 
@@ -223,26 +275,27 @@ function drawBoss(top, bot) {
   const L = b.cx - b.gap / 2, R = b.cx + b.gap / 2;
   const hueBase = b.passed ? 120 : 345;                   // green-ish when cleared, red-hot when live
   const t = time;
-  for (const y of [b.y, b.yTop]) {
-    const fl = 0.75 + 0.25 * Math.sin(t * 42 + y * 0.05);
+  for (let yi = 0; yi < 2; yi++) {
+    const y = yi ? b.yTop : b.y, fl = 0.75 + 0.25 * Math.sin(t * 42 + y * 0.05);
     ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
     /* emerald tint when passed, red when live */
     const main = b.passed ? '#3dff9a' : '#ff2a4a', core = b.passed ? '#c8ffe0' : '#ff4d6d';
-    for (const seg of [[-3000, L], [R, W + 3000]]) {
-      const w = seg[1] - seg[0];
-      ctx.globalAlpha = 0.30 * fl * dim; ctx.fillStyle = main; ctx.fillRect(seg[0], y - 12, w, 24);
-      ctx.globalAlpha = fl * dim; ctx.fillStyle = core; ctx.fillRect(seg[0], y - 4, w, 8);
-      ctx.globalAlpha = 0.9 * dim; ctx.fillStyle = '#fff'; ctx.fillRect(seg[0], y - 1, w, 2);
+    for (let k = 0; k < 2; k++) {
+      const s0 = k ? R : -3000, s1 = k ? W + 3000 : L, w = s1 - s0;
+      ctx.globalAlpha = 0.30 * fl * dim; ctx.fillStyle = main; ctx.fillRect(s0, y - 12, w, 24);
+      ctx.globalAlpha = fl * dim; ctx.fillStyle = core; ctx.fillRect(s0, y - 4, w, 8);
+      ctx.globalAlpha = 0.9 * dim; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1, w, 2);
       /* moving energy dashes */
       ctx.globalAlpha = 0.55 * dim; ctx.fillStyle = core;
       const dashOff = ((t * 130 + (y > b.y ? 40 : 0)) % 64);
-      for (let x = seg[0] + dashOff; x < seg[1]; x += 64) { if (x > -2000 && x < W + 2000) ctx.fillRect(x, y - 12, 18, 24); }
+      for (let x = s0 + dashOff; x < s1; x += 64) { if (x > -2000 && x < W + 2000) ctx.fillRect(x, y - 12, 18, 24); }
     }
     glow(main, L, y, 40, dim); glow(main, R, y, 40, dim);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     /* emitter pods at the gap edges */
     ctx.fillStyle = b.passed ? '#0c2a18' : '#2a0b14'; ctx.strokeStyle = core; ctx.lineWidth = 2.5;
-    for (const x of [L, R]) {
+    for (let k = 0; k < 2; k++) {
+      const x = k ? R : L;
       ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); ctx.stroke();
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, TAU); ctx.fill(); ctx.fillStyle = b.passed ? '#0c2a18' : '#2a0b14';
     }
@@ -250,9 +303,9 @@ function drawBoss(top, bot) {
   /* emitter spine connecting the two beam lines at the gap (rotating energy ring) */
   ctx.globalCompositeOperation = 'source-over';
   ctx.strokeStyle = b.passed ? 'rgba(61,255,154,.5)' : 'rgba(255,90,120,.75)'; ctx.lineWidth = 1.5;
-  ctx.setLineDash([5, 6]); ctx.beginPath();
+  ctx.setLineDash(DASH_SPINE); ctx.beginPath();
   for (let i = -1; i <= 1; i += 2) { ctx.moveTo(b.cx + i * b.gap / 2, b.yTop); ctx.lineTo(b.cx + i * b.gap / 2, b.y); }
-  ctx.stroke(); ctx.setLineDash([]);
+  ctx.stroke(); ctx.setLineDash(DASH_NONE);
   /* label */
   ctx.textAlign = 'center';
   ctx.font = '900 22px Orbitron, system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,20,0.85)';
@@ -278,8 +331,8 @@ function drawSpinner(b) {
   ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.9 * la; ctx.lineWidth = 2; ctx.stroke();
   glow('#ff2a4a', x1, y1, 30, 0.9 * la); glow('#ff2a4a', x2, y2, 30, 0.9 * la);
   if (look.warn > 0) { glow('#ffb347', x1, y1, 46, look.warn); glow('#ffb347', x2, y2, 46, look.warn); }
-  ctx.globalAlpha = 0.14 + 0.5 * look.warn; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4d6d'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 8]);   // faint sweep circle
-  ctx.beginPath(); ctx.arc(b.cx, b.cy, b.len, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha = 0.14 + 0.5 * look.warn; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4d6d'; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_SWEEP);   // faint sweep circle
+  ctx.beginPath(); ctx.arc(b.cx, b.cy, b.len, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#2a0b14'; ctx.strokeStyle = look.warn > 0 ? '#ffb347' : '#ff4060'; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(b.cx, b.cy, 9, 0, TAU); ctx.fill(); ctx.stroke();
@@ -290,8 +343,8 @@ function drawSpinner(b) {
 function drawMine(b) {
   const r = b.r, spin = time * 1.6 + b.ph, pulse = 0.5 + 0.5 * Math.sin(time * 6 + b.ph);
   ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = b.safe ? 0.12 : 0.2; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2; ctx.setLineDash([3, 9]); ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(b.baseCx - b.amp, b.cy); ctx.lineTo(b.baseCx + b.amp, b.cy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha = b.safe ? 0.12 : 0.2; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2; ctx.setLineDash(DASH_MINE); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(b.baseCx - b.amp, b.cy); ctx.lineTo(b.baseCx + b.amp, b.cy); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff8a1a', b.cx, b.cy, r * 3, 0.55 + 0.25 * pulse);
   ctx.globalCompositeOperation = 'source-over';
@@ -307,12 +360,13 @@ function drawMine(b) {
 }
 
 /* wind zone: tinted band with streaks that blow in the wind direction */
+const ZONE_STOPS = [0, 'rgba(120,220,255,0)', 0.5, 'rgba(120,220,255,0.10)', 1, 'rgba(120,220,255,0)'];
 function drawZone(z, left, right) {
   const h = z.y1 - z.y0, w = right - left;
   ctx.globalCompositeOperation = 'source-over';
-  const g = ctx.createLinearGradient(0, z.y0, 0, z.y1);
-  g.addColorStop(0, 'rgba(120,220,255,0)'); g.addColorStop(0.5, 'rgba(120,220,255,0.10)'); g.addColorStop(1, 'rgba(120,220,255,0)');
-  ctx.fillStyle = g; ctx.fillRect(left, z.y0, w, h);
+  let zg = _zoneG.get(h);
+  if (!zg) { zg = ctx.createLinearGradient(0, 0, 0, h); for (let i = 0; i < ZONE_STOPS.length; i += 2) zg.addColorStop(ZONE_STOPS[i], ZONE_STOPS[i + 1]); _zoneG.set(h, zg); }
+  ctx.translate(0, z.y0); ctx.fillStyle = zg; ctx.fillRect(left, 0, w, h); ctx.translate(0, -z.y0);
   ctx.strokeStyle = 'rgba(190,240,255,0.5)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
   const n = 9;
   for (let i = 0; i < n; i++) {
@@ -322,8 +376,8 @@ function drawZone(z, left, right) {
     ctx.beginPath(); ctx.moveTo(x, fy); ctx.lineTo(x + len * z.dir, fy); ctx.stroke();
   }
   ctx.globalAlpha = 0.5; ctx.fillStyle = 'rgba(190,240,255,0.8)';                    // direction arrows near the rails
-  for (const ax of [28, W - 28]) {
-    const ay = (z.y0 + z.y1) / 2; ctx.beginPath(); ctx.moveTo(ax - 8 * z.dir, ay - 9); ctx.lineTo(ax + 8 * z.dir, ay); ctx.lineTo(ax - 8 * z.dir, ay + 9); ctx.closePath(); ctx.fill();
+  for (let k = 0; k < 2; k++) {
+    const ax = k ? W - 28 : 28, ay = (z.y0 + z.y1) / 2; ctx.beginPath(); ctx.moveTo(ax - 8 * z.dir, ay - 9); ctx.lineTo(ax + 8 * z.dir, ay); ctx.lineTo(ax - 8 * z.dir, ay + 9); ctx.closePath(); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
@@ -434,6 +488,7 @@ function drawPops() {
 }
 
 /* ---------- Tutorial ghost finger (drawn in screen space over the ball) ---------- */
+const GHOST_STOPS = [0, 'rgba(140,240,255,1)', 1, 'rgba(140,240,255,0)'];
 function drawTutorial() {
   if (!TUT.active || state !== 'playing') return;
   const gs = TUT.GHOST[Math.min(TUT.step, TUT.GHOST.length - 1)];
@@ -447,9 +502,9 @@ function drawTutorial() {
   /* ghost finger: a soft translucent blob with a ring, positioned over/under the ball depending on step */
   const ghx = sx, ghy = sy + 46 + pulse * 5;
   ctx.globalCompositeOperation = 'lighter';
-  const rgrad = ctx.createRadialGradient(ghx, ghy, 0, ghx, ghy, 36);
-  rgrad.addColorStop(0, 'rgba(140,240,255,' + (0.42 + (holding ? 0.3 : 0)) + ')'); rgrad.addColorStop(1, 'rgba(140,240,255,0)');
-  ctx.fillStyle = rgrad; ctx.beginPath(); ctx.arc(ghx, ghy, 36, 0, TAU); ctx.fill();
+  ctx.translate(ghx, ghy); ctx.globalAlpha = 0.42 + (holding ? 0.3 : 0);
+  ctx.fillStyle = rad('ghost', 0, 0, 0, 0, 0, 36, GHOST_STOPS); ctx.beginPath(); ctx.arc(0, 0, 36, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 1; ctx.translate(-ghx, -ghy);
   ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = 'rgba(230,250,255,' + (0.55 + 0.25 * pulse) + ')';
   const fr = holding ? 20 + 3 * pulse : 20;
@@ -485,6 +540,7 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
 }
 
+const OD_STOPS = [0, 'rgba(255,190,50,0)', 1, 'rgba(255,190,50,1)'], DANGER_STOPS = [0, 'rgba(255,30,70,1)', 1, 'rgba(255,30,70,0)'], BANNER_STOPS = [0, 'rgba(255,30,60,1)', 1, 'rgba(255,30,60,0)'];
 function render() {
   const speed = Math.hypot(P.vx, P.vy), s = baseScale * zoom;
   drawBackground(s, state === 'menu' || state === 'map' ? 0 : speed);
@@ -519,23 +575,23 @@ function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const od = state === 'playing' && (P.od > 0 || (P.anchor && P.charge >= OD_T));
   if (od && Q.profile.glow) {
-    const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75);
-    g.addColorStop(0, 'rgba(255,190,50,0)'); g.addColorStop(1, 'rgba(255,190,50,' + (0.22 + 0.06 * Math.sin(time * 14)) + ')');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = 0.22 + 0.06 * Math.sin(time * 14);
+    ctx.fillStyle = rad('od', VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75, OD_STOPS); ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = 1;
   }
   if (state === 'playing') {
     const danger = clamp(1 - (voidY - P.y) / 380, 0, 1);
     if (danger > 0) {
-      const g = ctx.createLinearGradient(0, VH, 0, VH * 0.55);
-      g.addColorStop(0, 'rgba(255,30,70,' + (danger * (0.45 + 0.15 * Math.sin(time * 12))) + ')'); g.addColorStop(1, 'rgba(255,30,70,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, VH * 0.55, VW, VH * 0.45);
+      ctx.globalAlpha = danger * (0.45 + 0.15 * Math.sin(time * 12));
+      ctx.fillStyle = lin('danger', 0, VH, 0, VH * 0.55, DANGER_STOPS); ctx.fillRect(0, VH * 0.55, VW, VH * 0.45);
+      ctx.globalAlpha = 1;
     }
     /* boss warning banner + red edge pulse while the gate is close */
     if (boss && boss.banner > 0.01 && !boss.passed) {
       const a = boss.banner, warnOn = Math.sin(time * 9) > -0.2;
-      const g = ctx.createLinearGradient(0, 0, 0, 74);
-      g.addColorStop(0, 'rgba(255,30,60,' + 0.5 * a + ')'); g.addColorStop(1, 'rgba(255,30,60,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, VW, 74);
+      ctx.globalAlpha = 0.5 * a;
+      ctx.fillStyle = lin('banner', 0, 0, 0, 74, BANNER_STOPS); ctx.fillRect(0, 0, VW, 74);
+      ctx.globalAlpha = 1;
       ctx.textAlign = 'center'; ctx.font = '900 ' + Math.round(Math.min(22, VW / 18)) + 'px Orbitron, system-ui';
       ctx.globalAlpha = a * (warnOn ? 1 : 0.35);
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,0,6,.8)';

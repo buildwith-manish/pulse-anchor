@@ -28,7 +28,9 @@ async function capture() {
   }).listen(0, '127.0.0.1'); await new Promise(r => srv.once('listening', r));
   const url = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await playwright().chromium.launch();
+  const only = arg('scene', '');
   for (const q of qs) for (const [name, stage, skin, view] of SCENES) {
+    if (only && !name.includes(only)) continue;
     const ctx = await browser.newContext(VIEWS[view]), page = await ctx.newPage();
     await ctx.route(/poki-sdk|fonts\.g/, r => r.abort());
     page.on('pageerror', e => console.log('PAGE ERROR', name, String(e)));
@@ -38,6 +40,7 @@ async function capture() {
       Q._checked = true; Q._frozen = true; Q.glow = save.quality === 'low' ? 0.7 : 1;
       window.requestAnimationFrame = () => 0;                      // stop the live loop; this script drives the frames
       let s = 12345; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      for (const st of stars) { st.x = Math.random(); st.y = Math.random(); st.z = 0.1 + Math.random() * 0.6; st.s = 1 + Math.random() * 1.6; st.a = 0.3 + Math.random() * 0.7; st.tw = 1 + Math.random() * 3; }   // the background stars are random at load
       startRun(stage); TUT.stop(false);
       for (let i = 0; i < 420 && state === 'playing'; i++) {
         if (i % 40 === 0) pressInput(); if (i % 40 === 17) releaseInput();
