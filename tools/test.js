@@ -11,4 +11,5 @@ require('./test-free');             // free mode: phases, caps, revive, own best
 require('./test-boost');            // green boost anchors never launch into a hazard
 require('./test-anchor');           // anchor picking: consistent, capped upward bonus, no grab through danger, ring == grab
 require('./test-stats');            // player stats: local attempt log, revive rollback, cap, aggregation, TSV
+require('./test-difficulty');       // difficulty scoring: stats paste + bot rates -> one score, next-level spikes
 require('./layouts').check();            // normal levels, bonus rounds and daily layouts never change
