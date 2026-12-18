@@ -265,7 +265,7 @@ function resetProgress() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   const fresh = JSON.parse(JSON.stringify(DEFAULT_SAVE));
   save = Object.assign(save, fresh);
-  persist();
+  persist(); resize();          // quality is back to High: High's canvas resolution
   score = 0; runShards = 0; banked = 0; lives = MAX_LIVES; seq = 0; revived = false;
   hc.score = hc.combo = hc.shards = hc.best = hc.od = hc.lives = -1; hc.lbl = ''; hc.lw = -1;
   applyAudioToggles();

@@ -15,6 +15,9 @@ const Q = {
   lo: { name: 'low', particleMul: 0.35, glow: false, maxParts: 200, burstMul: 0.5, shadowBlur: false },
   get profile() { return save.quality === 'low' ? this.lo : this.hi; },
   glow: 1,        // 0..1 glow intensity (fades in when a slow device auto-drops to Low)
+  /* device-pixel-ratio cap for the canvas backing store. High keeps 2 (unchanged). Low draws fewer pixels (about 1.25x per side):
+     the CSS still stretches the canvas to the whole screen, so only the sharpness of the world changes, never the layout or the HUD. */
+  dprCap() { return save.quality === 'low' ? 1.25 : 2; },
   _ema: 16.7, _slowFrames: 0, _checked: false
 };
 /* frame-time measurement: if the first ~90 rendered frames average slower than ~40 fps, drop to Low once */
@@ -24,13 +27,14 @@ function qualityMeasure(dtMs) {
   if (Q._ema > 25) Q._slowFrames++;
   if (Q._slowFrames >= 45) {
     Q._checked = true;
-    if (save.quality !== 'low') { save.quality = 'low'; persist(); toast('Quality lowered to LOW for smoother play'); }
+    if (save.quality !== 'low') { save.quality = 'low'; persist(); resize(); toast('Quality lowered to LOW for smoother play'); }
   }
 }
 /* pick the default for a brand-new save: Low on small/slow devices (returning saves keep their choice) */
 function applyQualityDefault() {
   if (!saveExistedAtBoot) {
     save.quality = smallOrSlowDevice() ? 'low' : 'high';
+    resize();                   // the canvas was sized at load, before the default was known
     /* a returning player's old save without the field keeps the High default and can switch in Settings */
   }
 }

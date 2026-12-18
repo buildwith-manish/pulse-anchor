@@ -339,7 +339,7 @@ function segWire(id, apply) {
 segWire('setSound', v => { save.sound = v === 'on'; applyAudioToggles(); });
 segWire('setMusic', v => { save.music = v === 'on'; applyAudioToggles(); });
 segWire('setVibe', v => { save.vibrate = v === 'on'; if (save.vibrate) Haptic.buzz('star'); });
-segWire('setQual', v => { save.quality = v === 'low' ? 'low' : 'high'; });
+segWire('setQual', v => { save.quality = v === 'low' ? 'low' : 'high'; resize(); });
 /* reset progress: two-step confirmation */
 $('btnReset').addEventListener('click', e => {
   const b = $('btnReset'); e.currentTarget.blur();

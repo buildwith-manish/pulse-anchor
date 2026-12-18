@@ -32,3 +32,14 @@ Auto-downgrade is frozen during a run. Scenarios: `boss` = level 30 in front of 
 | dense | low | 2 | 6x | 780x1688 | 13 | 77 | 116.7 | 150 | 945 | 100 | 5 / 5.5 | 0.27 | 14 (0.7) |
 | dense | low | 3 | 4x | 780x1688 | 22.9 | 43.8 | 66.7 | 83.3 | 747 | 100 | 5.1 / 5.5 | 0.47 | 24 (1.2) |
 | dense | low | 3 | 6x | 780x1688 | 13.1 | 76.4 | 116.7 | 149.9 | 942 | 100 | 4.3 / 4.8 | 0.22 | 19 (0.95) |
+
+### Step 1: canvas resolution on Low (dpr cap 1.25, High unchanged)
+
+before → after, same matrix (20 s per run). High rows are the control (unchanged code path, differences are run-to-run noise). Low: the canvas has 2.5x fewer pixels at dpr 2. Checks: tests pass, bot 30/80/250 and bot-free output identical to main, smoke + ring browser checks pass, tools/quality-check.js (Settings toggle, boot default, auto-downgrade resize; HUD boxes unchanged).
+
+| scenario | quality | dpr | cpu | fps | avg ms | p95 ms | dropped | busy % | alloc MB/s | GC/s | canvas |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| boss | high | 2 | 4x | 9.7 → 9.9 | 104.5 → 101.8 | 133.4 → 133.4 | 1022 → 1016 | 100 → 100 | 0.23 → 0.22 | 0.9 → 0.9 | 780x1688 → 780x1688 |
+| boss | low | 2 | 4x | 19.1 → 29.2 | 52.8 → 34.4 | 83.3 → 50.1 | 828 → 624 | 100 → 99 | 0.42 → 0.71 | 1.55 → 1.35 | 780x1688 → 488x1055 |
+| dense | high | 2 | 4x | 10.8 → 10 | 93.5 → 100.9 | 133.4 → 150 | 1010 → 1021 | 100 → 100 | 0.16 → 0.2 | 1.23 → 0.99 | 780x1688 → 780x1688 |
+| dense | low | 2 | 4x | 21.5 → 35.9 | 46.6 → 28.1 | 83.3 → 50 | 774 → 491 | 100 → 99 | 0.44 → 0.64 | 1.15 → 1.4 | 780x1688 → 488x1055 |

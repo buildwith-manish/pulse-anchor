@@ -13,7 +13,7 @@ const EST_PXS = CFG.EST_PXS;
 /* ---------- Canvas sizing (safe-area aware: the canvas glues to the real viewport) ---------- */
 let VW = 0, VH = 0, dpr = 1, baseScale = 1;
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = Math.min(window.devicePixelRatio || 1, Q.dprCap());   // High 2, Low 1.25 (see 04-quality.js)
   VW = window.innerWidth; VH = window.innerHeight;
   canvas.width = Math.round(VW * dpr); canvas.height = Math.round(VH * dpr);
   baseScale = Math.min(VW / W, VH / 800);
