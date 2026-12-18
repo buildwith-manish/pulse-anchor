@@ -19,7 +19,8 @@ const DEFAULT_SAVE = {
   newStage: -1,      // stage index of the newest unlocked stage ("NEW" badge), -1 = none
   goals: {},         // { seq: 1 } levels whose small goal has been completed
   heights: {},       // { seq: px } best height reached per level (drawn as the glowing line)
-  dailyCh: { date: '', best: 0, plays: 0, height: 0, done: false }   // today's daily challenge record
+  dailyCh: { date: '', best: 0, plays: 0, height: 0, done: false },  // today's daily challenge record
+  attempts: []       // latest level attempts { lv, ok, cause, h, s } (lv 0 = daily); local only, capped at CFG.ATTEMPTS_MAX
 };
 
 function loadSave() {
@@ -38,6 +39,7 @@ function loadSave() {
   if (!s.goals || typeof s.goals !== 'object') s.goals = {};
   if (!s.heights || typeof s.heights !== 'object') s.heights = {};
   if (!s.dailyCh || typeof s.dailyCh !== 'object') s.dailyCh = { date: '', best: 0, plays: 0, height: 0, done: false };
+  if (!Array.isArray(s.attempts)) s.attempts = [];       // per-attempt play log (latest CFG.ATTEMPTS_MAX)
   if (typeof s.freeBest !== 'number' || !(s.freeBest >= 0)) s.freeBest = 0;   // Free mode's own best score (starts at 0, separate from the old 'best')
   if (s.quality !== 'low') s.quality = 'high';
   if (!SKINS.some(k => k.id === s.skin)) s.skin = 'core';
