@@ -44,7 +44,7 @@ const CFG = {
   /* --- lives / levels --- */
   MAX_LIVES: 3,            // lives per level attempt
   LEVELS_PER_BONUS: 3,     // a bonus round after every N levels
-  TOTAL_STAGES: 48,        // stages on the map
+  TOTAL_STAGES: 53,        // stages on the map (40 levels + 13 bonus rounds)
   BONUS_TIME: 25,          // bonus round length (s)
   LEVEL_HUES: [235, 210, 265, 185, 285, 330, 160],
   EST_PXS: 130,            // typical climb speed (px/s) for the "about N min" estimate
@@ -135,26 +135,26 @@ const SKINS = [
   { id: 'core', name: 'PULSE CORE', cost: 0, stars: 0, c1: '#22e6ff', c2: '#ffffff', rarity: 'common' },
   { id: 'ice', name: 'FROST LINE', cost: 30, stars: 5, c1: '#8fb8ff', c2: '#e8f1ff', rarity: 'common' },
   { id: 'mint', name: 'MINT DRIFT', cost: 45, stars: 8, c1: '#4fe3c1', c2: '#eafff8', rarity: 'common' },
-  { id: 'solar', name: 'SOLAR FLARE', cost: 60, stars: 10, c1: '#ff7f50', c2: '#fff1dc', rarity: 'rare' },
-  { id: 'void', name: 'VOID LIGHTNING', cost: 150, stars: 25, c1: '#6f8cff', c2: '#e9f4ff', rarity: 'rare' },
+  { id: 'solar', name: 'SOLAR FLARE', cost: 60, stars: 10, c1: '#ff7a1a', c2: '#ffe066', rarity: 'rare' },
+  { id: 'void', name: 'VOID LIGHTNING', cost: 150, stars: 25, c1: '#a36bff', c2: '#f0e4ff', rarity: 'rare' },
   { id: 'rose', name: 'ROSE COMET', cost: 200, stars: 35, c1: '#ff6fb5', c2: '#ffe3f1', rarity: 'rare' },
-  { id: 'emerald', name: 'EMERALD PULSE', cost: 250, stars: 45, c1: '#00d6b7', c2: '#d9fff8', rarity: 'legendary' },
+  { id: 'emerald', name: 'EMERALD PULSE', cost: 250, stars: 45, c1: '#2bff9a', c2: '#d6ffe9', rarity: 'legendary' },
   { id: 'nova', name: 'CRIMSON NOVA', cost: 400, stars: 60, c1: '#ff3d6e', c2: '#ffd24a', rarity: 'legendary' },
-  { id: 'gold', name: 'ROYAL GOLD', cost: 500, stars: 65, c1: '#fff06a', c2: '#fffde8', rarity: 'legendary' },
+  { id: 'gold', name: 'ROYAL GOLD', cost: 500, stars: 65, c1: '#ffb800', c2: '#fff6c8', rarity: 'legendary' },
   { id: 'prism', name: 'PRISM SHIFT', cost: 650, stars: 70, c1: '#ff5cf0', c2: '#ffffff', rarity: 'legendary' }
 ];
 
 /* level themes, tied to the level number (after every bonus round the theme steps back one,
    so every cycle of 4 stages shows 3 different themes) */
 const THEMES = [
-  { name: 'NEON DEPTHS',   hue: 235, sky1: 'hsl(250,58%,7%)',  sky2: 'hsl(235,55%,13%)', rail: '120,150,255', accent: '#7ff0ff', motif: 'planet' },
-  { name: 'SOLAR DRIFT',   hue: 22,  sky1: 'hsl(14,42%,8%)',   sky2: 'hsl(26,52%,14%)',  rail: '255,160,100', accent: '#ffd0a0', motif: 'sun' },
-  { name: 'VOID GARDEN',   hue: 288, sky1: 'hsl(292,55%,7%)',  sky2: 'hsl(282,55%,13%)', rail: '200,120,255', accent: '#e9b8ff', motif: 'spores' },
-  { name: 'ION STORM',     hue: 194, sky1: 'hsl(214,58%,5%)',  sky2: 'hsl(204,54%,10%)', rail: '100,210,255', accent: '#a8ecff', motif: 'rain' },
-  { name: 'EMBER CORE',    hue: 272, sky1: 'hsl(258,46%,7%)',  sky2: 'hsl(296,40%,13%)', rail: '255,190,225', accent: '#ffb8cc', motif: 'embers' },
-  { name: 'AURORA RIFT',   hue: 150, sky1: 'hsl(162,55%,6%)',  sky2: 'hsl(140,52%,11%)', rail: '110,255,180', accent: '#b4ffd8', motif: 'ribbons' }
+  { name: 'NEON DEPTHS',   hue: 235, sky1: 'hsl(250,58%,7%)',  sky2: 'hsl(235,55%,13%)', rail: '120,150,255', accent: '#7ff0ff' },
+  { name: 'SOLAR DRIFT',   hue: 22,  sky1: 'hsl(12,52%,8%)',   sky2: 'hsl(28,62%,15%)',  rail: '255,150,90',  accent: '#ffd0a0' },
+  { name: 'VOID GARDEN',   hue: 288, sky1: 'hsl(292,55%,7%)',  sky2: 'hsl(282,55%,13%)', rail: '200,120,255', accent: '#e9b8ff' },
+  { name: 'ION STORM',     hue: 194, sky1: 'hsl(204,62%,6%)',  sky2: 'hsl(190,60%,12%)', rail: '100,210,255', accent: '#a8ecff' },
+  { name: 'EMBER CORE',    hue: 338, sky1: 'hsl(338,55%,7%)',  sky2: 'hsl(345,58%,12%)', rail: '255,120,160', accent: '#ffb8cc' },
+  { name: 'AURORA RIFT',   hue: 150, sky1: 'hsl(162,55%,6%)',  sky2: 'hsl(140,52%,11%)', rail: '110,255,180', accent: '#b4ffd8' }
 ];
-const BONUS_THEME = { name: 'BONUS ROUND', hue: 40, sky1: 'hsl(30,58%,8%)', sky2: 'hsl(42,62%,14%)', rail: '255,200,100', accent: '#ffe27a', motif: 'beams' };
+const BONUS_THEME = { name: 'BONUS ROUND', hue: 40, sky1: 'hsl(30,58%,8%)', sky2: 'hsl(42,62%,14%)', rail: '255,200,100', accent: '#ffe27a' };
 
 /* achievements (8-10 simple ones). check() runs after progress-changing events. */
 const ACHIEVEMENTS = [
@@ -162,7 +162,7 @@ const ACHIEVEMENTS = [
   { id: 'three_stars',  name: 'PERFECT ORBIT',      desc: 'Earn 3 stars on a level',             ico: 'star',      check: () => Object.keys(save.stars).some(k => !levelConfig(+k).bonus && save.stars[k] >= 3) },
   { id: 'combo_10',     name: 'CHAIN REACTION',     desc: 'Reach a 10x combo',                   ico: 'bolt',      check: () => (save.peakCombo || 1) >= 10 },
   { id: 'shards_100',   name: 'SHARD HOARDER',      desc: 'Hold 100 shards at once',             ico: 'shard',      check: () => save.shards >= 100 },
-  { id: 'bonus_done',   name: 'BONUS RUNNER',       desc: 'Finish a bonus round',                ico: 'spark',      check: () => totalBonuses() >= 1 },
+  { id: 'bonus_done',   name: 'BONUS RUNNER',       desc: 'Finish a bonus round',                ico: 'spark', check: () => totalBonuses() >= 1 },
   { id: 'no_hit',       name: 'UNTOUCHABLE',        desc: 'Clear a level without taking a hit',  ico: 'shield', check: () => (save.ach._stats && save.ach._stats.noHit > 0) },
   { id: 'boss_down',    name: 'GATE CRASHER',       desc: 'Get past a boss gate',                ico: 'flame', check: () => (save.ach._stats && save.ach._stats.boss > 0) },
   { id: 'glass_5',      name: 'GLASS CANNON',       desc: 'Smash 5 glass walls',                 ico: 'burst', check: () => (save.ach._stats && save.ach._stats.glass >= 5) },
