@@ -66,5 +66,5 @@ Colour roles: red = danger only, amber = warning + fragile, cyan = normal anchor
 - [x] 2. Themes: Ember Core aubergine-indigo, Solar Drift less saturated, Ion Storm darker/bluer
 - [x] 3. Rails: soft glow + 1.8 px bright dashed line, altitude markers kept, still under reduced motion
 - [x] 4. Gem dark stroke, popup dark outline, brighter moving-anchor track
-- [ ] 5. White ball with dark outline; skins tint trail + glow only; skin colours distinct from amber / purple / green anchors
+- [x] 5. White ball with dark outline; skins tint trail + glow only; skin colours distinct from amber / purple / green anchors
 - [ ] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`

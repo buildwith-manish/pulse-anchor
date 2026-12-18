@@ -447,10 +447,10 @@ function drawPlayer() {
   if (od) glow('#ffffff', P.x, P.y, 22, 0.5);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(P.x, P.y, P.r, 0, TAU); ctx.fill();
-  ctx.strokeStyle = od ? '#ffd24a' : sk.c1; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = 'rgba(8,4,20,.9)'; ctx.lineWidth = 2.5; ctx.stroke();
   if (P.anchor) {
     const full = P.charge >= OD_T;
-    ctx.lineWidth = 3.5; ctx.strokeStyle = full ? '#ffe27a' : sk.c1; ctx.globalAlpha = 0.95;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = full ? '#ffe27a' : '#dff7ff'; ctx.globalAlpha = 0.95;
     ctx.beginPath(); ctx.arc(P.x, P.y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * P.charge); ctx.stroke();
     if (full) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(time * 25); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P.x, P.y, 26, 0, TAU); ctx.stroke(); }
     ctx.globalAlpha = 1;

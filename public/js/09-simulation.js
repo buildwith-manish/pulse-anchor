@@ -377,7 +377,7 @@ function die(reason) {
   if (hazOn || hazQueue.length) { hazQueue.length = 0; hideHazard(); }
   pop(P.x, P.y - 58, DEATH_WHY[reason] || 'CRASHED', '#ffffff', 18);
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
-  burst(P.x, P.y, CFG.BURST_DEATH_A, curSkin().c1, 480, 0.9, 10);
+  burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10);
   burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8);
   ringFx(P.x, P.y, '#ff4a6a', 120, 0.6);
   shake = CFG.SHAKE_MAX; flash = 0.6; flashCol = '255,40,70';
