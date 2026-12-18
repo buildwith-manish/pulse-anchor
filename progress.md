@@ -23,19 +23,19 @@ Baseline ("before") bot reports for commit `5b904f2`, 60 runs per level: `tools/
 ## Decisions / notes
 - A target ring already existed (`P.target`, dashed, drawn in `10-rendering.js`). It is kept, made fainter, only shown while flying in `playing`, and static under reduced motion.
 - Rules are read from the same data the collision code uses (`laserLevel`, gate `cx/gap/y`, rotor `cx/cy/ang/len`, boss beams, glass `x/y/w/h`).
-- Bot noise: 60 runs per level means two runs of the same code can differ by several points at mid clear rates. A level flagged by the 60-run bot screen is re-run with 300 runs before deciding.
+- Bot noise: 60 runs per level means two runs of the same code can differ by several points at mid clear rates. A level flagged by the 60-run screen is re-run with 300 runs before deciding.
 - Part 1 check: level 8 and 11 at 80 ms give byte-identical bot lines before and after the refactor.
-- Part 2 (cap): `UP_BONUS` 24 pts reached at `UP_SPAN` 200 px (was 45 pts over 260 px). Bot (60 runs): mean change -0.3 / +0.6 / -1.5 points per level at 30 / 80 / 250 ms. The one level flagged by the screen (level 5 @250 ms, 57% -> 43%) was noise: 400 runs give 47% before, 51% after. Levels 26 and 20 re-run at 300 runs: -7 / -5 / -4 points, inside the 10-point limit.
+- Part 2 (cap): `UP_BONUS` 24 pts reached at `UP_SPAN` 200 px (was 45 pts over 260 px). Bot (60 runs): mean change -0.3 / +0.6 / -1.5 points per level at 30 / 80 / 250 ms. The one flagged by the screen (level 5 @250 ms, 57% -> 43%) was noise: 400 runs give 47% before, 51% after. Levels 26 and 20 re-run at 300 runs: -7 / -5 / -4 points, inside the 10-point limit.
 - Deploy: the GitHub Pages workflow fails at `configure-pages` ("Pages not enabled", the Pages API answers 404). The build step passes. This is a repo setting (Settings > Pages > Source: GitHub Actions), failing since before this work (5b904f2, b7c34f0 too); not changed here.
 
 ## Part 3 findings (why it is not on main)
-- Strict rule (skip any anchor whose straight line crosses a live laser gate / rotor / boss beam / unbroken glass; none if all blocked): bot clear rates fell by up to 60 points (60 runs; mean -11.8 / -11.4 / -7.4 at 30 / 80 / 250 ms). Biggest cause: laser gates. Typical case: the ball is slow near the top of its arc under a gate bar, the only upper anchor is behind the bar, nothing is grabbed (or a lower one is), the ball falls. Before, the grab turned it onto the orbit.
+- Strict rule (skip any anchor whose straight line crosses a live laser gate / rotor / boss beam / unbroken glass; none if all blocked): bot clear rates fell by up to 60 points (60 runs; mean -11.8 / -11.4 / -7.4 at 30 / 80 / 250 ms). Biggest cause: laser gates. Typical case: the ball is slow near the top of its arc under a gate bar, the only upper anchor is behind the bar, nothing is grabbed (or a lower anchor is), the ball falls. Before, the grab turned it onto the orbit.
 - Tried: ball radius 0.2x (no help), only fully live lasers (no change), glass exempt while smashing (small help), a 'rescue' exemption: an anchor behind a hazard may still be grabbed when the ball's own ballistic flight hits that hazard within `CFG.RESCUE_T` = 0.5 s (big help: mean -3.2 / -3.9 / -4.8) but 18 level/delay cells still drop by more than 10 (worst -31; levels 21, 22, 26, 27 ...). Not pushed, as agreed.
 - Ideas not yet tried: judge the swing arc (orbit radius = distance, direction from the cross product) instead of the straight line; block only when the ring would also be drawn on a blocked anchor (soft skip: big score penalty, still pickable when it is the only one); apply the rule to glass and boss beams only (gates and rotors are what hurt).
 - Code + tests (strict rule, rescue, 14 test cases incl. laser between ball and a high anchor, rotor, glass, boss, null when all blocked): branch `wip/anchor-danger`. Rebase it on main (part 4 moved the grab to the top of `step()`).
 ## Part 4 notes (branch `wip/anchor-ring`, not on main)
 - BLOCKER: level 5 @30 ms fell 64% -> 41% (150 runs each, old main vs this branch; @80 ms 87% -> 81%). Cause: moving the grab to the top of `step()` shifts every grab one sim step earlier. Next try: keep the old grab (after the ball moves) and instead compute the ring from the same look-ahead (pick at the position after one more step), or draw the ring only and drop the 'ring == grab to the pixel' guarantee to 'same findAnchor()'. Re-run level 5 (and the full table) before pushing.
-- The grab now happens at the very top of `step()` (before the clock or anything moves) so it sees exactly the state the ring was computed from in `updateFx()`. The old grab ran after the ball moved and could disagree with the ring by one frame; the sweep test test fails with the old timing.
+- The grab now happens at the very top of `step()` (before the clock or anything moves) so it sees exactly the state the ring was computed from in `updateFx()`. The old grab ran after the ball moved and could disagree with the ring by one frame; the sweep test fails with the old timing.
 - Ring: only `state === 'playing' && !P.anchor`; alpha 0.4, 1.5 px, dashed; dashes stand still with prefers-reduced-motion.
 - Bot, part 4 only (20 runs, noisy): mean -1.0 / +1.2 / +2.0 points at 30 / 80 / 250 ms. Level 5 re-run with 150 runs each: @30 ms main 64% -> 41%, @80 ms main 87% -> 81%.
 - Phone + desktop browser check: NOT done in the sandbox (Chromium needs system libs, no root). `PW_DIR=/tmp/pw node tools/browser-check.js ring` (after `npm run build && npx vite preview --port 4173`) does it, including 20 real presses and a reduced-motion context.
@@ -61,13 +61,14 @@ Headless Chromium without root: unpack the Debian bookworm .debs for libnspr4 li
 
 ## Visual polish (visual only, straight on `main`)
 Rule for every step: no gameplay / physics / collision / layout / difficulty / bot change. Per step: `node tools/test.js` (layouts identical), render check at LOW quality (`Q.profile.glow` off) and with prefers-reduced-motion, commit, `git pull --ff-only origin main`, push.
-Colour roles: red = danger only, amber = warning + fragile, cyan = normal anchor, purple = moving, green = boost, pink = gems. Ball body is always white with a dark outline; skins tint trail + glow.
+Colour roles: red = danger only, amber = warning + fragile, cyan = normal anchor, purple = moving, green = boost, pink = gems. Ball body is always white with a dark outline; skins tint only trail + glow.
 - [x] 1. Red lasers: live = `#ff4d5e` + white-hot core + red glow (gate, rotor, boss, mine); warning stays amber and pulsing; sleeping stays dim; Void deeper crimson and dimmer than the laser. Timings (`LASER_ARM_DIST`, `LASER_WARN_T`) untouched. Cleared boss beams are now dimmed red (were green, which is the boost colour).
 - [x] 2. Themes: Ember Core aubergine-indigo, Solar Drift less saturated, Ion Storm darker/bluer
 - [x] 3. Rails: soft glow + 1.8 px bright dashed line, altitude markers kept, still under reduced motion
 - [x] 4. Gem dark stroke, popup dark outline, brighter moving-anchor track
 - [x] 5. White ball with dark outline; skins tint trail + glow only; skin colours distinct from amber / purple / green anchors
-- [ ] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`
+- [x] 6. One background motif per theme (cheap, reduced/skipped on LOW, static under reduced motion) + perf-check vs `tools/perf-baseline.md`
+  - Full 24-case / 20 s perf matrix passed with no blank frames or page errors. At dpr 2 / 4x CPU, average frame time vs the baseline: boss High 104.5 → 81.3 ms, boss Low 52.8 → 25.6 ms, dense High 93.5 → 79.9 ms, dense Low 46.6 → 22.0 ms.
 
 # Difficulty & content pass (2026-12-18, separate work stream from the anchor notes above)
 
