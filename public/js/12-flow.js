@@ -11,7 +11,7 @@ function buildLevel() {
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;
   anchors = []; barriers = []; gems = []; partN = 0; popN = 0; anchorDied = false;
   time = 0; shake = 0; hitStop = 0; flash = 0; combo = 0; held = false; awaitPress = false;
-  deathsThisLevel = 0; laserHits = 0;
+  deathsThisLevel = 0; laserHits = 0; attemptStat = false;
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
   Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, bestY: 0, target: null, dir: 1, pinged: false }); trailClear();
   voidY = CFG.VOID_START;
@@ -50,7 +50,7 @@ const isReturning = () => !!(save.tutDone || save.best > 0 || (save.unlocked || 
 function startRun(i, forceTut) {
   Snd.init(); Anim.skip();
   Portal.cancelAd();
-  ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'skins', 'achievements', 'daily'].forEach(id => $(id).classList.add('hide'));
+  ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'skins', 'achievements', 'daily', 'levelstats'].forEach(id => $(id).classList.add('hide'));
   el.hud.classList.remove('hide');
   score = 0; peakMult = 1; runShards = 0; banked = 0; revived = false; lives = i === FREE.SEQ ? 1 : MAX_LIVES; seq = i;
   save.newBest = false;
@@ -69,7 +69,7 @@ function nextStage() {
 /* Replay level: the same level again, same layout (every layout comes from the level number or the date, so nothing has to be remembered).
    It is a brand-new run: score 0, full lives, runShards = banked = 0. Nothing from the finished run can be paid twice:
    - shards: the clear already banked them; bankRun() only ever banks the difference (runShards - banked), so calling it here adds 0
-   - stars: levelComplete() only raises save.stars[seq], never lowers it
+   - stars: levelComplete() only raises save.stars[seq], never lowering it
    - level goal: paid only while save.goals[seq] is unset, so a replay never pays it again */
 function replayLevel() {
   if (state !== 'clear') return;
@@ -78,6 +78,7 @@ function replayLevel() {
 }
 
 function toMenu() {
+  noteAttempt(false, 'quit');             // play log: an attempt abandoned mid-run (no-op once it already has its record)
   awaitPress = false; Snd.stopHum(); Portal.gameplayStop(); Snd.setIntensity(0); state = 'menu';
   el.hud.classList.add('hide'); el.blockHint.classList.add('hide'); document.body.classList.remove('free');
   closeAllOverlays(['menu']);
@@ -102,6 +103,7 @@ const TIPS = [
 ];
 function showGameOver() {
   gameOverShown = true;
+  noteAttempt(false, lastDeath);          // play log: the attempt ended here (a revive takes it back out)
   Anim.skip();
   Anim.count($('goScore'), Math.floor(score), 800, 200);
   const fr = !!cfg.free;
@@ -259,6 +261,7 @@ window.addEventListener('keydown', e => {
     e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (e.repeat) return;
     if (Portal.adActive || !$('adOverlay').classList.contains('hide')) return;
+    if (!$('levelstats').classList.contains('hide')) { closeLevelStats(); return; }
     if (!$('daily').classList.contains('hide')) { closeDaily(); return; }
     if (!$('settings').classList.contains('hide')) { closeSettings(); return; }
     if (!$('skins').classList.contains('hide')) { closeSkins(); return; }
@@ -330,6 +333,23 @@ $('btnAch').addEventListener('click', e => { e.currentTarget.blur(); if (onScree
 $('btnSetClose').addEventListener('click', e => { e.currentTarget.blur(); closeSettings(); });
 $('btnAchClose').addEventListener('click', e => { e.currentTarget.blur(); closeAchievements(); });
 $('btnDaily').addEventListener('click', e => { e.currentTarget.blur(); closeDaily(); });
+/* --- hidden Level stats screen: long-press the small version text in the menu (550 ms, no drag) --- */
+$('btnStatsClose').addEventListener('click', e => { e.currentTarget.blur(); closeLevelStats(); });
+$('btnStatsCopy').addEventListener('click', async e => { e.currentTarget.blur(); if (onScreen('levelstats')) copyStats(); });
+(() => {
+  const v = $('verTxt'); if (!v) return;
+  let t = 0, x0 = 0, y0 = 0;
+  const cancel = () => { clearTimeout(t); t = 0; };
+  v.addEventListener('pointerdown', e => {
+    x0 = e.clientX; y0 = e.clientY; cancel();
+    t = setTimeout(() => { t = 0; if (onScreen('menu')) openLevelStats(); }, 550);
+  });
+  v.addEventListener('pointerup', cancel);
+  v.addEventListener('pointercancel', cancel);
+  v.addEventListener('pointerleave', cancel);
+  v.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 12) cancel(); });
+  v.addEventListener('contextmenu', e => e.preventDefault());
+})();
 function segWire(id, apply) {
   $(id).addEventListener('click', e => {
     const b = e.target.closest ? e.target.closest('button') : null; if (!b || !b.dataset.v) return;

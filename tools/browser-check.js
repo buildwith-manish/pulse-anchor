@@ -5,6 +5,7 @@
      node tools/browser-check.js replay     level-complete screen: Replay level (normal, bonus, daily)
      node tools/browser-check.js free       Free mode: menu, play, game over, revive, retry, best score
      node tools/browser-check.js best       best score / best height shown only in Free mode
+     node tools/browser-check.js stats   hidden Level stats screen: long-press the version text, table, copy-as-text
      node tools/browser-check.js ring       anchor target ring: only while flying, grab == ring over 20 real presses, reduced motion
    Screenshots go to $SHOTS (default /tmp/shots). */
 const fs = require('fs'), path = require('path'), assert = require('assert');
@@ -137,6 +138,62 @@ SCENES.best = async (browser, view) => {
   assert.deepStrictEqual(kept, { best: SEED.best, h: 50000, bestLevel: SEED.bestLevel }, 'old saved data changed: ' + JSON.stringify(kept));
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
   console.log(`  ${view}: no best score / best height anywhere except Free mode; saved best ${kept.best}, height ${kept.h} kept`);
+  await ctx.close();
+};
+
+/* Hidden Level stats screen: long-press the version text, per-level table, Copy-as-text, live recording.
+   Seed carries a few fake attempts so the table has known rows; nothing here uses the network. */
+SCENES.stats = async (browser, view) => {
+  const seed = Object.assign({}, SEED, { attempts: [
+    { lv: 1, ok: 1, cause: '', h: 650, s: 61 }, { lv: 1, ok: 1, cause: '', h: 700, s: 66 },
+    { lv: 5, ok: 0, cause: 'boss', h: 900, s: 77 }, { lv: 5, ok: 0, cause: 'laser', h: 950, s: 80 },
+    { lv: 5, ok: 0, cause: 'laser', h: 1000, s: 84 }, { lv: 5, ok: 1, cause: '', h: 1050, s: 96 },
+    { lv: 0, ok: 0, cause: 'void', h: 300, s: 31 }
+  ] });
+  const { ctx, page, errors } = await open(browser, view, seed);
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => document.getElementById('daily').classList.add('hide'));   // the daily popup covers the menu
+  const ver = page.locator('#verTxt');
+  await ver.scrollIntoViewIfNeeded();
+  const box = await ver.boundingBox();
+  assert.ok(box && box.height > 0, view + ': version text missing');
+  /* long-press (real pointer events): 650 ms hold opens the hidden screen */
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down(); await page.waitForTimeout(680); await page.mouse.up();
+  await page.waitForTimeout(250);
+  assert.ok(await visible(page, 'levelstats'), view + ': long-press on the version text did not open Level stats');
+  await shot(page, `stats-${view}-open`);
+  /* a short tap must NOT open it */
+  /* per-level table: seeded rows and a "no attempts" row */
+  const table = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#statsList table tbody tr')];
+    return { n: rows.length, want: LEVEL_TABLE.length + 1, lv5: rows[4] ? rows[4].innerText.replace(/\s+/g, ' ').trim() : '', sub: document.getElementById('statsSub').textContent };
+  });
+  assert.strictEqual(table.n, table.want, view + ': expected every level row + daily');   // all levels + DAILY
+  assert.ok(/5 4 1 4\.0 LASER x2/i.test(table.lv5), view + ': level 5 row wrong: "' + table.lv5 + '"');
+  assert.ok(/device only/i.test(table.sub), view + ': "device only" note missing');
+  /* copy as text */
+  await tap(page, '#btnStatsCopy', view); await page.waitForTimeout(300);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(/^PULSE ANCHOR PLAYER STATS/.test(copied), view + ': copied text header wrong');
+  assert.ok(/^5\t4\t1\t4\.0/.test(copied.split('\n').find(l => l.indexOf('5\t') === 0) || ''), view + ': copied level 5 TSV row wrong');
+  assert.ok(/^daily\t/.test(copied.split('\n').find(l => l.indexOf('daily\t') === 0) || ''), view + ': copied daily row missing');
+  /* close (button), then a short tap on the version text does not reopen */
+  await tap(page, '#btnStatsClose', view); await page.waitForTimeout(200);
+  assert.ok(!(await visible(page, 'levelstats')), view + ': close button left the screen open');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down(); await page.waitForTimeout(120); await page.mouse.up(); await page.waitForTimeout(400);
+  assert.ok(!(await visible(page, 'levelstats')), view + ': a short tap opened Level stats');
+  /* a real cleared level adds exactly one record, live */
+  await page.evaluate(() => startRun(2)); await page.waitForTimeout(300);
+  await page.evaluate(() => window.__PA.finishNow());
+  await page.waitForFunction(() => state === 'clear', null, { timeout: 8000 }); await page.waitForTimeout(900);
+  const rec = await page.evaluate(() => save.attempts[save.attempts.length - 1]);
+  assert.ok(rec && rec.lv === 3 && rec.ok === 1 && rec.h >= 600 && rec.s > 0, view + ': cleared level not recorded live: ' + JSON.stringify(rec));
+  assert.ok(await visible(page, 'levelclear'), view + ': clear screen not shown');
+  await shot(page, `stats-${view}-after-clear`);
+  assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
+  console.log(`  ${view}: Level stats ok (${table.want} rows, copy-as-text, one record per clear, long-press only)`);
   await ctx.close();
 };
 
