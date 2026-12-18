@@ -3,7 +3,9 @@
    2. UTILITIES
    ====================================================================== */
 const $ = id => document.getElementById(id);
-const canvas = $('c'), ctx = canvas.getContext('2d');
+/* alpha:false — the canvas is opaque (drawBackground fills it every frame), so the browser can skip
+   per-pixel alpha compositing against the page. Same pixels, cheaper paint, especially on phones. */
+const canvas = $('c'), ctx = canvas.getContext('2d', { alpha: false });
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rand = (a, b) => a + Math.random() * (b - a);

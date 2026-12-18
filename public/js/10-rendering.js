@@ -4,12 +4,22 @@
    ====================================================================== */
 const curTheme = () => (cfg.theme || THEMES[0]);
 
+/* The sky gradient only changes when the theme or the viewport height changes (a handful of times per
+   run), never per frame. Rebuilding the CanvasGradient on every one of 60 frames/sec was pure waste. */
+let _skyGrad = null, _skyGradKey = '';
+function skyGradient(th) {
+  const key = th.sky1 + '|' + th.sky2 + '|' + VH;
+  if (key !== _skyGradKey) {
+    _skyGrad = ctx.createLinearGradient(0, 0, 0, VH);
+    _skyGrad.addColorStop(0, th.sky1); _skyGrad.addColorStop(1, th.sky2);
+    _skyGradKey = key;
+  }
+  return _skyGrad;
+}
 function drawBackground(s, speed) {
   const alt = Math.max(0, -camY), th = curTheme(), hue = (cfg.hue || 235) + 20 * Math.sin(alt / 2500);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const g = ctx.createLinearGradient(0, 0, 0, VH);
-  g.addColorStop(0, th.sky1); g.addColorStop(1, th.sky2);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  ctx.fillStyle = skyGradient(th); ctx.fillRect(0, 0, VW, VH);
   ctx.globalCompositeOperation = 'lighter';
   const span = VH * 1.4;
   const neb = Q.profile.glow ? 3 : 1;                     // LOW quality: one nebula blob instead of three

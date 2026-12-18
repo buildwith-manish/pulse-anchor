@@ -9,7 +9,7 @@ function buildLevel() {
   zones = []; lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
   slowT = 0; nearT = 99; voidScare = false;
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;
-  anchors = []; barriers = []; gems = []; parts = []; pops = [];
+  anchors = []; barriers = []; gems = []; parts = []; pops = []; anchorDied = false;
   time = 0; shake = 0; hitStop = 0; flash = 0; combo = 0; held = false; awaitPress = false;
   deathsThisLevel = 0; laserHits = 0;
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
