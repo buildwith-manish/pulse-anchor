@@ -50,7 +50,7 @@ Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old 
 | 4/7 | done (build only, nothing run) | 2b6e6c8 | fog: rendering |
 | 5/7 | done (build only, nothing run) | 148b918 | NEW banners, hints, "ASCENT 2" labels |
 | 6/7 | done (build only, nothing run) | 26a5436 | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
-| 7/7 | in progress | | verify (the only testing step) |
+| 7/7 | done, verify green | ac6a754 (+ CI snapshot d24a309) | verify (the only testing step) |
 
 ## Step 2 - what was built
 
@@ -121,6 +121,25 @@ Files: `public/js/08a-levels.js`, `public/js/01-config.js`, `README.md`, this fi
 - Full suite (layouts-refresh.yml runs tools/test.js): `test-switches` pinned "the switch column is the last column" (fixed: it is now followed by the three twist columns). Then `test-remix`: level 46 (the doubled-wind intro) generated only 1 wind zone at `wind` .16: too few gusts for an introduction. Retune: wind .16 -> .30 on 46 (easy gusts only on the intro), .20 -> .26 on 47, .18 -> .24 on 50.
 
 - Run 2 (layouts-refresh.yml / tools/test.js, HEAD 148e7eb): schedule + shrink tests OK; `test-remix` section c failed with "planner present": test bug (the planner source was never loaded into the harness; fixed: `G(require('./planner'))` first). Deploy workflow fails at `actions/configure-pages@v5` (the build itself passes): a GitHub Pages setting, not game code; noted, not touched.
+
+- Run 3 (Verify task=remix, run 50497041679, HEAD ac6a754): unit-tests PASS, byte-identity PASS (only levels 41-50 and the new bonus stages 55 / 59 / 63 differ from BASE_SHA; 13 allowed changes), bot-clear-rates PASS. Layout refresh (layouts-refresh.yml, run 50497550880): the whole tools/test.js suite PASS, CI committed tools/layouts.json as d24a309 (69 layouts identical to the snapshot afterwards).
+
+Bot clear rates (60 runs, strong 30 ms / medium 80 ms / weak 250 ms, deaths per run at 80 ms):
+
+| Level | strong | medium | weak | deaths |
+|---|---|---|---|---|
+| 41 | 100% | 100% | 100% | 0.0 |
+| 42 | 100% | 100% | 100% | 0.0 |
+| 43 | 100% | 100% | 100% | 0.0 |
+| 44 | 100% | 100% | 100% | 0.0 |
+| 45 BOSS | 97% | 55% | 30% | 2.1 |
+| 46 | 100% | 100% | 100% | 0.0 |
+| 47 | 100% | 100% | 100% | 0.0 |
+| 48 | 97% | 82% | 18% | 1.3 |
+| 49 | 100% | 100% | 100% | 0.1 |
+| 50 BOSS | 85% | 85% | 85% | 1.4 |
+
+Judgement: the three intro levels (41 / 43 / 46) are cleared 100% at every delay, so they are real ease-off levels. Boss 45 (strong 97 / medium 55 / weak 30) sits in the range of the earlier bosses (35: 100 / 77 / 52, 25: 60 / 15 / 30). No retune was needed after the one in run 2. Open for a person: level 50 is flat at 85% for every delay (a bot-limited spot, probably in the boss pocket, not a reaction-time one); level 48 weak is 18% (fog + gate cluster; the bots do not see the screen, so fog itself costs them nothing); fog and the doubled-wind look were not looked at on a real screen. Deploy (deploy.yml) fails at `actions/configure-pages@v5` on every run since before this task (the vite build step before it passes): a GitHub Pages setting, not touched.
 
 ## Known issues to check in the final step (written during the build steps)
 
