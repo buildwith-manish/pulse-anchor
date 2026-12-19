@@ -62,3 +62,9 @@ Per-item overrides live in SHOP_PRICES.override (e.g. Glass 150, Plasma 250, Pla
 - This proves: every level / Free mode is byte-identical to BASE_SHA at 30 / 80 / 250 ms, the bots clear as before, and all existing tools/test-*.js pass.
 - NOT covered by that workflow (it has no shop checks): old-save load of the shop section, equal hitbox for every skin, default skins pixel-identical, frame time with the heaviest trail + effect. These are by construction (shopMigrate falls back to defaults; skins never write P.r; default ids call the game's own drawing; effects capped at 6 live / ~150 particles) but have NOT been run in CI. A tools/test-shop.js would be picked up by task=all automatically.
 - Tag: shop-done
+
+## Shop fix: animated card previews (after Shop 6/6)
+- New public/js/11c-shop-minis.js (script tag after 11b): every card shows a small animated scene (balls bob, trails follow a path, ropes swing, effects play against a laser, themes and bundles show a swinging ball on that sky). Drawn only while on screen (IntersectionObserver), every other frame, one still frame with prefers-reduced-motion. The old static previews in 11a-shop.js were removed.
+- 11a-shop.js: card tile with rarity frame, NEW and Locked tags, bundles span the full row, NEW badge clears once seen, shopRegisterMinis() after each render and after the Glow button (it rebuilds the grid), shopMinisRedraw() on the hitbox switch.
+- src/style.css: the reference card look appended at the end (tile frames per rarity, softer glows).
+- Not covered by the verify workflow: how it looks. Check on a phone (360 px) and on a wide screen.

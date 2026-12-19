@@ -51,54 +51,10 @@ function shopDemo(dt) {
     if (SD.t > 1.5) shopDemoReset();
   }
   updateParts(dt);
+  shopMinisTick();
 }
 
-/* ---------- mini previews (static, drawn with the same art functions) ---------- */
-function shopMiniItem(c, it, t) {
-  const id = it.id;
-  c.save(); c.beginPath(); c.rect(0, 0, 72, 72); c.clip();
-  if (it.slot === 'ball') {
-    if (!skDrawBall(c, id, 36, 36, 13, t, 1, 0.2, 1)) {          // b_game: the classic look, approximated
-      const g = c.createRadialGradient(36, 36, 2, 36, 36, 30); g.addColorStop(0, 'rgba(34,230,255,.75)'); g.addColorStop(1, 'rgba(34,230,255,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(36, 36, 30, 0, TAU); c.fill();
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(36, 36, 11, 0, TAU); c.fill(); c.strokeStyle = 'rgba(8,4,20,.9)'; c.lineWidth = 2.5; c.stroke();
-    }
-  } else if (it.slot === 'trail') {
-    const pts = []; for (let i = 0; i < 24; i++) pts.push({ x: 62 - i * 2.2, y: 38 + Math.sin(i * 0.3) * 7 - i * 0.3, id: i + 5, sp: 200 + i * 14 });
-    if (!skDrawTrail(c, id, pts, 8, t)) {                        // t_game: a tapering cyan streak
-      c.lineCap = 'round'; c.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 23; i++) { const k = 1 - i / 24; c.strokeStyle = 'rgba(34,230,255,' + (k * 0.8) + ')'; c.lineWidth = 2 + 9 * k;
-        c.beginPath(); c.moveTo(pts[i + 1].x, pts[i + 1].y); c.lineTo(pts[i].x, pts[i].y); c.stroke(); }
-    }
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(62, 38, 5, 0, TAU); c.fill();
-  } else if (it.slot === 'rope') {
-    if (!skDrawRope(c, id, 10, 58, 60, 18, t, 9, 0, false)) {    // r_game: the classic beam
-      c.lineCap = 'round'; c.strokeStyle = 'rgba(127,240,255,.25)'; c.lineWidth = 9; c.beginPath(); c.moveTo(10, 58); c.lineTo(60, 18); c.stroke();
-      c.strokeStyle = '#7ff0ff'; c.lineWidth = 2.5; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke();
-    }
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(60, 18, 5, 0, TAU); c.fill();
-  } else if (it.slot === 'fx') {
-    if (skIsFx(id)) skDrawFxOne(c, id, 'death', skFxDur(id, 'death') * 0.42, 36, 36, 0.75, 11, Math.min(18, SK_FXSPEC[id][0]));
-    else { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const a = i * 0.45, d = 8 + (i % 4) * 5; c.fillStyle = i % 2 ? '#dff7ff' : '#fff';
-      c.globalAlpha = 0.8; c.beginPath(); c.arc(36 + Math.cos(a) * d * 1.6, 36 + Math.sin(a) * d * 1.6, 2.2, 0, TAU); c.fill(); } }
-  } else if (it.slot === 'theme') {
-    const list = it.themeIx != null ? [THEMES[it.themeIx]] : [THEMES[0], THEMES[1], THEMES[2]];
-    const w = 72 / list.length;
-    list.forEach((th, i) => { const g = c.createLinearGradient(0, 0, 0, 72); g.addColorStop(0, th.sky1); g.addColorStop(1, th.sky2); c.fillStyle = g; c.fillRect(i * w, 0, w + 1, 72);
-      c.fillStyle = 'rgba(' + th.rail + ',.9)'; c.fillRect(i * w + w * 0.12, 0, 2, 72); c.fillRect(i * w + w * 0.88 - 2, 0, 2, 72);
-      c.fillStyle = th.accent; c.beginPath(); c.arc(i * w + w / 2, 30, 5, 0, TAU); c.fill(); });
-  }
-  c.restore();
-}
-function shopMiniCanvas(it) {
-  const cv = document.createElement('canvas'); cv.width = 144; cv.height = 144; cv.className = 'sMini'; cv.setAttribute('aria-hidden', 'true');
-  const c = cv.getContext('2d'); c.scale(2, 2);
-  const g = c.createLinearGradient(0, 0, 0, 72); g.addColorStop(0, '#0d1236'); g.addColorStop(1, '#070a22'); c.fillStyle = g; c.fillRect(0, 0, 72, 72);
-  if (it.slot === 'bundle') {
-    it.items.slice(0, 4).forEach((id, i) => { const sub = SHOP_BY_ID[id]; if (!sub) return; c.save(); c.translate((i % 2) * 36, Math.floor(i / 2) * 36); c.scale(0.5, 0.5); shopMiniItem(c, sub, 1.3); c.restore(); });
-  } else shopMiniItem(c, it, 1.3);
-  return cv;
-}
+/* mini previews: animated scenes live in 11c-shop-minis.js */
 
 /* ---------- state helpers ---------- */
 const shopSelItem = () => SHOP_BY_ID[shopSel] || null;
@@ -140,7 +96,7 @@ function shopRenderGrid() {
   const list = SHOP_ITEMS.filter(i => i.slot === shopTab);
   for (const it of list) {
     const st = shopStatus(it), b = document.createElement('button'), rar = SHOP_RARITY[it.rarity];
-    b.type = 'button'; b.className = 'sItem ' + it.rarity + (it.id === shopSel ? ' sel' : '') + ' st-' + st.kind; b.dataset.id = it.id; b.style.setProperty('--rar', rar.col);
+    b.type = 'button'; b.className = 'sItem ' + it.rarity + (it.id === shopSel ? ' sel' : '') + ' st-' + st.kind + (it.slot === 'bundle' ? ' bundle' : ''); b.dataset.id = it.id; b.style.setProperty('--rar', rar.col);
     const pr = shopProgress(it);
     let line;
     if (st.kind === 'price') line = ico('gem', 'in') + '<b>' + st.text + '</b>' + (shopPriceOf(it) < it.price ? ' <s>' + it.price + '</s>' : '');
@@ -149,7 +105,11 @@ function shopRenderGrid() {
     else line = st.text;
     b.setAttribute('aria-pressed', it.id === shopSel ? 'true' : 'false');
     b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? shopPriceOf(it) + ' gems' + (shopPriceOf(it) < it.price ? ', on today\'s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
-    b.appendChild(shopMiniCanvas(it));
+    b.dataset.r = it.rarity;
+    const tile = document.createElement('span'); tile.className = 'tile' + (st.kind === 'locked' ? ' locked' : ''); tile.appendChild(shopMiniCanvas(it));
+    if (it.isNew && !save.shop.seenNew[it.id] && !shopOwns(it.id)) { const nb = document.createElement('span'); nb.className = 'tag nw'; nb.textContent = 'NEW'; tile.appendChild(nb); }
+    if (st.kind === 'locked') { const lk = document.createElement('span'); lk.className = 'tag lk'; lk.innerHTML = ico('lock', 'in') + 'Locked'; tile.appendChild(lk); }
+    b.appendChild(tile);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
     const rr = document.createElement('span'); rr.className = 'rr'; rr.textContent = rar.name + (it.isNew ? ' \u00B7 NEW' : ''); b.appendChild(rr);
     const sl = document.createElement('span'); sl.className = 'stl'; sl.innerHTML = line; b.appendChild(sl);
@@ -188,9 +148,9 @@ function shopRenderFoot() {
   btn.disabled = dis; btn.className = 'btn primary' + (btn.getAttribute('aria-disabled') ? ' dim' : ''); btn.innerHTML = label.replace('GEMS', ico('gem', 'in'));
   btn.setAttribute('aria-label', label.replace(/\u00B7/g, ''));
 }
-function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderShelf(); shopRenderGrid(); shopRenderFoot(); }
+function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderShelf(); shopRenderGrid(); shopRenderFoot(); shopRegisterMinis(); }
 function shopSelect(id) {
-  shopSel = id; shopPreviewSync();
+  shopSel = id; if (save.shop.seenNew && SHOP_BY_ID[id] && SHOP_BY_ID[id].isNew && !save.shop.seenNew[id]) { save.shop.seenNew[id] = 1; persist(); } shopPreviewSync();
   document.querySelectorAll('#shopGrid .sItem').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   shopRenderFoot(); shopDemoReset();                                  // restart the little scene so the new look is seen from the swing
   const it = shopSelItem(); if (it) shopSay('Previewing ' + it.name + '. Not equipped.');
@@ -211,8 +171,8 @@ $('btnShop').addEventListener('click', e => { e.currentTarget.blur(); if (onScre
 $('btnShopClose').addEventListener('click', e => { e.currentTarget.blur(); closeShop(); });
 $('btnShopAct').addEventListener('click', e => { Snd.init(); shopAct(); });
 $('btnShopTry').addEventListener('click', () => { Snd.init(); shopTry(); });
-$('btnShopGlow').addEventListener('click', () => { const i = SHOP_GLOW_LEVELS.indexOf(save.shop.glowLevel); shopSetGlow(SHOP_GLOW_LEVELS[(i + 1) % SHOP_GLOW_LEVELS.length]); shopRenderTop(); shopRenderGrid(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); });
-$('btnShopHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopRenderTop(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
+$('btnShopGlow').addEventListener('click', () => { const i = SHOP_GLOW_LEVELS.indexOf(save.shop.glowLevel); shopSetGlow(SHOP_GLOW_LEVELS[(i + 1) % SHOP_GLOW_LEVELS.length]); shopRenderTop(); shopRenderGrid(); shopRegisterMinis(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); });
+$('btnShopHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopRenderTop(); shopMinisRedraw(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
 $('shopTabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (!t) return; shopTab = t.dataset.tab; const first = SHOP_ITEMS.find(i => i.slot === shopTab && i.id === shopEquippedId(shopTab)) || SHOP_ITEMS.find(i => i.slot === shopTab); shopSel = first ? first.id : null; shopRender(); });
 $('shopTabs').addEventListener('keydown', e => {                       // arrow keys move between tabs
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
