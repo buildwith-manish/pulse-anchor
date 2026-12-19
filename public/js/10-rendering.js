@@ -2,7 +2,7 @@
 /* ======================================================================
    10. RENDERING
    ====================================================================== */
-const curTheme = () => (cfg.theme || THEMES[0]);
+const curTheme = () => (skThemeOverride() || cfg.theme || THEMES[0]);
 
 /* The sky gradient only changes when the theme or the viewport height changes (a handful of times per
    run), never per frame. Rebuilding the CanvasGradient on every one of 60 frames/sec was pure waste. */
@@ -121,7 +121,7 @@ const _glassG = new Map(), _zoneG = new Map();             // by pane / zone hei
 const LASER_RED = '#ff4d5e', LASER_GLOW = '#ff2f45', LASER_BODY = '#2a0b14', WARN_AMBER = '#ffb347';
 const DASH_GATEOFF = [10, 8], DASH_RAIL = [34, 9], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8], DASH_SHRINK = [3, 5], DASH_FOGEDGE = [4, 10];
 function drawBackground(s, speed) {
-  const alt = Math.max(0, -camY), th = curTheme(), hue = (cfg.hue || 235) + 20 * Math.sin(alt / 2500);
+  const alt = Math.max(0, -camY), th = curTheme(), hue = (skThemeOverride() ? skThemeOverride().hue : (cfg.hue || 235)) + 20 * Math.sin(alt / 2500);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = skyGradient(th); ctx.fillRect(0, 0, VW, VH);
   ctx.globalCompositeOperation = 'lighter';
@@ -760,12 +760,14 @@ function drawTrail() {
 
 function drawPlayer() {
   const sk = curSkin(), od = P.od > 0 || (P.anchor && P.charge >= OD_T);
+  const sBall = skEq('ball'), shopBall = skIsBall(sBall);        // shop ball: the art draws its own glow; Overdrive keeps the game's gold aura
   ctx.globalCompositeOperation = 'lighter';
-  glow(od ? '#ffd24a' : sk.c1, P.x, P.y, (od ? 48 : 34) * (1 + 0.1 * Math.sin(time * 18)), 0.9);
+  if (!shopBall || od) glow(od ? '#ffd24a' : sk.c1, P.x, P.y, (od ? 48 : 34) * (1 + 0.1 * Math.sin(time * 18)), 0.9);
   if (od) glow('#ffffff', P.x, P.y, 22, 0.5);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const sq = portals.length ? portalStretch() : 0;
-  if (sq > 0.02) {                                              // portal stretch: the same disc, longer along the velocity and thinner across
+  if (shopBall) skDrawPlayerBall(sBall, sq);
+  else if (sq > 0.02) {                                              // portal stretch: the same disc, longer along the velocity and thinner across
     ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(Math.atan2(P.vy, P.vx)); ctx.scale(1 + 0.9 * sq, 1 - 0.4 * sq);
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, P.r, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgba(8,4,20,.9)'; ctx.lineWidth = 2.5 / (1 + 0.5 * sq); ctx.stroke(); ctx.restore();
@@ -915,6 +917,9 @@ function render() {
     drawFog(top, bot, left, right, fogR);
     drawFinish(top, bot, left, right); drawVoid(top, bot, left, right);
   }
+  /* shop trail / rope / effects: under every hazard and anchor (the default items keep their old draw order below) */
+  const shopTrail = skIsTrail(skEq('trail')), shopRope = skIsRope(skEq('rope'));
+  if (shopTrail || shopRope || skFx.length) skDrawUnderHazards(top, bot, shopTrail, shopRope);
   for (const b of barriers) {
     if (b.safe && b.alive !== false) {
       ctx.globalAlpha = 0.9; ctx.fillStyle = '#9dffb0'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
@@ -932,8 +937,8 @@ function render() {
   if (switches.length && state !== 'menu' && state !== 'map') drawSwitches(top, bot);
   if (state === 'playing') drawWellHint();
   if (!fogR) { for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a); }
-  drawRope();
-  if (state !== 'dead') { drawTrail(); drawPlayer(); }
+  if (!shopRope) drawRope();
+  if (state !== 'dead') { if (!shopTrail) drawTrail(); drawPlayer(); }
   drawParts(); drawPops();
 
   // screen-space overlays

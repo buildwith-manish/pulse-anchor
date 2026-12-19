@@ -408,3 +408,36 @@ function skDrawFxOne(ctx, id, kind, age, x, y, u, seed, n) {
   }
   ctx.restore();
 }
+
+/* ---------- hooks used by the game's renderer (all cosmetic, read-only on game state) ---------- */
+const skNow = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : 0) / 1000;   // own clock: effects keep their pace while the world slows down
+let SK_PREVIEW = null;          // the shop preview sets { ball, trail, rope, fx, theme } here to show "try" items; null = what is really equipped
+const skEq = slot => (SK_PREVIEW && SK_PREVIEW[slot]) || (save.shop && save.shop.equipped[slot]) || SHOP_DEFAULTS[slot];
+/* theme override: only the game's existing themes, never during a bonus round */
+function skThemeOverride() {
+  const it = SHOP_BY_ID[skEq('theme')];
+  return (it && it.themeIx != null && !cfg.bonus) ? THEMES[it.themeIx] : null;
+}
+/* the ball: replaces only the disc (and its own glow); the game's charge ring and Overdrive aura are still drawn by drawPlayer */
+function skDrawPlayerBall(id, sq) {
+  if (sq > 0.02) {
+    ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(Math.atan2(P.vy, P.vx)); ctx.scale(1 + 0.9 * sq, 1 - 0.4 * sq);
+    skDrawBall(ctx, id, 0, 0, P.r, time, 1, 0, 1); ctx.restore();
+  } else skDrawBall(ctx, id, P.x, P.y, P.r, time, P.vx, P.vy, 1);
+}
+/* trail, rope and effects for non-default items. Called BEFORE the hazards and anchors are drawn, so lasers, well cores, portal rings,
+   switches and anchors always sit on top of them. The ball itself is still drawn last by the game. */
+function skDrawUnderHazards(top, bot, shopTrail, shopRope) {
+  if (shopTrail && state !== 'dead') skDrawTrail(ctx, skEq('trail'), skTrailPoints(), P.r, time);
+  const a = P.anchor;
+  if (shopRope && a && state !== 'dead') {
+    skDrawRope(ctx, skEq('rope'), a.x, a.y, P.x, P.y, time, P.r, P.charge, P.charge >= OD_T);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.14; ctx.strokeStyle = P.charge >= OD_T ? '#ffe27a' : '#7ff0ff'; ctx.lineWidth = 1.5;   // the reach ring the default rope also draws
+    ctx.beginPath(); ctx.arc(a.x, a.y, P.R, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  skDrawFx(ctx, skNow(), P.r / 11, top, bot);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+/* effect spawns: return true when a shop effect took over (the caller then skips the game's own small burst) */
+function skReleaseFx() { const id = skEq('fx'); return skIsFx(id) ? skSpawnFx(id, 'release', P.x, P.y, skNow()) : false; }
+function skDeathFx() { const id = skEq('fx'); return skIsFx(id) ? skSpawnFx(id, 'death', P.x, P.y, skNow()) : false; }

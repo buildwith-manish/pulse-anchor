@@ -59,7 +59,7 @@ function updateHUD() {
 
 /* ---------- Side panel level card (wide screens; harmless when the panels are hidden) ---------- */
 function updateSide() {
-  const th = cfg.theme || (cfg.bonus ? BONUS_THEME : THEMES[0]), r = $('sideR');
+  const th = skThemeOverride() || cfg.theme || (cfg.bonus ? BONUS_THEME : THEMES[0]), r = $('sideR');
   r.style.setProperty('--acc', th.accent); r.style.setProperty('--rail', th.rail); $('sideL').style.setProperty('--rail', th.rail);
   document.body.classList.toggle('free', !!cfg.free);
   $('sdBestRow').classList.toggle('hide', !cfg.free); $('sdBest').textContent = save.freeBest.toLocaleString();

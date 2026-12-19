@@ -7,7 +7,7 @@ BASE_SHA = 13ea99d4a20e238ee0a1260ba38a81d327818e82
 |---|---|---|---|
 | 1/6 Data + save | done | 527ca33 | tools/reference/pulse-anchor-shop-preview-v2.html, public/js/02b-items.js, public/js/03-save.js, index.html, docs/progress/shop.md |
 | 2/6 Port the art | done | 9cbaa25 | public/js/10a-skins.js, index.html (script tag before 10-rendering.js), docs/progress/shop.md |
-| 3/6 Hook into the real game | not done | | |
+| 3/6 Hook into the real game | done | 40ee866 | public/js/10a-skins.js (hook helpers), public/js/10-rendering.js, public/js/09-simulation.js, public/js/11-ui.js, docs/progress/shop.md |
 | 4/6 Shop screen | not done | | |
 | 5/6 Economy + flow | not done | | |
 | 6/6 Verify | not done | | |
@@ -31,6 +31,12 @@ Per-item overrides live in SHOP_PRICES.override (e.g. Glass 150, Plasma 250, Pla
 - Overdrive stays readable with ported ropes: skDrawRope takes (charge, od) and adds a gold under-line; step 3 keeps the game's charge ring and Overdrive aura for every ball.
 - t_speed colour ramp is mapped to speeds 200 to 500 px/s (reference used 230 to 280 from its fake physics); retune in step 6 if it never changes colour.
 - Effects are analytic (position = function of age), max 6 live effects and ~150 particles drawn per frame, particle count scaled by the game's quality profile and by 0.4 with prefers-reduced-motion (which also drops the glitch RGB flash and the shatter flash ring). Off-screen effects are skipped.
+
+- Step 3 hooks (all read-only on game state): curTheme()/drawBackground hue/updateSide use skThemeOverride(); drawPlayer swaps only the disc for skDrawPlayerBall (charge ring + Overdrive gold aura stay for every ball, portal stretch kept); render() draws shop trail/rope/effects through skDrawUnderHazards() BEFORE barriers, wells, portals, switches and anchors (so all of them sit on top), default trail/rope keep their old draw call and order; releaseTether() non-Overdrive branch and die() call skReleaseFx()/skDeathFx() and only fall back to the game's own bursts when the equipped effect is the default.
+- Assumption: shop release effect plays on normal releases only. Overdrive releases keep the game's gold ring + burst unchanged (they are gameplay feedback). The red death ring, well-death bursts and all hazard cues are unchanged for every effect.
+- Assumption: shop effects run on their own real-time clock (skNow) so the slowed death time (time += dt*0.3) does not stretch them.
+- Assumption: with the Neon Depths... theme items, level-intro label text still shows the level's own theme name (only sky, rails, motif, side panel colours change).
+- The shop rope also draws the game's faint reach ring around the anchor (it is a gameplay hint, same alpha as the default rope).
 
 ## Known issues to check in the final step
 - skDrawTrail t_ribbon outer-halo alpha expression is clumsy (clamped to 0.3 max); check how it looks at Full glow.

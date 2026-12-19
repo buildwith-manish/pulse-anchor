@@ -355,7 +355,7 @@ function releaseTether(forced) {
     checkTask();
   } else {
     loseCombo(); P.od = 0;
-    burst(P.x, P.y, 6, '#7ff0ff', 200, 0.3, 6);
+    if (!skReleaseFx()) burst(P.x, P.y, 6, '#7ff0ff', 200, 0.3, 6);
   }
   P.anchor = null; P.charge = 0;
   lastAnchor = a; lastAnchorT = time;
@@ -527,8 +527,7 @@ function die(reason) {
   if (hazOn || hazQueue.length) { hazQueue.length = 0; hideHazard(); }
   pop(P.x, P.y - 58, DEATH_WHY[reason] || 'CRASHED', '#ffffff', 18);
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
-  burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10);
-  burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8);
+  if (!skDeathFx()) { burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10); burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8); }
   ringFx(P.x, P.y, '#ff4a6a', 120, 0.6);
   if (reason === 'well') { burst(P.x, P.y, 22, '#ff4d5e', 420, 0.8, 8); burst(P.x, P.y, 12, '#ffffff', 300, 0.6, 7); }   // red + white burst
   shake = CFG.SHAKE_MAX; flash = 0.6; flashCol = '255,40,70';
