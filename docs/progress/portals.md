@@ -13,8 +13,8 @@ Verify workflow: `gh workflow run verify.yml -f task=portals` (reads this file f
 | 2/6 | done (build only, nothing run) | 8993779 | look-ahead, anchor picking, bots |
 | 3/6 | done (build only, nothing run) | 17bca62 | rendering |
 | 4/6 | done (build only, nothing run) | 1bbaade | hint + NEW banner |
-| 5/6 | done (build only, nothing run) | see git log "Portals 5/6" | level schedule |
-| 6/6 | not done | | verify, fix, finish |
+| 5/6 | done (build only, nothing run) | 1a8956f | level schedule |
+| 6/6 | done | ee424bf (last retune), then the layouts-refresh commit | tools/test-portals.js, b.pin, retune runs 1-3, verify green, snapshot refreshed |
 
 ## Step 1 - what was built
 
@@ -104,7 +104,44 @@ From level 31 on: 3 of the 10 levels (33, 37, 39), each with at most one other m
 
 (22: only because the mine introduction (banner + practice mines) moves there from 21. Everything else - levels 1-20, 23, 26, 28, 30-32, 34-36, 38, 40, all bonus rounds, the daily challenge and Free mode - must be byte-identical to BASE_SHA.)
 
-## Known issues to check in the final step
+## Step 6 - what was done
+
+- `tools/test-portals.js` (also in `tools/test.js`): schedule (portals on 21, 24, 25, 27, 29, 33, 37, 39 only; catch anchor within grab reach above every exit; an anchor to approach every entry; exit within 520 px above that anchor; no wind; level 21 = one wall + plain anchors; banner on 21 only), speed and direction kept (48 flights, the velocity is bit-identical to the same ball in a world without portals, leaves on the exit centre, cooldown set), catch zone larger than the drawn ring, no bounce loop (slow / resting balls jump once in 6 s), never on a rope (32 frames inside a ring while swinging, not moved), look-ahead equals reality (target ring names the catch anchor before the jump and that anchor is grabbed: 10 flights), planner `safeRelease()` sees the jump (and does not without the portal). All passed on the first CI run.
+- Fix made while writing the test: the exit ring stays disarmed (`b.pin`) until the ball has left it, in addition to the 0.25 s cooldown, so a resting or very slow ball cannot ping-pong.
+- Retune history (each run = `verify.yml -f task=portals`, changed levels only): run 1 (ea79203): 27 and 37 too hard (a row with ONE hazard column gets a much larger share of that hazard, because chunk choice is relative), 24, 29, 33, 39 at 100% with 0 deaths. Run 2 (ebae1a6): gates 27 .19 -> .08, 37 .14 -> .07; 24 moving .22 -> .40 and two pairs; 29 well K 2400 off 58; 33 glass .30 -> .45; 39 mines .15 -> .35. 27 back in range, 37 over-corrected (100/100/95). Run 3 (ee424bf): 37 gate .07 -> .11 = final.
+- `tools/layouts.json` refreshed by the `layouts-refresh` workflow for exactly the changed levels (the workflow's commit message still says "Gravity wells 6/6", it is a fixed string in the workflow file).
+
+## Final results (step 6)
+
+Workflow run (task=portals, HEAD ee424bf): https://github.com/buildwith-manish/pulse-anchor/actions/runs/50489975522 - all 3 jobs green (byte-identity, unit-tests, bot-clear-rates). BASE_SHA 41c595f810139dc6ea378f131365c17e7cb688af.
+
+Identity proof: every level outside the allowed list is byte-identical at all delays and in Free mode ("PASS: every level outside the allowed list is byte-identical (9 allowed change(s))").
+
+Bot clear rates, base -> HEAD, 60 runs per cell:
+
+| Level | strong (30 ms) | medium (80 ms) | weak (250 ms) | deaths/run (80 ms) |
+|---|---|---|---|---|
+| 21 | 98% -> 100% | 83% -> 100% | 7% -> 100% | 0.0 |
+| 22 | 87% -> 82% | 68% -> 62% | 23% -> 18% | 2.0 |
+| 24 | 43% -> 100% | 72% -> 100% | 17% -> 100% | 0.1 |
+| 25 | 45% -> 60% | 27% -> 15% | 7% -> 30% | 2.8 |
+| 27 | 53% -> 78% | 48% -> 32% | 0% -> 3% | 2.5 |
+| 29 | 97% -> 100% | 92% -> 100% | 62% -> 100% | 0.0 |
+| 33 | 100% -> 100% | 75% -> 100% | 22% -> 100% | 0.0 |
+| 37 | 75% -> 95% | 70% -> 55% | 18% -> 13% | 2.0 |
+| 39 | 70% -> 100% | 38% -> 100% | 2% -> 100% | 0.0 |
+
+The bot is not a human: compare levels with each other, not the raw numbers.
+
+## Known issues - status
+
+- Judgement, not a failing check: levels 24, 29, 33 and 39 are easy for the bots (100% at every delay, about 0 deaths). Their rows keep ONE other mechanic (moving anchors, a well, glass, mines) as the brief says, and the bots handle those cheaply; this is the same effect as wells levels 14 and 19. Not retuned further. 25 (boss): 60 / 15 / 30 against 45 / 27 / 7 before, 2.8 deaths/run, the boss gate is the killer, as before.
+- Level 22 is in the changed list only because the mine banner and practice mines moved there from 21 (82 / 62 / 18 against 87 / 68 / 23).
+- The brief's visual reference `pulse-anchor-portals-switches-demo-v2.html` was never available (not in the repo, its history or the sandbox), so `tools/reference/` was not created and the look follows the written description. Drop the file in and compare.
+- Decoy pair (a ring into a laser): not built (optional in the brief).
+- The deploy workflow fails on every push because GitHub Pages is not enabled for the repo (unrelated).
+
+## Known issues to check in the final step (written during the build steps)
 
 - The visual reference `pulse-anchor-portals-switches-demo-v2.html` was NOT available: it is not in the repo, its history or the sandbox, so it could not be copied into tools/reference/. Step 3 builds the look from the written description (two white rings, faint dotted link, ripples at entry and exit). Drop the file into tools/reference/ to compare.
 - The game already has a global `Portal` (the Poki SDK adapter in 07-audio.js). The new code uses `portals`, `addPortal`, `portalHop`, `portalInit`, `portalRng` and never the name `Portal`.
