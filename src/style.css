@@ -521,3 +521,13 @@ body.free #progBar,body.free #lives{display:none!important}
 #lcGems{margin-top:6px;font-size:14px;color:var(--gem);display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}#lcGems.hide{display:none}
 #lcGems .ic{width:15px;height:15px}#lcGems span{color:var(--muted);font-size:12px}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
+/* ---- shop fixes: the game's global canvas{position:fixed;inset:0;100%x100%} rule must not hit the small item previews ---- */
+canvas.sMini{position:static;inset:auto;width:100%;height:auto;aspect-ratio:1;touch-action:auto;cursor:inherit;pointer-events:none}
+.shopBtns .btn{width:auto;margin:0}
+.shopBtns #btnShopTry{flex:0 0 auto;min-width:84px}
+.shopBtns #btnShopAct{flex:1 1 0;min-width:0}
+/* more room for the item list on phones: shorter preview window, compact shelf */
+#shopStage{height:clamp(130px,23vh,300px)}
+#shopShelf .shRow .sMini{max-width:56px}
+#shopShelf .shItem{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px}
+@media (max-height:700px){#shopShelf{display:none}}

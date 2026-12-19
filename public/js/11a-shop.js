@@ -199,12 +199,13 @@ function shopSelect(id) {
 function openShop() {
   if (shopOpenFlag) return; Snd.init(); shopOpenFlag = true;
   shopTab = 'ball'; shopSel = save.shop.equipped.ball;
+  $('menu').classList.add('hide');                        // the menu would cover the live preview window
   $('shop').classList.remove('hide'); shopRender(); shopStageRect(); shopDemoInit();
   $('shopBody').scrollTop = 0;
 }
 function closeShop() {
   if (!shopOpenFlag) return; if (typeof shopSheetClose === 'function') shopSheetClose(); shopOpenFlag = false; SK_PREVIEW = null; SK_HITBOX = false;
-  $('shop').classList.add('hide'); skFxClear(); initMenuDemo(); refreshMenu();
+  $('shop').classList.add('hide'); $('menu').classList.remove('hide'); skFxClear(); initMenuDemo(); refreshMenu();
 }
 $('btnShop').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openShop(); });
 $('btnShopClose').addEventListener('click', e => { e.currentTarget.blur(); closeShop(); });
