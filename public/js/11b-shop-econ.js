@@ -68,7 +68,7 @@ function shopRenderShelf() {
   box.setAttribute('aria-label', "Today's shelf");
   box.innerHTML = '';
   const h = document.createElement('div'); h.className = 'shHead';
-  h.innerHTML = '<b>Today\u2019s shelf</b> <span>' + Math.round(SHOP_ECON.shelfOff * 100) + '% off \u00B7 new shelf at midnight (your local time), in ' + shopTimeLeft() + '</span>';
+  h.title = 'New shelf at midnight, your local time'; h.innerHTML = '<b>Today\u2019s shelf</b> <span>' + Math.round(SHOP_ECON.shelfOff * 100) + '% off, new shelf in ' + shopTimeLeft() + '</span>';
   box.appendChild(h);
   const row = document.createElement('div'); row.className = 'shRow'; box.appendChild(row);
   for (const id of shopShelf()) {

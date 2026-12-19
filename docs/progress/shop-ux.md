@@ -34,3 +34,7 @@ Scope: shop screen look and flow only (index.html #shop, src/style.css, public/j
 - Verify workflow run (task=all, base_sha=BASE_SHA above): https://github.com/buildwith-manish/pulse-anchor/actions/runs/50514561386
 - byte-identity: success. unit-tests: success. bot-clear-rates: still running when this was written; check the run page. Nothing in the diff touches game code, so no change is expected.
 - Deploy workflow fails at actions/configure-pages@v5 on every push, before and after this task (runs 50508940375 and 50512757852 are from earlier commits). The build step passes. Most likely GitHub Pages is not enabled for the repo (Settings, Pages, Source: GitHub Actions).
+
+## Follow-up: phone check of the built page
+- Checked the single-file build at 390x844, 360x640 and 844x390. Menu, shop and play screens fit with no sideways scroll. In landscape the menu scrolls (the overlay is scrollable) instead of fitting.
+- Daily shelf: all three cards now share one shape and the header is one line ("Today's shelf 20% off, new shelf in 6h 32m"; the midnight-local-time note is in the header tooltip).
