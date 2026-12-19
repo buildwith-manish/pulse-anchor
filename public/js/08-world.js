@@ -176,6 +176,7 @@ function wellClear(x, y, plan) {
   }
   for (const w of wells) if (Math.hypot(w.x - x, w.y - y) < 500) return false;
   for (const p of portals) { if (Math.hypot(p.a.x - x, p.a.y - y) < CFG.WELL_R + 90 || Math.hypot(p.b.x - x, p.b.y - y) < CFG.WELL_R + 90) return false; }   // never in a ring's way (portal levels only)
+  for (const sw of switches) if (Math.hypot(sw.x - x, sw.y - y) < 90) return false;                                                   // never on a switch (switch levels only)
   if (boss && (plan.boss ? y > boss.y - 380 && y < boss.y + 380 : Math.abs(y - boss.y) < 430 + 150)) return false;   // the pocket around the gate stays free of wells
   return true;
 }
@@ -251,6 +252,7 @@ function portalClear(x, y, rad) {
   }
   for (const w of wells) if (Math.hypot(w.x - x, w.y - y) < w.R + rad + 30) return false;      // never inside a well's pull
   for (const p of portals) { if (Math.hypot(p.a.x - x, p.a.y - y) < 220 || Math.hypot(p.b.x - x, p.b.y - y) < 220) return false; }
+  for (const sw of switches) if (Math.hypot(sw.x - x, sw.y - y) < rad + 70) return false;      // switch levels only
   return true;
 }
 function tryPortal(plan) {
@@ -310,6 +312,88 @@ function addSwitch(x, y, gateIds, o) {
   const s = { x, y, gateIds: gateIds || [], duration: o.duration || CFG.SWITCH_T, timer: 0, seed: switchRng() * TAU, ft: -9 };
   switches.push(s); return s;
 }
+/* Placement (levels whose table row has switch > 0; never bonus, daily or Free mode). The puzzle is TIMING, not searching: the switch always sits
+   on the orbit of an anchor the player grabs first anyway, and the gate it opens is the very next thing above that anchor.
+   A normal section is built on top of the last anchor L as ONE piece: a standard anchor S (about 185 px above L, to one side), the switch
+   on S's orbit, a FULL-WIDTH laser wall 185 px above S (gap 0, no motion), and a catch anchor C about 300 px above S on the far side (so a
+   release from the orbit goes through the wall and lands on C). plan.first (the intro): the same on the level's FIRST anchor. plan.boss:
+   the switch on a new anchor just before the boss approach pocket; it opens the boss gate. All numbers come from switchRng; the anchors
+   are made with addAnchor() but with switchRng swapped in for gr(), so the shared generation stream is never touched. */
+const switchPlan = () => (cfg.bonus || cfg.daily || cfg.free || !(levelRow(cfg.n).switch > 0)) ? null : (SWITCH_PLAN[cfg.n] || { n: 1 });
+/* the spot on the orbit of anchor A: 110 px from it (an orbit has radius 85..135, see latch(): the touch zone covers all of them), down and a little away from the side the next anchor is on, so the touch comes early in the turn and the release point is about half a turn later */
+function switchSpot(A, towardX) {
+  const ang = Math.PI / 2 + (towardX > A.x ? 0.55 : -0.55);
+  return [clamp(A.x + Math.cos(ang) * 110, 40, W - 40), A.y + Math.sin(ang) * 110];
+}
+function switchWall(gid, y) {
+  barriers.push({ kind: 'gate', y, baseCx: W / 2, cx: W / 2, gap: 0, amp: 0, spd: 0, ph: 0, side: 0, armT: -1, gid });
+}
+function trySwitch(plan) {
+  const y0 = genY, x0 = lastGenX, s0 = switchRng() < 0.5 ? -1 : 1;
+  for (let k = 0; k < 6; k++) {
+    const side = k % 2 ? -s0 : s0;
+    const sy = y0 - 185 - switchRng() * 25, sx = clamp(x0 + side * (60 + switchRng() * 90), 100, W - 100);
+    let cx = clamp(sx - side * (50 + switchRng() * 100), 100, W - 100);
+    if (Math.abs(cx - sx) < 45) cx = clamp(sx + side * 90, 100, W - 100);
+    const cy = sy - 300 - switchRng() * 18, wy = sy - 185;
+    if (!portalClear(sx, sy, 30) || !portalClear(cx, cy, 30)) continue;
+    if (boss && (cy < boss.y + 340 || inBossZone(wy))) continue;      // never near the boss beams
+    const gid = switchSt.gid++;
+    switchWall(gid, wy);
+    const keep = genRng; genRng = switchRng;
+    const S = addAnchor(sx, sy, 'std');
+    addAnchor(cx, cy, 'std');
+    addGem((sx + cx) / 2, wy - 70);
+    genRng = keep;
+    const sp = switchSpot(S, cx);
+    addSwitch(sp[0], sp[1], [gid], { duration: plan.dur });
+    if (featAlt.switch === undefined && introducedAt(cfg.n).includes('switch')) featAlt.switch = -sy;   // the NEW banner: the intro level only
+    genY = cy; lastGenX = cx;
+    return true;
+  }
+  return false;
+}
+/* called after every normal section (like portalSection): roll the table's chance once per eligible section; a late section forces the switch */
+function switchSection(row, crowded) {
+  const plan = switchPlan();
+  if (!plan) return;
+  const alt = -genY;
+  if (switchSt.placed >= (plan.n || 0) || alt < (plan.minAlt || 600) || alt > cfg.goal - 1700 || crowded || inBossZone(genY - 520)) return;
+  const roll = switchRng();
+  if (roll < row.switch || alt > cfg.goal * (0.26 + 0.22 * switchSt.placed)) { if (trySwitch(plan)) switchSt.placed++; }
+}
+/* boss level: a new anchor just before the approach pocket, the switch on its orbit, linked to the BOSS gate. Returns true when it built the section. */
+function switchBoss() {
+  const plan = switchPlan();
+  if (!plan || !plan.boss || switchSt.bossDone) return false;
+  switchSt.bossDone = true;
+  const y0 = genY, x0 = lastGenX, s0 = switchRng() < 0.5 ? -1 : 1;
+  for (let k = 0; k < 6; k++) {
+    const side = k % 2 ? -s0 : s0;
+    const sy = y0 - 185 - switchRng() * 25, sx = clamp(x0 + side * (60 + switchRng() * 90), 100, W - 100);
+    if (k < 5 && !portalClear(sx, sy, 30)) continue;
+    const keep = genRng; genRng = switchRng;
+    const S = addAnchor(sx, sy, 'std');
+    genRng = keep;
+    const sp = switchSpot(S, W / 2);
+    addSwitch(sp[0], sp[1], ['boss'], { duration: plan.dur });
+    genY = sy; lastGenX = sx;
+    return true;
+  }
+  return false;
+}
+/* the intro: the switch on the orbit of the level's FIRST anchor, the wall above it, the second anchor moved up behind the wall. Called by buildLevel() after the two start anchors exist. */
+function switchFirst(plan) {
+  const A = anchors[0], B = anchors[1];
+  B.y = -480; B.x = B.baseX = W / 2 - 90;
+  if (gems.length) { gems[0].x = W / 2 - 40; gems[0].y = -425; }
+  const gid = switchSt.gid++;
+  switchWall(gid, -365);
+  const sp = switchSpot(A, B.x);
+  addSwitch(sp[0], sp[1], [gid], { duration: plan.dur });
+  if (introducedAt(cfg.n).includes('switch')) featAlt.switch = 365;   // the NEW banner shows at once
+  genY = B.y; lastGenX = B.x;
+}
 function pickX(last) {
   let x = last + (gr() * 2 - 1) * 170;
   if (Math.abs(x - last) < 60) x = last + (x >= last ? 60 : -60);
@@ -345,6 +429,7 @@ function genSegment() {
   const alt = -genY, row = cfg.free ? freeRow(alt) : rowFor(cfg), diff = row.tight, r = gr();
   segCount++;
   if (cfg.boss && row.portal > 0 && !portalSt.bossDone && inBossZone(genY - 520) && portalBoss()) return;   // the boss twist: the rings ARE this section
+  if (cfg.boss && row.switch > 0 && !switchSt.bossDone && inBossZone(genY - 220) && switchBoss()) return;   // the boss switch: a new anchor + the switch, the pocket follows
   if (cfg.boss && row.well > 0 && inBossZone(genY - 220)) wellBoss();
   if (alt > cfg.goal - 650) { mode = 'gemrun'; modeLeft = 1; }          // final stretch: no hazards, gem trail to the finish line
   else if (inBossZone(genY - 220)) mode = 'gemrun';                    // boss approach pocket: breather anchors only
@@ -367,6 +452,7 @@ function genSegment() {
   else {
     if (row.well > 0) wellSection(row, na, crowded);
     if (row.portal > 0) portalSection(row, crowded);
+    if (row.switch > 0) switchSection(row, crowded);
   }
 }
 /* A green anchor is a reward, so it must never fling the player into a hazard: once the world above it is built,

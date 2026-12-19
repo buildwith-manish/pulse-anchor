@@ -14,7 +14,7 @@ Changed levels: none yet (filled in step 5)
 | Step | Status | Commit | What |
 |---|---|---|---|
 | 1/6 | done (build only, nothing run) | see git log "Switches 1/6" | data + logic |
-| 2/6 | not done | | look-ahead, planner, bots, generator |
+| 2/6 | done (build only, nothing run) | see git log "Switches 2/6" | look-ahead, planner, bots, generator |
 | 3/6 | not done | | rendering |
 | 4/6 | not done | | hint + NEW banner |
 | 5/6 | not done | | level schedule |
@@ -32,6 +32,23 @@ Files: `public/js/01-config.js`, `public/js/08-world.js`, `public/js/09-simulati
 - `relocate()` sets every timer to 0 (the gate is red again after a respawn / revive). `buildLevel()` resets `switches` and the RNG. `updateFx()` drops a switch once it is below the Void cut line.
 - `switchFx(s, fresh)` is only a stub (`s.ft = time`) here; step 3 builds the look and the sound.
 - No old level has switches: every loop is guarded by `switches.length`, so old levels are byte-identical (not run, to be proven in step 6).
+
+## Step 2 - what was built
+
+Files: `tools/planner.js`, `tools/windows.js`, `public/js/08-world.js`, `public/js/08a-levels.js`, `public/js/12-flow.js`, this file.
+
+- Look-ahead (target ring, release hint): nothing needed. They only pick anchors / run `flightStep()`, and a gate never changes where an anchor is.
+- `planner.js` (shared by bot.js, bot-free.js, windows.js, gap-search): `hit()` skips a gate that has a `gid` when `gateOffAt(gid, u)` says it is off `u` seconds from now:
+  - the real timer is still running: `s.timer - 0.15 > u`, or
+  - the path being planned touches the switch first: `touch(x, y, u)` is called at every simulated step of `safeSwing()` and `safeRelease()` and remembers the planned touch time in `trig[i]`; the gate is then off for `duration - 0.15` s after it.
+  So a plan that arrives after the window has ended is NOT safe, and a plan that touches the switch on the way and then crosses the gate in time is. `safeSwing()` / `safeRelease()` are thin wrappers that manage `trig` (a swing tried from inside a release plan works on a copy that is put back); with `switches.length === 0` they call the old bodies directly, so bots on every old level are unchanged. The boss gate is not modelled by the planner (it never was).
+- Bots solve a switch level without a special case: the switch is always on the orbit of the anchor below its gate, so the orbit touches it, `safeRelease()` becomes true only when the gate will be off on arrival, and the bot releases then. A bot that is too slow (weak) lets the window run out and dies on the laser, like a human.
+- `tools/windows.js` ignores gates that have a `gid` (a puzzle wall has no "window").
+- Generator (08-world.js, "Switches" section), active only when the table row has `switch > 0` (column added in step 5; `row.switch` is undefined on every old row, so nothing changes for them): `switchPlan()`, `trySwitch()`, `switchSection()` (called after every normal section next to `wellSection` / `portalSection`: one roll of the row's chance against `switchRng`, a late section forces it), `switchBoss()` (boss levels: a new std anchor just before the approach pocket, switch on its orbit, linked to the boss gate, hooked in `genSegment` next to `portalBoss`), `switchFirst()` (intro: called by `buildLevel()`, the switch on the first anchor's orbit, the wall at y -365, the second anchor moved up to y -480).
+  - Section shape: S (std anchor about 185 px above the last anchor, to one side) with the switch on its orbit (110 px away, down and slightly away from the side of the next anchor), a full-width laser wall (gap 0, `gid`) 185 px above S, a catch anchor C about 300 px above S on the far side, one gem. All numbers from `switchRng`; anchors are made with `addAnchor()` while `genRng` is swapped to `switchRng`.
+  - The switch is on the orbit of an anchor the player takes first anyway; the puzzle is how long after the touch he releases (about half a turn plus the flight), never where the switch is.
+  - `portalClear()` and `wellClear()` keep rings / wells / the new anchors away from switches (switch levels only).
+- `SWITCH_PLAN` (08a-levels.js, empty for now): n / first / boss / dur / minAlt. The `switch` intro level is excluded from the teaching stretch (`teachQ`), like wells and portals.
 
 ## Known issues to check in the final step (written during the build steps)
 

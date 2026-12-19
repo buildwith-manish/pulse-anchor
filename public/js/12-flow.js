@@ -15,10 +15,11 @@ function buildLevel() {
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
   Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, bestY: 0, target: null, dir: 1, pinged: false }); trailClear();
   voidY = CFG.VOID_START;
-  teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).filter(id => id !== 'well' && id !== 'portal').flatMap(id => [id, id]);   // the intro well / portal levels have their real thing and the hint, no teaching stretch
+  teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).filter(id => id !== 'well' && id !== 'portal' && id !== 'switch').flatMap(id => [id, id]);   // the intro well / portal / switch levels have their real thing and the hint, no teaching stretch
   addAnchor(W / 2 + 70, -170, 'std'); addAnchor(W / 2 - 70, -380, 'std');
   addGem(W / 2 - 10, -280);
   genY = -380; lastGenX = W / 2 - 70;
+  { const swp = switchPlan(); if (swp && swp.first) switchFirst(swp); }   // switch intro: the switch on the first anchor's orbit, the wall above it
   camY = P.y - viewH() * 0.65;
   spawnBoss();                    // boss gate (if this is a boss level) lives in a safe pocket near the finish
   generate(camY - 700);

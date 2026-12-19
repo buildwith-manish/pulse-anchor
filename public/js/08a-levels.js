@@ -101,6 +101,15 @@ const PORTAL_PLAN = {
   39: { n: 2 }
 };
 
+/* Switches. The table's 'switch' column (last column, 0 = none; step 5 adds it) is the chance per section; this is the rest of the plan for those levels
+     n        how many ordinary switch sections the level gets (a section rolls the chance until n are placed; a late section forces the rest). 0 = none
+     first    the intro: the switch sits on the orbit of the level's first anchor, the laser wall right above it
+     boss     one more switch, just before the boss approach pocket, linked to the BOSS gate
+     dur      seconds the gate stays off after a touch (default CFG.SWITCH_T 3.5)
+     minAlt   earliest altitude (default 600)
+   Switches use their own seeded RNG (switchRng), never the shared generation one. */
+const SWITCH_PLAN = {};
+
 /* Wider laser gates near the start of a level that the bot found too sharp (px added to the gap, fading to nothing by 'until').
    Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.
    Levels 8 and 13: the first gate caused most weak-player deaths.

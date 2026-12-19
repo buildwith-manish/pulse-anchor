@@ -25,7 +25,7 @@ function measure(stage, phases, maxT) {
   const { safeRelease } = makePlanner();
   const out = [], dt = 1 / 60, saved = JSON.stringify(P);
 
-  const lasers = barriers.filter(b => !b.safe && (b.kind === 'gate' || b.kind === 'spinner'));
+  const lasers = barriers.filter(b => !b.safe && b.gid === undefined && (b.kind === 'gate' || b.kind === 'spinner'));   // switch gates (gid) are a timing puzzle, not a window
   for (const b of lasers) {
     const by = b.kind === 'spinner' ? b.cy : b.y;
     let a = null;                                       // the anchor just below it: where the player swings from
