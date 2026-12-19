@@ -8,6 +8,8 @@
    ====================================================================== */
 const shopMinis = []; let shopMiniIO = null, shopMiniFrame = 0;
 const SM_TAU = Math.PI * 2, SM_DEF = { ball: 'b_neon', trail: 't_comet', rope: 'r_beam', fx: 'f_shatter' };
+/* Shop item cards use a clean background: one soft gradient, no light beams, glow, stars (dots), floor shadow, rails or laser. */
+const SM_CLEAN = true;
 const smClamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const SM_STARS = Array.from({ length: 16 }, (_, i) => ({ x: skRnd(i * 3 + 1), y: skRnd(i * 3 + 2), z: skRnd(i * 3 + 3) }));
 
@@ -16,6 +18,10 @@ function smTheme(it) {                                  // game theme for a them
   const ix = (it && it.themeIx != null) ? it.themeIx : 0; return { th: THEMES[ix], ix };
 }
 function smBg(c, w, h, t, ix, mv) {
+  if (SM_CLEAN) {
+    const cg = c.createLinearGradient(0, 0, 0, h); cg.addColorStop(0, '#16224a'); cg.addColorStop(1, '#0b1233');
+    c.fillStyle = cg; c.fillRect(0, 0, w, h); return;
+  }
   const th = THEMES[ix];
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, th.sky2); g.addColorStop(.55, th.sky1); g.addColorStop(1, th.sky1);
   c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -114,7 +120,7 @@ function shopMiniDraw(m, t) {
   const hb = SK_HITBOX;
   if (sl === 'ball') {
     const r = mn * .2, bx = w / 2, by = h / 2 + Math.sin(t * 1.6) * h * .03;
-    c.fillStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.ellipse(w / 2, h * .86, w * .22, h * .035, 0, 0, SM_TAU); c.fill();
+    if (!SM_CLEAN) { c.fillStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.ellipse(w / 2, h * .86, w * .22, h * .035, 0, 0, SM_TAU); c.fill(); }
     smBall(c, it.id, bx, by, r, t, Math.cos(t * .9), Math.sin(t * .9) * .6); if (hb) smRing(c, bx, by, r);
   } else if (sl === 'trail') {
     const r = mn * .085, cx = w / 2, cy = h / 2, rx = w * .3, ry = h * .26;
@@ -131,13 +137,15 @@ function shopMiniDraw(m, t) {
     smLaser(c, w * .12, w * .88, ly, t, k * .9, tc > hitT && tc < hitT + .3 ? 1 : 0, mv);
   } else {                                              // theme and bundle scenes
     const r = mn * .075, ax = w / 2, ay = h * .42, R = h * .3, a = t * 2.4 + 1, th = THEMES[tix];
-    c.strokeStyle = 'rgba(' + th.rail + ',.7)'; c.lineWidth = 1.4; c.setLineDash([6, 5]);
-    for (const x of [w * .24, w * .76]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
-    c.setLineDash([]);
+    if (!SM_CLEAN) {
+      c.strokeStyle = 'rgba(' + th.rail + ',.7)'; c.lineWidth = 1.4; c.setLineDash([6, 5]);
+      for (const x of [w * .24, w * .76]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+      c.setLineDash([]);
+    }
     const f = tt => ({ x: ax + Math.cos(tt * 2.4 + 1) * R, y: ay + Math.sin(tt * 2.4 + 1) * R, sp: 300 });
     const pts = smPts(f, t, 22), bx = pts[0].x, by = pts[0].y;
     smAnchor(c, ax, ay, th.accent, r / 11 * 1.1); smRope(c, L.rope, ax, ay, bx, by, t, r); smTrail(c, L.trail, pts, r, t);
-    smBall(c, L.ball, bx, by, r, t, -Math.sin(a), Math.cos(a)); smLaser(c, w * .24, w * .76, h * .09, t, mn / 170, 0, mv);
+    smBall(c, L.ball, bx, by, r, t, -Math.sin(a), Math.cos(a)); if (!SM_CLEAN) smLaser(c, w * .24, w * .76, h * .09, t, mn / 170, 0, mv);
     if (hb && sl === 'bundle') smRing(c, bx, by, r);
   }
 }

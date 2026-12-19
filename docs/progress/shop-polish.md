@@ -41,6 +41,9 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 - The Themes tab button is gone from index.html, so the shop has 5 tabs (Ball, Trail, Rope, Effects, Bundles). Nothing else changed on purpose: the theme items stay in the item table (SHOP_ITEMS, prices, ids, save format and tools/test-shop.js all still assert them) but cannot be browsed or bought, and the game keeps its own "sky changes by level" look. The tab code paths for 'theme' in 11a / 11c are dead and can be removed later.
 - Side effect to know about: the daily shelf pool still includes theme items, so a day's -20% shelf can pick one that cannot be seen. Excluding them would change the date-seeded shelf and needs a decision.
 
+## Step 10: clean card backgrounds
+- Item thumbnails use one soft dark-blue gradient (SM_CLEAN in 11c-shop-minis.js): no light beams, glow, star dots, floor shadow, and (bundles) no rails or laser. The big live stage is unchanged.
+
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).
