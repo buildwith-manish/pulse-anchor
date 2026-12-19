@@ -119,7 +119,7 @@ const _glassG = new Map(), _zoneG = new Map();             // by pane / zone hei
 /* dash patterns: setLineDash() copies its argument, so one shared array per pattern is enough (no new array per call) */
 /* Danger red: one colour for every live hazard (lasers, rotors, mines, boss beams). Amber is only the warning phase. */
 const LASER_RED = '#ff4d5e', LASER_GLOW = '#ff2f45', LASER_BODY = '#2a0b14', WARN_AMBER = '#ffb347';
-const DASH_GATEOFF = [10, 8], DASH_RAIL = [34, 9], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8];
+const DASH_GATEOFF = [10, 8], DASH_RAIL = [34, 9], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8], DASH_SHRINK = [3, 5];
 function drawBackground(s, speed) {
   const alt = Math.max(0, -camY), th = curTheme(), hue = (cfg.hue || 235) + 20 * Math.sin(alt / 2500);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -238,19 +238,29 @@ function drawAnchor(a) {
   const col = anchorCol(a);
   let ox = 0, oy = 0, k = 0;
   if (a.type === 'fragile' && a.latched) { k = a.crack / FRAGILE_T; ox = (Math.random() - 0.5) * k * 5; oy = (Math.random() - 0.5) * k * 5; }
+  const sk = a.type === 'shrink' ? (a.sk || 0) : 0, sc = 1 - (1 - CFG.SHRINK_MIN) * sk;      // shrinking anchor (Ascent 2): size 1 -> SHRINK_MIN while it is held; sc is 1 for every other anchor
   const x = a.x + ox, y = a.y + oy, pulse = 1 + 0.08 * Math.sin(time * 4 + a.seed);
   if (a.type === 'moving') {
     ctx.strokeStyle = 'rgba(180,100,255,0.55)'; ctx.lineWidth = 2; ctx.setLineDash(DASH_MOVER);
     ctx.beginPath(); ctx.moveTo(a.baseX - a.amp, a.y); ctx.lineTo(a.baseX + a.amp, a.y); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   }
   ctx.globalCompositeOperation = 'lighter';
-  glow(col, x, y, 46 * pulse * (1 + k * 0.4), 0.8);
+  glow(col, x, y, 46 * pulse * (1 + k * 0.4) * sc, 0.8);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.lineWidth = 2.5; ctx.strokeStyle = col;
-  ctx.beginPath(); ctx.arc(x, y, a.r + 4, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, (a.r + 4) * sc, 0, TAU); ctx.stroke();
   ctx.fillStyle = k > 0.6 && Math.sin(time * 40) > 0 ? '#ff8a8a' : '#fff';
-  ctx.beginPath(); ctx.arc(x, y, a.r * 0.55, 0, TAU); ctx.fill();
-  if (a.type === 'fragile') {
+  ctx.beginPath(); ctx.arc(x, y, a.r * 0.55 * sc, 0, TAU); ctx.fill();
+  if (a.type === 'shrink') {
+    /* the full-size ring stays behind as a faint dotted outline (the anchor melts inside it); while held, a countdown arc empties clockwise:
+       white, then amber and flashing for the last 0.6 s (amber = warning). Reduced motion: no flashing. */
+    ctx.strokeStyle = 'rgba(255,122,217,' + (0.3 + 0.25 * sk) + ')'; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_SHRINK);
+    ctx.beginPath(); ctx.arc(x, y, a.r + 4, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
+    if (P.anchor === a) {
+      const warn = anchorFuse(a) - a.crack < 0.6, on = !warn || prefersReducedMotion || Math.sin(time * 34) > -0.2;
+      if (on) { ctx.strokeStyle = warn ? '#ffb020' : '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, a.r + 11, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - sk)); ctx.stroke(); }
+    }
+  } else if (a.type === 'fragile') {
     ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + k * 0.6) + ')'; ctx.lineWidth = 1.5; ctx.beginPath();
     for (let i = 0; i < 4; i++) { const an = a.seed + i * 1.6; ctx.moveTo(x + Math.cos(an) * 5, y + Math.sin(an) * 5); ctx.lineTo(x + Math.cos(an + 0.3) * (a.r + 3), y + Math.sin(an + 0.3) * (a.r + 3)); }
     ctx.stroke();

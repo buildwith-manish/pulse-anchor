@@ -153,7 +153,7 @@ function addAnchor(x, y, type) {
     a.amp = 55 + gr() * 40; a.spd = 0.9 + gr() * 0.7;
     a.baseX = clamp(x, a.amp + 50, W - a.amp - 50); a.x = a.baseX + Math.sin(a.phase) * a.amp;
   }
-  if (type === 'shrink') a.fuse = shrinkFuse();            // seconds the ball can hold it (Ascent 2 only; no other anchor gets this field)
+  if (type === 'shrink') { a.fuse = shrinkFuse(); a.sk = 0; }   // fuse: seconds the ball can hold it; sk: how far it has shrunk, 0..1 (drawing only). Ascent 2 only: no other anchor gets these fields
   anchors.push(a); return a;
 }
 /* ---------- Ascent 2 twists (levels whose table row has shrink / fog / gale > 0; never bonus, daily or Free mode) ----------

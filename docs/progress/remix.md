@@ -44,13 +44,21 @@ Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old 
 
 | Step | Status | Commit | What |
 |---|---|---|---|
-| 1/7 | done (build only, nothing run) | (this commit) | shrinking anchors: data + logic + generator + bots |
-| 2/7 | not done | | shrinking anchors: rendering + effects |
+| 1/7 | done (build only, nothing run) | 659ee14 | shrinking anchors: data + logic + generator + bots |
+| 2/7 | done (build only, nothing run) | (see git log) | shrinking anchors: rendering + effects |
 | 3/7 | not done | | doubled wind: generator + rendering |
 | 4/7 | not done | | fog: rendering |
 | 5/7 | not done | | NEW banners, hints, "ASCENT 2" labels |
 | 6/7 | not done | | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
 | 7/7 | not done | | verify (the only testing step) |
+
+## Step 2 - what was built
+
+Files: `public/js/07-audio.js`, `public/js/08-world.js`, `public/js/09-simulation.js`, `public/js/10-rendering.js`, this file.
+
+- Look (`drawAnchor`): a shrinking anchor is pink; while the ball holds it, the ring, the white core and the glow shrink from 100% to `CFG.SHRINK_MIN` (20%) of their size. The full-size ring stays behind as a faint dotted outline (`DASH_SHRINK`), so the player sees it melting inside its own outline. While held, a countdown arc (r + 11) empties clockwise: white, then amber and flashing for the last 0.6 s (amber is only for warnings; reduced motion: steady, no flash). The visual size is `a.sk` (0..1, set from `crack / fuse` while held, eases back to 0 at 2.5 per second after a release), drawing only. Every other anchor gets `sc = 1`, so it is drawn exactly as before.
+- Effects (`shrinkFx`): when it has vanished: a small white ring, 14 pink + 5 white motes, `Snd.vanish()` (new in 07-audio.js: a short falling tone and a soft puff). No blast, no shake, no damage. While held it sheds a pink mote now and then. Reduced motion: only the ring and the sound.
+- The ring of the target look-ahead, the pulse and the glow code are unchanged; a dead shrinking anchor is removed by the existing `anchorDied` filter.
 
 ## Known issues to check in the final step (written during the build steps)
 

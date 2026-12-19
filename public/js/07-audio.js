@@ -307,6 +307,10 @@ const Snd = {
     this.bell(NOTE.E6, 0.05, 0.08, 0.32, { rev: 0.22 });
     this.bell(NOTE.B6, 0.12, 0.06, 0.34, { rev: 0.25 });
   },
+  vanish() {                                 // a shrinking anchor has shrunk away: a short falling tone and a soft puff (no blast)
+    this.tone(1180, 240, 0.2, 'sine', 0.11);
+    this.noise(0.12, 0.06, 'bandpass', 2600, 0, { to: 900, q: 1.2 });
+  },
   release(charged) {
     if (charged) {
       this.noise(0.26, 0.22, 'bandpass', 500, 0, { to: 4200, q: 1.1, rev: 0.18 });

@@ -113,7 +113,12 @@ function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT:
 let anchorDied = false;
 /* How many seconds the ball may hold this anchor before it is gone (0 = it never goes): the amber anchor's fuse, or a shrinking anchor's own `fuse`. */
 const anchorFuse = a => a.type === 'fragile' ? FRAGILE_T : a.type === 'shrink' ? (a.fuse || CFG.SHRINK_T) : 0;
-function shrinkFx(a) { /* the look and the sound of a shrinking anchor vanishing: step 2 */ }
+/* A shrinking anchor has shrunk away: pink motes, a small white ring, a soft falling tone. No blast, no shake, no damage. Reduced motion: only the ring and the sound. */
+function shrinkFx(a) {
+  ringFx(a.x, a.y, '#ffffff', 46, 0.3);
+  if (!prefersReducedMotion) { burst(a.x, a.y, 14, '#ff7ad9', 170, 0.5, 5); burst(a.x, a.y, 5, '#ffffff', 110, 0.35, 4); }
+  a.sk = 1; Snd.vanish();
+}
 
 /* Gravity well pull on a ball { x, y, vx, vy }: inside reach R the ball is accelerated toward the centre by K * (1 - d/R)^2.
    Only flightStep() calls it, so every predictor that runs flightStep() (target ring look-ahead) gets the same pull. */
@@ -747,6 +752,7 @@ function step(dt) {
       const nx = a.baseX + Math.sin(time * a.spd + a.phase) * a.amp;
       a.dx = nx - a.x; a.vx = a.dx / dt; a.x = nx;
     }
+    else if (a.type === 'shrink' && a.sk > 0 && a !== P.anchor) a.sk = Math.max(0, a.sk - dt * 2.5);      // let go in time: it grows back (drawing only; the fuse restarts on the next latch anyway)
   }
   for (const b of barriers) {
     if (b.kind === 'gate' && b.amp) b.cx = b.baseCx + Math.sin(time * b.spd + b.ph) * b.amp;
@@ -789,6 +795,8 @@ function step(dt) {
       }
     } else if (a.type === 'shrink') {                       // Ascent 2: it shrinks while held and has vanished when the fuse is up (no blast, no damage)
       a.crack += dt;
+      a.sk = Math.min(1, a.crack / anchorFuse(a));
+      if (!prefersReducedMotion && Math.random() < 0.18) burst(a.x, a.y, 1, '#ff7ad9', 70, 0.45, 3);       // a few motes come off it while it melts
       if (a.crack >= anchorFuse(a)) { a.dead = true; anchorDied = true; shrinkFx(a); releaseTether(true); }
     }
   } else {
