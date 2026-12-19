@@ -162,3 +162,15 @@ const noGravFlight = (list, ang) => { G(`__arena(${JSON.stringify(list)}, false)
   assert.strictEqual(r.core, true, 'planner hit(): the well core must count as a hazard'); assert.strictEqual(r.outside, false, 'planner hit(): clear of the core is fine');
   console.log('OK: planner treats a well core as a hazard (safeRelease flies with the pull; release result with well: ' + r.rel + ', without: ' + r.relNoWell + ')');
 }
+
+/* g. drawing: render() with wells in view does not throw on the headless canvas, in High, Low and with a well in every state */
+{
+  const r = G(`(() => {
+    startRun(0); TUT.stop(false); state = 'playing'; anchors = []; barriers = []; gems = []; zones = []; wells = []; addWell(240, 300, {}); addWell(100, 120, { K: 800 });
+    P.x = 200; P.y = 500; camY = 0; voidY = 1e9; const out = [];
+    for (const q of ['high', 'low']) { save.quality = q; render(); out.push(q); }
+    save.quality = 'high'; return out.join(',');
+  })()`);
+  assert.strictEqual(r, 'high,low');
+  console.log('OK: render() with wells in view (High and Low) runs clean; use tools/render-check.js for the pictures');
+}

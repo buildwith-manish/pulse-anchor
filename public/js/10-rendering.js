@@ -455,6 +455,58 @@ function drawZone(z, left, right) {
   ctx.globalAlpha = 1;
 }
 
+/* ---------- Gravity well (new levels only) ----------
+   Reads as: dashed circle = how far the pull reaches; white swirl = it is pulling; black core with a thin red rim = touching it kills.
+   The rim is the laser red (LASER_RED), so no new colour is added to the palette. The spin and the dust speed rise with the pull strength K.
+   The three swirl arms are drawn ONCE into a small sprite and then only rotated (a well costs a few drawImage calls per frame, not ~80 strokes).
+   LOW quality: no glow, no dust (the dashed reach, the swirl and the core stay). prefers-reduced-motion: the swirl and the dashes stand still, no dust. */
+const WELL_REACH = 'rgba(215,205,255,0.2)', WELL_GLOW_A = '#8264ff', WELL_GLOW_B = '#beaaff', DASH_WELL = [6, 8];
+const WELL_ARM_R = 52, WELL_SPR = 80;                                    // swirl arm length beyond the core gap (px) / half size of the sprite (world px)
+let _wellSwirl = null;
+function wellSwirlSprite() {
+  if (_wellSwirl) return _wellSwirl;
+  const k = 2, c = document.createElement('canvas'); c.width = c.height = WELL_SPR * 2 * k;
+  const g = c.getContext('2d'); g.scale(k, k); g.translate(WELL_SPR, WELL_SPR); g.lineCap = 'round';
+  for (let a = 0; a < 3; a++) {
+    let px = 0, py = 0;
+    for (let i = 0; i <= 26; i++) {
+      const u = i / 26, r = CFG.WELL_CORE + 7 + u * WELL_ARM_R, an = a * TAU / 3 - u * 2.4, cx = Math.cos(an) * r, cy = Math.sin(an) * r;
+      if (i) { g.strokeStyle = 'rgba(244,240,255,' + (0.95 * (1 - u) * (1 - u) + 0.03) + ')'; g.lineWidth = 3.2 * (1 - u) + 0.8; g.beginPath(); g.moveTo(px, py); g.lineTo(cx, cy); g.stroke(); }
+      px = cx; py = cy;
+    }
+  }
+  return _wellSwirl = c;
+}
+const wellSpin = (w, t) => prefersReducedMotion ? 0 : t * (0.5 + w.K / 1600);
+function drawWell(w) {
+  const x = w.x, y = w.y, t = time, kk = w.K / 1400, hi = Q.profile.glow, sc = w.core / CFG.WELL_CORE;
+  // reach
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.setLineDash(DASH_WELL); ctx.lineDashOffset = prefersReducedMotion ? 0 : -t * 12; ctx.strokeStyle = WELL_REACH; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x, y, w.R, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE); ctx.lineDashOffset = 0;
+  // glow (High only) + inward dust (High only, never with reduced motion)
+  if (hi) {
+    ctx.globalCompositeOperation = 'lighter';
+    glow(WELL_GLOW_A, x, y, w.R * 0.7, 0.28 * Math.min(1.4, kk)); glow(WELL_GLOW_B, x, y, 46, 0.35);
+    if (!prefersReducedMotion) {
+      ctx.fillStyle = '#e9e2ff';
+      for (let i = 0; i < 22; i++) {
+        const sd = ((i * 0.6180339 + w.seed) % 1), sp = 0.5 + ((i * 37) % 100) / 125, ph = (sd + t * 0.12 * sp * kk) % 1;
+        const r = w.R * (1 - ph) * 0.92 + w.core + 4, an = i * 2.399963 + w.seed * 3 + ph * ph * 7 + t * 0.3;
+        ctx.globalAlpha = Math.min(1, ph * 1.6) * 0.75; ctx.beginPath(); ctx.arc(x + Math.cos(an) * r, y + Math.sin(an) * r, 1.1 + ph * 1.4, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  // swirl: the sprite, turned
+  ctx.save(); ctx.translate(x, y); ctx.rotate(wellSpin(w, t)); ctx.scale(sc, sc);
+  ctx.drawImage(wellSwirlSprite(), -WELL_SPR, -WELL_SPR, WELL_SPR * 2, WELL_SPR * 2); ctx.restore();
+  // core: near-black disc, thin white lens ring, thin red rim (deadly, laser red)
+  ctx.fillStyle = '#020108'; ctx.beginPath(); ctx.arc(x, y, w.core, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, w.core + 5, 0, TAU); ctx.stroke();
+  ctx.globalAlpha = 0.9; ctx.strokeStyle = LASER_RED; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(x, y, w.core + 1, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+}
+
 function drawGem(g) {
   const bob = Math.sin(time * 3 + g.ph) * 3, x = g.x, y = g.y + bob, sz = 8 + Math.sin(time * 6 + g.ph) * 0.8;
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff6bd6', x, y, 26, 0.7);
@@ -643,6 +695,7 @@ function render() {
     else if (b.y > top - 30 && b.y < bot + 30) drawGate(b);
   }
   if (state !== 'menu' && state !== 'map') drawBoss(top, bot);
+  if (state !== 'menu' && state !== 'map') { for (const w of wells) if (w.y > top - w.R - 20 && w.y < bot + w.R + 20) drawWell(w); }
   for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a);
   drawRope();
   if (state !== 'dead') { drawTrail(); drawPlayer(); }
