@@ -42,6 +42,7 @@ const CFG = {
   MAX_PARTS: 520,          // hard particle cap
 
   /* --- lives / levels --- */
+  ASCENT2_FROM: 41,        // the first level of "Ascent 2" (levels 41-50: one twist each; see docs/progress/remix.md)
   MAX_LIVES: 3,            // lives per level attempt
   LEVELS_PER_BONUS: 3,     // a bonus round after every N levels
   TOTAL_STAGES: 53,        // stages on the map (40 levels + 13 bonus rounds)
@@ -152,7 +153,11 @@ const FEATURES = [
   { id: 'mine',    msg: 'NEW: DRIFTING MINES - OVERDRIVE DESTROYS THEM' },
   { id: 'well',    msg: 'NEW: GRAVITY WELLS', sub: 'Fly past, never touch the core' },
   { id: 'portal',  msg: 'NEW: PORTALS', sub: 'Enter one ring, leave the other' },
-  { id: 'switch',  msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' }
+  { id: 'switch',  msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' },
+  /* Ascent 2 twists (twist: true = the banner says NEW TWIST). Each is introduced on an ease-off level, never a boss; the level comes from the table (introducedAt). */
+  { id: 'shrink',  twist: true, msg: 'NEW: SHRINKING ANCHORS', sub: 'Pink anchors melt away while you hold them' },
+  { id: 'fog',     twist: true, msg: 'NEW: FOG', sub: 'You only see a circle around you' },
+  { id: 'gale',    twist: true, msg: 'NEW: DOUBLE WIND', sub: 'Zones marked x2 push twice as hard' }
 ];
 
 /* skins: unlock by shard cost OR total-star requirement (whichever the player meets) */

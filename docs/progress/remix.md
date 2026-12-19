@@ -47,8 +47,8 @@ Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old 
 | 1/7 | done (build only, nothing run) | 659ee14 | shrinking anchors: data + logic + generator + bots |
 | 2/7 | done (build only, nothing run) | 6075a17 | shrinking anchors: rendering + effects |
 | 3/7 | done (build only, nothing run) | fa525cb | doubled wind: generator + rendering |
-| 4/7 | done (build only, nothing run) | (see git log) | fog: rendering |
-| 5/7 | not done | | NEW banners, hints, "ASCENT 2" labels |
+| 4/7 | done (build only, nothing run) | 2b6e6c8 | fog: rendering |
+| 5/7 | done (build only, nothing run) | (see git log) | NEW banners, hints, "ASCENT 2" labels |
 | 6/7 | not done | | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
 | 7/7 | not done | | verify (the only testing step) |
 
@@ -78,12 +78,24 @@ Files: `public/js/10-rendering.js`, this file.
 - The radius comes from `fogRadius()` (08-world.js, step 1): the table's `fog` column in px, never below `CFG.FOG_MIN` = 320, which is above the grab reach (260) so any anchor the ball can grab is in the clear part.
 - Nothing in the simulation, the planner or the look-ahead knows about fog, so bots are unaffected (they do not see the screen).
 
+## Step 5 - what was built
+
+Files: `public/js/01-config.js`, `public/js/09-simulation.js`, `public/js/10-rendering.js`, `public/js/11-ui.js`, `public/js/12-flow.js`, `index.html`, this file.
+
+- `FEATURES` gets three entries with `twist: true`: `shrink` ("NEW: SHRINKING ANCHORS" / "Pink anchors melt away while you hold them"), `fog` ("NEW: FOG" / "You only see a circle around you"), `gale` ("NEW: DOUBLE WIND" / "Zones marked x2 push twice as hard"). The existing machinery shows each once per save, on the level `introducedAt()` says introduces it (the first table row with that column > 0, so 41, 43 and 46 after step 6: all ease-off levels, none a boss), when the player gets within 450 px of `featAlt[id]`. The banner's small head line says NEW TWIST for these (`showHazard(msg, sub, head)`; every older call is unchanged and still says NEW HAZARD). The level map's description uses the same entries ("NEW: SHRINKING ANCHORS").
+  - shrink: `featAlt.shrink` comes from the teaching stretch (two safe practice anchors, step 1), so the banner shows at the start.
+  - fog: `buildLevel()` sets `featAlt.fog = 365` on the intro level, the banner shows at once.
+  - gale: `featAlt.gale` is set at the first doubled wind zone (step 3), so the banner shows about 450 px before the first gust.
+- First-time hints (`twistHintOn(id)`, `twistIntro` set by `buildLevel()`, retired when the level is cleared: `save.seen.shrinkHint` / `fogHint` / `galeHint`, an open object so old saves load unchanged): shrink: the word MELTS over every pink anchor; fog: a dotted line at 90% of the radius of the clear circle. gale needs none: every doubled zone carries the x2 tag all the time.
+- "Ascent 2" labels: `CFG.ASCENT2_FROM` = 41. Level start line "ASCENT 2 \u00B7 <theme>" (levels 41+), the map's level title "ASCENT 2 \u00B7 LEVEL n", and the map's sector label on level 41 "ASCENT 2 \u00B7 SECTOR 9". The static "0 of 40 levels cleared" in `index.html` is now "0 of 50" (the script rewrites it from `LEVEL_TABLE.length` anyway).
+
 ## Known issues to check in the final step (written during the build steps)
 
 - Step 1: `twistAnchorType()` rolls `twistRng` once per candidate hop and only converts plain anchors made by a `hop` / `gust` move; a hazard move (glass, gate, rotor, mine) turns a shrinking anchor directly below it back into a normal one (`playMove`). Shrinking anchors need `alt >= 300`. Check in step 7 that no shrink level has a hazard it cannot be solved around.
 - Step 1: `tools/windows.js` still only flags `fragile` in its report; a shrinking anchor is not flagged there (cosmetic, only used for the window report).
 - Step 3: doubled wind with the hardest gust chunk ('crosswinds', three gusts in a row) may be too much; the `tight` value of the gale rows keeps the hard tier rare (hard share = (tight - .25) * .8). Check the bot rates of 46, 47 and 50 in step 7.
 - Step 4: fog was never looked at (no screenshot taken, by the working rules). Check in the final step that `tools/render-check.js` or the unit test renders a fog level on High and Low without errors; the look (how dark, how soft the edge) is a judgement call for a person.
+- Step 5: after the last level (stage 65, level 50) the menu button reads "PLAY LEVEL 51" because `levelConfig(66)` keeps counting; the same already happened after level 40 / stage 52 before this task. Not changed here (a new end-of-game screen is out of scope); check what the player sees.
 - Step 1: nothing was run (no syntax check either, by the working rules). `shrinkFx()` is a stub until step 2.
 
 ## Step 1 - what was built

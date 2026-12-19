@@ -20,6 +20,8 @@ function buildLevel() {
   addGem(W / 2 - 10, -280);
   genY = -380; lastGenX = W / 2 - 70;
   { const swp = switchPlan(); if (swp && swp.first) switchFirst(swp); }   // switch intro: the switch on the first anchor's orbit, the wall above it
+  twistIntro = twistOn() ? introducedAt(cfg.n).filter(id => id === 'shrink' || id === 'fog' || id === 'gale') : [];   // Ascent 2: which twist this level introduces (none on every other level)
+  if (twistIntro.includes('fog')) featAlt.fog = 365;                                                                    // fog intro: the NEW banner shows at once
   camY = P.y - viewH() * 0.65;
   spawnBoss();                    // boss gate (if this is a boss level) lives in a safe pocket near the finish
   generate(camY - 700);
@@ -40,7 +42,7 @@ function startLevel() {
   }
   pop(W / 2, -300, cfg.bonus ? 'BONUS ROUND' : cfg.daily ? 'DAILY CHALLENGE' : 'LEVEL ' + cfg.n, cfg.bonus ? '#ffd24a' : cfg.daily ? '#ffe27a' : '#7ff0ff', cfg.daily ? 24 : 30, true);
   if (!TUT.active) pop(W / 2, -262, cfg.bonus ? 'COLLECT {shard}  2x SHARDS' : 'REACH ' + (cfg.goal / 10).toLocaleString() + ' m', '#dff7ff', 13, true);
-  if (!cfg.bonus && !TUT.active) pop(W / 2, -230, cfg.theme.name + (cfg.boss ? ' \u00B7 BOSS GATE' : ''), cfg.theme.accent, 13, true);
+  if (!cfg.bonus && !TUT.active) pop(W / 2, -230, (!cfg.daily && cfg.n >= CFG.ASCENT2_FROM ? 'ASCENT 2 \u00B7 ' : '') + cfg.theme.name + (cfg.boss ? ' \u00B7 BOSS GATE' : ''), cfg.theme.accent, 13, true);
   if (TUT.active) { /* tutorial: just the level name, the caption does the teaching */ }
   else if (cfg.task) pop(W / 2, -204, '{target} GOAL: ' + cfg.task.text.toUpperCase(), '#9dffb0', 12, true);
   else if (cfg.daily) pop(W / 2, -204, 'SAME LAYOUT ALL DAY', '#9dffb0', 12, true);

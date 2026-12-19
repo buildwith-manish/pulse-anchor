@@ -177,6 +177,11 @@ function portalFx(h) {
    hangs above it (drawSwitches). Together with the banner "NEW: SWITCHES - Touch gold to open the gate" (FEATURES, shown on the intro level only).
    Clearing the level retires the hint for good (markSwitchHintSeen, next to the well and portal ones). */
 const switchHintOn = () => !save.seen.switchHint && !cfg.bonus && !cfg.daily && !cfg.free && switches.length > 0 && introducedAt(cfg.n).includes('switch');
+/* Ascent 2 twists: the first-time hint shows on the level that introduces the twist (twistIntro, set by buildLevel), until that level has been cleared once
+   (save.seen.<id>Hint, an open object: old saves load unchanged). shrink: the word MELTS over every pink anchor; fog: a dotted line at the edge of the circle. gale: the x2 tag is always there. */
+let twistIntro = [];
+const twistHintOn = id => twistIntro.length > 0 && twistIntro.includes(id) && !save.seen[id + 'Hint'];
+function markTwistHintsSeen() { for (const id of twistIntro) if (!save.seen[id + 'Hint']) { save.seen[id + 'Hint'] = 1; persist(); } }
 function markSwitchHintSeen() { if (introducedAt(cfg.n).includes('switch') && !save.seen.switchHint) { save.seen.switchHint = 1; persist(); } }
 function switchRem(gid) {
   let r = 0;
@@ -595,7 +600,7 @@ function levelComplete() {
   state = 'clear'; held = false; P.anchor = null; P.charge = 0; pendingClear = false;
   Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear(); slowT = 0;
   if (cfg.daily) { dailyComplete(); return; }
-  if (!wasBonus) { markWellHintSeen(); markPortalHintSeen(); markSwitchHintSeen(); }
+  if (!wasBonus) { markWellHintSeen(); markPortalHintSeen(); markSwitchHintSeen(); markTwistHintsSeen(); }
   const got = runShards - levelShards0;
   let extra = 0, lifeBack = false;
   if (!wasBonus) { extra = 3 + cfg.n; runShards += extra; score += 1000 * cfg.n; }
@@ -821,7 +826,7 @@ function step(dt) {
   for (const id in featAlt) {
     if (featShown[id] || -P.bestY < featAlt[id] - 450) continue;
     featShown[id] = 1;
-    if (!save.seen[id] || cfg.free) { save.seen[id] = 1; persist(); const f = FEATURES.find(f => f.id === id); showHazard(f.msg, f.sub); }
+    if (!save.seen[id] || cfg.free) { save.seen[id] = 1; persist(); const f = FEATURES.find(f => f.id === id); showHazard(f.msg, f.sub, f.twist ? 'NEW TWIST' : undefined); }
   }
 
   if (switches.length) updateSwitches(dt);       // switch timers count down (game time) and a touch re-arms them; before the hazard tests, so touching a switch and crossing its gate in one step is safe

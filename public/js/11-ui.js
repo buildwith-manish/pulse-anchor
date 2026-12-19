@@ -142,11 +142,11 @@ setInterval(pumpAch, 300);
 
 /* ---------- New-hazard banner: one centred banner at a time, queued ---------- */
 const hazQueue = []; let hazOn = false, hazT = 0;
-function showHazard(msg, sub) { hazQueue.push({ t: msg.replace(/^NEW:\s*/, ''), s: sub || '' }); pumpHazard(); }
+function showHazard(msg, sub, head) { hazQueue.push({ t: msg.replace(/^NEW:\s*/, ''), s: sub || '', k: head || 'NEW HAZARD' }); pumpHazard(); }       // head: the small line above (NEW TWIST for the Ascent 2 twists)
 function hideHazard() { hazOn = false; clearTimeout(hazT); const b = $('hazBanner'); if (b) b.classList.add('hide'); }
 function pumpHazard() {
   const b = $('hazBanner'); if (!b || hazOn || !hazQueue.length) return;
-  const hq = hazQueue.shift(); $('hazText').textContent = hq.t; $('hazSub').textContent = hq.s; $('hazSub').classList.toggle('hide', !hq.s);
+  const hq = hazQueue.shift(); { const k = b.querySelector('.hzK'); if (k) k.textContent = hq.k; } $('hazText').textContent = hq.t; $('hazSub').textContent = hq.s; $('hazSub').classList.toggle('hide', !hq.s);
   hazOn = true; b.classList.remove('hide', 'out'); void b.offsetWidth; b.classList.add('in');
   hazT = setTimeout(() => { b.classList.remove('in'); b.classList.add('out'); hazT = setTimeout(() => { hideHazard(); pumpHazard(); }, 350); }, 3000);
 }
@@ -364,7 +364,7 @@ function selectStage(i) {
   selSeq = i;
   document.querySelectorAll('#mapInner .node').forEach(n => n.classList.toggle('sel', +n.dataset.i === i));
   const c = levelConfig(i), locked = i > (save.unlocked || 0), st = save.stars[i] || 0;
-  $('miTitle').textContent = c.bonus ? 'BONUS ROUND' : 'LEVEL ' + c.n + (c.boss ? ' \u00B7 BOSS' : '');
+  $('miTitle').textContent = c.bonus ? 'BONUS ROUND' : (c.n >= CFG.ASCENT2_FROM ? 'ASCENT 2 \u00B7 ' : '') + 'LEVEL ' + c.n + (c.boss ? ' \u00B7 BOSS' : '');
   $('miDesc').innerHTML = locked ? 'Locked \u2014 clear the previous stage first.' : stageDesc(i) + (st && !c.bonus ? '<br>STARS ' + ico('star', 'in').repeat(st) + ico('star', 'in ic-o').repeat(3 - st) : '');
   $('btnMapPlay').disabled = locked;
   $('btnMapPlay').textContent = locked ? 'LOCKED' : (save.stars[i] ? 'PLAY AGAIN' : 'PLAY');
@@ -398,7 +398,7 @@ function renderMap() {
     inner.appendChild(b);
     if (!c.bonus && (i === 0 || (levelConfig(i - 1).boss || (levelConfig(i - 1).bonus && i > 1 && levelConfig(i - 2).boss)) && !c.bonus)) {
       const sec = document.createElement('div'); sec.className = 'sector';
-      sec.textContent = 'SECTOR ' + (Math.floor((c.n - 1) / 5) + 1); sec.style.top = (pts[i].y + 42) + 'px';
+      sec.textContent = (c.n === CFG.ASCENT2_FROM ? 'ASCENT 2 \u00B7 ' : '') + 'SECTOR ' + (Math.floor((c.n - 1) / 5) + 1); sec.style.top = (pts[i].y + 42) + 'px';
       inner.appendChild(sec);
     }
     if (i === cur) {                       // your core circles the anchor you are on
