@@ -138,7 +138,7 @@ let seq = 0, cfg = levelConfig(0), lives = MAX_LIVES, bonusLeft = 0, banked = 0,
 let featAlt = {}, featShown = {}, segCount = 0, mode = 'normal', modeLeft = 0, selSeq = 0;
 
 const P = { x: W / 2, y: 0, vx: 0, vy: 0, r: 9, anchor: null, R: 0, Rt: 0, dir: 1, charge: 0, od: 0, buffer: 0,
-            bestY: 0, target: null, pinged: false, pcd: 0, hop: 0 };   // pcd: portal cooldown (s), hop: set by flightStep() when the ball just used a portal (1 + 2 * pair + entered side), cleared by step()
+            bestY: 0, target: null, pinged: false, pcd: 0, hop: 0, pin: 0 };   // pcd: portal cooldown (s), hop: set by flightStep() when the ball just used a portal (1 + 2 * pair + entered side), cleared by step()
 
 const stars = [];
 for (let i = 0; i < 110; i++) stars.push({ x: Math.random(), y: Math.random(), z: 0.1 + Math.random() * 0.6, s: 1 + Math.random() * 1.6, a: 0.3 + Math.random() * 0.7, tw: 1 + Math.random() * 3 });

@@ -59,7 +59,7 @@ globalThis.makePlanner = function () {
     if (a.type === 'boost') { vx *= CFG.BOOST_LAUNCH; vy *= CFG.BOOST_LAUNCH; }
     const k = Math.min(1, MAX_FLY / Math.hypot(vx, vy)); vx *= k; vy *= k;
     let x = P.x, y = P.y;
-    const fb = { x: 0, y: 0, vx: 0, vy: 0, pcd: 0, hop: 0 };      // scratch ball so the pull / the jump below are the game's own wellPull() / portalHop()
+    const fb = { x: 0, y: 0, vx: 0, vy: 0, pcd: 0, hop: 0, pin: 0 };      // scratch ball so the pull / the jump below are the game's own wellPull() / portalHop()
     let pcd = P.pcd || 0;                                          // portal cooldown (0 on a rope: latch() resets it)
     for (let u = h; u < 1.4; u += h) {
       vy += G_FREE * h;

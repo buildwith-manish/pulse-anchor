@@ -128,15 +128,19 @@ function wellCoreHit(x, y, r) {
 
 /* Portals. In free flight a ball whose centre is inside a ring (the drawn radius * PORTAL_CATCH: a bit generous on the player's side)
    leaves the OTHER ring of the pair: same speed, same direction, placed on the exit ring's centre. Then PORTAL_CD seconds in which no ring
-   takes the ball, so it cannot bounce back. `b.pcd` is that cooldown, `b.hop` records the jump (1 + 2 * pair + entered side) for the effects.
+   takes the ball, so it cannot bounce back; and the exit ring stays disarmed (`b.pin`) until the ball has left it, so even a very slow ball
+   cannot ping-pong. `b.pcd` is the cooldown, `b.hop` records the jump (1 + 2 * pair + entered side) for the effects.
    Called only from flightStep(), so a rope never uses a portal and every predictor that runs flightStep() sees the jump. */
 function portalHop(b) {
   for (let i = 0; i < portals.length; i++) {
     const p = portals[i], rr = p.R * CFG.PORTAL_CATCH, r2 = rr * rr;
-    let dx = b.x - p.a.x, dy = b.y - p.a.y;
-    if (dx * dx + dy * dy < r2) { b.x = p.b.x; b.y = p.b.y; b.pcd = CFG.PORTAL_CD; b.hop = 1 + i * 2; return; }
-    dx = b.x - p.b.x; dy = b.y - p.b.y;
-    if (dx * dx + dy * dy < r2) { b.x = p.a.x; b.y = p.a.y; b.pcd = CFG.PORTAL_CD; b.hop = 2 + i * 2; return; }
+    for (let s = 0; s < 2; s++) {
+      const en = s ? p.b : p.a, ex = s ? p.a : p.b, code = 1 + i * 2 + s, dx = b.x - en.x, dy = b.y - en.y;
+      if (dx * dx + dy * dy < r2) {
+        if (b.pin === code) continue;                       // still inside the ring it came out of: that ring is not armed until the ball has left it (no ping-pong, however slow the ball)
+        b.x = ex.x; b.y = ex.y; b.pcd = CFG.PORTAL_CD; b.hop = code; b.pin = 1 + i * 2 + (1 - s); return;
+      } else if (b.pin === code) b.pin = 0;                 // it has left the exit ring: armed again
+    }
   }
 }
 
@@ -175,12 +179,12 @@ function flightStep(b, dt, onWall) {
 /* The target ring: the anchor the NEXT grab will take. The grab runs inside step(), right after the ball has moved, so the ring
    looks one step ahead: the ball is moved one step on a copy (same flightStep()), moving anchors are put where they will be,
    and the same pickAnchor() is asked. `dt` is the frame's step length, split the way the main loop splits it. */
-const _laBall = { x: 0, y: 0, vx: 0, vy: 0, r: 0, boosted: false, pcd: 0, hop: 0 }, _laEnv = { last: null, lastT: 0, now: 0 };
+const _laBall = { x: 0, y: 0, vx: 0, vy: 0, r: 0, boosted: false, pcd: 0, hop: 0, pin: 0 }, _laEnv = { last: null, lastT: 0, now: 0 };
 let _laSaved = new Float64Array(64);
 function lookAheadAnchor(dt) {
   const n = Math.max(1, Math.ceil(dt / 0.0167)), sdt = dt / n, t1 = time + sdt;
   const ball = _laBall;
-  ball.x = P.x; ball.y = P.y; ball.vx = P.vx; ball.vy = P.vy; ball.r = P.r; ball.boosted = P.boosted; ball.pcd = P.pcd; ball.hop = 0;
+  ball.x = P.x; ball.y = P.y; ball.vx = P.vx; ball.vy = P.vy; ball.r = P.r; ball.boosted = P.boosted; ball.pcd = P.pcd; ball.hop = 0; ball.pin = P.pin;
   flightStep(ball, sdt);
   /* moving anchors are put where they will be for the pick, then put back (the old code picked from copies of them) */
   const cnt = anchors.length;
@@ -224,7 +228,7 @@ function updateWellHint() {
   for (let i = 0; i < portals.length && !near; i++) { const p = portals[i]; if (Math.min(Math.hypot(p.a.x - P.x, p.a.y - P.y), Math.hypot(p.b.x - P.x, p.b.y - P.y)) < 800) near = true; }
   if (!near) return;
   const b = _hintBall;
-  b.x = P.x; b.y = P.y; b.vx = P.vx; b.vy = P.vy; b.r = P.r; b.boosted = P.boosted; b.pcd = P.pcd; b.hop = 0;
+  b.x = P.x; b.y = P.y; b.vx = P.vx; b.vy = P.vy; b.r = P.r; b.boosted = P.boosted; b.pcd = P.pcd; b.hop = 0; b.pin = P.pin;
   releaseKick(b, P.anchor, P.charge >= OD_T);
   for (let i = 1; i <= HINT_STEPS; i++) {
     const hx = b.x, hy = b.y;
@@ -244,7 +248,7 @@ function latch(a, silent) {
   const vt = clamp(Math.max(Math.abs(P.vx * tx + P.vy * ty), sp * 0.75, 260), 0, MAX_ORBIT);
   P.vx = tx * vt; P.vy = ty * vt;
   P.anchor = a; P.R = d; P.Rt = clamp(d, 85, 135);
-  P.charge = 0; P.pinged = false; P.buffer = 0; P.pcd = 0; P.hop = 0;
+  P.charge = 0; P.pinged = false; P.buffer = 0; P.pcd = 0; P.hop = 0; P.pin = 0;
   a.latched = true; a.crack = 0; lastLatched = a;
   if (TUT.active && TUT.demo && !silent) TUT.demo = false;   // player took over: stop demoing
   ringFx(a.x, a.y, anchorCol(a), 60, 0.4);
@@ -481,7 +485,7 @@ function relocate(od, at) {               // at: put the ball back at this ancho
     if (d < bd) { bd = d; best = a; }
   }
   if (best) { P.x = best.x; P.y = best === at ? best.y + 120 : Math.min(best.y + 120, P.bestY + 480); } else { P.x = W / 2; P.y = P.bestY + 300; }
-  P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; P.pcd = 0; P.hop = 0; trailClear();
+  P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; P.pcd = 0; P.hop = 0; P.pin = 0; trailClear();
   P.bestY = Math.min(P.bestY, P.y);
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);
   if (wells.length) wells = wells.filter(w => Math.hypot(w.x - P.x, w.y - P.y) > w.R + 60);   // like the other hazards: nothing deadly at the respawn point
