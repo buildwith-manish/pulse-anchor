@@ -639,6 +639,7 @@ function levelComplete() {
     setTimeout(() => { if (state === 'clear') Snd.stageUnlock(); }, 650);
   }
   checkAchievements();
+  shopClearRewards({ seq, n: cfg.n, bonus: wasBonus, noHit });          // shop gems: touches only save.shop and the clear screen line
   /* --- fill the clear screen --- */
   const next = levelConfig(seq + 1);
   $('lcKicker').textContent = wasBonus ? (died ? 'BONUS ROUND OVER' : 'BONUS ROUND COMPLETE') : 'LEVEL CLEAR';
@@ -677,6 +678,7 @@ function dailyComplete() {                // finishing the daily challenge layou
   const got = runShards - levelShards0;
   flash = 0.5; flashCol = '255,226,122'; burst(P.x, P.y, 30, '#ffe27a', 420, 0.8, 9);
   bankRun();
+  shopDailyRewards(first);                                              // shop gems (own save section only)
   $('lcKicker').textContent = 'DAILY CHALLENGE';
   $('lcTitle').textContent = 'CLEARED';
   $('lcScore').textContent = Math.floor(score).toLocaleString();

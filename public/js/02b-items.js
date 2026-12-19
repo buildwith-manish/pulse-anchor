@@ -8,6 +8,19 @@ const SHOP_PRICES = {
   override: { b_glass: 150, b_plasma: 250, t_ribbon: 150, t_electric: 250, t_speed: 250, r_chain: 200, f_confetti: 150, f_pixel: 200,
               b_planet: 300, b_face: 300, t_rainbow: 350, f_glitch: 400, th_ember: 400, th_ion: 150, th_void: 150, bd_starter: 250, bd_storm: 500 }
 };
+/* ECONOMY (gems). One place for every reward and shop rule. */
+const SHOP_ECON = {
+  clear: 15,        // first clear of a level
+  replay: 3,        // clearing a level you already cleared (kept small so replaying is never the best way to earn)
+  noHit: 10,        // first no-hit clear of a level (on top of the clear)
+  bonus: 5,         // first clear of each bonus round
+  dailyFirst: 40,   // finishing the daily challenge, first time each day
+  dailyAgain: 5,    // finishing it again the same day
+  tier: 50,         // first clear of a level that has gravity wells / portals / switches (once per mechanic)
+  confirmAt: 300,   // a confirm sheet is shown only when the price is this or more
+  shelfCount: 3, shelfOff: 0.2   // daily shelf: 3 items, 20% off, picked from a date-seeded RNG of its own
+};
+const SHOP_TIER_NAME = { well: 'gravity wells', portal: 'portals', 'switch': 'switches' };
 const SHOP_RARITY = {
   common:    { name: 'Common',    col: '#9DB0D6' },
   rare:      { name: 'Rare',      col: '#3DDC97' },

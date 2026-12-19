@@ -66,7 +66,9 @@ function shopMigrate(raw) {
     gems: num(r.gems, 0),
     glowLevel: SHOP_GLOW_LEVELS.includes(r.glowLevel) ? r.glowLevel : 'soft',
     hitbox: r.hitbox === true,                                 // "Show hitbox" toggle
-    dailyDone: num(r.dailyDone, 0),                            // days the daily challenge was finished
+    dailyDone: num(r.dailyDone, 0),
+    dailyPaid: typeof r.dailyPaid === 'string' ? r.dailyPaid : '',   // date key of the last daily gem reward
+    lv: (r.lv && typeof r.lv === 'object') ? r.lv : {},           // level -> bit 1 cleared (paid), bit 2 no-hit (paid), bit 4 bonus paid                            // days the daily challenge was finished
     tiers: (r.tiers && typeof r.tiers === 'object') ? r.tiers : {},   // first clear of each mechanic tier -> 1
     seenNew: (r.seenNew && typeof r.seenNew === 'object') ? r.seenNew : {}
   };
@@ -87,18 +89,18 @@ function shopProgress(it) {
   return { have: Math.min(have, r.goal), goal: r.goal, ok: have >= r.goal };
 }
 /* can this item be bought right now? -> { ok, reason } reason: owned | bundle-only | locked | gems | unknown */
-function shopCanBuy(id) {
+function shopCanBuy(id, price) {
   const it = SHOP_BY_ID[id]; if (!it) return { ok: false, reason: 'unknown' };
   if (it.slot === 'bundle') { if (it.items.every(shopOwns)) return { ok: false, reason: 'owned' }; }
   else if (shopOwns(id)) return { ok: false, reason: 'owned' };
   if (it.unlock === 'bundle') return { ok: false, reason: 'bundle-only' };
   if ((it.unlock === 'achievement' || it.unlock === 'daily') && !shopProgress(it).ok) return { ok: false, reason: 'locked' };
-  if (save.shop.gems < it.price) return { ok: false, reason: 'gems' };
+  if (save.shop.gems < ((typeof price === 'number' && price >= 0 && price <= it.price) ? price : it.price)) return { ok: false, reason: 'gems' };
   return { ok: true, reason: '' };
 }
 /* buying twice never charges twice: the owned check comes first and the charge + grant happen together */
 function shopBuy(id, price) {
-  const c = shopCanBuy(id); if (!c.ok) return c;
+  const c = shopCanBuy(id, price); if (!c.ok) return c;
   const it = SHOP_BY_ID[id], cost = (typeof price === 'number' && price >= 0 && price <= it.price) ? price : it.price;   // price may only be lower (daily shelf)
   if (save.shop.gems < cost) return { ok: false, reason: 'gems' };
   save.shop.gems -= cost;

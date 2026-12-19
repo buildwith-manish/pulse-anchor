@@ -9,7 +9,7 @@ BASE_SHA = 13ea99d4a20e238ee0a1260ba38a81d327818e82
 | 2/6 Port the art | done | 9cbaa25 | public/js/10a-skins.js, index.html (script tag before 10-rendering.js), docs/progress/shop.md |
 | 3/6 Hook into the real game | done | 40ee866 | public/js/10a-skins.js (hook helpers), public/js/10-rendering.js, public/js/09-simulation.js, public/js/11-ui.js, docs/progress/shop.md |
 | 4/6 Shop screen | done | 5c9553f | public/js/11a-shop.js (new), index.html (Shop dock button + #shop screen), src/style.css, public/js/12-flow.js (loop + Esc/Space close), public/js/10-rendering.js + 10a-skins.js (hitbox ring), docs/progress/shop.md |
-| 5/6 Economy + flow | not done | | |
+| 5/6 Economy + flow | done | (this commit) | public/js/11b-shop-econ.js (new), public/js/11a-shop.js, public/js/02b-items.js (SHOP_ECON), public/js/03-save.js (lv, dailyPaid, price-aware shopCanBuy), public/js/09-simulation.js (2 hook lines), index.html, src/style.css, docs/progress/shop.md |
 | 6/6 Verify | not done | | |
 
 ## Prices (change them in ONE place: SHOP_PRICES in public/js/02b-items.js)
@@ -44,7 +44,15 @@ Per-item overrides live in SHOP_PRICES.override (e.g. Glass 150, Plasma 250, Pla
 - Step 4 buy/equip is the plain two-tap (select, then the one bottom button). Confirm sheet, sounds, animation, earning gems, achievements progress wiring and the daily shelf come in step 5.
 - Accessibility: tablist with arrow keys, 44 px targets, aria-pressed cards with full labels, aria-live status line, role=switch hitbox toggle, labelled glow button, Esc/Space close.
 
+- Step 5 economy (all numbers in SHOP_ECON in 02b-items.js): first level clear +15, replay +3, first no-hit clear of a level +10, bonus round (first time) +5, daily challenge first time each day +40 (again same day +5), first clear of a level that has wells / portals / switches +50 each (once per mechanic). Rewards write only save.shop (new fields lv, dailyPaid; missing = defaults) plus a "+N gems" line (#lcGems) on the clear screen. Hooks: one line in levelComplete() after checkAchievements() and one in dailyComplete() after bankRun(), both wrapped in try/catch inside the shop function.
+- Prices by rarity are unchanged from step 1 (Common 100, Rare 150-250, Epic 300-400, Legendary 500); change them in SHOP_PRICES. Confirm sheet appears for prices >= SHOP_ECON.confirmAt (300).
+- Daily shelf: 3 items (different slots when possible) from non-starter, non-bundle, shop-unlock items, 20% off (rounded to 5), picked with mulberry32(hashStr('pulse-anchor-shelf:' + local date)): its own RNG. Text: "new shelf at midnight (your local time), in Xh Ym" (the real time to local midnight, no pressure wording). Achievement/daily-locked items are never on the shelf.
+- Achievement-locked items show a progress bar on the card and in the bottom info. The bottom button stays tappable when gems are short (aria-disabled) so tapping it speaks and shows how to earn gems.
+- TRY button replays the preview scene with the item and your loadout; selecting an item already previews it. Neither equips. Buy = Snd.starEarn, equip = Snd.ready, refused = Snd.deny; a 0.55 s pop animation (off with prefers-reduced-motion).
+- Assumption: no gems are granted retroactively for levels cleared before the shop existed (save.shop.lv starts empty, so each old level pays its first-clear +15 the next time it is cleared; this is a one-off catch-up, not farmable).
+
 ## Known issues to check in the final step
 - Shop preview window: the transparent stage relies on the canvas drawing under #shop; check on a wide desktop view and on a short phone (stage height clamp 210 to 340 px).
 - Gems currently have NO source (step 5 adds it), so Buy is untestable until then.
 - skDrawTrail t_ribbon outer-halo alpha expression is clumsy (clamped to 0.3 max); check how it looks at Full glow.
+- Step 5: the shop gem chip on the main menu is not shown (only inside the shop). Check #lcGems placement on the clear screen and the shelf card layout on a 360 px phone.

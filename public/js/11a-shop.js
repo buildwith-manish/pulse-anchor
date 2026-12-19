@@ -113,7 +113,7 @@ function shopStatus(it) {                          // -> { kind, text, canBuy }
   const c = shopCanBuy(it.id);
   if (c.reason === 'locked') return { kind: 'locked', text: 'Locked' };
   if (c.reason === 'bundle-only') return { kind: 'bundle', text: 'In a bundle' };
-  return { kind: 'price', text: String(it.price) };
+  return { kind: 'price', text: String(shopPriceOf(it)) };
 }
 function shopSay(msg) { const l = $('shopLive'); if (l) l.textContent = msg; }
 
@@ -127,7 +127,7 @@ function shopRenderTop() {
   const lo = $('shopLoadout'); lo.innerHTML = '';
   for (const slot of SHOP_EQUIP_SLOTS) {
     const it = SHOP_BY_ID[save.shop.equipped[slot]], b = document.createElement('button');
-    b.className = 'lo'; b.type = 'button'; b.setAttribute('aria-label', SHOP_TAB_LABEL[slot] + ' equipped: ' + it.name + '. Tap to see');
+    b.className = 'lo'; b.dataset.slot = slot; b.type = 'button'; b.setAttribute('aria-label', SHOP_TAB_LABEL[slot] + ' equipped: ' + it.name + '. Tap to see');
     b.innerHTML = '<i>' + SHOP_TAB_LABEL[slot] + '</i><b>' + it.name + '</b>';
     b.addEventListener('click', () => { shopTab = slot; shopSel = it.id; shopRender(); });
     lo.appendChild(b);
@@ -143,12 +143,12 @@ function shopRenderGrid() {
     b.type = 'button'; b.className = 'sItem ' + it.rarity + (it.id === shopSel ? ' sel' : '') + ' st-' + st.kind; b.dataset.id = it.id; b.style.setProperty('--rar', rar.col);
     const pr = shopProgress(it);
     let line;
-    if (st.kind === 'price') line = ico('gem', 'in') + '<b>' + st.text + '</b>';
+    if (st.kind === 'price') line = ico('gem', 'in') + '<b>' + st.text + '</b>' + (shopPriceOf(it) < it.price ? ' <s>' + it.price + '</s>' : '');
     else if (st.kind === 'equipped') line = ico('check', 'in') + 'Equipped';
     else if (st.kind === 'locked') line = ico('lock', 'in') + 'Locked';
     else line = st.text;
     b.setAttribute('aria-pressed', it.id === shopSel ? 'true' : 'false');
-    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? it.price + ' gems' : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
+    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? shopPriceOf(it) + ' gems' + (shopPriceOf(it) < it.price ? ', on today\'s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
     b.appendChild(shopMiniCanvas(it));
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
     const rr = document.createElement('span'); rr.className = 'rr'; rr.textContent = rar.name + (it.isNew ? ' \u00B7 NEW' : ''); b.appendChild(rr);
@@ -162,36 +162,39 @@ function shopRenderGrid() {
   }
 }
 function shopRenderFoot() {
-  const it = shopSelItem(), btn = $('btnShopAct'), info = $('shopInfo');
-  if (!it) { btn.disabled = true; btn.textContent = 'Pick an item'; info.textContent = ''; return; }
-  const rar = SHOP_RARITY[it.rarity], st = shopStatus(it), pr = shopProgress(it);
+  const it = shopSelItem(), btn = $('btnShopAct'), info = $('shopInfo'), tryB = $('btnShopTry');
+  btn.removeAttribute('aria-disabled');
+  if (!it) { btn.disabled = true; btn.textContent = 'Pick an item'; info.textContent = ''; if (tryB) tryB.disabled = true; return; }
+  if (tryB) { tryB.disabled = false; tryB.setAttribute('aria-label', 'Try ' + it.name + ' in the preview. Does not equip it'); }
+  const rar = SHOP_RARITY[it.rarity], st = shopStatus(it), pr = shopProgress(it), price = shopPriceOf(it), sale = price < it.price;
   let extra = '';
   if (it.slot === 'bundle') extra = ' Includes: ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.';
-  info.innerHTML = '<b>' + it.name + '</b> \u00B7 <span style="color:' + rar.col + '">' + rar.name + '</span> ' + SHOP_SLOT_ONE[it.slot] + ' \u00B7 ' + (it.price ? ico('gem', 'in') + it.price : 'Free') + '<br>' + it.desc + extra;
-  let label, dis = false, cls = 'btn primary';
+  const priceTxt = it.price ? ico('gem', 'in') + (sale ? '<s>' + it.price + '</s> <b>' + price + '</b> on today\u2019s shelf' : it.price) : 'Free';
+  let html = '<b>' + it.name + '</b> \u00B7 <span style="color:' + rar.col + '">' + rar.name + '</span> ' + SHOP_SLOT_ONE[it.slot] + ' \u00B7 ' + priceTxt + '<br>' + it.desc + extra;
+  if (st.kind === 'locked') html += '<br><b>' + it.req.hint + '</b>: ' + pr.have + ' of ' + pr.goal + ' <span class="pgBar sBar" role="img" aria-label="' + pr.have + ' of ' + pr.goal + '"><i style="width:' + Math.round(pr.have / pr.goal * 100) + '%"></i></span>';
+  let label, dis = false;
   if (st.kind === 'equipped') { label = 'EQUIPPED'; dis = true; }
   else if (st.kind === 'owned') { if (it.slot === 'bundle') { label = 'OWNED'; dis = true; } else label = 'EQUIP'; }
   else if (st.kind === 'locked') { label = 'LOCKED \u00B7 ' + it.req.hint.toUpperCase(); dis = true; }
   else if (st.kind === 'bundle') { label = 'ONLY IN A BUNDLE'; dis = true; }
-  else { const c = shopCanBuy(it.id); if (c.reason === 'gems') { label = 'NEED ' + (it.price - save.shop.gems) + ' MORE GEMS'; dis = true; } else label = 'BUY \u00B7 ' + it.price + ' GEMS'; }
-  btn.disabled = dis; btn.className = cls; btn.innerHTML = label.replace('GEMS', ico('gem', 'in'));
+  else {
+    const c = shopCanBuy(it.id, price);
+    if (c.reason === 'gems') {                                          // stays tappable so the message (and how to earn) can be heard / seen
+      label = 'NEED ' + (price - save.shop.gems) + ' MORE GEMS'; btn.setAttribute('aria-disabled', 'true');
+      html += '<br><span class="need" tabindex="-1">' + (price - save.shop.gems) + ' more gems needed. ' + SHOP_EARN_TEXT + '</span>';
+    } else label = 'BUY \u00B7 ' + price + ' GEMS';
+  }
+  info.innerHTML = html;
+  btn.disabled = dis; btn.className = 'btn primary' + (btn.getAttribute('aria-disabled') ? ' dim' : ''); btn.innerHTML = label.replace('GEMS', ico('gem', 'in'));
   btn.setAttribute('aria-label', label.replace(/\u00B7/g, ''));
 }
-function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderGrid(); shopRenderFoot(); }
+function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderShelf(); shopRenderGrid(); shopRenderFoot(); }
 function shopSelect(id) {
   shopSel = id; shopPreviewSync();
   document.querySelectorAll('#shopGrid .sItem').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   shopRenderFoot(); shopDemoReset();                                  // restart the little scene so the new look is seen from the swing
   const it = shopSelItem(); if (it) shopSay('Previewing ' + it.name + '. Not equipped.');
 }
-function shopAct() {                                                  // the one bottom button: Buy / Equip
-  const it = shopSelItem(); if (!it) return;
-  const st = shopStatus(it);
-  if (st.kind === 'owned' && it.slot !== 'bundle') { const r = shopEquip(it.id); if (r.ok) shopSay(it.name + ' equipped.'); }
-  else if (st.kind === 'price') { const r = shopBuy(it.id); if (r.ok) { shopSay(it.name + ' bought.'); if (it.slot === 'bundle') shopSel = it.items[0]; } }
-  shopRender();
-}
-
 /* ---------- open / close ---------- */
 function openShop() {
   if (shopOpenFlag) return; Snd.init(); shopOpenFlag = true;
@@ -200,12 +203,13 @@ function openShop() {
   $('shopBody').scrollTop = 0;
 }
 function closeShop() {
-  if (!shopOpenFlag) return; shopOpenFlag = false; SK_PREVIEW = null; SK_HITBOX = false;
+  if (!shopOpenFlag) return; if (typeof shopSheetClose === 'function') shopSheetClose(); shopOpenFlag = false; SK_PREVIEW = null; SK_HITBOX = false;
   $('shop').classList.add('hide'); skFxClear(); initMenuDemo(); refreshMenu();
 }
 $('btnShop').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openShop(); });
 $('btnShopClose').addEventListener('click', e => { e.currentTarget.blur(); closeShop(); });
 $('btnShopAct').addEventListener('click', e => { Snd.init(); shopAct(); });
+$('btnShopTry').addEventListener('click', () => { Snd.init(); shopTry(); });
 $('btnShopGlow').addEventListener('click', () => { const i = SHOP_GLOW_LEVELS.indexOf(save.shop.glowLevel); shopSetGlow(SHOP_GLOW_LEVELS[(i + 1) % SHOP_GLOW_LEVELS.length]); shopRenderTop(); shopRenderGrid(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); });
 $('btnShopHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopRenderTop(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
 $('shopTabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (!t) return; shopTab = t.dataset.tab; const first = SHOP_ITEMS.find(i => i.slot === shopTab && i.id === shopEquippedId(shopTab)) || SHOP_ITEMS.find(i => i.slot === shopTab); shopSel = first ? first.id : null; shopRender(); });
