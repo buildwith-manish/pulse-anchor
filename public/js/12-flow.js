@@ -15,7 +15,7 @@ function buildLevel() {
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
   Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, bestY: 0, target: null, dir: 1, pinged: false }); trailClear();
   voidY = CFG.VOID_START;
-  teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).filter(id => id !== 'well').flatMap(id => [id, id]);   // the intro well level has exactly one well and the hint arc, no teaching stretch
+  teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).filter(id => id !== 'well' && id !== 'portal').flatMap(id => [id, id]);   // the intro well / portal levels have their real thing and the hint, no teaching stretch
   addAnchor(W / 2 + 70, -170, 'std'); addAnchor(W / 2 - 70, -380, 'std');
   addGem(W / 2 - 10, -280);
   genY = -380; lastGenX = W / 2 - 70;

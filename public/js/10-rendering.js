@@ -482,6 +482,11 @@ const wellSpin = (w, t) => prefersReducedMotion ? 0 : t * (0.5 + w.K / 1600);
    fading with distance; a red ring at the end if that path ends in a core. Same on Low and with reduced motion (the dots never move). */
 function drawWellHint() {
   if (!hintN && !hintHit) return;
+  if (hintJ) {                                    // portal preview: a small white ring where the preview enters and where it leaves
+    ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+    ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(hintJump[0], hintJump[1], 9, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(hintJump[2], hintJump[3], 9, 0, TAU); ctx.stroke();
+  }
   ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#ffffff';
   for (let i = 0; i < hintN; i++) {
     ctx.globalAlpha = 0.7 * (1 - i / HINT_MAX); ctx.beginPath(); ctx.arc(hintPts[i * 2], hintPts[i * 2 + 1], 2.6 - 1.2 * i / HINT_MAX, 0, TAU); ctx.fill();

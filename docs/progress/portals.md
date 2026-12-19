@@ -11,8 +11,8 @@ Verify workflow: `gh workflow run verify.yml -f task=portals` (reads this file f
 |---|---|---|---|
 | 1/6 | done (build only, nothing run) | 39ee3c2 | data + physics |
 | 2/6 | done (build only, nothing run) | 8993779 | look-ahead, anchor picking, bots |
-| 3/6 | done (build only, nothing run) | see git log "Portals 3/6" | rendering |
-| 4/6 | not done | | hint + NEW banner |
+| 3/6 | done (build only, nothing run) | 17bca62 | rendering |
+| 4/6 | done (build only, nothing run) | see git log "Portals 4/6" | hint + NEW banner |
 | 5/6 | not done | | level schedule |
 | 6/6 | not done | | verify, fix, finish |
 
@@ -59,6 +59,15 @@ Files: `public/js/10-rendering.js`, `public/js/09-simulation.js`, `public/js/08-
 - Quality / accessibility: Low = no glow (shimmer, link, rings stay). Reduced motion = no dot drift, no shimmer motion (static rings), no beacon (a steady outer ring instead), no ripples, no sparks, no stretch, steady exit ring; the post-jump flash is kept.
 - Colours: white / pale blue only. Red (lasers), gold (switches, pickups) and amber (warnings) are not used.
 - Not done: a `tools/render-check.js` scene for portals (testing step only if needed).
+
+## Step 4 - what was built
+
+Files: `public/js/01-config.js`, `public/js/09-simulation.js`, `public/js/10-rendering.js`, `public/js/12-flow.js`, this file.
+
+- `FEATURES` gets `{ id: 'portal', msg: 'NEW: PORTALS', sub: 'Enter one ring, leave the other' }`. Which level introduces it comes from the table (`introducedAt('portal')` = first row with portal > 0, which step 5 makes level 21), so the in-level banner, the map text and the hint are all tied to that one level. `tryPortal()` sets `featAlt.portal` only when `introducedAt(cfg.n)` contains `portal`, so the banner shows on level 21 only, once per save (like every NEW banner). Until step 5 adds the column nothing matches.
+- No teaching stretch for portals (`teachQ` skips `portal`, like `well`): the intro level has the real pair and the hint.
+- Release preview: the wells hint code (`updateWellHint()`: `releaseKick()` + `flightStep()` while hanging on a rope) now also runs on the first portal level (`portalHintOn()`, `save.seen.portalHint`, set by `markPortalHintSeen()` when that level is cleared). Because `flightStep()` contains the jump, the dots leave by the exit ring and go on to the catch anchor; `hintJump` marks where the preview enters and leaves with a small white ring (drawn in `drawWellHint()`). Pre-allocated, no per-frame allocation. A ring within 800 px of the ball switches it on.
+- Wells hint is unchanged (same conditions, same look).
 
 ## Changed levels
 

@@ -203,25 +203,33 @@ function grabTarget(seen) {
   return t;
 }
 
-/* Gravity well hint: where the ball goes if the rope is let go right now. Runs releaseKick() + flightStep(), the same code as the real release
-   and flight, so the dots are the real path (wells and wind included). Pre-allocated: no per-frame allocation. Shown on the first well level only. */
+/* Release preview (the "hint"): where the ball goes if the rope is let go right now. Runs releaseKick() + flightStep(), the same code as the real
+   release and flight, so the dots are the real path (wells, wind and PORTAL JUMPS included: the dots leave by the exit ring, and a small white
+   ring marks where the preview enters and leaves). Pre-allocated: no per-frame allocation. Shown on the first well level and on the first portal level only. */
 const HINT_MAX = 16, HINT_EVERY = 5, HINT_STEPS = HINT_MAX * HINT_EVERY, HINT_DT = 1 / 60;
 const hintPts = new Float32Array(HINT_MAX * 2), _hintBall = { x: 0, y: 0, vx: 0, vy: 0, r: 0, boosted: false, pcd: 0, hop: 0 };
-let hintN = 0, hintHit = false, hintX = 0, hintY = 0;
+let hintN = 0, hintHit = false, hintX = 0, hintY = 0, hintJ = false;
+const hintJump = new Float32Array(4);                 // where the previewed jump enters (x, y) and leaves (x, y); valid when hintJ
 const wellHintOn = () => !save.seen.wellHint && !cfg.bonus && !cfg.daily && !cfg.free && introducedAt(cfg.n).includes('well');
 /* clearing the first well level retires the hint for good */
 function markWellHintSeen() { if (introducedAt(cfg.n).includes('well') && !save.seen.wellHint) { save.seen.wellHint = 1; persist(); } }
+const portalHintOn = () => !save.seen.portalHint && !cfg.bonus && !cfg.daily && !cfg.free && introducedAt(cfg.n).includes('portal');
+function markPortalHintSeen() { if (introducedAt(cfg.n).includes('portal') && !save.seen.portalHint) { save.seen.portalHint = 1; persist(); } }
 function updateWellHint() {
-  hintN = 0; hintHit = false;
-  if (state !== 'playing' || !P.anchor || !wells.length || !wellHintOn()) return;
+  hintN = 0; hintHit = false; hintJ = false;
+  if (state !== 'playing' || !P.anchor || !(wells.length || portals.length)) return;
+  if (!((wells.length && wellHintOn()) || (portals.length && portalHintOn()))) return;
   let near = false;
   for (let i = 0; i < wells.length; i++) { const w = wells[i]; if (Math.hypot(w.x - P.x, w.y - P.y) < w.R + 700) { near = true; break; } }
+  for (let i = 0; i < portals.length && !near; i++) { const p = portals[i]; if (Math.min(Math.hypot(p.a.x - P.x, p.a.y - P.y), Math.hypot(p.b.x - P.x, p.b.y - P.y)) < 800) near = true; }
   if (!near) return;
   const b = _hintBall;
   b.x = P.x; b.y = P.y; b.vx = P.vx; b.vy = P.vy; b.r = P.r; b.boosted = P.boosted; b.pcd = P.pcd; b.hop = 0;
   releaseKick(b, P.anchor, P.charge >= OD_T);
   for (let i = 1; i <= HINT_STEPS; i++) {
+    const hx = b.x, hy = b.y;
     flightStep(b, HINT_DT);
+    if (b.hop) { if (!hintJ) { hintJ = true; hintJump[0] = hx; hintJump[1] = hy; hintJump[2] = b.x; hintJump[3] = b.y; } b.hop = 0; }
     if (wellCoreHit(b.x, b.y, b.r)) { hintHit = true; hintX = b.x; hintY = b.y; return; }
     if (i % HINT_EVERY === 0) { hintPts[hintN * 2] = b.x; hintPts[hintN * 2 + 1] = b.y; hintN++; }
   }
@@ -520,7 +528,7 @@ function levelComplete() {
   state = 'clear'; held = false; P.anchor = null; P.charge = 0; pendingClear = false;
   Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear(); slowT = 0;
   if (cfg.daily) { dailyComplete(); return; }
-  if (!wasBonus) markWellHintSeen();
+  if (!wasBonus) { markWellHintSeen(); markPortalHintSeen(); }
   const got = runShards - levelShards0;
   let extra = 0, lifeBack = false;
   if (!wasBonus) { extra = 3 + cfg.n; runShards += extra; score += 1000 * cfg.n; }
