@@ -8,54 +8,79 @@
      tight    0..1: how narrow laser gates are and how fast rotating lasers spin
      v0, v1   Void speed at the start and at the finish (px/s)
      the rest chance per section of that hazard / anchor type
+     well     chance per section of a gravity well (0 = none; WELL_PLAN below has the count and strength). Last column.
    Rhythm for a new hazard: introduce (alone) -> combine -> test.
    Shape: a sawtooth. After each boss and bonus round it eases off, then climbs past the old peak.
    ====================================================================== */
-const LEVEL_COLS = ['len', 'gap', 'tight', 'v0', 'v1', 'glass', 'fragile', 'moving', 'gate', 'boost', 'wind', 'spinner', 'mine'];
+const LEVEL_COLS = ['len', 'gap', 'tight', 'v0', 'v1', 'glass', 'fragile', 'moving', 'gate', 'boost', 'wind', 'spinner', 'mine', 'well'];
 const LEVEL_TABLE = [
-//  len    gap  tight v0   v1  glass fragl moving gate boost wind spin  mine
-  [  6500,  188,    0,  37,   81,    0,    0,    0,    0,    0,    0,    0, 0], // 1
-  [  7500,  190,  .07,  39,   86,  .11,    0,    0,    0,    0,    0,    0, 0], // 2
-  [  8500,  192,  .14,  41,   91,    0,  .14,    0,    0,    0,    0,    0, 0], // 3
-  [  9500,  191,  .09,  40,   87,    0,    0,  .12,    0,    0,    0,    0, 0], // 4  after bonus: ease off
-  [ 10500,  194,  .21,  43,   96,  .12,  .15,  .14,    0,    0,    0,    0, 0], // 5  BOSS
-  [ 11000, 192, .05, 41, 91, 0, 0, 0, .07, 0, 0, 0, 0], // 6  after boss: ease off
-  [ 11500,  193,  .18,  42,   94,  .12,  .15,  .13,  .10,  .16,    0,    0, 0], // 7
-  [ 12000,  196,  .22,  44,   97,  .13,  .15,  .13,  .09,  .16,    0,    0, 0], // 8
-  [ 12500,  198,  .32,  47,  104,    0,    0,    0,    0,    0,  .16,    0, 0], // 9
-  [ 13000, 196, .15, 45, 99, .13, .1, .14, .08, .16, .15, 0, 0], // 10  after bonus
-  [ 13500,  195,  .23,  44,   97,  .13,  .16,  .14,  .11,  .16,  .15,    0, 0], // 11  after boss
-  [ 14000, 200, .18, 49, 109, 0, 0, 0, 0, 0, 0, .14, 0], // 12
-  [ 14500, 197, .22, 46, 102, .13, .17, .15, .11, .15, .15, .08, 0], // 13  after bonus
-  [ 15000,  200,  .40,  49,  110,  .14,  .18,  .16,  .12,  .14,  .17,  .12, 0], // 14
-  [ 15000,  203,  .48,  52,  115,  .14,  .20,  .17,  .12,  .14,  .17,  .13, 0], // 15
-  [ 15000, 199, .28, 48, 107, .14, .18, .16, .08, .15, .16, .07, 0], // 16  after boss + bonus
-  [ 15000,  203,  .49,  52,  116,  .14,  .20,  .17,  .12,  .14,  .18,  .13, 0], // 17
-  [ 15000,  205,  .56,  54,  121,  .15,  .21,  .18,  .13,  .13,  .18,  .13, 0], // 18
-  [ 15000,  202,  .46,  51,  114,  .14,  .19,  .17,  .12,  .14,  .17,  .13, 0], // 19  after bonus
-  [ 15000,  207,  .62,  56,  125,  .15,  .22,  .19,  .13,  .12,  .19,  .14, 0], // 20
-  [15000, 204, .40, 53, 118, .14, .20, .17, .08, .13, .18, .09, .10], // 21  after boss
-  [15000, 205, .55, 54, 120, .15, .21, .18, .10, .13, .18, .11, .12], // 22
-  [15000, 208, .65, 57, 128, .15, .22, .19, .11, .12, .19, .12, .13], // 23
-  [15000, 210, .66, 59, 133, .16, .23, .20, .11, .11, .20, .12, .14], // 24
-  [15000, 207, .62, 56, 125, .15, .22, .19, .10, .12, .19, .11, .12], // 25  after bonus
-  [15000, 206, .54, 55, 124, .15, .22, .18, .10, .13, .19, .12, .13], // 26  after boss
-  [15000, 214, 1, 63, 141, .14, .2, .21, .19, .10, .21, .20, .15], // 27  final peak
-  [15000, 204, .35, 54, 120, .08, .10, .10, 0, .12, .10, .22, 0], // 28  after bonus: rotor garden
-  [15000, 208, .50, 55, 124, .08, .08, .30, .08, .22, .34, 0, 0], // 29  crosswinds
-  [15000, 207, .60, 57, 128, .15, .18, .18, .14, .14, .18, .12, .10], // 30  BOSS
-  [15000, 205, 0.23, 51, 114, 0.13, 0.07, 0.15, 0.05, 0.45, 0.1, 0.05, 0], // 31  after boss: boost run
-  [15000, 208, 0.62, 59, 132, 0.1, 0.3, 0.18, 0.05, 0.12, 0.14, 0.12, 0.22], // 32  mine field
-  [15000, 210, 0.62, 60, 134, 0.4, 0.22, 0.14, 0.11, 0.24, 0.1, 0, 0], // 33  glass rush
-  [15000, 208, 0.39, 52, 120, 0.04, 0.07, 0.25, 0.17, 0.16, 0.12, 0.13, 0], // 34  laser maze
-  [15000, 210, .66, 59, 134, .15, .20, .20, .13, .14, .18, .13, .12], // 35  BOSS
-  [15000, 214, 0.75, 59, 134, 0.18, 0.22, 0.2, 0.12, 0.14, 0.2, 0.13, 0.12], // 36  grand finale
-  [15000, 210, 0.62, 59, 131, 0.30, 0.21, 0.16, 0.12, 0.16, 0.22, 0.12, 0.08], // 37  after bonus: glass & crosswinds
-  [15000, 208, 0.62, 59, 132, 0.12, 0.21, 0.20, 0.13, 0.12, 0.16, 0.13, 0.13], // 38
-  [15000, 210, 0.68, 60, 136, 0.14, 0.22, 0.20, 0.14, 0.11, 0.18, 0.14, 0.15], // 39
-  [15000, 214, 0.70, 62, 141, 0.17, 0.22, 0.21, 0.15, 0.10, 0.22, 0.08, 0.14], // 40  FINAL BOSS
+//  len    gap  tight v0   v1  glass fragl moving gate boost wind spin  mine well
+  [  6500,  188,    0,  37,   81,    0,    0,    0,    0,    0,    0,    0, 0, 0], // 1
+  [  7500,  190,  .07,  39,   86,  .11,    0,    0,    0,    0,    0,    0, 0, 0], // 2
+  [  8500,  192,  .14,  41,   91,    0,  .14,    0,    0,    0,    0,    0, 0, 0], // 3
+  [  9500,  191,  .09,  40,   87,    0,    0,  .12,    0,    0,    0,    0, 0, 0], // 4  after bonus: ease off
+  [ 10500,  194,  .21,  43,   96,  .12,  .15,  .14,    0,    0,    0,    0, 0, 0], // 5  BOSS
+  [ 11000, 192, .05, 41, 91, 0, 0, 0, .07, 0, 0, 0, 0, 0], // 6  after boss: ease off
+  [ 11500,  193,  .18,  42,   94,  .12,  .15,  .13,  .10,  .16,    0,    0, 0, 0], // 7
+  [ 12000,  196,  .22,  44,   97,  .13,  .15,  .13,  .09,  .16,    0,    0, 0, 0], // 8
+  [ 12500,  198,  .32,  47,  104,    0,    0,    0,    0,    0,  .16,    0, 0, 0], // 9
+  [ 13000, 196, .15, 45, 99, .13, .1, .14, .08, .16, .15, 0, 0, 0], // 10  after bonus
+  [ 13500,  195,  .23,  44,   97,    0,    0,    0,    0,    0,    0,    0, 0, .12], // 11  after boss: INTRO gravity wells - one weak well, nothing else
+  [ 14000, 200, .18, 49, 109, 0, 0, 0, 0, 0, 0, .14, 0, 0], // 12
+  [ 14500, 197, .22, 46, 102, .13, .17, .15, .11, .15, .15, .08, 0, 0], // 13  after bonus
+  [ 15000,  200,  .40,  49,  110,    0,    0,  .22,    0,    0,    0,    0, 0, .10], // 14  one well + moving anchors
+  [ 15000,  203,  .48,  52,  115,    0,    0,    0,    0,    0,    0,    0, 0, .10], // 15  BOSS: one well just before the boss gate pocket
+  [ 15000, 199, .28, 48, 107, .14, .18, .16, .08, .15, .16, .07, 0, 0], // 16  after boss + bonus
+  [ 15000,  203,  .49,  52,  116,    0,    0,    0,  .13,    0,    0,    0, 0, .10], // 17  one well + laser gates
+  [ 15000,  205,  .56,  54,  121,  .15,  .21,  .18,  .13,  .13,  .18,  .13, 0, 0], // 18
+  [ 15000,  202,  .46,  51,  114,    0,    0,    0,    0,    0,    0,    0, 0, .10], // 19  after bonus: two wells
+  [ 15000,  207,  .62,  56,  125,  .15,  .22,  .19,  .13,  .12,  .19,  .14, 0, 0], // 20
+  [15000, 204, .40, 53, 118, .14, .20, .17, .08, .13, .18, .09, .10, 0], // 21  after boss
+  [15000, 205, .55, 54, 120, .15, .21, .18, .10, .13, .18, .11, .12, 0], // 22
+  [15000, 208, .65, 57, 128, 0, 0, .19, .11, 0, 0, .12, 0, .10], // 23  well + lasers + moving anchors
+  [15000, 210, .66, 59, 133, .16, .23, .20, .11, .11, .20, .12, .14, 0], // 24
+  [15000, 207, .62, 56, 125, .15, .22, .19, .10, .12, .19, .11, .12, 0], // 25  after bonus
+  [15000, 206, .54, 55, 124, 0, .22, 0, .10, 0, 0, .12, 0, .10], // 26  after boss: well + lasers + amber anchors
+  [15000, 214, 1, 63, 141, .14, .2, .21, .19, .10, .21, .20, .15, 0], // 27  final peak
+  [15000, 204, .35, 54, 120, 0, 0, 0, 0, .12, 0, .22, 0, .10], // 28  after bonus: rotor garden + well + boost anchors
+  [15000, 208, .50, 55, 124, .08, .08, .30, .08, .22, .34, 0, 0, 0], // 29  crosswinds
+  [15000, 207, .60, 57, 128, .15, .18, .18, .14, .14, .18, .12, .10, 0], // 30  BOSS
+  [15000, 205, 0.23, 51, 114, 0.13, 0.07, 0.15, 0.05, 0.45, 0.1, 0.05, 0, 0], // 31  after boss: boost run
+  [15000, 208, .62, 59, 132, 0, 0, 0, .05, 0, 0, .12, .22, .10], // 32  mine field + well + lasers
+  [15000, 210, 0.62, 60, 134, 0.4, 0.22, 0.14, 0.11, 0.24, 0.1, 0, 0, 0], // 33  glass rush
+  [15000, 208, 0.39, 52, 120, 0.04, 0.07, 0.25, 0.17, 0.16, 0.12, 0.13, 0, 0], // 34  laser maze
+  [15000, 210, .66, 59, 134, .15, .20, .20, .13, .14, .18, .13, .12, 0], // 35  BOSS
+  [15000, 214, .75, 59, 134, .18, 0, 0, .12, 0, 0, .13, 0, .10], // 36  grand finale: two wells + lasers + glass
+  [15000, 210, 0.62, 59, 131, 0.30, 0.21, 0.16, 0.12, 0.16, 0.22, 0.12, 0.08, 0], // 37  after bonus: glass & crosswinds
+  [15000, 208, .62, 59, 132, 0, 0, .20, .13, 0, 0, .13, 0, .10], // 38  two wells + lasers + moving anchors
+  [15000, 210, 0.68, 60, 136, 0.14, 0.22, 0.20, 0.14, 0.11, 0.18, 0.14, 0.15, 0], // 39
+  [15000, 214, 0.70, 62, 141, 0.17, 0.22, 0.21, 0.15, 0.10, 0.22, 0.08, 0.14, 0], // 40  FINAL BOSS
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
+
+/* The daily challenge plays rows 4-11. Level 11 became the gravity-well intro, so the daily keeps level 11's old row (daily layouts must never change). */
+const DAILY_ROW_11 = { len: 13500, gap: 195, tight: .23, v0: 44, v1: 97, glass: .13, fragile: .16, moving: .14, gate: .11, boost: .16, wind: .15, spinner: 0, mine: 0, well: 0 };
+const rowFor = c => (c.daily && c.n === 11) ? DAILY_ROW_11 : levelRow(c.n);
+
+/* Gravity wells. The table's 'well' column is the chance per section; this is the rest of the plan for those levels
+     n     how many wells the level gets (a section rolls the chance until n are placed; a late section forces the rest)
+     K     pull strength (CFG.WELL_K = 1400 when missing); 11 is the weak intro well
+     off   sideways distance (px) of the well from the middle of the hop it sits beside: smaller = closer to the path = stronger effect
+     boss  the well goes beside the last section before the boss gate pocket (not at a random section)
+   Wells use their own seeded RNG (wellRng), never the shared generation one. */
+const WELL_PLAN = {
+  11: { n: 1, K: 800,  off: 100 },
+  14: { n: 1, K: 1000, off: 95 },
+  15: { n: 1, K: 1100, off: 95, boss: true },
+  17: { n: 1, K: 1100, off: 95 },
+  19: { n: 2, K: 1100, off: 95 },
+  23: { n: 1, K: 1200, off: 95 },
+  26: { n: 1, K: 1300, off: 95 },
+  28: { n: 1, K: 1400, off: 90 },
+  32: { n: 1, K: 1400, off: 90 },
+  36: { n: 2, K: 1400, off: 90 },
+  38: { n: 2, K: 1400, off: 90 }
+};
 
 /* Wider laser gates near the start of a level that the bot found too sharp (px added to the gap, fading to nothing by 'until').
    Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.

@@ -153,6 +153,65 @@ function addAnchor(x, y, type) {
   }
   anchors.push(a); return a;
 }
+/* ---------- Gravity well placement (levels whose table row has well > 0; never bonus, daily or Free mode) ----------
+   Uses its own seeded RNG (wellRng), never gr(): the generation order of every other layout is untouched.
+   A well sits BESIDE a hop (sideways of the line between two anchors), never on an anchor, a barrier or another well. */
+let wellRng = () => 0.5, wellSt = { placed: 0, sec: null, bossDone: false };
+function wellInit() { wellRng = mulberry32(hashStr('pulse-anchor:wells:' + cfg.n)); wellSt = { placed: 0, sec: null, bossDone: false }; }
+const wellPlan = () => (cfg.bonus || cfg.daily || cfg.free || !(levelRow(cfg.n).well > 0)) ? null : (WELL_PLAN[cfg.n] || { n: 1 });
+/* is (x, y) a fair place for a well core? */
+function wellClear(x, y, plan) {
+  if (x < 70 || x > W - 70) return false;
+  for (const a of anchors) {                                                  // moving anchors: distance to the whole slide range
+    const dx = Math.max(0, Math.abs(x - a.baseX) - a.amp);
+    if (Math.hypot(dx, a.y - y) < 115) return false;
+  }
+  for (const b of barriers) {
+    if (b.kind === 'gate') { if (Math.abs(b.y - y) < 80) return false; }
+    else if (b.kind === 'spinner') { if (Math.hypot(b.cx - x, b.cy - y) < b.len + 70) return false; }
+    else if (b.kind === 'mine') { if (Math.hypot(Math.max(0, Math.abs(x - b.baseCx) - b.amp), b.cy - y) < 110) return false; }
+    else if (b.kind === 'glass') { if (Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)) < 75) return false; }
+  }
+  for (const w of wells) if (Math.hypot(w.x - x, w.y - y) < 500) return false;
+  if (boss && (plan.boss ? y > boss.y - 380 && y < boss.y + 380 : Math.abs(y - boss.y) < 430 + 150)) return false;   // the pocket around the gate stays free of wells
+  return true;
+}
+/* put a well beside one hop of anchors[i0..i1] (random order, or last hop first); true when placed */
+function tryWell(plan, i0, i1, lastFirst) {
+  const hops = [];
+  for (let i = i0; i < i1; i++) hops.push(i);
+  if (lastFirst) hops.reverse();
+  else for (let k = hops.length - 1; k > 0; k--) { const j = Math.floor(wellRng() * (k + 1)); const t = hops[k]; hops[k] = hops[j]; hops[j] = t; }
+  const off = plan.off || 95;
+  for (const i of hops) {
+    const A = anchors[i], B = anchors[i + 1], mx = (A.baseX + B.baseX) / 2, my = (A.y + B.y) / 2, s = wellRng() < 0.5 ? -1 : 1;
+    for (const side of [s, -s]) {
+      const x = mx + side * off;
+      if (!wellClear(x, my, plan)) continue;
+      addWell(x, my, { K: plan.K });
+      if (featAlt.well === undefined && introducedAt(cfg.n).includes('well')) featAlt.well = -my;     // the NEW banner: the intro level only
+      return true;
+    }
+  }
+  return false;
+}
+/* called after every normal section: roll the table's chance once per eligible section (wells still to place, altitude window, not crowded); a late section forces the rest */
+function wellSection(row, i0, crowded) {
+  const plan = wellPlan();
+  if (!plan) return;
+  if (plan.boss) { if (!crowded) wellSt.sec = { i0, i1: anchors.length - 1 }; return; }     // boss level: placed by wellBoss() before the gate pocket
+  const alt = -genY;
+  if (wellSt.placed >= plan.n || alt < 700 || alt > cfg.goal - 1100 || crowded || inBossZone(genY)) return;
+  const roll = wellRng();
+  if (roll < row.well || alt > cfg.goal * (0.32 + 0.26 * wellSt.placed)) { if (tryWell(plan, i0, anchors.length - 1, false)) wellSt.placed++; }
+}
+/* boss level: one well beside the last hop of the last normal section before the boss gate pocket */
+function wellBoss() {
+  const plan = wellPlan();
+  if (!plan || !plan.boss || wellSt.bossDone || !wellSt.sec) return;
+  wellSt.bossDone = true;
+  if (tryWell(plan, wellSt.sec.i0, wellSt.sec.i1, true)) wellSt.placed++;
+}
 /* A gravity well. Static. Uses no random numbers (generation order of every existing level is untouched); `seed` only de-syncs the look. */
 function addWell(x, y, o) {
   o = o || {};
@@ -192,8 +251,9 @@ function genSegment() {
     genY = y; lastGenX = x; return;
   }
   if (teachQ.length) { genTeach(teachQ.shift()); return; }
-  const alt = -genY, row = cfg.free ? freeRow(alt) : levelRow(cfg.n), diff = row.tight, r = gr();
+  const alt = -genY, row = cfg.free ? freeRow(alt) : rowFor(cfg), diff = row.tight, r = gr();
   segCount++;
+  if (cfg.boss && row.well > 0 && inBossZone(genY - 220)) wellBoss();
   if (alt > cfg.goal - 650) { mode = 'gemrun'; modeLeft = 1; }          // final stretch: no hazards, gem trail to the finish line
   else if (inBossZone(genY - 220)) mode = 'gemrun';                    // boss approach pocket: breather anchors only
   else if (modeLeft > 0) modeLeft--;
@@ -208,10 +268,11 @@ function genSegment() {
   let chunk = forceChunk || (cfg.free ? pickFreeChunk(alt) : pickChunk(row, alt > CFG.HAZ_FIRST_ALT));
   const top = genY - chunkHeight(chunk, row);
   const crowded = -top > cfg.goal - 500 || (boss && top < boss.y + 430 && genY > boss.y - 430);   // keep the finish and boss pockets clear
-  if (crowded) chunk = CHUNKS[0];
-  const y0 = genY, nb = barriers.length;
+  if (crowded) { chunk = CHUNKS[0]; if (cfg.boss) wellBoss(); }
+  const y0 = genY, nb = barriers.length, na = anchors.length - 1;     // na: the anchor this section starts from
   for (const m of chunk.moves) playMove(m, row);
   if (cfg.free) freeNote(chunk, y0, genY, nb);
+  else if (row.well > 0) wellSection(row, na, crowded);
 }
 /* A green anchor is a reward, so it must never fling the player into a hazard: once the world above it is built,
    any boost anchor with a laser, rotor, mine, glass wall or boss within reach above it turns into a normal anchor.

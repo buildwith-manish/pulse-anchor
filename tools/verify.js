@@ -24,7 +24,8 @@ function taskFiles(task) {
   if (!TASKS.includes(task)) die('unknown task "' + task + '" (wells | portals | switches | all)');
   return [task];
 }
-const progressPath = t => path.join(ROOT, 'docs', 'progress', t + '.md');
+const PROGRESS_NAME = { wells: 'gravity-wells' };       // the wells task keeps its notes in docs/progress/gravity-wells.md
+const progressPath = t => path.join(ROOT, 'docs', 'progress', (PROGRESS_NAME[t] || t) + '.md');
 
 function parseList(str, into) {
   const s = str.replace(/[*`_]/g, ' ').toLowerCase().replace(/\s*[-\u2013\u2014]\s*/g, '-');

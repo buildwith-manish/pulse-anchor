@@ -6,7 +6,7 @@ function buildLevel() {
   /* every layout is fixed: daily challenge by date, levels by level number, bonus rounds by stage */
   if (cfg.free) freeReset();
   genRng = mulberry32(cfg.daily || cfg.free ? cfg.seed : hashStr('pulse-anchor:' + (cfg.bonus ? 'bonus:' + cfg.seq : 'level:' + cfg.n)));
-  zones = []; wells = []; lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
+  zones = []; wells = []; wellInit(); lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
   slowT = 0; nearT = 99; voidScare = false;
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;
   anchors = []; barriers = []; gems = []; partN = 0; popN = 0; anchorDied = false;
@@ -15,7 +15,7 @@ function buildLevel() {
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
   Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, bestY: 0, target: null, dir: 1, pinged: false }); trailClear();
   voidY = CFG.VOID_START;
-  teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).flatMap(id => [id, id]);
+  teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).filter(id => id !== 'well').flatMap(id => [id, id]);   // the intro well level has exactly one well and the hint arc, no teaching stretch
   addAnchor(W / 2 + 70, -170, 'std'); addAnchor(W / 2 - 70, -380, 'std');
   addGem(W / 2 - 10, -280);
   genY = -380; lastGenX = W / 2 - 70;

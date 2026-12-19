@@ -105,7 +105,7 @@ Each step: `node tools/test.js`, bot / solvability check, LOW quality + reduced 
 - [x] 2. Look-ahead, anchor picking and bots: `lookAheadAnchor()` already runs `flightStep()` so it gets the pull for free (tested: ring == grab near wells, look-ahead ball pulled exactly like the real one); `tools/planner.js` (bot, bot-free, windows, gap-search, store-art) had its own flight copy in `safeRelease()` -> now calls `wellPull()`, and `hit()` treats a well core as a hazard
 - [x] 3. Rendering: `drawWell()` in `10-rendering.js` (dashed reach, violet glow scaled with K, 3 white swirl arms drawn once into a sprite and rotated, inward dust, near-black core + white lens ring + laser-red rim). LOW: no glow, no dust. Reduced motion: static swirl and dashes, no dust. Checked on all 6 themes with `tools/render-check.js`
 - [x] 4. Pull hint + "NEW: GRAVITY WELLS" banner with subtitle (FEATURES entry `well`, `sub` shown under the title by showHazard) + dotted predicted arc (`updateWellHint()` = `releaseKick()` + `flightStep()`, drawn by `drawWellHint()`), first well level only; `save.seen.wellHint` is set when that level is cleared
-- [ ] 5. New levels A, B, C (+ well near a laser gate)
+- [x] 5. Level schedule (built, not yet verified): `well` column at the end of LEVEL_COLS, wells on levels 11, 14, 15, 17, 19, 23, 26, 28, 32, 36, 38, NEW banner on level 11 only. Details and the changed-levels list: docs/progress/gravity-wells.md
 - [ ] 6. Sound, perf-check, README / changelog
 
 ## Gravity wells notes
