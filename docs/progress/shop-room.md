@@ -9,7 +9,7 @@ Scope: shop screen look only (index.html #shop, src/style.css, public/js/11a-sho
 |---|---|---|---|
 | 1/5 Layout and stage size | done | see git log ("Shop room 1/5") | index.html, src/style.css, public/js/11a-shop.js, public/js/11b-shop-econ.js, docs/progress/shop-room.md |
 | 2/5 Per-tab camera | done | see git log ("Shop room 2/5") | public/js/11a-shop.js, docs/progress/shop-room.md |
-| 3/5 Thumbnail row and bottom bar | not done | | |
+| 3/5 Thumbnail row and bottom bar | done | see git log ("Shop room 3/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-room.md, docs/progress/shop-room-shots/*.png |
 | 4/5 Compare and options | not done | | |
 | 5/5 Verify | not done | | |
 
@@ -27,10 +27,24 @@ Scope: shop screen look only (index.html #shop, src/style.css, public/js/11a-sho
 - Reduced motion (the game's `prefersReducedMotion`): the scene runs once to a fixed moment (Ball 0.9 s, Trail 1.7 s, Rope 0.7 s, Themes 0.8 s, Effects just after the crash) and is then left alone: no pulse, no loop, no time advance. Replay re-runs it to the same frame.
 - Tab change restarts the scene because shopDemo notices the camera key changed.
 
+## Step 3 decisions
+- Thumbnails: 72px tile (bundle 128px) with ONE static drawing made once per render by the existing art helpers (shopMiniDraw in 11c at a fixed moment, which calls the sk* functions). No timers, no IntersectionObserver, no animation. Rarity ring kept (epic inner ring, legendary dashed + glow). Marks: check (equipped / owned, top right), lock (locked, top right), price pill at the bottom (gem + price, "Equipped", "Owned", "Locked", "In a bundle"). Shelf deals: "-20%" badge top left (from SHOP_ECON.shelfOff) and the sale price in the pill; shopShelf / shopPriceOf untouched. NEW badge shows when there is no sale badge.
+- Tapping a thumbnail only selects (stage updates at once). Glow and hitbox toggles redraw the row.
+- Bottom bar: name, rarity + slot, price on the right of the same line (struck-through old price on shelf items), ONE description line (bundles: "Includes ..."), the shelf timer line only for shelf items, then one button: BUY & EQUIP / BUY BUNDLE / EQUIP / EQUIPPED / OWNED / NEED N MORE GEMS (purple meter, "How to earn more" stays) / LOCKED with hint and progress (cyan meter). The price is no longer inside the button label (it is in the bar); the button's aria-label still says the price. Confirm sheet (>= SHOP_ECON.confirmAt), gem pop and sounds are unchanged.
+- On phones up to 700px high the stage is 38vh (minimum 220px) so the bar fits; on taller phones it is 45vh. The thumbnail row takes the spare height so the bar sits at the bottom edge.
+
+## Step 3 screenshots (headless Chromium, 2x, game page served from the repo, no gems, default save)
+Measured: 390x844 stage 380px (45%), tabs, row, bar end at 844, no sideways scroll. 360x640 stage 243px (38%), everything ends at 640, no sideways scroll, no console errors.
+- 390x844: ![Ball](shop-room-shots/phone-390-ball.png) ![Trail](shop-room-shots/phone-390-trail.png) ![Themes](shop-room-shots/phone-390-theme.png)
+- 360x640: ![Ball](shop-room-shots/phone-360-ball.png) ![Trail](shop-room-shots/phone-360-trail.png) ![Themes](shop-room-shots/phone-360-theme.png)
+
 ## Known issues to check in the final step
 - Not looked at in a browser yet (build step, no testing). Check the vertical budget at 360x640: stage + tabs + row + bottom bar (with the shelf line and the "how to earn" line) must not overflow.
 - Thumbnails have no art until step 3.
-- Step 2 not looked at yet: check ball size (about 3x), that the anchor stays on stage in the Ball close-up, that the Trail figure-eight leaves a long readable trail, that rails show on the Themes tab, and that the Effects crash is on stage at zoom 1.6 on 360x640.
+- Step 2 looked at in the screenshots (Ball, Trail, Themes fine). Still to look at: Rope and Effects tabs, and whether the Trail figure-eight trail is long enough (it shows one comet-length arc).
+- Not yet looked at: locked, need-gems, shelf-sale and bundle states in the bottom bar and row at 360x640 (the extra shelf line and the how-to-earn line add height).
+- The Themes rails are faint at the stage edges.
+- Dead CSS (.sItem, .shItem, #shopShelf) and the unused registry code in 11c (shopRegisterMinis, shopMinisTick) can be removed.
 - Replay while in reduced motion re-runs to the same frame (expected).
 - Dead CSS (.sItem, .shItem, #shopShelf, .sMini) can be removed in the final step.
 - The bottom bar can be tall when a shelf item is selected and gems are short (extra line plus the collapsible).

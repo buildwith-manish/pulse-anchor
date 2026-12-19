@@ -140,56 +140,67 @@ function shopRenderTop() {
     t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; t.classList.toggle('on', on);
   });
 }
+function shopThumbCanvas(it, w, h) {      // ONE static drawing of the item with the sk* art functions (via shopMiniDraw at a fixed moment). No animation, no timers.
+  const cv = document.createElement('canvas'); cv.className = 'sMini'; cv.setAttribute('aria-hidden', 'true');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  try { shopMiniDraw({ ctx: cv.getContext('2d'), w, h, dpr, item: it }, 1.4); } catch (e) { /* art is decoration only */ }
+  return cv;
+}
 function shopRenderRow() {                // ONE horizontally scrolling row of thumbnails for the current tab. Tapping selects only; it never buys or equips.
   const box = $('shopRow'); box.innerHTML = '';
   box.setAttribute('aria-label', SHOP_TAB_LABEL[shopTab]);
+  const off = '-' + Math.round(SHOP_ECON.shelfOff * 100) + '%';
   for (const it of SHOP_ITEMS.filter(i => i.slot === shopTab)) {
     const st = shopStatus(it), b = document.createElement('button'), rar = SHOP_RARITY[it.rarity], price = shopPriceOf(it), sale = price < it.price;
     b.type = 'button'; b.className = 'sTh ' + it.rarity + (it.id === shopSel ? ' sel' : '') + ' st-' + st.kind + (it.slot === 'bundle' ? ' bundle' : ''); b.dataset.id = it.id; b.dataset.r = it.rarity; b.style.setProperty('--rar', rar.col);
     b.setAttribute('aria-pressed', it.id === shopSel ? 'true' : 'false');
-    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? price + ' gems' + (sale ? ', on today\u2019s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
-    let mark;
-    if (st.kind === 'equipped' || st.kind === 'owned') mark = ico('check', 'in');
-    else if (st.kind === 'locked') mark = ico('lock', 'in');
-    else if (st.kind === 'price') mark = ico('gem', 'in') + '<b>' + price + '</b>';
-    else mark = '';
-    const tile = document.createElement('span'); tile.className = 'tile'; tile.innerHTML = '<span class="pr' + (st.kind === 'price' && save.shop.gems < price ? ' short' : '') + '">' + mark + '</span>';
-    if (it.isNew && !save.shop.seenNew[it.id] && !shopOwns(it.id)) { const nb = document.createElement('span'); nb.className = 'tag nw'; nb.textContent = 'NEW'; tile.appendChild(nb); }
-    b.appendChild(tile);
+    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? price + ' gems' + (sale ? ', ' + off.slice(1) + ' off on today\u2019s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
+    const tile = document.createElement('span'); tile.className = 'tile';
+    tile.appendChild(shopThumbCanvas(it, it.slot === 'bundle' ? 128 : 72, 72));
+    if (st.kind === 'price' && sale) { const d = document.createElement('span'); d.className = 'bd sale'; d.textContent = off; tile.appendChild(d); }
+    else if (it.isNew && !save.shop.seenNew[it.id] && !shopOwns(it.id)) { const d = document.createElement('span'); d.className = 'bd nw'; d.textContent = 'NEW'; tile.appendChild(d); }
+    if (st.kind === 'equipped' || st.kind === 'owned') { const m = document.createElement('span'); m.className = 'mk ok'; m.innerHTML = ico('check', 'in'); tile.appendChild(m); }
+    else if (st.kind === 'locked') { const m = document.createElement('span'); m.className = 'mk lk'; m.innerHTML = ico('lock', 'in'); tile.appendChild(m); }
+    const pill = document.createElement('span'); pill.className = 'pr' + (st.kind === 'price' && save.shop.gems < price ? ' short' : '');
+    pill.innerHTML = st.kind === 'price' ? ico('gem', 'in') + '<b>' + price + '</b>' : st.kind === 'bundle' ? 'In a bundle' : st.text;
+    tile.appendChild(pill); b.appendChild(tile);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
     b.addEventListener('click', () => shopSelect(it.id));
     box.appendChild(b);
   }
   const sel = box.querySelector('.sel'); if (sel) box.scrollLeft = Math.max(0, sel.offsetLeft - (box.clientWidth - sel.offsetWidth) / 2);
 }
-function shopRenderFoot() {
+function shopRenderFoot() {                // the bottom bar: name, rarity, one description line, price, one big button
   const it = shopSelItem(), btn = $('btnShopAct'), info = $('shopInfo'), tryB = $('btnShopTry');
   btn.removeAttribute('aria-disabled');
   if (!it) { btn.disabled = true; btn.textContent = 'Pick an item'; info.textContent = ''; if (tryB) tryB.disabled = true; return; }
   if (tryB) { tryB.disabled = false; tryB.setAttribute('aria-label', 'Try ' + it.name + ' in the preview. Does not equip it'); }
   const rar = SHOP_RARITY[it.rarity], st = shopStatus(it), pr = shopProgress(it), price = shopPriceOf(it), sale = price < it.price;
-  let extra = '';
-  if (it.slot === 'bundle') extra = ' Includes ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.';
-  let html = '<span class="iHead"><b>' + it.name + '</b><span style="color:' + rar.col + '">' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + '</span>' + (sale && st.kind === 'price' ? '<span class="sale">Today\u2019s shelf, was <s>' + it.price + '</s></span>' : '') + '</span><span class="iDesc">' + it.desc + extra + '</span>';
-  if (st.kind === 'locked') html += '<span class="iDesc"><b>' + it.req.hint + '</b>: ' + pr.have + ' of ' + pr.goal + ' <span class="pgBar sBar" role="img" aria-label="' + pr.have + ' of ' + pr.goal + '"><i style="width:' + Math.round(pr.have / pr.goal * 100) + '%"></i></span></span>';
-  if (sale && st.kind === 'price') html += '<span class="iDesc">New shelf in ' + shopTimeLeft() + ' (midnight, your local time).</span>';
+  const line = it.slot === 'bundle' ? 'Includes ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.' : it.desc;
+  let html = '<span class="iHead"><b>' + it.name + '</b><span style="color:' + rar.col + '">' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + '</span>' +
+    (st.kind === 'price' ? '<span class="iPrice">' + ico('gem', 'in') + '<b>' + price + '</b>' + (sale ? ' <s>' + it.price + '</s>' : '') + '</span>' : '') + '</span>' +
+    '<span class="iDesc one" title="' + line.replace(/"/g, '&quot;') + '">' + line + '</span>';
+  if (sale && st.kind === 'price') html += '<span class="iDesc">Today\u2019s shelf, ' + Math.round(SHOP_ECON.shelfOff * 100) + '% off. New shelf in ' + shopTimeLeft() + ' (midnight, your local time).</span>';
   btn.style.removeProperty('--fill');
-  let label, dis = false;
+  let label, dis = false, cls = 'btn primary', aria = null;
   if (st.kind === 'equipped') { label = 'EQUIPPED'; dis = true; }
   else if (st.kind === 'owned') { if (it.slot === 'bundle') { label = 'OWNED'; dis = true; } else label = 'EQUIP'; }
-  else if (st.kind === 'locked') { label = 'LOCKED \u00B7 ' + it.req.hint.toUpperCase(); dis = true; }
+  else if (st.kind === 'locked') {                                       // locked: the button shows how far along you are
+    label = 'LOCKED \u00B7 ' + it.req.hint.toUpperCase() + ' ' + pr.have + '/' + pr.goal; dis = true; cls += ' meter lk';
+    btn.style.setProperty('--fill', Math.max(4, Math.round(pr.have / pr.goal * 100)) + '%'); aria = 'Locked. ' + it.req.hint + ': ' + pr.have + ' of ' + pr.goal;
+  }
   else if (st.kind === 'bundle') { label = 'ONLY IN A BUNDLE'; dis = true; }
   else {
     const c = shopCanBuy(it.id, price);
     if (c.reason === 'gems') {                                          // stays tappable so the message (and how to earn) can be heard / seen
-      label = 'NEED ' + (price - save.shop.gems) + ' MORE GEMS'; btn.setAttribute('aria-disabled', 'true');
+      label = 'NEED ' + (price - save.shop.gems) + ' MORE GEMS'; btn.setAttribute('aria-disabled', 'true'); cls += ' dim meter';
       btn.style.setProperty('--fill', Math.max(4, Math.round(save.shop.gems / price * 100)) + '%');          // how close you are, as a fill behind the label
       html += '<details class="need"><summary>You have ' + save.shop.gems + ' of ' + price + ' gems. How to earn more</summary>' + SHOP_EARN_TEXT + '</details>';
-    } else label = (it.slot === 'bundle' ? 'BUY BUNDLE' : 'BUY & EQUIP') + ' \u00B7 ' + price + ' GEMS';
+    } else { label = it.slot === 'bundle' ? 'BUY BUNDLE' : 'BUY & EQUIP'; aria = (it.slot === 'bundle' ? 'Buy bundle ' : 'Buy and equip ') + it.name + ' for ' + price + ' gems'; }
   }
   info.innerHTML = html;
-  btn.disabled = dis; btn.className = 'btn primary' + (btn.getAttribute('aria-disabled') ? ' dim meter' : ''); btn.innerHTML = label.replace('GEMS', ico('gem', 'in'));
-  btn.setAttribute('aria-label', label.replace(/\u00B7/g, ''));
+  btn.disabled = dis; btn.className = cls; btn.textContent = label;
+  btn.setAttribute('aria-label', aria || label);
 }
 function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderRow(); shopRenderFoot(); }
 function shopSelect(id) {
@@ -214,8 +225,8 @@ $('btnShop').addEventListener('click', e => { e.currentTarget.blur(); if (onScre
 $('btnShopClose').addEventListener('click', e => { e.currentTarget.blur(); closeShop(); });
 $('btnShopAct').addEventListener('click', e => { Snd.init(); shopAct(); });
 $('btnShopTry').addEventListener('click', () => { Snd.init(); shopTry(); });
-$('btnShopGlow').addEventListener('click', () => { const i = SHOP_GLOW_LEVELS.indexOf(save.shop.glowLevel); shopSetGlow(SHOP_GLOW_LEVELS[(i + 1) % SHOP_GLOW_LEVELS.length]); shopRenderTop(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); });
-$('btnShopHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopRenderTop(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
+$('btnShopGlow').addEventListener('click', () => { const i = SHOP_GLOW_LEVELS.indexOf(save.shop.glowLevel); shopSetGlow(SHOP_GLOW_LEVELS[(i + 1) % SHOP_GLOW_LEVELS.length]); shopRenderTop(); shopRenderRow(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); });
+$('btnShopHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopRenderTop(); shopRenderRow(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
 $('shopTabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (!t) return; shopTab = t.dataset.tab; const first = SHOP_ITEMS.find(i => i.slot === shopTab && i.id === shopEquippedId(shopTab)) || SHOP_ITEMS.find(i => i.slot === shopTab); shopSel = first ? first.id : null; shopRender(); });
 $('shopTabs').addEventListener('keydown', e => {                       // arrow keys move between tabs
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
