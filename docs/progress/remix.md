@@ -120,6 +120,8 @@ Files: `public/js/08a-levels.js`, `public/js/01-config.js`, `README.md`, this fi
 - Run 1 (Verify, task=remix, HEAD 1b81733): unit-tests FAIL: my own test asserted `z.k === undefined` on old levels, but the teaching-stretch wind zones carry `k: 1` (test bug, fixed: undefined or 1).
 - Full suite (layouts-refresh.yml runs tools/test.js): `test-switches` pinned "the switch column is the last column" (fixed: it is now followed by the three twist columns). Then `test-remix`: level 46 (the doubled-wind intro) generated only 1 wind zone at `wind` .16: too few gusts for an introduction. Retune: wind .16 -> .30 on 46 (easy gusts only on the intro), .20 -> .26 on 47, .18 -> .24 on 50.
 
+- Run 2 (layouts-refresh.yml / tools/test.js, HEAD 148e7eb): schedule + shrink tests OK; `test-remix` section c failed with "planner present": test bug (the planner source was never loaded into the harness; fixed: `G(require('./planner'))` first). Deploy workflow fails at `actions/configure-pages@v5` (the build itself passes): a GitHub Pages setting, not game code; noted, not touched.
+
 ## Known issues to check in the final step (written during the build steps)
 
 - Step 1: `twistAnchorType()` rolls `twistRng` once per candidate hop and only converts plain anchors made by a `hop` / `gust` move; a hazard move (glass, gate, rotor, mine) turns a shrinking anchor directly below it back into a normal one (`playMove`). Shrinking anchors need `alt >= 300`. Check in step 7 that no shrink level has a hazard it cannot be solved around.

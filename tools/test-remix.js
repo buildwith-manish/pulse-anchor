@@ -187,6 +187,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
   })()`));
   assert.strictEqual(w.a, w.b, 'k = 1 and no k are the same wind');
   assert.ok(Math.abs(w.c - 2 * w.a) < 1e-9 && w.a > 0, 'k = 2 pushes exactly twice as hard: ' + w.a + ' vs ' + w.c);
+  G(require('./planner'));
   assert.ok(G('typeof makePlanner === "function"'), 'planner present');
   /* the planner reads z.k too: the same release plan that is safe in a wind of 1 is judged with the doubled push (look-ahead == reality) */
   const pl = G(`(() => {
