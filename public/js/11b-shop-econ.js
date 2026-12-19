@@ -102,9 +102,9 @@ function shopSheetEnsure() {
 function shopSheetOpen(it, price) {
   shopSheetEnsure(); sheetItem = it; sheetPrice = price; sheetOpenAt = performance.now();
   $('shopSheetT').textContent = 'Buy ' + it.name + '?';
-  $('shopSheetP').innerHTML = SHOP_RARITY[it.rarity].name + ' ' + SHOP_SLOT_ONE[it.slot] + ' \u00B7 ' + ico('gem', 'in') + price + ' gems. You will have ' + (save.shop.gems - price) + ' left.' + (it.slot === 'bundle' ? ' Includes: ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.' : '');
-  $('btnSheetYes').innerHTML = 'BUY \u00B7 ' + price + ' ' + ico('gem', 'in');
-  $('btnSheetYes').setAttribute('aria-label', 'Buy ' + it.name + ' for ' + price + ' gems');
+  $('shopSheetP').innerHTML = SHOP_RARITY[it.rarity].name + ' ' + SHOP_SLOT_ONE[it.slot] + ' \u00B7 ' + ico('gem', 'in') + price + ' gems. You will have ' + (save.shop.gems - price) + ' left.' + (it.slot === 'bundle' ? '' : ' It is equipped right away.') + (it.slot === 'bundle' ? ' Includes: ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.' : '');
+  $('btnSheetYes').innerHTML = (it.slot === 'bundle' ? 'BUY' : 'BUY & EQUIP') + ' \u00B7 ' + price + ' ' + ico('gem', 'in');
+  $('btnSheetYes').setAttribute('aria-label', 'Buy ' + (it.slot === 'bundle' ? '' : 'and equip ') + it.name + ' for ' + price + ' gems');
   $('shopSheet').classList.remove('hide'); $('btnSheetYes').focus();
 }
 function shopSheetClose() { const d = $('shopSheet'); if (d && !d.classList.contains('hide')) { d.classList.add('hide'); const b = $('btnShopAct'); if (b) b.focus(); } sheetItem = null; }
@@ -113,14 +113,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && shopSheetI
 
 /* ---------- buy / equip with a short animation and a sound ---------- */
 function shopAnim(slot) {                                       // class-based pulse; CSS switches it off for prefers-reduced-motion
-  const els = [$('btnShopAct'), document.querySelector('#shopGrid .sItem.sel'), document.querySelector('#shopLoadout .lo[data-slot="' + slot + '"]')];
+  const els = [$('btnShopAct'), document.querySelector('#shopGrid .sItem.sel'), document.querySelector('#shopTabs [data-tab="' + slot + '"]')];
   for (const el of els) if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 650); }
 }
 function shopDoBuy(it, price) {
   const r = shopBuy(it.id, price);
   if (!r.ok) { Snd.deny(); shopSay(r.reason === 'gems' ? 'Not enough gems.' : 'Cannot buy that.'); shopRender(); return; }
-  Snd.starEarn(); shopSay(it.name + ' bought. Tap Equip to wear it.');
-  if (it.slot === 'bundle') { shopSel = it.items[0]; shopTab = SHOP_BY_ID[it.items[0]].slot; }
+  Snd.starEarn();
+  if (it.slot === 'bundle') { shopSel = it.items[0]; shopTab = SHOP_BY_ID[it.items[0]].slot; shopSay(it.name + ' bought. Its items are yours. Tap Equip to wear one.'); }
+  else { shopEquip(it.id); shopSay(it.name + ' bought and equipped.'); }              // one tap: buying also equips (the item is yours to swap back any time)
   shopRender(); shopAnim(it.slot);
 }
 function shopDoEquip(it) {
@@ -132,7 +133,7 @@ function shopNeedMsg(it) {
   const need = shopPriceOf(it) - save.shop.gems;
   return 'You need ' + need + ' more gems for ' + it.name + '. ' + SHOP_EARN_TEXT;
 }
-function shopAct() {                                            // the one bottom button: Buy / Equip (two taps: select, then this)
+function shopAct() {                                            // the one bottom button: Buy & equip / Equip (two taps: select, then this)
   const it = shopSelItem(); if (!it) return;
   const st = shopStatus(it);
   if (st.kind === 'owned' && it.slot !== 'bundle') { shopDoEquip(it); return; }
