@@ -12,7 +12,7 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 | 2/5 Buy moment (celebration, gem count-down, haptics) | done | see git log ("Shop polish 2/5") | index.html, src/style.css, public/js/11a-shop.js, public/js/11b-shop-econ.js, docs/progress/shop-polish.md |
 | 3/5 Smart tabs (can-afford dots) | done | see git log ("Shop polish 3/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-polish.md |
 | 4/5 Visual polish (sliding tab pill, price in stage label) | done | see git log ("Shop polish 3-4/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-polish.md |
-| 5/5 Verify | not done | | |
+| 5/5 Verify | in progress | see git log ("Shop polish 5/5") | docs/progress/shop-polish.md |
 
 ## Step 1 decisions
 - Swipe left/right on the stage = next / previous item in the current tab (needs 40px and mostly horizontal). Hold still for 170 ms = compare (before: instant), so a swipe never flashes the equipped look. Arrow keys on the stage also browse. At the ends the stage gives a small nudge instead of wrapping.
@@ -33,3 +33,7 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).
 - Steps 3-4: not run. Check the pill lines up when #shopTabs scrolls sideways (offsetLeft is relative to the tab strip), the dot does not clash with the tab counter at 360px, and the pill is inserted as first child (tabs keyboard order unchanged: it is aria-hidden and not focusable).
+
+## Step 5 verify
+- Verify workflow dispatched (task=all, base_sha=BASE_SHA): https://github.com/buildwith-manish/pulse-anchor/actions/runs/50524337961. Result not yet read; byte-identity, unit-tests (includes tools/test-shop.js) and bot-clear-rates still to check. No game code is in the diff.
+- Still to do by eye on a real phone: the Known issues listed above (swipe vs hold, counter position at 360x640, pill alignment, toast position).
