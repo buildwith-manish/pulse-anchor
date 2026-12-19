@@ -302,6 +302,11 @@ const Snd = {
     this.bell(NOTE.A5, 0, 0.1, 0.34, { rev: 0.25 });
     this.bell(NOTE.E6, 0.09, 0.085, 0.4, { rev: 0.3 });
   },
+  switchOn() {                               // a gold switch was touched: a short rising click, then a soft 'gate open' bell
+    this.tone(660, 1320, 0.07, 'triangle', 0.08);
+    this.bell(NOTE.E6, 0.05, 0.08, 0.32, { rev: 0.22 });
+    this.bell(NOTE.B6, 0.12, 0.06, 0.34, { rev: 0.25 });
+  },
   release(charged) {
     if (charged) {
       this.noise(0.26, 0.22, 'bandpass', 500, 0, { to: 4200, q: 1.1, rev: 0.18 });

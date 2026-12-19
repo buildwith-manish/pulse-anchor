@@ -15,7 +15,7 @@ Changed levels: none yet (filled in step 5)
 |---|---|---|---|
 | 1/6 | done (build only, nothing run) | see git log "Switches 1/6" | data + logic |
 | 2/6 | done (build only, nothing run) | see git log "Switches 2/6" | look-ahead, planner, bots, generator |
-| 3/6 | not done | | rendering |
+| 3/6 | done (build only, nothing run) | see git log "Switches 3/6" | rendering |
 | 4/6 | not done | | hint + NEW banner |
 | 5/6 | not done | | level schedule |
 | 6/6 | not done | | tools/test-switches.js, verify, retune |
@@ -49,6 +49,24 @@ Files: `tools/planner.js`, `tools/windows.js`, `public/js/08-world.js`, `public/
   - The switch is on the orbit of an anchor the player takes first anyway; the puzzle is how long after the touch he releases (about half a turn plus the flight), never where the switch is.
   - `portalClear()` and `wellClear()` keep rings / wells / the new anchors away from switches (switch levels only).
 - `SWITCH_PLAN` (08a-levels.js, empty for now): n / first / boss / dur / minAlt. The `switch` intro level is excluded from the teaching stretch (`teachQ`), like wells and portals.
+
+## Step 3 - what was built
+
+Files: `public/js/10-rendering.js`, `public/js/09-simulation.js`, `public/js/07-audio.js`, this file.
+
+- `drawSwitches(top, bot)` (10-rendering.js), drawn after the portals and before the anchors, only on levels that have switches:
+  - gold diamond (`#ffd24a`, pale core, white outline) that pulses gently while the gate is on; soft glow (High quality only);
+  - faint dotted ring marking the touch zone while idle;
+  - dotted gold link from the switch to each linked gate (dots drift toward the gate, brighter while the timer runs);
+  - countdown ring: while the timer runs the diamond turns hollow and a ring around it empties clockwise from the top (gold, then amber and flashing for the last `SWITCH_WARN` = 0.7 s, the same moment the gate flashes);
+  - a short flash/enlarge right after a touch.
+- Gate (`drawGate` / new `drawGateOff`): while off, no beam is drawn at all (only a faint red dashed outline 12 px apart + dim pods), so it can never be taken for a live laser. For the last 0.7 s: amber band + line, flashing faster and faster. When the timer ends it is the normal red laser again, with a 0.35 s white-hot flash on top. A wall with no gap (every switch wall) gets its emitter pods at the lane rails instead of the middle (switch walls only: `gid` set; the old portal wall is drawn as before).
+- Boss gate (`drawBoss`): while a switch holds it open: dimmed to 16%, label GATE OPEN in gold, amber flash and amber label in the last 0.7 s; the red edge pulse of the screen is off while it is open.
+- Trigger: `switchFx(s, fresh)` (09-simulation.js, called by `updateSwitches()` for the real ball only): gold ring + white ring + 16 gold sparks at the switch, a gold ripple + sparks at every linked gate (boss gate included), `Snd.switchOn()` (new, 07-audio.js: rising click + two soft bells) and a haptic tick, all only when the gate was ON before the touch. A re-touch while the timer runs (an orbit passing the switch every turn) gives only a small ring, no sound.
+- Quality / accessibility: Low = no glow. Reduced motion = no pulse, no dot drift, no ring rotation, no ripples or sparks, steady amber (no blink) at the end; the flash and the ring stay.
+- Colours: gold only for the switch, its link and ring; amber only for the warning; red only for the live gate.
+- `switchHintOn()` is a stub returning false (step 4).
+- Not done: a `tools/render-check.js` scene for switches (step 6 only if needed).
 
 ## Known issues to check in the final step (written during the build steps)
 

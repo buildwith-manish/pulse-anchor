@@ -119,7 +119,7 @@ const _glassG = new Map(), _zoneG = new Map();             // by pane / zone hei
 /* dash patterns: setLineDash() copies its argument, so one shared array per pattern is enough (no new array per call) */
 /* Danger red: one colour for every live hazard (lasers, rotors, mines, boss beams). Amber is only the warning phase. */
 const LASER_RED = '#ff4d5e', LASER_GLOW = '#ff2f45', LASER_BODY = '#2a0b14', WARN_AMBER = '#ffb347';
-const DASH_RAIL = [34, 9], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8];
+const DASH_GATEOFF = [10, 8], DASH_RAIL = [34, 9], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8];
 function drawBackground(s, speed) {
   const alt = Math.max(0, -camY), th = curTheme(), hue = (cfg.hue || 235) + 20 * Math.sin(alt / 2500);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -320,7 +320,36 @@ function laserLook(b) {
   return { a: 0.2 + 0.55 * k, warn: k > 0 ? (0.45 + 0.55 * blink) * (0.35 + 0.65 * k) : 0 };
 }
 
+/* A switch gate that is OFF: a faint red outline, and in the last SWITCH_WARN seconds an amber flash that gets faster (a steady amber with reduced motion).
+   A wall with no gap gets its emitter pods at the lane rails instead of in the middle. The beam itself is not drawn, so it can never be mistaken for a live one. */
+function drawGateOff(g, rem) {
+  const y = g.y, L = g.cx - g.gap / 2, R = g.cx + g.gap / 2, pl = g.gap === 0 ? 12 : L, pr = g.gap === 0 ? W - 12 : R;
+  const warn = rem <= CFG.SWITCH_WARN, k = warn ? 1 - rem / CFG.SWITCH_WARN : 0;
+  const bl = !warn ? 0 : prefersReducedMotion ? 1 : (Math.sin(time * (16 + 22 * k)) > -0.15 ? 1 : 0.2);
+  g.offT = time;
+  if (warn) {
+    ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
+    for (let i = 0; i < 2; i++) {
+      const s0 = i ? R : -3000, w = (i ? W + 3000 : L) - s0;
+      ctx.globalAlpha = 0.22 * bl; ctx.fillStyle = WARN_AMBER; ctx.fillRect(s0, y - 14, w, 28);
+      ctx.globalAlpha = 0.9 * bl; ctx.fillRect(s0, y - 2.5, w, 5);
+    }
+    glow(WARN_AMBER, pl, y, 50, 0.9 * bl); glow(WARN_AMBER, pr, y, 50, 0.9 * bl);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  } else {
+    ctx.strokeStyle = LASER_RED; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_GATEOFF); ctx.globalAlpha = 0.3;
+    for (let i = 0; i < 2; i++) {
+      const s0 = i ? R : -3000, e0 = i ? W + 3000 : L;
+      ctx.beginPath(); ctx.moveTo(s0, y - 6); ctx.lineTo(e0, y - 6); ctx.moveTo(s0, y + 6); ctx.lineTo(e0, y + 6); ctx.stroke();
+    }
+    ctx.setLineDash(DASH_NONE); ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = LASER_BODY; ctx.strokeStyle = warn ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2; ctx.globalAlpha = warn ? 0.5 + 0.5 * bl : 0.35;
+  for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(i ? pr : pl, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
 function drawGate(g) {
+  if (g.gid !== undefined && switches.length) { const rem = switchRem(g.gid); if (rem > 0) { drawGateOff(g, rem); return; } }
   const y = g.y, L = g.cx - g.gap / 2, R = g.cx + g.gap / 2, fl = 0.82 + 0.18 * Math.sin(time * 50 + g.ph);
   const look = laserLook(g), la = look.a;
   ctx.globalCompositeOperation = 'lighter';
@@ -331,11 +360,14 @@ function drawGate(g) {
     ctx.globalAlpha = fl * la; ctx.fillStyle = LASER_RED; ctx.fillRect(s0, y - 3.5, w, 7);
     ctx.globalAlpha = la; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1.2, w, 2.4);   // white-hot core
   }
-  glow(LASER_GLOW, L, y, 34, la); glow(LASER_GLOW, R, y, 34, la);
+  const pl = g.gid !== undefined && g.gap === 0 ? 12 : L, pr = g.gid !== undefined && g.gap === 0 ? W - 12 : R;      // switch walls: pods at the rails
+  const re = g.offT !== undefined ? clamp(1 - (time - g.offT) / 0.35, 0, 1) : 0;                                   // red again: a short white-hot flash right after the gate closes
+  if (re > 0 && time > g.offT + 0.02) { ctx.globalAlpha = 0.5 * re; ctx.fillStyle = '#fff'; ctx.fillRect(-3000, y - 9, W + 6000, 18); }
+  glow(LASER_GLOW, pl, y, 34, la); glow(LASER_GLOW, pr, y, 34, la);
   if (look.warn > 0) { glow(WARN_AMBER, L, y, 52, look.warn); glow(WARN_AMBER, R, y, 52, look.warn); }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = LASER_BODY; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2.5;
-  for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(k ? R : L, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
+  for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(k ? pr : pl, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
   if (la >= 1 && Math.random() < 0.3) { const sx = Math.random() < 0.5 ? L : R; ctx.fillStyle = '#fff'; ctx.fillRect(sx + rand(-14, 14), y + rand(-10, 10), 2, 2); }
 }
 
@@ -344,7 +376,10 @@ function drawBoss(top, bot) {
   if (!boss) return;
   const b = boss;
   if (b.y + 120 < top || b.yTop - 120 > bot) return;     // off screen
-  const dim = b.passed ? 0.25 : (b.active ? 1 : 0.55);
+  const rem = switches.length ? switchRem('boss') : 0, warnB = rem > 0 && rem <= CFG.SWITCH_WARN;          // a switch holds the boss gate open (faint), amber flash in the last SWITCH_WARN s
+  const blB = !warnB ? 1 : prefersReducedMotion ? 1 : (Math.sin(time * (16 + 22 * (1 - rem / CFG.SWITCH_WARN))) > -0.15 ? 1 : 0.2);
+  if (rem > 0) b.offT = time;
+  const dim = rem > 0 ? (warnB ? 0.9 * blB : 0.16) : b.passed ? 0.25 : (b.active ? 1 : 0.55);
   const L = b.cx - b.gap / 2, R = b.cx + b.gap / 2;
   const hueBase = b.passed ? 120 : 345;                   // green-ish when cleared, red-hot when live
   const t = time;
@@ -352,7 +387,7 @@ function drawBoss(top, bot) {
     const y = yi ? b.yTop : b.y, fl = 0.75 + 0.25 * Math.sin(t * 42 + y * 0.05);
     ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
     /* same red when live or cleared; `dim` carries the state */
-    const main = LASER_GLOW, core = LASER_RED;   // cleared gates are the same red, just dimmed (green is reserved for boost anchors)
+    const main = warnB ? WARN_AMBER : LASER_GLOW, core = warnB ? WARN_AMBER : LASER_RED;   // cleared gates are the same red, just dimmed (green is reserved for boost anchors)
     for (let k = 0; k < 2; k++) {
       const s0 = k ? R : -3000, s1 = k ? W + 3000 : L, w = s1 - s0;
       ctx.globalAlpha = 0.30 * fl * dim; ctx.fillStyle = main; ctx.fillRect(s0, y - 12, w, 24);
@@ -382,9 +417,9 @@ function drawBoss(top, bot) {
   /* label */
   ctx.textAlign = 'center';
   ctx.font = '900 22px Orbitron, system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,20,0.85)';
-  const label = b.passed ? 'GATE CLEARED' : 'BOSS GATE';
+  const label = b.passed ? 'GATE CLEARED' : rem > 0 ? 'GATE OPEN' : 'BOSS GATE';
   const lblY = b.yTop - 34;
-  ctx.strokeText(label, W / 2, lblY); ctx.fillStyle = b.passed ? '#d6d9ee' : '#ff9aa6'; ctx.fillText(label, W / 2, lblY);
+  ctx.strokeText(label, W / 2, lblY); ctx.fillStyle = b.passed ? '#d6d9ee' : rem > 0 ? (warnB ? WARN_AMBER : SWITCH_GOLD) : '#ff9aa6'; ctx.fillText(label, W / 2, lblY);
   if (b.tier > 1) { ctx.font = '700 12px Orbitron, system-ui'; ctx.fillStyle = '#ffd0d8'; ctx.fillText('TIER ' + b.tier, W / 2, lblY + 18); }
   /* hit ping */
   if (b.hitT > 0) { ctx.globalAlpha = b.hitT * 3; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, P.y, 26 + (0.3 - b.hitT) * 120, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -530,6 +565,67 @@ function drawWell(w) {
    closer. A jump flashes both rings for 0.7 s (ripples are particles, see portalFx()). Low quality: no glow. Reduced motion: no drift, no
    shimmer motion, no beacon, a steady (not pulsing) exit ring. Nothing allocates per frame. */
 const PORTAL_WHITE = '#ffffff', PORTAL_TINT = '#bfe8ff', DASH_PORTAL = [2, 9];
+/* ---------- Switches: a gold diamond, a dotted gold link to its gate, a countdown ring ----------
+   Gold is only for switches and pickups. While the timer runs the diamond is hollow and a ring around it empties (gold, amber and flashing for the
+   last SWITCH_WARN seconds, the same moment the gate flashes amber). Idle: the diamond pulses gently and a faint dotted ring marks the touch zone.
+   Low quality: no glow. Reduced motion: no pulse, no drifting dots, a steady amber at the end. */
+const SWITCH_GOLD = '#ffd24a', SWITCH_PALE = '#fff3c4', DASH_SWITCH = [2, 9], DASH_ZONE = [3, 7];
+function switchTarget(id) {                       // where the link ends: the gate's centre (the boss: the middle of its beams)
+  if (id === 'boss') return boss ? { x: boss.cx, y: (boss.y + boss.yTop) / 2 } : null;
+  for (let j = 0; j < barriers.length; j++) { const b = barriers[j]; if (b.gid === id) return { x: clamp(b.cx, 60, W - 60), y: b.y }; }
+  return null;
+}
+function drawSwitches(top, bot) {
+  const t = time, hi = Q.profile.glow, rm = prefersReducedMotion;
+  for (let i = 0; i < switches.length; i++) {
+    const s = switches[i];
+    let ymin = s.y, ymax = s.y;
+    const tg = [];
+    for (let k = 0; k < s.gateIds.length; k++) { const q = switchTarget(s.gateIds[k]); if (q) { tg.push(q); ymin = Math.min(ymin, q.y); ymax = Math.max(ymax, q.y); } }
+    if (ymin > bot + 60 || ymax < top - 60) continue;
+    const on = s.timer > 0, frac = on ? clamp(s.timer / s.duration, 0, 1) : 0, warn = on && s.timer <= CFG.SWITCH_WARN;
+    const bl = !warn ? 1 : rm ? 1 : (Math.sin(t * (16 + 22 * (1 - s.timer / CFG.SWITCH_WARN))) > -0.15 ? 1 : 0.25);
+    const fl = clamp(1 - (t - s.ft) / 0.5, 0, 1);                                   // flash after a touch
+    const hint = switchHintOn();
+    // dotted gold link (the dots drift toward the gate)
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+    ctx.setLineDash(DASH_SWITCH); ctx.lineDashOffset = rm ? 0 : -t * 16;
+    ctx.strokeStyle = warn ? WARN_AMBER : SWITCH_GOLD; ctx.lineWidth = 2;
+    ctx.globalAlpha = (on ? 0.5 : (hint ? 0.5 : 0.26)) * (warn ? 0.5 + 0.5 * bl : 1);
+    for (let k = 0; k < tg.length; k++) { ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(tg[k].x, tg[k].y); ctx.stroke(); }
+    ctx.setLineDash(DASH_NONE); ctx.lineDashOffset = 0;
+    if (s.y < top - 60 || s.y > bot + 60) continue;
+    const R = CFG.SWITCH_R, zr = CFG.SWITCH_TOUCH + 4, beat = rm ? 0 : Math.sin(t * 4 + s.seed) * 0.5 + 0.5;
+    const sc = on ? 1 : 1 + 0.07 * beat * (hint ? 2 : 1) + 0.25 * fl;
+    // soft glow
+    if (hi) { ctx.globalCompositeOperation = 'lighter'; glow(warn ? WARN_AMBER : SWITCH_GOLD, s.x, s.y, R * (on ? 2.2 : 2.6) * sc, (on ? 0.28 : 0.42 + 0.2 * beat) + 0.4 * fl); ctx.globalCompositeOperation = 'source-over'; }
+    // countdown ring: a faint track, and the arc that empties clockwise from the top
+    ctx.lineWidth = 3.5;
+    if (on) {
+      ctx.globalAlpha = 0.18; ctx.strokeStyle = SWITCH_GOLD; ctx.beginPath(); ctx.arc(s.x, s.y, zr, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = warn ? 0.35 + 0.65 * bl : 0.95; ctx.strokeStyle = warn ? WARN_AMBER : SWITCH_GOLD;
+      ctx.beginPath(); ctx.arc(s.x, s.y, zr, -Math.PI / 2, -Math.PI / 2 + TAU * frac); ctx.stroke();
+    } else {
+      ctx.lineWidth = 1.5; ctx.setLineDash(DASH_ZONE); ctx.lineDashOffset = rm ? 0 : t * 6;
+      ctx.globalAlpha = 0.28 + 0.2 * beat; ctx.strokeStyle = SWITCH_GOLD; ctx.beginPath(); ctx.arc(s.x, s.y, zr, 0, TAU); ctx.stroke();
+      ctx.setLineDash(DASH_NONE); ctx.lineDashOffset = 0;
+    }
+    // the diamond: solid while the gate is on (touch it), hollow while it is open
+    ctx.beginPath(); ctx.moveTo(s.x, s.y - R * sc); ctx.lineTo(s.x + R * 0.82 * sc, s.y); ctx.lineTo(s.x, s.y + R * sc); ctx.lineTo(s.x - R * 0.82 * sc, s.y); ctx.closePath();
+    if (!on) { ctx.globalAlpha = 0.95; ctx.fillStyle = SWITCH_GOLD; ctx.fill(); }
+    else { ctx.globalAlpha = 0.14; ctx.fillStyle = SWITCH_GOLD; ctx.fill(); }
+    ctx.globalAlpha = on ? 0.85 : 1; ctx.strokeStyle = on ? (warn ? WARN_AMBER : SWITCH_GOLD) : '#ffffff'; ctx.lineWidth = on ? 2 : 1.6; ctx.stroke();
+    // bright core
+    ctx.globalAlpha = on ? 0.6 : 0.95; ctx.fillStyle = SWITCH_PALE;
+    ctx.beginPath(); ctx.moveTo(s.x, s.y - R * 0.45 * sc); ctx.lineTo(s.x + R * 0.37 * sc, s.y); ctx.lineTo(s.x, s.y + R * 0.45 * sc); ctx.lineTo(s.x - R * 0.37 * sc, s.y); ctx.closePath(); ctx.fill();
+    // first-time hint: a small word above the diamond
+    if (hint && !on) {
+      ctx.globalAlpha = 0.65 + 0.3 * beat; ctx.fillStyle = SWITCH_GOLD; ctx.font = '800 11px Orbitron, system-ui'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(30,20,0,.8)'; ctx.strokeText('TOUCH', s.x, s.y - zr - 8); ctx.fillText('TOUCH', s.x, s.y - zr - 8);
+    }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
 function drawPortals(top, bot) {
   const t = time, hi = Q.profile.glow, rm = prefersReducedMotion;
   for (let i = 0; i < portals.length; i++) {
@@ -785,6 +881,7 @@ function render() {
   if (state !== 'menu' && state !== 'map') drawBoss(top, bot);
   if (state !== 'menu' && state !== 'map') { for (const w of wells) if (w.y > top - w.R - 20 && w.y < bot + w.R + 20) drawWell(w); }
   if (portals.length && state !== 'menu' && state !== 'map') drawPortals(top, bot);
+  if (switches.length && state !== 'menu' && state !== 'map') drawSwitches(top, bot);
   if (state === 'playing') drawWellHint();
   for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a);
   drawRope();
@@ -819,7 +916,7 @@ function render() {
       drawRich(ctx, wtxt, VW / 2, Math.max(56, 92), wsz, '#ff5c7a');
       ctx.globalAlpha = 1;
     }
-    if (boss && boss.active && !boss.passed) {
+    if (boss && boss.active && !boss.passed && !(switches.length && bossOff())) {
       const dd = clamp(1 - (P.y - boss.y - 420) / 520, 0, 1);
       if (dd > 0) {
         ctx.strokeStyle = 'rgba(255,40,80,' + (0.35 + 0.25 * Math.sin(time * 10)) * dd + ')'; ctx.lineWidth = 6;

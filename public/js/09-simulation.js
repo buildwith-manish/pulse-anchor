@@ -165,6 +165,7 @@ function portalFx(h) {
    counted down by step() in game time, so a pause or the slow motion stretch it exactly like everything else. relocate() puts every
    timer back to 0 (the gate is red again after a respawn).
    switchRem(gid): seconds the gate `gid` stays off (0 = on). It is also what the planner and the renderer ask. */
+const switchHintOn = () => false;      // the first-time hint (step 4 turns it on for the intro level)
 function switchRem(gid) {
   let r = 0;
   for (let i = 0; i < switches.length; i++) { const s = switches[i]; if (s.timer > r && s.gateIds.indexOf(gid) >= 0) r = s.timer; }
@@ -172,8 +173,28 @@ function switchRem(gid) {
 }
 const barrierOff = b => b.gid !== undefined && switches.length > 0 && switchRem(b.gid) > 0;     // a switch gate that is off right now
 const bossOff = () => !!boss && switches.length > 0 && switchRem('boss') > 0;                    // the boss gate is off right now
-/* the look of a touch (step 3 fills it in); `fresh` = the gate was on (or the timer had run out) before this touch */
-function switchFx(s, fresh) { s.ft = time; }
+/* The look of a touch (step() calls it for the real ball only): a gold ring + sparks at the switch, and when the gate was ON before this touch
+   (`fresh`) a gold ripple + sparks at each linked gate and a soft two-bell cue. A re-touch while the timer runs (an orbit passing the switch)
+   only gives a small ring, no sound. Reduced motion: no ripples or sparks (the switch still flashes, see drawSwitches). */
+function switchFx(s, fresh) {
+  s.ft = time;
+  if (fresh) { Snd.switchOn(); Haptic.buzz('latch'); }
+  if (prefersReducedMotion) return;
+  ringFx(s.x, s.y, '#ffd24a', fresh ? 100 : 60, fresh ? 0.55 : 0.35);
+  if (!fresh) return;
+  ringFx(s.x, s.y, '#ffffff', 56, 0.3);
+  burst(s.x, s.y, 16, '#ffd24a', 300, 0.5, 7);
+  burst(s.x, s.y, 8, '#ffffff', 220, 0.35, 5);
+  for (let i = 0; i < s.gateIds.length; i++) {
+    const id = s.gateIds[i];
+    let gx = W / 2, gy = null;
+    if (id === 'boss') { if (boss) { gx = boss.cx; gy = boss.y; } }
+    else for (let j = 0; j < barriers.length; j++) if (barriers[j].gid === id) { gx = barriers[j].cx; gy = barriers[j].y; break; }
+    if (gy === null) continue;
+    ringFx(gx, gy, '#ffd24a', 90, 0.5);
+    burst(gx, gy, 10, '#ffd24a', 260, 0.45, 6);
+  }
+}
 function updateSwitches(dt) {
   const rr = CFG.SWITCH_TOUCH + P.r;
   for (let i = 0; i < switches.length; i++) {
