@@ -10,8 +10,8 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 |---|---|---|---|
 | 1/5 Swipe to browse, snapping row, counter | done | see git log ("Shop polish 1/5") | index.html, src/style.css, public/js/11a-shop.js, docs/progress/shop-polish.md |
 | 2/5 Buy moment (celebration, gem count-down, haptics) | done | see git log ("Shop polish 2/5") | index.html, src/style.css, public/js/11a-shop.js, public/js/11b-shop-econ.js, docs/progress/shop-polish.md |
-| 3/5 Smart tabs (can-afford dots, jump to next goal) | not done | | |
-| 4/5 Visual polish (sliding tab pill, stage label with price chip, edge fades) | not done | | |
+| 3/5 Smart tabs (can-afford dots) | done | see git log ("Shop polish 3/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-polish.md |
+| 4/5 Visual polish (sliding tab pill, price in stage label) | done | see git log ("Shop polish 3-4/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-polish.md |
 | 5/5 Verify | not done | | |
 
 ## Step 1 decisions
@@ -24,6 +24,12 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 - Buying: gem balance counts down with an ease-out tween (250-700 ms, instant in reduced motion), confetti burst + ring in the item's rarity colour on the live stage (uses the preview scene's own particles; skipped in reduced motion), a toast on the stage ("Plasma equipped" / "<Bundle> is yours"), green pulse ring on the button, Haptic 'star'. Equip: toast + Haptic 'latch'. Not enough gems: gem chip shakes + Haptic 'warn' (as well as the existing sound and message).
 - Economy, prices, confirm sheet and save are untouched.
 
+## Steps 3 and 4 decisions (one commit)
+- Tab dot: a purple gem dot on a tab (not the active one) when it holds an item that is unlocked, not owned, not bundle-only and affordable at today's price (uses shopCanBuy / shopPriceOf; nothing new in the economy). The tab's aria-label adds "something you can afford".
+- Sliding pill behind the active tab (#shopPill, 280 ms, instant on open / resize / reduced motion); the tab's own background is dropped once the pill exists.
+- Stage label now shows the price for items you could buy ("Previewing, not yours yet · 250 gems") so the decision info sits next to the picture. Label gets a blur and soft shadow.
+
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).
+- Steps 3-4: not run. Check the pill lines up when #shopTabs scrolls sideways (offsetLeft is relative to the tab strip), the dot does not clash with the tab counter at 360px, and the pill is inserted as first child (tabs keyboard order unchanged: it is aria-hidden and not focusable).

@@ -141,7 +141,7 @@ function shopRenderTop() {
   if (it) {
     const st = shopStatus(it), rar = SHOP_RARITY[it.rarity], eq = st.kind === 'equipped';
     $('shopNowName').textContent = shopCompare ? 'Equipped' : it.name; $('shopNow').style.setProperty('--rar', rar.col);
-    $('shopNowState').textContent = shopCompare ? 'Your current look. Let go to go back.' : eq ? 'Equipped' : st.kind === 'owned' ? 'Owned, previewing' : 'Previewing, not yours yet';
+    $('shopNowState').textContent = shopCompare ? 'Your current look. Let go to go back.' : eq ? 'Equipped' : st.kind === 'owned' ? 'Owned, previewing' : st.kind === 'price' ? 'Previewing, not yours yet \u00B7 ' + shopPriceOf(it) + ' gems' : 'Previewing, not yours yet';
     $('shopNow').classList.toggle('eq', eq || shopCompare);
   }
   document.querySelectorAll('#shopTabs [role=tab]').forEach(t => {
@@ -149,8 +149,18 @@ function shopRenderTop() {
     const have = list.filter(i => (slot === 'bundle' ? i.items.every(shopOwns) : shopOwns(i.id))).length;
     t.querySelector('.tc').textContent = have + '/' + list.length;
     t.setAttribute('aria-label', SHOP_TAB_LABEL[slot] + ', ' + have + ' of ' + list.length + ' owned');
+    const ready = list.some(i => { if (i.slot === 'bundle' ? i.items.every(shopOwns) : shopOwns(i.id)) return false; const c = shopCanBuy(i.id, shopPriceOf(i)); return !!c.ok; });
+    t.classList.toggle('ready', ready && !on);            // a dot: something in this tab is unlocked and you can afford it right now
+    if (ready && !on) t.setAttribute('aria-label', t.getAttribute('aria-label') + ', something you can afford');
     t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; t.classList.toggle('on', on);
   });
+  shopPillMove();
+}
+function shopPillMove() {                  // the cyan pill under the active tab slides instead of jumping
+  const box = $('shopTabs'), on = box.querySelector('[role=tab].on'); if (!on) return;
+  let pill = $('shopPill'); if (!pill) { pill = document.createElement('i'); pill.id = 'shopPill'; pill.setAttribute('aria-hidden', 'true'); box.insertBefore(pill, box.firstChild); }
+  pill.style.width = on.offsetWidth + 'px'; pill.style.transform = 'translateX(' + on.offsetLeft + 'px)'; pill.classList.toggle('inst', !pill.dataset.ready); pill.dataset.ready = '1';
+  box.classList.add('hasPill');
 }
 function shopThumbCanvas(it, w, h) {      // ONE static drawing of the item with the sk* art functions (via shopMiniDraw at a fixed moment). No animation, no timers.
   const cv = document.createElement('canvas'); cv.className = 'sMini'; cv.setAttribute('aria-hidden', 'true');
@@ -245,7 +255,7 @@ function openShop() {
   if (shopOpenFlag) return; Snd.init(); shopOpenFlag = true;
   shopTab = 'ball'; shopSel = save.shop.equipped.ball; shopCompare = false; shopHintRefresh();
   $('menu').classList.add('hide');                        // the menu would cover the live preview window
-  $('shop').classList.remove('hide'); shopRender(); shopStageRect(); shopDemoInit();
+  $('shop').classList.remove('hide'); { const p = $('shopPill'); if (p) p.dataset.ready = ''; } shopRender(); shopStageRect(); shopDemoInit();
   $('shopRow').scrollLeft = 0;
 }
 function closeShop() {
@@ -261,7 +271,7 @@ $('shopTabs').addEventListener('keydown', e => {                       // arrow 
   const tabs = [...document.querySelectorAll('#shopTabs [role=tab]')], i = tabs.findIndex(t => t.dataset.tab === shopTab);
   const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.click(); n.focus(); e.preventDefault();
 });
-window.addEventListener('resize', () => { if (shopOpenFlag) shopStageRect(); });
+window.addEventListener('resize', () => { if (shopOpenFlag) { shopStageRect(); const p = $('shopPill'); if (p) p.dataset.ready = ''; shopPillMove(); } });
 
 /* ---------- compare: hold on the stage (or toggle the Compare button) to see what is equipped ---------- */
 const SHOP_HINT_KEY = 'pulse-anchor-shop-hint';         // its own key: the save format is not touched

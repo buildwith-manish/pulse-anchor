@@ -680,3 +680,13 @@ canvas.sMini{position:static;inset:auto;width:100%;height:auto;aspect-ratio:1;to
 .chip.gm.shake{animation:shopShake .45s ease-out}
 @keyframes shopShake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){#shopToast.show{animation:none;opacity:1}#btnShopAct.bought,.chip.gm.shake{animation:none}}
+
+/* ---- Shop polish 3/5 + 4/5: can-afford dots, sliding tab pill, richer stage label ---- */
+#shopTabs{position:relative}
+#shopTabs.hasPill [role=tab].on{background:transparent}
+#shopTabs.hasPill [role=tab]{position:relative;z-index:1}
+#shopPill{position:absolute;top:6px;bottom:8px;left:0;border-radius:12px;background:var(--accent);box-shadow:0 0 18px rgba(53,214,255,.35);transition:transform .28s cubic-bezier(.2,.9,.3,1.1),width .28s ease;pointer-events:none;z-index:0}
+#shopPill.inst{transition:none}
+#shopTabs [role=tab].ready::after{content:"";position:absolute;top:5px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--gem);box-shadow:0 0 8px var(--gem)}
+#shopNow{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:reduce){#shopPill{transition:none}}
