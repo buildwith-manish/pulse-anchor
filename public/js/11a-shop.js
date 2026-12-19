@@ -12,45 +12,86 @@ let shopOpenFlag = false, shopTab = 'ball', shopSel = null, SK_HITBOX = false;
 const shopIsOpen = () => shopOpenFlag;
 
 /* ---------- live preview scene ---------- */
-const SD = { ph: 'swing', t: 0, ang: -7.2, top: 0, h: 300, laser: null, vx: 0, vy: 0, fxDone: false };
+const SD = { ph: 'swing', t: 0, ang: -7.2, top: 0, h: 300, laser: null, vx: 0, vy: 0, fxDone: false, cam: '', clock: 0, frozen: false, still: false };
 function shopStageRect() {
   const r = $('shopStage').getBoundingClientRect(); SD.top = r.top; SD.h = Math.max(120, r.height);
 }
+/* Per-tab camera. Show-only: its own tiny motion, never the game's step(). The camera is just zoom + a scripted ball path:
+   ball / bundle: close-up (zoom 3, slow pulse), trail: figure-eight path, rope: wide close swing, effects: release + crash loop (zoom 1.6),
+   themes: wide view with a small swing. prefers-reduced-motion: the scene is run once to a fixed moment and then shown as a still frame. */
+const SHOP_CAM_Z = { ball: 3, trail: 1.1, rope: 1.5, fx: 1.6, theme: 1 };
+const SHOP_STILL_T = { ball: 0.9, trail: 1.7, rope: 0.7, theme: 0.8 };       // fx runs until just after the crash instead
+const shopCamKey = () => shopTab === 'bundle' ? 'ball' : shopTab;               // bundles use the Ball close-up
 function shopDemoReset() {
-  SD.ph = 'swing'; SD.t = 0; SD.ang = -7.2; SD.fxDone = false; trailClear(); P.od = 0; P.charge = 0; P.vx = 0; P.vy = 0;
+  const k = shopCamKey();
+  SD.cam = k; SD.ph = 'swing'; SD.t = 0; SD.ang = -7.2; SD.fxDone = false; SD.clock = 0; SD.frozen = false; SD.still = prefersReducedMotion;
+  trailClear(); P.od = 0; P.charge = 0; P.vx = 0; P.vy = 0;
+  anchors = k === 'trail' ? [] : [demoA]; barriers = (k === 'fx' && SD.laser) ? [SD.laser] : [];
+  zoom = SHOP_CAM_Z[k]; skFxClear(); partN = 0; popN = 0;
 }
 function shopDemoInit() {
   shopStageRect();
   SD.laser = { kind: 'gate', y: 0, baseCx: W / 2, cx: W / 2, gap: 0, amp: 0, spd: 0, ph: 0, side: 0, armT: -1 };   // a real full-width laser wall
-  barriers = [SD.laser]; anchors = [demoA]; gems = []; partN = 0; popN = 0; skFxClear(); shopDemoReset();
+  gems = []; shopDemoReset();
 }
-function shopDemo(dt) {
-  const s = baseScale * zoom, y0 = SD.top / s, hS = SD.h / s;
-  time += dt; camY = 0; zoom = 1; boss = null;
-  demoA.x = W * 0.36; demoA.y = y0 + hS * 0.30; SD.laser.y = y0 + hS * 0.86;
-  const R = Math.min(105, hS * 0.27), w = 3.0;
-  SD.t += dt;
-  if (SD.ph === 'swing') {
-    SD.ang += w * dt; P.anchor = demoA; P.R = R; P.charge = 0;
-    P.x = demoA.x + Math.cos(SD.ang) * R; P.y = demoA.y + Math.sin(SD.ang) * R;
-    P.vx = -Math.sin(SD.ang) * R * w; P.vy = Math.cos(SD.ang) * R * w;
-    pushTrail();
-    if (SD.t > 1.9 && Math.cos(SD.ang) > 0.8 && Math.sin(SD.ang) < -0.45) {       // let go on the upper right: the ball flies right and down
-      SD.ph = 'fly'; SD.t = 0; P.anchor = null;
-      if (!skReleaseFx()) burst(P.x, P.y, 6, '#7ff0ff', 200, 0.3, 6);
-    }
-  } else if (SD.ph === 'fly') {
-    P.vy += 380 * dt; P.x += P.vx * dt; P.y += P.vy * dt; pushTrail();
-    if (P.y >= SD.laser.y - P.r - 2 || SD.t > 2.2) {                                  // crash into the laser
-      SD.ph = 'dead'; SD.t = 0;
-      if (!skDeathFx()) { burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10); burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8); }
-      ringFx(P.x, P.y, '#ff4a6a', 120, 0.6);
-      SD.dx = P.x; SD.dy = P.y; trailClear(); P.x = -9999; P.y = -9999; P.anchor = null;   // the ball is gone for a moment (the real game hides it too)
-    }
-  } else {
-    if (SD.t > 1.5) shopDemoReset();
+function shopSwingTo(a, R, ang, w) {            // ball hangs on the anchor at angle ang; w = angular speed (for the velocity the skins read)
+  P.anchor = demoA; P.R = R; P.charge = 0;
+  P.x = a.x + Math.cos(ang) * R; P.y = a.y + Math.sin(ang) * R;
+  P.vx = -Math.sin(ang) * R * w; P.vy = Math.cos(ang) * R * w;
+}
+function shopSceneStep(dt) {
+  const k = SD.cam; SD.clock += dt; SD.t += dt;
+  zoom = SHOP_CAM_Z[k] * (k === 'ball' && !SD.still ? 1 + 0.03 * Math.sin(SD.clock * 2.2) : 1);   // slow pulse (ball close-up only, not in reduced motion)
+  const s = baseScale * zoom, y0 = SD.top / s, hS = SD.h / s, hw = VW / (2 * s), c = SD.clock;
+  time += dt; camY = 0; boss = null;
+  if (k === 'ball') {                                   // close-up: the ball hangs near the middle of the stage and sways a little
+    demoA.x = W / 2; demoA.y = y0 + hS * 0.2; const R = hS * 0.35;
+    shopSwingTo(demoA, R, Math.PI / 2 + 0.38 * Math.sin(c * 1.1), -0.42 * Math.cos(c * 1.1)); pushTrail();
+  } else if (k === 'trail') {                           // figure-eight so the trail is long and easy to read; no anchor in view
+    const A = hw * 0.68, B = hS * 0.26, w = 2.2, u = c * w;
+    P.anchor = null; P.x = W / 2 + A * Math.sin(u); P.y = y0 + hS * 0.47 + B * Math.sin(2 * u);
+    P.vx = A * w * Math.cos(u); P.vy = 2 * B * w * Math.cos(2 * u); pushTrail();
+  } else if (k === 'rope') {                            // wide swing close to the anchor: the rope fills the stage
+    demoA.x = W / 2; demoA.y = y0 + hS * 0.08; const R = hS * 0.62;
+    shopSwingTo(demoA, R, Math.PI / 2 + 1.15 * Math.sin(c * 1.9), 1.15 * 1.9 * Math.cos(c * 1.9)); pushTrail();
+  } else if (k === 'theme') {                           // the sky and rails are the picture; the ball swings small in the middle
+    demoA.x = W / 2; demoA.y = y0 + hS * 0.3; const R = hS * 0.2;
+    shopSwingTo(demoA, R, Math.PI / 2 + 0.55 * Math.sin(c * 1.5), 0.55 * 1.5 * Math.cos(c * 1.5)); pushTrail();
+  } else {                                              // fx: release and crash on a loop (the existing scene, larger)
+    demoA.x = W * 0.36; demoA.y = y0 + hS * 0.30; SD.laser.y = y0 + hS * 0.86;
+    const R = Math.min(105, hS * 0.27), w = 3.0;
+    if (SD.ph === 'swing') {
+      SD.ang += w * dt; P.anchor = demoA; P.R = R; P.charge = 0;
+      P.x = demoA.x + Math.cos(SD.ang) * R; P.y = demoA.y + Math.sin(SD.ang) * R;
+      P.vx = -Math.sin(SD.ang) * R * w; P.vy = Math.cos(SD.ang) * R * w;
+      pushTrail();
+      if (SD.t > 1.9 && Math.cos(SD.ang) > 0.8 && Math.sin(SD.ang) < -0.45) {       // let go on the upper right: the ball flies right and down
+        SD.ph = 'fly'; SD.t = 0; P.anchor = null;
+        if (!skReleaseFx()) burst(P.x, P.y, 6, '#7ff0ff', 200, 0.3, 6);
+      }
+    } else if (SD.ph === 'fly') {
+      P.vy += 380 * dt; P.x += P.vx * dt; P.y += P.vy * dt; pushTrail();
+      if (P.y >= SD.laser.y - P.r - 2 || SD.t > 2.2) {                                  // crash into the laser
+        SD.ph = 'dead'; SD.t = 0;
+        if (!skDeathFx()) { burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10); burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8); }
+        ringFx(P.x, P.y, '#ff4a6a', 120, 0.6);
+        SD.dx = P.x; SD.dy = P.y; trailClear(); P.x = -9999; P.y = -9999; P.anchor = null;   // the ball is gone for a moment (the real game hides it too)
+      }
+    } else if (SD.t > 1.5 && !SD.still) shopDemoReset();
   }
   updateParts(dt);
+}
+function shopDemo(dt) {
+  if (SD.cam !== shopCamKey()) shopDemoReset();
+  if (SD.still) {                                       // reduced motion: run the scene once to a fixed moment, then draw that frame
+    if (!SD.frozen) {
+      SD.frozen = true; const k = SD.cam;
+      if (k === 'fx') { for (let i = 0; i < 700 && !(SD.ph === 'dead' && SD.t > 0.15); i++) shopSceneStep(1 / 60); }
+      else for (let t = 0; t < SHOP_STILL_T[k]; t += 1 / 60) shopSceneStep(1 / 60);
+    }
+    return;
+  }
+  shopSceneStep(Math.min(dt, 0.05));
 }
 
 /* 11c-shop-minis.js is no longer used for browsing (no animated cards); its art helpers are reused for static thumbnails in step 3 */
