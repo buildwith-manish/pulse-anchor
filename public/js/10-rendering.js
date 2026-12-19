@@ -938,7 +938,7 @@ function render() {
   if (state === 'playing') drawWellHint();
   if (!fogR) { for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a); }
   if (!shopRope) drawRope();
-  if (state !== 'dead') { if (!shopTrail) drawTrail(); drawPlayer(); }
+  if (state !== 'dead') { if (!shopTrail) drawTrail(); drawPlayer(); if (SK_HITBOX) skHitbox(); }
   drawParts(); drawPops();
 
   // screen-space overlays

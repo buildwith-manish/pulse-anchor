@@ -8,7 +8,7 @@ BASE_SHA = 13ea99d4a20e238ee0a1260ba38a81d327818e82
 | 1/6 Data + save | done | 527ca33 | tools/reference/pulse-anchor-shop-preview-v2.html, public/js/02b-items.js, public/js/03-save.js, index.html, docs/progress/shop.md |
 | 2/6 Port the art | done | 9cbaa25 | public/js/10a-skins.js, index.html (script tag before 10-rendering.js), docs/progress/shop.md |
 | 3/6 Hook into the real game | done | 40ee866 | public/js/10a-skins.js (hook helpers), public/js/10-rendering.js, public/js/09-simulation.js, public/js/11-ui.js, docs/progress/shop.md |
-| 4/6 Shop screen | not done | | |
+| 4/6 Shop screen | done | 5c9553f | public/js/11a-shop.js (new), index.html (Shop dock button + #shop screen), src/style.css, public/js/12-flow.js (loop + Esc/Space close), public/js/10-rendering.js + 10a-skins.js (hitbox ring), docs/progress/shop.md |
 | 5/6 Economy + flow | not done | | |
 | 6/6 Verify | not done | | |
 
@@ -38,5 +38,13 @@ Per-item overrides live in SHOP_PRICES.override (e.g. Glass 150, Plasma 250, Pla
 - Assumption: with the Neon Depths... theme items, level-intro label text still shows the level's own theme name (only sky, rails, motif, side panel colours change).
 - The shop rope also draws the game's faint reach ring around the anchor (it is a gameplay hint, same alpha as the default rope).
 
+- Step 4: the shop is a new screen (#shop) opened from a 5th dock button "Shop" on the main menu; the old Skins (colour trails) screen is untouched. The big preview is the game's real renderer: while the shop is open the menu loop runs shopDemo() instead of menuDemo(); it scripts a real anchor (demoA), the real ball (P) swinging, released and crashing into a real laser wall (barrier kind 'gate'), and the shop screen leaves a transparent window over the game canvas. The scripted motion is show-only (own tiny gravity, never the game's step()). Selecting a card previews it with everything already equipped (SK_PREVIEW) and never equips; a bundle previews all its items.
+- Hitbox toggle draws the ball's real radius P.r (same for every skin), only while the shop is open.
+- Mini card previews are static canvases drawn with the same sk* art functions; default items (b_game, t_game, r_game, f_game) use a simple approximation of the classic look in the mini only (the live preview and the game use the real drawing).
+- Step 4 buy/equip is the plain two-tap (select, then the one bottom button). Confirm sheet, sounds, animation, earning gems, achievements progress wiring and the daily shelf come in step 5.
+- Accessibility: tablist with arrow keys, 44 px targets, aria-pressed cards with full labels, aria-live status line, role=switch hitbox toggle, labelled glow button, Esc/Space close.
+
 ## Known issues to check in the final step
+- Shop preview window: the transparent stage relies on the canvas drawing under #shop; check on a wide desktop view and on a short phone (stage height clamp 210 to 340 px).
+- Gems currently have NO source (step 5 adds it), so Buy is untestable until then.
 - skDrawTrail t_ribbon outer-halo alpha expression is clumsy (clamped to 0.3 max); check how it looks at Full glow.

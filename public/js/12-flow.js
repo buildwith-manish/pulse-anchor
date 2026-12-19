@@ -200,7 +200,7 @@ function frame(ts) {
   } else if (state === 'clear') {
     time += dt * 0.3; updateParts(dt * 0.5);
   } else if (state === 'menu' || state === 'map') {
-    menuDemo(dt);
+    if (shopIsOpen()) shopDemo(dt); else menuDemo(dt);
   }
   shake *= Math.exp(-dt * 9); if (shake < 0.1) shake = 0;
   flash = Math.max(0, flash - dt * 1.8);
@@ -267,6 +267,7 @@ window.addEventListener('keydown', e => {
     if (!$('levelstats').classList.contains('hide')) { closeLevelStats(); return; }
     if (!$('daily').classList.contains('hide')) { closeDaily(); return; }
     if (!$('settings').classList.contains('hide')) { closeSettings(); return; }
+    if (!$('shop').classList.contains('hide')) { closeShop(); return; }
     if (!$('skins').classList.contains('hide')) { closeSkins(); return; }
     if (!$('achievements').classList.contains('hide')) { closeAchievements(); return; }
     if (state === 'playing') { if (pressInput()) spaceDown = true; }
@@ -275,7 +276,8 @@ window.addEventListener('keydown', e => {
     else if (state === 'dead' && gameOverShown && deadT > 1.1) startRun(seq);
     else if (state === 'paused') setPause(false);
     else if (state === 'clear') nextStage();
-  } else if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) setPause(state === 'playing'); }
+  } else if (e.code === 'Escape' && !$('shop').classList.contains('hide')) { if (!e.repeat) closeShop(); }
+  else if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) setPause(state === 'playing'); }
   else if (e.code === 'KeyM') toggleMute();
 });
 window.addEventListener('keyup', e => {

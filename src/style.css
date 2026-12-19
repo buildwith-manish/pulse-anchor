@@ -451,3 +451,50 @@ body.free #progBar,body.free #lives{display:none!important}
 #btnFree small{margin-top:2px}
 
 .goTiles.n3{grid-template-columns:repeat(3,1fr)}
+
+/* ---- SHOP (cosmetics) ---- */
+:root{--gem:#b79bff}
+.dock{grid-template-columns:repeat(5,1fr);gap:6px}
+#shop.screen{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+#shop .scrHead{background:rgba(8,11,34,.94)}
+.chip.gm{color:var(--gem)}
+#shopStage{flex:none;height:clamp(210px,34vh,340px);pointer-events:none}
+#shopTools,#shopTabs,#shop .scrBody,#shop .scrFoot{background:#070a24}
+#shopTools{flex:none;padding:10px var(--sideR) 6px var(--sideL);border-top:1px solid var(--line)}
+#shopLoadout{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+#shopLoadout::-webkit-scrollbar{display:none}
+#shopLoadout .lo{flex:none;min-height:44px;min-width:76px;max-width:120px;text-align:left;padding:5px 9px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--ui);cursor:pointer}
+#shopLoadout .lo i{display:block;font-style:normal;font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+#shopLoadout .lo b{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shopCtl{display:flex;gap:8px;justify-content:space-between;margin-top:4px}
+.sCtl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--ui);font-size:13px;font-weight:600;cursor:pointer}
+.sCtl .sw{width:34px;height:20px;border-radius:12px;background:rgba(150,170,255,.25);position:relative;transition:background .15s}
+.sCtl .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sCtl.on .sw{background:var(--accent)}.sCtl.on .sw::after{transform:translateX(14px)}
+.sCtl .ic{width:16px;height:16px}
+#shopTabs{flex:none;display:flex;gap:6px;overflow-x:auto;padding:4px var(--sideR) 10px var(--sideL);scrollbar-width:none}
+#shopTabs::-webkit-scrollbar{display:none}
+#shopTabs [role=tab]{flex:1 0 auto;min-height:44px;min-width:60px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-family:var(--ui);font-size:13px;font-weight:600;cursor:pointer}
+#shopTabs [role=tab].on{background:var(--accent);color:#03131f;border-color:transparent}
+#shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sItem{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;padding:8px 8px 10px;min-height:44px;border-radius:14px;border:2px solid var(--rar,#5f6f99);background:rgba(150,170,255,.06);color:var(--ink);font-family:var(--ui);cursor:pointer}
+.sItem.epic{border-width:2.5px}
+.sItem.legendary{border-width:3px;box-shadow:0 0 14px -2px var(--rar);background:linear-gradient(160deg,rgba(255,107,214,.14),rgba(255,107,214,.02))}
+.sItem.sel{outline:3px solid #fff;outline-offset:1px}
+.sItem:focus-visible,.sCtl:focus-visible,#shopTabs [role=tab]:focus-visible,#shopLoadout .lo:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sItem .sMini{width:100%;aspect-ratio:1;border-radius:10px;display:block}
+.sItem .nm{font-size:13px;font-weight:700;margin-top:4px}
+.sItem .rr{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--rar);font-weight:600}
+.sItem .stl{font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;color:var(--ink)}
+.sItem .stl .ic{width:14px;height:14px}
+.sItem .stl .ic-gem,.sItem .stl svg{color:var(--gem)}
+.sItem.st-equipped .stl{color:#7ff0b0}.sItem.st-owned .stl{color:var(--muted)}
+.sItem.st-locked{opacity:.92}
+.sItem .sBar{margin-top:4px}.sItem .hint{font-size:10px;color:var(--muted);line-height:1.3}
+#shop .scrFoot{padding-top:10px}
+#shopInfo{font-size:12px;line-height:1.45;color:var(--muted);text-align:left;margin-bottom:8px;min-height:34px}
+#shopInfo b{color:var(--ink)}#shopInfo .ic{width:13px;height:13px;color:var(--gem);vertical-align:-2px}
+#btnShopAct .ic{width:16px;height:16px;vertical-align:-3px;color:inherit}
+#btnShopAct:disabled{opacity:.55}
+@media (min-width:720px){#shopGrid{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){.sCtl .sw,.sCtl .sw::after{transition:none}}

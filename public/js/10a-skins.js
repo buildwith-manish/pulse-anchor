@@ -441,3 +441,9 @@ function skDrawUnderHazards(top, bot, shopTrail, shopRope) {
 /* effect spawns: return true when a shop effect took over (the caller then skips the game's own small burst) */
 function skReleaseFx() { const id = skEq('fx'); return skIsFx(id) ? skSpawnFx(id, 'release', P.x, P.y, skNow()) : false; }
 function skDeathFx() { const id = skEq('fx'); return skIsFx(id) ? skSpawnFx(id, 'death', P.x, P.y, skNow()) : false; }
+
+/* "Show hitbox" (shop preview only): the ball's real radius P.r, identical for every skin. Drawn on top of the ball. */
+function skHitbox() {
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.95; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff';
+  ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.arc(P.x, P.y, P.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+}

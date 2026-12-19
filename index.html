@@ -77,6 +77,7 @@
       <button id="btnLevels" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-grid"/></svg>Levels</button>
       <button id="btnDailyCh" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>Daily<small id="dcSub" hidden></small></button>
       <button id="btnSkins" class="btn"><svg class="ic ic-o" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Skins</button>
+      <button id="btnShop" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-gem"/></svg>Shop</button>
       <button id="btnAch" class="btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg>Awards</button>
     </div>
     <b id="menuLevel" hidden></b>
@@ -180,6 +181,30 @@
   <div class="scrFoot"><button id="btnSkinBuy" class="btn primary">EQUIPPED</button></div>
 </div>
 
+<!-- Shop (cosmetics only). The stage is a transparent window: the game canvas behind it shows the real renderer. -->
+<div id="shop" class="overlay screen hide" style="z-index:30" role="dialog" aria-label="Shop">
+  <header class="scrHead">
+    <button id="btnShopClose" class="ibtn" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button>
+    <div class="hTxt"><h2 class="ttl">SHOP</h2><div class="hSub">Looks only. Nothing changes how you play.</div></div>
+    <div class="hTot"><span class="chip gm" title="Gems"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gem"/></svg><b id="shopGems">0</b><span class="sr">gems</span></span></div>
+  </header>
+  <div id="shopStage" aria-hidden="true"></div>
+  <div id="shopTools">
+    <div id="shopLoadout" aria-label="Equipped now"></div>
+    <div class="shopCtl">
+      <button id="btnShopHit" class="sCtl" role="switch" aria-checked="false" aria-label="Show hitbox"><i class="sw"></i><span>Show hitbox</span></button>
+      <button id="btnShopGlow" class="sCtl" aria-label="Glow: Soft. Tap to change"></button>
+    </div>
+  </div>
+  <div id="shopTabs" role="tablist" aria-label="Shop sections">
+    <button role="tab" data-tab="ball">Ball</button><button role="tab" data-tab="trail">Trail</button><button role="tab" data-tab="rope">Rope</button>
+    <button role="tab" data-tab="fx">Effects</button><button role="tab" data-tab="theme">Themes</button><button role="tab" data-tab="bundle">Bundles</button>
+  </div>
+  <div class="scrBody" id="shopBody" role="tabpanel"><div id="shopGrid"></div></div>
+  <div class="scrFoot" id="shopFoot"><div id="shopInfo"></div><button id="btnShopAct" class="btn primary">EQUIP</button></div>
+  <div id="shopLive" class="sr" role="status" aria-live="polite"></div>
+</div>
+
 <!-- Achievements -->
 <div id="achievements" class="overlay screen hide" style="z-index:30">
   <header class="scrHead">
@@ -239,6 +264,7 @@
 <script src="./js/10a-skins.js"></script>
 <script src="./js/10-rendering.js"></script>
 <script src="./js/11-ui.js"></script>
+<script src="./js/11a-shop.js"></script>
 <script src="./js/12-flow.js"></script>
 
 </body>
