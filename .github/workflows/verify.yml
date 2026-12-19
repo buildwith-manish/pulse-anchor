@@ -18,9 +18,9 @@ env:
   TASK: ${{ inputs.task }}
   BASE_INPUT: ${{ inputs.base_sha }}
 jobs:
-  byte-identity:
+  layouts:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,10 +37,53 @@ jobs:
           mkdir -p out
           node tools/verify.js layouts --root "$RUNNER_TEMP/base" --out out/layouts-base.json
           node tools/verify.js layouts --root . --out out/layouts-head.json
-      - name: Play every level at 30 / 80 / 250 ms + Free mode at base
-        run: node tools/bot-compare.js run out/bot-base --root "$RUNNER_TEMP/base" --runs 20 --jobs 4
-      - name: Play every level at 30 / 80 / 250 ms + Free mode at HEAD
-        run: node tools/bot-compare.js run out/bot-head --root . --runs 20 --jobs 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layouts
+          path: out/
+  bot-shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve base commit and allowed-change list
+        run: node tools/verify.js resolve
+      - name: Check out the base tree
+        run: git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+      - name: Play this shard's levels (base and HEAD, 20 runs each) and Free-mode units
+        run: node tools/bot-shard.js run ${{ matrix.shard }} 40 --base-root "$RUNNER_TEMP/base" --out out/shard --runs 20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bots-${{ matrix.shard }}
+          path: out/shard/
+  byte-identity:
+    needs: [layouts, bot-shards]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve base commit and allowed-change list
+        run: node tools/verify.js resolve
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Put the shard reports back together
+        run: node tools/bot-shard.js merge out
       - name: Diff base vs HEAD
         run: node tools/verify.js identity --out out
       - uses: actions/upload-artifact@v4

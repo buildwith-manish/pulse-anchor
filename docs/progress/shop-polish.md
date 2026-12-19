@@ -35,5 +35,5 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 - Steps 3-4: not run. Check the pill lines up when #shopTabs scrolls sideways (offsetLeft is relative to the tab strip), the dot does not clash with the tab counter at 360px, and the pill is inserted as first child (tabs keyboard order unchanged: it is aria-hidden and not focusable).
 
 ## Step 5 verify
-- Verify workflow dispatched (task=all, base_sha=BASE_SHA): https://github.com/buildwith-manish/pulse-anchor/actions/runs/50524337961. Result not yet read; byte-identity, unit-tests (includes tools/test-shop.js) and bot-clear-rates still to check. No game code is in the diff.
+- First verify run (50524337961) was cancelled to rerun faster. verify.yml now splits the byte-identity bot run into 40 parallel shard jobs (tools/bot-shard.js: levels x delays x base/HEAD spread over shards 6-39, the six Free-mode units on shards 0-5) plus a layouts job; a final byte-identity job downloads the shard artifacts, merges them into the same lvl-*.txt / free.txt files and runs verify.js identity unchanged. Result not yet read; byte-identity, unit-tests (includes tools/test-shop.js) and bot-clear-rates still to check. No game code is in the diff.
 - Still to do by eye on a real phone: the Known issues listed above (swipe vs hold, counter position at 360x640, pill alignment, toast position).
