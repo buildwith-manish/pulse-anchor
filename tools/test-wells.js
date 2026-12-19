@@ -36,20 +36,38 @@ const W = { x: 240, y: 300 };
 const base = Math.atan2(W.y - 500, W.x - 76);
 const noGravFlight = (list, ang) => { G(`__arena(${JSON.stringify(list)}, false)`); return G(`__fly(${ang}, 300, 2.0, wells[0] || {x:240,y:300})`); };
 
-/* a. old content untouched */
+/* a. wells only where the schedule says so (table column `well` > 0 on a normal level); everything else is untouched */
 {
   assert.strictEqual(G('wells.length'), 0, 'startRun leaves wells empty');
+  const planned = [];
   for (let i = 0; i < G('TOTAL_STAGES'); i++) {
     if (G(`levelConfig(${i}).n`) > 40) continue;                          // levels 1-40 + their bonus rounds are the old content
     G(`startRun(${i}); generate(-cfg.goal-400)`);
-    assert.strictEqual(G('wells.length'), 0, 'old stage ' + i + ' has a well');
+    const c = JSON.parse(G('JSON.stringify({ n: cfg.n, bonus: !!cfg.bonus, boss: !!cfg.boss, goal: cfg.goal })'));
+    const has = c.bonus ? 0 : G('levelRow(cfg.n).well') > 0 ? G('(WELL_PLAN[cfg.n] || { n: 1 }).n') : 0;
+    assert.strictEqual(G('wells.length'), has, (c.bonus ? 'bonus stage ' : 'level ') + (c.bonus ? i : c.n) + ': expected ' + has + ' well(s), got ' + G('wells.length'));
+    if (!has) { assert.strictEqual(G('featAlt.well'), undefined, 'banner on a level without wells'); continue; }
+    planned.push(c.n);
+    const w = JSON.parse(G('JSON.stringify(wells)')), an = JSON.parse(G('JSON.stringify(anchors.map(a => [a.baseX, a.y, a.amp]))'));
+    assert.strictEqual(G('zones.length'), 0, 'level ' + c.n + ': wind next to a well');
+    assert.strictEqual(G('(introducedAt(cfg.n).includes("well") ? 1 : 0)') === 1, G('featAlt.well') !== undefined, 'level ' + c.n + ': the NEW banner belongs to the intro level only');
+    for (const q of w) {
+      assert.ok(q.x >= 70 && q.x <= 410, 'level ' + c.n + ': well outside the lane');
+      for (const [ax, ay, amp] of an) assert.ok(Math.hypot(Math.max(0, Math.abs(q.x - ax) - amp), ay - q.y) >= 115, 'level ' + c.n + ': well too close to an anchor');
+      for (const o of w) if (o !== q) assert.ok(Math.hypot(o.x - q.x, o.y - q.y) >= 500, 'level ' + c.n + ': two wells too close together');
+    }
+    if (c.boss) { const by = G('boss.y'); assert.ok(w[0].y > by + 380 && w[0].y < by + 2300, 'level ' + c.n + ': boss well not just before the gate pocket (' + (w[0].y - by) + ' px below the gate)'); }
   }
+  assert.strictEqual(G('introducedAt(11).join()'), 'well', 'level 11 introduces wells');
+  assert.strictEqual(G('LEVEL_TABLE.findIndex(r => r.well > 0)'), 10, 'the first row with a well is level 11');
+  assert.ok(G('LEVEL_TABLE.every(r => !(r.well > 0 && r.wind > 0))'), 'a well row has wind');
+  assert.ok(G('LEVEL_TABLE.every((r, i) => !(r.well > 0 && (i + 1) % CFG.BOSS_EVERY === 0 && i + 1 !== 15))'), 'only boss 15 has a well');
   G(`localDateKey = () => '2025-01-15'; startRun(-1); generate(-cfg.goal-400)`);
   assert.strictEqual(G('wells.length'), 0, 'the daily challenge has a well');
   /* free-flight step: identical numbers with wells = [] and with a well whose reach cannot touch the ball */
   const run = list => { G(`__arena(${JSON.stringify(list)}, true)`); return G(`JSON.stringify(__fly(-1.1, 320, 1.5, null).path)`); };
   assert.strictEqual(run([]), run([{ x: 4000, y: -4000 }]), 'a far-away well changed the flight');
-  console.log('OK: old levels, bonus rounds and the daily challenge have no wells; empty wells list leaves free flight bit-identical');
+  console.log('OK: wells on exactly levels ' + planned.join(', ') + ' (count, spacing, lane, no wind, banner on 11 only); bonus rounds and the daily have none; empty wells list leaves free flight bit-identical');
 }
 
 /* e. the rule */

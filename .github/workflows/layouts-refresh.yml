@@ -1,0 +1,24 @@
+name: Refresh layout snapshot
+# Manual. Runs the whole tools/test.js suite on CI, after rewriting tools/layouts.json for the levels that were changed on purpose
+# (only run it once the Verify workflow shows byte-identity green). Commits the new snapshot to main when everything passes.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/layouts.js --write
+      - run: node tools/test.js
+      - name: Commit the snapshot
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add tools/layouts.json
+          git diff --cached --quiet && echo "snapshot unchanged" || (git commit -m "Gravity wells 6/6: refresh tools/layouts.json for the intentionally changed levels (CI)" && git push origin HEAD:main)
