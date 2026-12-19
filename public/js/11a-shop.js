@@ -178,15 +178,17 @@ function shopRenderRow() {                // ONE horizontally scrolling row of t
     b.setAttribute('aria-pressed', it.id === shopSel ? 'true' : 'false');
     b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? price + ' gems' + (sale ? ', ' + off.slice(1) + ' off on today\u2019s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
     const tile = document.createElement('span'); tile.className = 'tile';
-    tile.appendChild(shopThumbCanvas(it, it.slot === 'bundle' ? 128 : 72, 72));
+    tile.appendChild(shopThumbCanvas(it, it.slot === 'bundle' ? 148 : 84, 84));
     if (st.kind === 'price' && sale) { const d = document.createElement('span'); d.className = 'bd sale'; d.textContent = off; tile.appendChild(d); }
     else if (it.isNew && !save.shop.seenNew[it.id] && !shopOwns(it.id)) { const d = document.createElement('span'); d.className = 'bd nw'; d.textContent = 'NEW'; tile.appendChild(d); }
-    if (st.kind === 'equipped' || st.kind === 'owned') { const m = document.createElement('span'); m.className = 'mk ok'; m.innerHTML = ico('check', 'in'); tile.appendChild(m); }
-    else if (st.kind === 'locked') { const m = document.createElement('span'); m.className = 'mk lk'; m.innerHTML = ico('lock', 'in'); tile.appendChild(m); }
-    const pill = document.createElement('span'); pill.className = 'pr' + (st.kind === 'price' && save.shop.gems < price ? ' short' : '');
-    pill.innerHTML = st.kind === 'price' ? ico('gem', 'in') + '<b>' + price + '</b>' : st.kind === 'bundle' ? 'In a bundle' : st.text;
-    tile.appendChild(pill); b.appendChild(tile);
+    if (st.kind === 'locked') { const m = document.createElement('span'); m.className = 'mk lk'; m.innerHTML = ico('lock', 'in'); tile.appendChild(m); }
+    b.appendChild(tile);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
+    const pp = document.createElement('span'); pp.className = 'pp' + (st.kind === 'price' && save.shop.gems < price ? ' short' : '');   // state / price UNDER the name, like the reference
+    pp.innerHTML = st.kind === 'price' ? ico('gem', 'in') + '<b>' + price + '</b>' + (sale ? '<s>' + it.price + '</s>' : '')
+      : st.kind === 'locked' ? ico('lock', 'in') + '<b>Locked</b>' : st.kind === 'bundle' ? '<b>In a bundle</b>'
+      : st.kind === 'equipped' ? ico('check', 'in') + '<b>Equipped</b>' : ico('check', 'in') + '<b>Owned</b>';
+    b.appendChild(pp);
     b.addEventListener('click', () => shopSelect(it.id));
     box.appendChild(b);
   }

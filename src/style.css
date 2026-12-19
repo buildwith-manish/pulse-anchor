@@ -690,3 +690,22 @@ canvas.sMini{position:static;inset:auto;width:100%;height:auto;aspect-ratio:1;to
 #shopTabs [role=tab].ready::after{content:"";position:absolute;top:5px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--gem);box-shadow:0 0 8px var(--gem)}
 #shopNow{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){#shopPill{transition:none}}
+
+/* ---- Shop polish 6: item cards like the reference (art tile, name, price UNDER the tile); no hint card; no debug FPS badge on the shop ---- */
+#shop{--tile:84px}
+@media (max-height:700px){#shop{--tile:72px}}
+.sTh{width:var(--tile);align-items:stretch;gap:3px;text-align:left}
+.sTh.bundle{width:calc(var(--tile) * 1.76)}
+.sTh .tile{height:var(--tile)}
+.sTh .nm{font-size:13px;font-weight:700;color:var(--ink);margin-top:1px}
+.sTh .pp{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;line-height:1.2;color:var(--ink);white-space:nowrap}
+.sTh .pp b{font-weight:700}
+.sTh .pp .ic{width:14px;height:14px;color:var(--gem);flex:none}
+.sTh .pp s{font-size:11px;font-weight:600;color:var(--muted);margin-left:2px}
+.sTh .pp.short,.sTh .pp.short .ic{color:var(--muted)}
+.sTh.st-equipped .pp,.sTh.st-owned .pp,.sTh.st-equipped .pp .ic,.sTh.st-owned .pp .ic{color:#7ff0b0}
+.sTh.st-locked .pp,.sTh.st-locked .pp .ic,.sTh.st-bundle .pp{color:var(--muted)}
+.sTh .bd{top:6px;left:auto;right:6px;padding:2px 8px;border-radius:999px;font-size:10px;letter-spacing:.08em}
+.sTh .bd.sale{left:6px;right:auto}
+.sTh .mk.lk{top:auto;right:6px;bottom:6px;width:24px;height:24px;border:1px solid rgba(183,155,255,.5)}
+body:has(#shop:not(.hide)) #debugHud{display:none!important}

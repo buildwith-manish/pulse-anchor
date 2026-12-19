@@ -12,6 +12,7 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 | 2/5 Buy moment (celebration, gem count-down, haptics) | done | see git log ("Shop polish 2/5") | index.html, src/style.css, public/js/11a-shop.js, public/js/11b-shop-econ.js, docs/progress/shop-polish.md |
 | 3/5 Smart tabs (can-afford dots) | done | see git log ("Shop polish 3/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-polish.md |
 | 4/5 Visual polish (sliding tab pill, price in stage label) | done | see git log ("Shop polish 3-4/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-polish.md |
+| 6 Cards like the reference | done | see git log ("Shop polish 6") | index.html, src/style.css, public/js/11a-shop.js, docs/progress/shop-polish.md |
 | 5/5 Verify | in progress | see git log ("Shop polish 5/5") | docs/progress/shop-polish.md |
 
 ## Step 1 decisions
@@ -28,6 +29,11 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 - Tab dot: a purple gem dot on a tab (not the active one) when it holds an item that is unlocked, not owned, not bundle-only and affordable at today's price (uses shopCanBuy / shopPriceOf; nothing new in the economy). The tab's aria-label adds "something you can afford".
 - Sliding pill behind the active tab (#shopPill, 280 ms, instant on open / resize / reduced motion); the tab's own background is dropped once the pill exists.
 - Stage label now shows the price for items you could buy ("Previewing, not yours yet · 250 gems") so the decision info sits next to the picture. Label gets a blur and soft shadow.
+
+## Step 6 decisions (asked for by the owner, with a screenshot as reference)
+- Item cards now match the reference: 84px art tile (72px on phones up to 700px high), name under it, price (gem + number, struck old price on shelf deals) under the name; state text under the name for Equipped / Owned (green check), Locked (lock) and In a bundle. The price pill and the check mark inside the tile are gone; NEW badge top right of the tile, sale badge top left, lock circle bottom right of the tile.
+- "Hold to compare" hint pill removed (hold still works, the eye button stays). The leftover hint code is harmless and null-safe.
+- The FPS badge is the ?debug=1 HUD (05-debug.js, untouched). It is hidden while the shop is open (CSS :has).
 
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
