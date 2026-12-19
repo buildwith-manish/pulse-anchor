@@ -1,0 +1,81 @@
+name: Verify
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task to verify
+        type: choice
+        required: true
+        options: [wells, portals, switches, all]
+      base_sha:
+        description: Commit before the task started (empty = BASE_SHA from docs/progress/<task>.md)
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+env:
+  TASK: ${{ inputs.task }}
+  BASE_INPUT: ${{ inputs.base_sha }}
+jobs:
+  byte-identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve base commit and allowed-change list
+        run: node tools/verify.js resolve
+      - name: Check out the base tree
+        run: git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+      - name: Generate every layout at base and HEAD
+        run: |
+          mkdir -p out
+          node tools/verify.js layouts --root "$RUNNER_TEMP/base" --out out/layouts-base.json
+          node tools/verify.js layouts --root . --out out/layouts-head.json
+      - name: Play every level at 30 / 80 / 250 ms + Free mode at base
+        run: node tools/bot-compare.js run out/bot-base --root "$RUNNER_TEMP/base" --runs 20 --jobs 4
+      - name: Play every level at 30 / 80 / 250 ms + Free mode at HEAD
+        run: node tools/bot-compare.js run out/bot-head --root . --runs 20 --jobs 4
+      - name: Diff base vs HEAD
+        run: node tools/verify.js identity --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: byte-identity
+          path: out/
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the tools/test-* scripts for the task
+        run: node tools/verify.js tests
+  bot-clear-rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve base commit and allowed-change list
+        run: node tools/verify.js resolve
+      - name: Check out the base tree
+        run: git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+      - name: Strong / medium / weak bot on the changed levels
+        run: node tools/verify.js bots --base-root "$RUNNER_TEMP/base" --out results.md --runs 60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results.md
