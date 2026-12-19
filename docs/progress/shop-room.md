@@ -11,7 +11,7 @@ Scope: shop screen look only (index.html #shop, src/style.css, public/js/11a-sho
 | 2/5 Per-tab camera | done | see git log ("Shop room 2/5") | public/js/11a-shop.js, docs/progress/shop-room.md |
 | 3/5 Thumbnail row and bottom bar | done | see git log ("Shop room 3/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-room.md, docs/progress/shop-room-shots/*.png |
 | 4/5 Compare and options | done | see git log ("Shop room 4/5") | index.html, public/js/11a-shop.js, src/style.css, docs/progress/shop-room.md |
-| 5/5 Verify | not done | | |
+| 5/5 Verify | in progress | see git log ("Shop room 5/5") | tools/test-shop.js, docs/progress/shop-room.md |
 
 ## Step 1 decisions
 - New wrapper #shopStageWrap holds #shopStage (height min(max(220px,45vh),520px): 288px at 640 high, 380px at 844, 360px at 800), a 30px fade into the panel, the stage controls (#shopBar, top right) and the "now trying" label (#shopNow, bottom left, dark scrim for contrast). Controls and label sit over the stage so the column below is: tabs, ONE thumbnail row (#shopRow), bottom bar (#shopFoot, unchanged). Hitbox / Glow / Replay buttons stay until step 4 replaces them.
