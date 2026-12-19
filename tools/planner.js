@@ -9,6 +9,7 @@ globalThis.makePlanner = function () {
   /* would the ball be touching a live hazard at (x, y), u seconds from now? */
   function hit(x, y, u, charged) {
     if (y + P.r > voidY) return true;
+    for (const w of wells) if (Math.hypot(x - w.x, y - w.y) < w.core + P.r + 3) return true;     // gravity well core (static)
     for (const b of barriers) {
       if (b.safe) continue;
       if (b.kind === 'glass') { if (b.alive && !charged && circleRect(x, y, P.r + 2, b.x, b.y, b.w, b.h)) return true; }
@@ -58,9 +59,11 @@ globalThis.makePlanner = function () {
     if (a.type === 'boost') { vx *= CFG.BOOST_LAUNCH; vy *= CFG.BOOST_LAUNCH; }
     const k = Math.min(1, MAX_FLY / Math.hypot(vx, vy)); vx *= k; vy *= k;
     let x = P.x, y = P.y;
+    const fb = { x: 0, y: 0, vx: 0, vy: 0 };                      // scratch ball so the pull below is the game's own wellPull()
     for (let u = h; u < 1.4; u += h) {
       vy += G_FREE * h;
       for (const z of zones) if (y > z.y0 && y < z.y1) vx += z.dir * CFG.WIND_ACCEL * (z.k || 1) * h;
+      if (wells.length) { fb.x = x; fb.y = y; fb.vx = vx; fb.vy = vy; for (const w of wells) wellPull(fb, w, h); vx = fb.vx; vy = fb.vy; }   // gravity wells: same pull as flightStep()
       x += vx * h; y += vy * h;
       if (x < P.r) { x = P.r; vx = Math.abs(vx) * 0.7; } else if (x > W - P.r) { x = W - P.r; vx = -Math.abs(vx) * 0.7; }
       if (hit(x, y, u, charged)) return false;

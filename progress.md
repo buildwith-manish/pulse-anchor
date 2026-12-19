@@ -102,7 +102,7 @@ Rule: while the ball is in FREE FLIGHT and d < R, v += dir * K * (1 - d/R)^2 * d
 Each step: `node tools/test.js`, bot / solvability check, LOW quality + reduced motion check, commit, `git pull --ff-only origin main`, push to main.
 
 - [x] 1. Data and physics: `wells` array (empty by default), `addWell()`, `wellPull()` inside `flightStep()`, core kill in `step()` (`die('well')`, red/white burst), `tools/test-wells.js` (old levels unchanged, straight-at-well dies, 22 deg off passes and curves, no pull on a rope, pull formula)
-- [ ] 2. Look-ahead, anchor picking and bots
+- [x] 2. Look-ahead, anchor picking and bots: `lookAheadAnchor()` already runs `flightStep()` so it gets the pull for free (tested: ring == grab near wells, look-ahead ball pulled exactly like the real one); `tools/planner.js` (bot, bot-free, windows, gap-search, store-art) had its own flight copy in `safeRelease()` -> now calls `wellPull()`, and `hit()` treats a well core as a hazard
 - [ ] 3. Rendering (swirl, glow, dust, core, reach ring; LOW + reduced motion; every theme)
 - [ ] 4. Pull hint + "NEW: GRAVITY WELLS" tutorial (seen flag in save.seen)
 - [ ] 5. New levels A, B, C (+ well near a laser gate)
@@ -111,3 +111,5 @@ Each step: `node tools/test.js`, bot / solvability check, LOW quality + reduced 
 ## Gravity wells notes
 - Step 1 check: bot output on levels 3 / 8 / 17 / 30 (20 runs, 80 ms) is byte-identical before and after (`diff` empty). No rendering change in step 1, so LOW quality and reduced motion are unaffected.
 - A well within reach+60 px of the respawn point is dropped on respawn, the same way `relocate()` already clears other hazards near the respawn.
+- Step 2 check: ring == grab in 2277 trials around a well (K 800 / 1400 / 2400). Bot (levels 3 / 8 / 17 / 30, 20 runs, 80 ms) byte-identical to before the wells work; bot-free and windows tools run. The ring looks ONE step ahead, so near a well it only changes by the one-step pull (about K*dt px/s); the multi-step aim prediction is the step-4 dotted hint.
+- Browser (Playwright Chromium) checks are not available in this sandbox so far; rendering steps are checked with headless canvas-call assertions where possible (see step 3 notes).

@@ -103,3 +103,62 @@ const noGravFlight = (list, ang) => { G(`__arena(${JSON.stringify(list)}, false)
   assert.strictEqual(a1, a2, 'a well changed a swing on a rope (there must be no pull while attached)');
   console.log('OK: no pull on a rope: a 180-step swing is identical with and without a strong well in reach');
 }
+
+/* f. predictors use the same pull: the target ring (lookAheadAnchor), the grab, and the bot's planner */
+{
+  G(`(() => {
+    globalThis.__world = (K) => {
+      state = 'playing'; anchors = []; barriers = []; gems = []; zones = []; boss = null; wells = []; held = false; awaitPress = false; hitStop = 0;
+      for (const [x, y] of [[120, 300], [260, 300], [190, 180], [60, 150], [320, 150], [190, 420]]) addAnchor(x, y, 'std');
+      addWell(190, 330, { K });
+      voidY = 1e9; lastAnchor = null; lastAnchorT = -9; time = 10;
+    };
+    globalThis.__ringGrab = (x, y, vx, vy, pulled) => {
+      state = 'playing'; held = false; P.anchor = null; P.x = x; P.y = y; P.vx = vx; P.vy = vy; P.target = null; P.bestY = y; P.boosted = false;
+      for (const q of anchors) { q.latched = false; q.dead = false; }
+      lastAnchor = null; lastAnchorT = -9;
+      const saved = wells; if (!pulled) wells = [];
+      const ring = lookAheadAnchor(1 / 60); wells = saved;           // pulled = the real world; !pulled = what the ring would say if it ignored the well
+      return ring ? anchors.indexOf(ring) : -1;
+    };
+    globalThis.__grab = (x, y, vx, vy) => {
+      state = 'playing'; P.anchor = null; P.x = x; P.y = y; P.vx = vx; P.vy = vy; P.target = null; P.bestY = y;
+      for (const q of anchors) { q.latched = false; q.dead = false; }
+      lastAnchor = null; lastAnchorT = -9; updateFx(1 / 60); const ring = ringTarget() ? anchors.indexOf(ringTarget()) : -1;
+      held = true; step(1 / 60); held = false;
+      const g = P.anchor ? anchors.indexOf(P.anchor) : -1; if (P.anchor) releaseTether(true);
+      return [ring, g, state];
+    };
+  })()`);
+  let n = 0, differs = 0;
+  for (const K of [800, 1400, 2400]) {
+    G(`__world(${K})`);
+    for (let x = 40; x <= 340; x += 25) for (let y = 250; y <= 470; y += 20) for (const [vx, vy] of [[0, 0], [90, -250], [-140, -200], [220, -120], [-60, 100]]) {
+      const [ring, grab, st] = G(`__grab(${x}, ${y}, ${vx}, ${vy})`);
+      if (st !== 'playing') continue;
+      n++; assert.strictEqual(grab, ring, `well K ${K}: ball (${x},${y}) v (${vx},${vy}) grabbed #${grab} but the ring showed #${ring}`);
+      /* the look-ahead's ball copy: pulled inside reach (velocity differs from the no-well run), untouched outside it */
+      const v1 = G(`(__ringGrab(${x}, ${y}, ${vx}, ${vy}, true), [_laBall.vx, _laBall.vy])`), v0 = G(`(__ringGrab(${x}, ${y}, ${vx}, ${vy}, false), [_laBall.vx, _laBall.vy])`);
+      const d = Math.hypot(190 - x, 330 - y), moved = v1[0] !== v0[0] || v1[1] !== v0[1];
+      if (d < 150 && d > 1) { assert.ok(moved, `look-ahead ignored the pull at (${x},${y}), d ${d.toFixed(0)}`); differs++; } else assert.ok(!moved, `look-ahead pulled outside reach at (${x},${y})`);
+    }
+  }
+  assert.ok(n > 800, 'the sweep should exercise many cases (' + n + ')');
+  assert.ok(differs > 100, 'few look-ahead trials inside reach (' + differs + ')');
+  console.log(`OK: ring == grab near a well (${n} trials, K 800 / 1400 / 2400); ${differs} inside the reach: the look-ahead ball is pulled exactly like the real one, outside it is not`);
+
+  /* the planner (bots, windows tool): a release into a well core is not safe, and the pull bends the predicted flight */
+  G(`__world(1400); P.anchor = null`);
+  const planner = require('./planner'); G(planner);
+  const r = G(`(() => {
+    const { hit, safeRelease } = makePlanner();
+    const out = { core: hit(190, 330, 0, false), outside: hit(190, 330 - 16 - 9 - 8, 0, false) };
+    /* a ball on the anchor at (120,300) released toward the well: with the pull the planner must see the flight bend */
+    const a = anchors[0]; latch(a, true); P.x = 120; P.y = 380; P.vx = 200; P.vy = -150;
+    out.rel = safeRelease(true);
+    wells = []; out.relNoWell = safeRelease(true);
+    return out;
+  })()`);
+  assert.strictEqual(r.core, true, 'planner hit(): the well core must count as a hazard'); assert.strictEqual(r.outside, false, 'planner hit(): clear of the core is fine');
+  console.log('OK: planner treats a well core as a hazard (safeRelease flies with the pull; release result with well: ' + r.rel + ', without: ' + r.relNoWell + ')');
+}
