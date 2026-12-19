@@ -51,10 +51,9 @@ function shopDemo(dt) {
     if (SD.t > 1.5) shopDemoReset();
   }
   updateParts(dt);
-  shopMinisTick();
 }
 
-/* mini previews: animated scenes live in 11c-shop-minis.js */
+/* 11c-shop-minis.js is no longer used for browsing (no animated cards); its art helpers are reused for static thumbnails in step 3 */
 
 /* ---------- state helpers ---------- */
 const shopSelItem = () => SHOP_BY_ID[shopSel] || null;
@@ -100,37 +99,27 @@ function shopRenderTop() {
     t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; t.classList.toggle('on', on);
   });
 }
-function shopRenderGrid() {
-  const box = $('shopGrid'); box.innerHTML = '';
+function shopRenderRow() {                // ONE horizontally scrolling row of thumbnails for the current tab. Tapping selects only; it never buys or equips.
+  const box = $('shopRow'); box.innerHTML = '';
   box.setAttribute('aria-label', SHOP_TAB_LABEL[shopTab]);
-  const list = SHOP_ITEMS.filter(i => i.slot === shopTab);
-  for (const it of list) {
-    const st = shopStatus(it), b = document.createElement('button'), rar = SHOP_RARITY[it.rarity];
-    b.type = 'button'; b.className = 'sItem ' + it.rarity + (it.id === shopSel ? ' sel' : '') + ' st-' + st.kind + (it.slot === 'bundle' ? ' bundle' : ''); b.dataset.id = it.id; b.style.setProperty('--rar', rar.col);
-    const pr = shopProgress(it);
-    let line;
-    if (st.kind === 'price') line = ico('gem', 'in') + '<b>' + st.text + '</b>' + (shopPriceOf(it) < it.price ? ' <s>' + it.price + '</s>' : '');
-    else if (st.kind === 'equipped') line = ico('check', 'in') + 'Equipped';
-    else if (st.kind === 'locked') line = ico('lock', 'in') + 'Locked';
-    else line = st.text;
+  for (const it of SHOP_ITEMS.filter(i => i.slot === shopTab)) {
+    const st = shopStatus(it), b = document.createElement('button'), rar = SHOP_RARITY[it.rarity], price = shopPriceOf(it), sale = price < it.price;
+    b.type = 'button'; b.className = 'sTh ' + it.rarity + (it.id === shopSel ? ' sel' : '') + ' st-' + st.kind + (it.slot === 'bundle' ? ' bundle' : ''); b.dataset.id = it.id; b.dataset.r = it.rarity; b.style.setProperty('--rar', rar.col);
     b.setAttribute('aria-pressed', it.id === shopSel ? 'true' : 'false');
-    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? shopPriceOf(it) + ' gems' + (shopPriceOf(it) < it.price ? ', on today\'s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
-    b.dataset.r = it.rarity;
-    const tile = document.createElement('span'); tile.className = 'tile' + (st.kind === 'locked' ? ' locked' : ''); tile.appendChild(shopMiniCanvas(it));
+    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? price + ' gems' + (sale ? ', on today\u2019s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
+    let mark;
+    if (st.kind === 'equipped' || st.kind === 'owned') mark = ico('check', 'in');
+    else if (st.kind === 'locked') mark = ico('lock', 'in');
+    else if (st.kind === 'price') mark = ico('gem', 'in') + '<b>' + price + '</b>';
+    else mark = '';
+    const tile = document.createElement('span'); tile.className = 'tile'; tile.innerHTML = '<span class="pr' + (st.kind === 'price' && save.shop.gems < price ? ' short' : '') + '">' + mark + '</span>';
     if (it.isNew && !save.shop.seenNew[it.id] && !shopOwns(it.id)) { const nb = document.createElement('span'); nb.className = 'tag nw'; nb.textContent = 'NEW'; tile.appendChild(nb); }
-    if (st.kind === 'locked') { const lk = document.createElement('span'); lk.className = 'tag lk'; lk.innerHTML = ico('lock', 'in') + 'Locked'; tile.appendChild(lk); }
     b.appendChild(tile);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
-    const row = document.createElement('span'); row.className = 'meta' + (st.kind === 'price' && save.shop.gems < shopPriceOf(it) ? ' short' : '');
-    const sl = document.createElement('span'); sl.className = 'stl'; sl.innerHTML = line; row.appendChild(sl);
-    const rr = document.createElement('span'); rr.className = 'rr'; rr.textContent = rar.name; row.appendChild(rr); b.appendChild(row);
-    if (st.kind === 'locked') {
-      const bar = document.createElement('span'); bar.className = 'pgBar sBar'; bar.innerHTML = '<i style="width:' + Math.round(pr.have / pr.goal * 100) + '%"></i>'; b.appendChild(bar);
-      const h = document.createElement('span'); h.className = 'hint'; h.textContent = it.req.hint + ' (' + pr.have + '/' + pr.goal + ')'; b.appendChild(h);
-    }
     b.addEventListener('click', () => shopSelect(it.id));
     box.appendChild(b);
   }
+  const sel = box.querySelector('.sel'); if (sel) box.scrollLeft = Math.max(0, sel.offsetLeft - (box.clientWidth - sel.offsetWidth) / 2);
 }
 function shopRenderFoot() {
   const it = shopSelItem(), btn = $('btnShopAct'), info = $('shopInfo'), tryB = $('btnShopTry');
@@ -142,6 +131,7 @@ function shopRenderFoot() {
   if (it.slot === 'bundle') extra = ' Includes ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.';
   let html = '<span class="iHead"><b>' + it.name + '</b><span style="color:' + rar.col + '">' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + '</span>' + (sale && st.kind === 'price' ? '<span class="sale">Today\u2019s shelf, was <s>' + it.price + '</s></span>' : '') + '</span><span class="iDesc">' + it.desc + extra + '</span>';
   if (st.kind === 'locked') html += '<span class="iDesc"><b>' + it.req.hint + '</b>: ' + pr.have + ' of ' + pr.goal + ' <span class="pgBar sBar" role="img" aria-label="' + pr.have + ' of ' + pr.goal + '"><i style="width:' + Math.round(pr.have / pr.goal * 100) + '%"></i></span></span>';
+  if (sale && st.kind === 'price') html += '<span class="iDesc">New shelf in ' + shopTimeLeft() + ' (midnight, your local time).</span>';
   btn.style.removeProperty('--fill');
   let label, dis = false;
   if (st.kind === 'equipped') { label = 'EQUIPPED'; dis = true; }
@@ -160,10 +150,10 @@ function shopRenderFoot() {
   btn.disabled = dis; btn.className = 'btn primary' + (btn.getAttribute('aria-disabled') ? ' dim meter' : ''); btn.innerHTML = label.replace('GEMS', ico('gem', 'in'));
   btn.setAttribute('aria-label', label.replace(/\u00B7/g, ''));
 }
-function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderShelf(); shopRenderGrid(); shopRenderFoot(); shopRegisterMinis(); }
+function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderRow(); shopRenderFoot(); }
 function shopSelect(id) {
   shopSel = id; if (save.shop.seenNew && SHOP_BY_ID[id] && SHOP_BY_ID[id].isNew && !save.shop.seenNew[id]) { save.shop.seenNew[id] = 1; persist(); } shopPreviewSync();
-  document.querySelectorAll('#shopGrid .sItem').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  document.querySelectorAll('#shopRow .sTh').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   shopRenderTop(); shopRenderFoot(); shopDemoReset();                  // restart the little scene so the new look is seen from the swing
   const it = shopSelItem(); if (it) shopSay('Previewing ' + it.name + '. Not equipped.');
 }
@@ -173,7 +163,7 @@ function openShop() {
   shopTab = 'ball'; shopSel = save.shop.equipped.ball;
   $('menu').classList.add('hide');                        // the menu would cover the live preview window
   $('shop').classList.remove('hide'); shopRender(); shopStageRect(); shopDemoInit();
-  $('shopBody').scrollTop = 0;
+  $('shopRow').scrollLeft = 0;
 }
 function closeShop() {
   if (!shopOpenFlag) return; if (typeof shopSheetClose === 'function') shopSheetClose(); shopOpenFlag = false; SK_PREVIEW = null; SK_HITBOX = false;
@@ -183,8 +173,8 @@ $('btnShop').addEventListener('click', e => { e.currentTarget.blur(); if (onScre
 $('btnShopClose').addEventListener('click', e => { e.currentTarget.blur(); closeShop(); });
 $('btnShopAct').addEventListener('click', e => { Snd.init(); shopAct(); });
 $('btnShopTry').addEventListener('click', () => { Snd.init(); shopTry(); });
-$('btnShopGlow').addEventListener('click', () => { const i = SHOP_GLOW_LEVELS.indexOf(save.shop.glowLevel); shopSetGlow(SHOP_GLOW_LEVELS[(i + 1) % SHOP_GLOW_LEVELS.length]); shopRenderTop(); shopRenderGrid(); shopRegisterMinis(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); });
-$('btnShopHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopRenderTop(); shopMinisRedraw(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
+$('btnShopGlow').addEventListener('click', () => { const i = SHOP_GLOW_LEVELS.indexOf(save.shop.glowLevel); shopSetGlow(SHOP_GLOW_LEVELS[(i + 1) % SHOP_GLOW_LEVELS.length]); shopRenderTop(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); });
+$('btnShopHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopRenderTop(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
 $('shopTabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (!t) return; shopTab = t.dataset.tab; const first = SHOP_ITEMS.find(i => i.slot === shopTab && i.id === shopEquippedId(shopTab)) || SHOP_ITEMS.find(i => i.slot === shopTab); shopSel = first ? first.id : null; shopRender(); });
 $('shopTabs').addEventListener('keydown', e => {                       // arrow keys move between tabs
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;

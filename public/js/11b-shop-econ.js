@@ -62,28 +62,6 @@ function shopTimeLeft() {
   const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), mins = Math.max(1, Math.ceil((m - n) / 60000));
   return Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
 }
-function shopRenderShelf() {
-  let box = $('shopShelf');
-  if (!box) { box = document.createElement('div'); box.id = 'shopShelf'; box.setAttribute('role', 'group'); $('shopBody').insertBefore(box, $('shopGrid')); }
-  box.setAttribute('aria-label', "Today's shelf");
-  box.innerHTML = '';
-  const h = document.createElement('div'); h.className = 'shHead';
-  h.title = 'New shelf at midnight, your local time'; h.innerHTML = '<b>Today\u2019s shelf</b> <span>' + Math.round(SHOP_ECON.shelfOff * 100) + '% off, new shelf in ' + shopTimeLeft() + '</span>';
-  box.appendChild(h);
-  const row = document.createElement('div'); row.className = 'shRow'; box.appendChild(row);
-  for (const id of shopShelf()) {
-    const it = SHOP_BY_ID[id], owned = shopOwns(id), rar = SHOP_RARITY[it.rarity];
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'shItem ' + it.rarity + (id === shopSel ? ' sel' : ''); b.style.setProperty('--rar', rar.col);
-    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (owned ? 'owned' : shopShelfPrice(it) + ' gems, was ' + it.price));
-    b.appendChild(shopMiniCanvas(it));
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
-    const pr = document.createElement('span'); pr.className = 'stl';
-    pr.innerHTML = owned ? 'Owned' : ico('gem', 'in') + '<b>' + shopShelfPrice(it) + '</b> <s>' + it.price + '</s>'; b.appendChild(pr);
-    b.addEventListener('click', () => { shopTab = it.slot; shopSel = it.id; shopRender(); shopSelect(it.id); });
-    row.appendChild(b);
-  }
-}
-
 /* ---------- confirm sheet (only for prices at or above SHOP_ECON.confirmAt) ---------- */
 let sheetOpenAt = 0, sheetItem = null, sheetPrice = 0;
 function shopSheetEnsure() {
@@ -113,7 +91,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && shopSheetI
 
 /* ---------- buy / equip with a short animation and a sound ---------- */
 function shopAnim(slot) {                                       // class-based pulse; CSS switches it off for prefers-reduced-motion
-  const els = [$('btnShopAct'), document.querySelector('#shopGrid .sItem.sel'), document.querySelector('#shopTabs [data-tab="' + slot + '"]')];
+  const els = [$('btnShopAct'), document.querySelector('#shopRow .sTh.sel'), document.querySelector('#shopTabs [data-tab="' + slot + '"]')];
   for (const el of els) if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 650); }
 }
 function shopDoBuy(it, price) {
