@@ -13,8 +13,8 @@ Verify workflow: `gh workflow run verify.yml -f task=wells` (reads this file for
 | 2/6 | done | 960404e | look-ahead, anchor picking and bots (planner.js `safeRelease()` uses `wellPull()`, `hit()` treats a core as a hazard) |
 | 3/6 | done | 013ffd8 | rendering `drawWell()` (High / Low / reduced motion), tools/render-check.js |
 | 4/6 | done | 4fdb667 | pull hint arc + "NEW: GRAVITY WELLS" banner with subtitle, `save.seen.wellHint` |
-| 5/6 | done (build only, nothing run) | see git log: "Gravity wells 5/6" | level schedule: `well` column, placement, WELL_PLAN, banner on level 11 only |
-| 6/6 | not done | | verify workflow, byte-identity, bot retune, results table |
+| 5/6 | done (build only, nothing run) | ec06fed | level schedule: `well` column, placement, WELL_PLAN, banner on level 11 only |
+| 6/6 | done | 773d0d9 (last retune), 2d93920 (layout snapshot refresh) | verify workflow green (run below), byte-identity proven, retune runs 1-4, results table |
 
 (Steps 1-4 were recorded from `git log`; the first four commits were made before this file existed.)
 
@@ -61,16 +61,46 @@ Wells return on 6 of the 20 levels from 21 on (23, 26, 28, 32, 36, 38; never a b
 
 (Everything else - levels 1-10, 12, 13, 16, 18, 20-22, 24, 25, 27, 29-31, 33-35, 37, 39, 40, all bonus rounds, the daily challenge and Free mode - must be byte-identical to BASE_SHA.)
 
-## Known issues to check in the final step (written, not tested)
+## Step 6 - what was done
 
-- Nothing from step 5 has been run. Expect the first verify run to show problems; fix them in step 6 only.
-- `tools/test-wells.js` part (a) asserts that levels 1-40 have no wells: it must now allow the changed levels above (and still demand none for the others, the daily and the bonus rounds).
-- `tools/layouts.json` / `tools/layouts.js` (run by `tools/test.js`): the snapshot hashes of levels 11, 14, 15, 17, 19, 23, 26, 28, 32, 36, 38 change on purpose; refresh with `--write` only after the byte-identity workflow shows nothing else changed. The snapshot does not hash `wells`.
-- Level 15's goal task was "smash glass walls"; its row has no glass any more, so `levelTask()` turns it into "reach a combo". Only this level's task changes (all other changed levels keep their task type).
-- Placement may fail to find a spot on some level (the force rule keeps retrying every section); check each changed level really gets its `WELL_PLAN.n` wells, and that level 15's well exists and is near the gate pocket (distance to `boss.y`).
-- Unknown: whether level 11 (only plain hops + one weak well, tight .23) is at least as easy as 10 and 12 for the bots; retune K / `off` / tight if not.
-- The spare "(+ well near a laser gate)" idea from the old checklist is covered by level 17 (well + gates may share a section; `wellClear` keeps >= 80 px from a gate line).
+Retune history (each run = `verify.yml -f task=wells`; fixes pushed as "Gravity wells 6/6 (a)-(d)"):
+- (a) `tools/test-wells.js` now expects wells on the planned levels only (and none in bonus rounds / daily). Run 1: levels 14, 17, 19 too easy, 23 too hard.
+- (b) test generates whole levels (generate() caps at 40 sections per call). Run 2: 14, 19 still too easy, 23 still too hard.
+- (c) 14 and 19: tight .95, K 2200, off 70; 23: tight .45. Run 3.
+- (d) 14: well closer to the path (off 58), K 2400. Run 4 = green.
+- `tools/layouts.json` refreshed by the `layouts-refresh` workflow (commit 2d93920) for exactly the changed levels.
+
+## Known issues - status
+
+- test-wells part (a): fixed in (a)/(b), passes.
+- Layout snapshot: refreshed by CI after byte-identity showed only the allowed levels changed.
+- Level 15's goal task changes from "smash glass walls" to "reach a combo" (row has no glass any more). Intentional, only this level's task changes.
+- Level 11 vs neighbours: 100 / 100 / 100% (30 / 80 / 250 ms) with 0.0 deaths/run at 80 ms; level 10 (boss) 75 / 55 / 25%, level 12 100 / 100 / 10%. So 11 is at least as easy as both neighbours. OK.
+- Still open (judgement, not a failing check): level 15 (boss) is harder than before (83/72/30 -> 63/62/60 at 30/80/250 ms; 80 ms deaths/run 2.1, the boss gate is the top killer), level 32 weak bot 47% -> 12% and level 36 weak bot 17% -> 5%. 14 and 19 are easier for the weak bot than before (58 -> 97%, 17 -> 63%) because the well rows dropped the old hazards. Not retuned further.
+- Deploy workflow fails on every push: GitHub Pages is not enabled for the repo ("Get Pages site failed ... Not Found"). Repo setting, unrelated to this task.
 
 ## Final results (step 6)
 
-Not run yet.
+Workflow run (task=wells, HEAD 2d93920): https://github.com/buildwith-manish/pulse-anchor/actions/runs/50484077217 - all 3 jobs green (byte-identity, unit-tests, bot-clear-rates). BASE_SHA 063f9860b94c19edac8255be003b5feddaabaf9d.
+
+Identity proof: 56 layouts (levels, bonus rounds, dailies) compared, plus every level at 30 / 80 / 250 ms and Free mode. Only the allowed levels 11, 14, 15, 17, 19, 23, 26, 28, 32, 36, 38 differ (layout and bot report); every other level, bonus round, daily and Free mode is byte-identical. "PASS: every level outside the allowed list is byte-identical (11 allowed change(s))".
+
+Unit tests: tools/test-wells.js pass (wells on exactly the planned levels, banner on 11 only, pull formula, core kill, no pull on a rope, ring == grab, planner, hint arc).
+
+Bot clear rates, base -> HEAD, 60 runs per cell:
+
+| Level | strong (30 ms) | medium (80 ms) | weak (250 ms) | deaths/run (80 ms) |
+|---|---|---|---|---|
+| 11 | 100% -> 100% | 90% -> 100% | 43% -> 100% | 0.0 |
+| 14 | 100% -> 100% | 92% -> 90% | 58% -> 97% | 0.4 |
+| 15 | 83% -> 63% | 72% -> 62% | 30% -> 60% | 2.1 |
+| 17 | 98% -> 100% | 80% -> 75% | 23% -> 32% | 1.7 |
+| 19 | 97% -> 100% | 77% -> 100% | 17% -> 63% | 0.0 |
+| 23 | 75% -> 88% | 73% -> 85% | 13% -> 37% | 1.4 |
+| 26 | 98% -> 100% | 73% -> 82% | 10% -> 38% | 1.3 |
+| 28 | 90% -> 98% | 85% -> 100% | 28% -> 40% | 0.5 |
+| 32 | 93% -> 95% | 73% -> 75% | 47% -> 12% | 1.5 |
+| 36 | 70% -> 98% | 35% -> 53% | 17% -> 5% | 1.9 |
+| 38 | 80% -> 100% | 60% -> 78% | 20% -> 30% | 1.6 |
+
+The bot is not a human: compare levels with each other, not the raw numbers.
