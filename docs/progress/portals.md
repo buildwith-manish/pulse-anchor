@@ -12,8 +12,8 @@ Verify workflow: `gh workflow run verify.yml -f task=portals` (reads this file f
 | 1/6 | done (build only, nothing run) | 39ee3c2 | data + physics |
 | 2/6 | done (build only, nothing run) | 8993779 | look-ahead, anchor picking, bots |
 | 3/6 | done (build only, nothing run) | 17bca62 | rendering |
-| 4/6 | done (build only, nothing run) | see git log "Portals 4/6" | hint + NEW banner |
-| 5/6 | not done | | level schedule |
+| 4/6 | done (build only, nothing run) | 1bbaade | hint + NEW banner |
+| 5/6 | done (build only, nothing run) | see git log "Portals 5/6" | level schedule |
 | 6/6 | not done | | verify, fix, finish |
 
 ## Step 1 - what was built
@@ -69,9 +69,40 @@ Files: `public/js/01-config.js`, `public/js/09-simulation.js`, `public/js/10-ren
 - Release preview: the wells hint code (`updateWellHint()`: `releaseKick()` + `flightStep()` while hanging on a rope) now also runs on the first portal level (`portalHintOn()`, `save.seen.portalHint`, set by `markPortalHintSeen()` when that level is cleared). Because `flightStep()` contains the jump, the dots leave by the exit ring and go on to the catch anchor; `hintJump` marks where the preview enters and leaves with a small white ring (drawn in `drawWellHint()`). Pre-allocated, no per-frame allocation. A ring within 800 px of the ball switches it on.
 - Wells hint is unchanged (same conditions, same look).
 
+## Step 5 - what was built
+
+Files: `public/js/08a-levels.js` (the table, `PORTAL_PLAN`, `WELL_PLAN[29]`), this file.
+
+- `LEVEL_COLS` gets `'portal'` as its LAST column; every old row got a trailing `0`. Rows that are not listed below have the same numbers as at BASE_SHA plus that `0`. `introducedAt('portal')` = first row with portal > 0 = level 21 (also drives the banner, the hint and `save.seen.portalHint`). The daily challenge (rows 4-11), bonus rounds and Free mode are untouched (their rows have no `portal`).
+- Schedule as built (portal chance = the row's `portal`, count / options = `PORTAL_PLAN`):
+
+| Level | Portal | Other mechanics in the row |
+|---|---|---|
+| 21 (intro) | 1 pair, chance .70, `wall: true` (full-width laser wall between the rings), earliest at 500 px. Row eased: 10500 px long, gap 196, tight .15, Void 44 -> 96 | none (all hazard columns 0). The laser wall comes from the plan, not from the gate column |
+| 22, 23 | none | unchanged rows |
+| 24 | 1 pair, chance .12, no wall, earliest 900 px | moving anchors .22 (all else 0) |
+| 25 (boss) | 1 pair, side by side, built at the start of the approach to the boss gate pocket ("twist": the exit is on the far side of the gate approach) | none besides the boss gate |
+| 26 | none | unchanged |
+| 27 | 2 pairs, chance .12 | laser gates .19 at tight 1 (all else 0) |
+| 28 | none | unchanged |
+| 29 | 1 pair, chance .12 | 1 well (WELL_PLAN 29: K 1200, off 100, chance .10); wind 0 |
+| 30 (boss) | none | unchanged |
+| 31, 32, 34, 35, 36, 38, 40 | none | unchanged (32, 36, 38 keep their wells; 35, 40 are bosses) |
+| 33 | 1 pair, chance .10 | glass .30 only |
+| 37 | 1 pair, chance .10 | laser gates .14 only |
+| 39 | 2 pairs, chance .12 | mines .15 only |
+
+From level 31 on: 3 of the 10 levels (33, 37, 39), each with at most one other mechanic and never wind. No level has portals together with wind. A portal level never has a well except 29 (portal + well, two mechanics).
+
+- Side effect that is NOT a portal level: level 21 used to be the level that introduced MINES (first row with mine > 0). Making 21 "alone" moves that intro to level 22, whose row is unchanged but which now gets the mine banner and the two practice mines at its start (the teaching stretch is driven by `introducedAt`). So 22 changes layout on purpose; it is listed below. Level 21's goal also changes (its glass column is 0, the task falls back to "reach a combo"); 24, 25, 27, 29, 33, 37, 39 have the same task fallback where their hazards changed.
+- The decoy pair (one ring leads into a laser) is not built.
+- Boss twist (25): interpretation, see Step 2: side-by-side pair so the player comes out on the other side of the gate approach; the gate itself is not skipped.
+
 ## Changed levels
 
-(filled in step 5)
+21, 22, 24, 25, 27, 29, 33, 37, 39
+
+(22: only because the mine introduction (banner + practice mines) moves there from 21. Everything else - levels 1-20, 23, 26, 28, 30-32, 34-36, 38, 40, all bonus rounds, the daily challenge and Free mode - must be byte-identical to BASE_SHA.)
 
 ## Known issues to check in the final step
 
