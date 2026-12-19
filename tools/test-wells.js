@@ -174,3 +174,88 @@ const noGravFlight = (list, ang) => { G(`__arena(${JSON.stringify(list)}, false)
   assert.strictEqual(r, 'high,low');
   console.log('OK: render() with wells in view (High and Low) runs clean; use tools/render-check.js for the pictures');
 }
+
+/* h. step 4: the pull hint arc is the real flight. It runs releaseKick() + flightStep(), so after a real release the ball must pass through every dot;
+      a path that ends in a core shows the red ring where the ball really dies. Shown on the first well level only, once (save.seen.wellHint). */
+{
+  G(`(() => {
+    globalThis.__hintCase = (anchorType, charged, vx, vy, wellList) => {
+      state = 'playing'; anchors = []; barriers = []; gems = []; zones = []; boss = null; wells = []; held = false; awaitPress = false; hitStop = 0;
+      for (const w of wellList) addWell(w.x, w.y, w);
+      voidY = 1e9; lastAnchor = null; lastAnchorT = -9; lives = 3; time = 10; deathsThisLevel = 0; save.seen.wellHint = 0;
+      const a = addAnchor(120, 420, anchorType); a.type = anchorType; a.vx = 60;
+      P.x = 120 + 90; P.y = 420; P.vx = vx; P.vy = vy; P.bestY = 0; P.od = 0; P.boosted = false; latch(a, true);
+      P.charge = charged ? OD_T : 0;
+      for (let i = 0; i < 7; i++) step(1 / 60);                      // swing a little, so the state is not the freshly latched one
+      if (state !== 'playing' || !P.anchor) return null;
+      LEVEL_TABLE[cfg.n - 1].well = 1;                               // this level counts as the first level with a well
+      updateWellHint(); LEVEL_TABLE[cfg.n - 1].well = 0;
+      const dots = Array.from(hintPts.slice(0, hintN * 2)), hit = hintHit, end = [hintX, hintY], on = wellHintOn();
+      releaseTether(true); P.od = P.od;                              // the real release
+      const real = []; let died = false;
+      for (let i = 1; i <= HINT_STEPS && state === 'playing'; i++) { step(HINT_DT); if (i % HINT_EVERY === 0) real.push(P.x, P.y); }
+      return { dots, hit, end, real, died: state === 'dead', reason: lastDeath, x: P.x, y: P.y };
+    };
+  })()`);
+  let n = 0, hits = 0, dotsChecked = 0;
+  for (const type of ['std', 'moving', 'boost']) for (const charged of [false, true]) for (const [vx, vy] of [[0, -420], [-380, -120], [300, -260], [-120, -520], [200, 150]]) {
+    for (const wl of [[{ x: 260, y: 250 }], [{ x: 150, y: 230, K: 2400 }], [{ x: 60, y: 330, K: 800 }], []]) {
+      const r = G(`__hintCase('${type}', ${charged}, ${vx}, ${vy}, ${JSON.stringify(wl)})`);
+      if (!r) continue;
+      n++;
+      if (wl.length) { /* only while a well exists */ } else assert.strictEqual(r.dots.length, 0, 'no wells -> no hint');
+      if (r.hit) {
+        hits++;
+        assert.ok(r.died && r.reason === 'well', `${type}/${charged}/${vx},${vy}: the red ring says the ball dies in a core, but it did not (${r.reason})`);
+      } else if (wl.length) {
+        assert.ok(!(r.died && r.reason === 'well'), `${type}/${charged}/${vx},${vy}: no red ring, yet the ball hit a core`);
+      }
+      const m = Math.min(r.dots.length, r.real.length);
+      for (let i = 0; i < m; i++) {
+        const e = Math.hypot(r.dots[i] - r.real[i], r.dots[i + 1] - r.real[i + 1]); i++;
+        dotsChecked++; assert.ok(e < 1e-3, `${type}/${charged}/${vx},${vy}: a hint dot is ${e.toFixed(4)} px away from the real flight`);
+      }
+    }
+  }
+  assert.ok(n > 100 && hits > 3 && dotsChecked > 500, `enough cases (${n} cases, ${hits} hitting a core, ${dotsChecked} dots)`);
+  console.log(`OK: hint arc == real flight after releaseTether(): ${n} releases (std / moving / boost anchors, normal and charged), ${hits} end in a core (red ring and a real 'well' death), ${dotsChecked} dots on the real path`);
+
+  /* first well level only, and only until it has been cleared once */
+  const gate = G(`(() => {
+    startRun(0); TUT.stop(false); const out = {};
+    out.old = wellHintOn();                                        // level 1 has no well row: no hint
+    LEVEL_TABLE[cfg.n - 1].well = 1; save.seen.wellHint = 0; out.first = wellHintOn();
+    save.seen.wellHint = 1; out.after = wellHintOn(); save.seen.wellHint = 0;
+    cfg = Object.assign({}, cfg, { n: cfg.n + 1 }); out.later = wellHintOn();   // a later level (introducedAt() is false there)
+    LEVEL_TABLE[0].well = 0; startRun(0); return out;
+  })()`);
+  assert.strictEqual(JSON.stringify(gate), JSON.stringify({ old: false, first: true, after: false, later: false }));
+  console.log('OK: the hint is on for the first well level only, and off once save.seen.wellHint is set');
+
+  /* seen flag: set by clearing that level; an old save (no flag) loads unchanged; the banner has its subtitle */
+  const flag = G(`(() => {
+    startRun(0); TUT.stop(false); LEVEL_TABLE[0].well = 1; save.seen = {}; state = 'playing'; markWellHintSeen(); const set = save.seen.wellHint === 1;
+    LEVEL_TABLE[0].well = 0; save.seen = {};
+    const getItem = localStorage.getItem; localStorage.getItem = () => JSON.stringify({ best: 5, seen: { glass: 1 } }); const s = loadSave(); localStorage.getItem = getItem;
+    for (const k in DEFAULT_SAVE.seen) delete DEFAULT_SAVE.seen[k];                 // the tests above wrote into the shared default object
+    return { set, oldSeen: JSON.stringify(s.seen), msg: FEATURES.find(f => f.id === 'well') };
+  })()`);
+  assert.strictEqual(flag.set, true, 'clearing the first well level sets save.seen.wellHint');
+  assert.strictEqual(flag.oldSeen, '{"glass":1}', 'an old save loads with its seen flags unchanged');
+  assert.strictEqual(JSON.stringify(flag.msg), JSON.stringify({ id: 'well', msg: 'NEW: GRAVITY WELLS', sub: 'Fly past, never touch the core' }));
+  console.log('OK: seen flag set on clearing the first well level; old saves load unchanged; "NEW: GRAVITY WELLS" + subtitle in FEATURES');
+}
+
+/* i. the hint draws on High and Low; it has no animation, so reduced motion looks the same */
+{
+  const r = G(`(() => {
+    startRun(0); TUT.stop(false); state = 'playing'; anchors = []; barriers = []; gems = []; zones = []; wells = []; save.seen.wellHint = 0;
+    const a = addAnchor(120, 420, 'std'); addWell(230, 300, {}); voidY = 1e9; P.x = 210; P.y = 420; P.vx = 120; P.vy = -300; P.bestY = 0; latch(a, true); camY = 150;
+    LEVEL_TABLE[cfg.n - 1].well = 1; updateWellHint(); LEVEL_TABLE[cfg.n - 1].well = 0;
+    const out = { dots: hintN, hit: hintHit };
+    for (const q of ['high', 'low']) { save.quality = q; render(); }
+    save.quality = 'high'; save.seen.wellHint = 0; return JSON.stringify(out);
+  })()`);
+  assert.ok(JSON.parse(r).dots >= 1 && JSON.parse(r).hit, 'hint has dots and the red ring: ' + r);
+  console.log('OK: pull hint draws on High and Low, static so reduced motion is the same (' + r + ')');
+}

@@ -253,6 +253,8 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #hazBanner.out{opacity:0;transition:opacity .35s}
   #hazBanner .hzK{font-size:10px;font-weight:700;letter-spacing:.3em;color:#ffb020;margin-bottom:5px}
   #hazBanner .hzT{font-weight:900;font-size:clamp(14px,3.8vw,19px);letter-spacing:.08em;line-height:1.35;color:#fff3c4;text-shadow:0 0 12px rgba(255,190,50,.7)}
+  #hazBanner .hzS{font-weight:700;font-size:clamp(11px,3vw,14px);letter-spacing:.06em;margin-top:2px;color:#e9e4ff;opacity:.85}
+  #hazBanner .hzS.hide{display:none}
   @keyframes hazIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
   /* ---- UI polish: shared tokens, type and button hierarchy ---- */

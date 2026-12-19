@@ -478,6 +478,17 @@ function wellSwirlSprite() {
   return _wellSwirl = c;
 }
 const wellSpin = (w, t) => prefersReducedMotion ? 0 : t * (0.5 + w.K / 1600);
+/* Pull hint (first well level only, while the ball hangs on a rope): white dots along the path the ball takes if released now (see updateWellHint()),
+   fading with distance; a red ring at the end if that path ends in a core. Same on Low and with reduced motion (the dots never move). */
+function drawWellHint() {
+  if (!hintN && !hintHit) return;
+  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < hintN; i++) {
+    ctx.globalAlpha = 0.7 * (1 - i / HINT_MAX); ctx.beginPath(); ctx.arc(hintPts[i * 2], hintPts[i * 2 + 1], 2.6 - 1.2 * i / HINT_MAX, 0, TAU); ctx.fill();
+  }
+  if (hintHit) { ctx.globalAlpha = 0.9; ctx.strokeStyle = LASER_RED; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hintX, hintY, 11, 0, TAU); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
 function drawWell(w) {
   const x = w.x, y = w.y, t = time, kk = w.K / 1400, hi = Q.profile.glow, sc = w.core / CFG.WELL_CORE;
   // reach
@@ -696,6 +707,7 @@ function render() {
   }
   if (state !== 'menu' && state !== 'map') drawBoss(top, bot);
   if (state !== 'menu' && state !== 'map') { for (const w of wells) if (w.y > top - w.R - 20 && w.y < bot + w.R + 20) drawWell(w); }
+  if (state === 'playing') drawWellHint();
   for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a);
   drawRope();
   if (state !== 'dead') { drawTrail(); drawPlayer(); }

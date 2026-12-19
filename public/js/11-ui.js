@@ -142,11 +142,11 @@ setInterval(pumpAch, 300);
 
 /* ---------- New-hazard banner: one centred banner at a time, queued ---------- */
 const hazQueue = []; let hazOn = false, hazT = 0;
-function showHazard(msg) { hazQueue.push(msg.replace(/^NEW:\s*/, '')); pumpHazard(); }
+function showHazard(msg, sub) { hazQueue.push({ t: msg.replace(/^NEW:\s*/, ''), s: sub || '' }); pumpHazard(); }
 function hideHazard() { hazOn = false; clearTimeout(hazT); const b = $('hazBanner'); if (b) b.classList.add('hide'); }
 function pumpHazard() {
   const b = $('hazBanner'); if (!b || hazOn || !hazQueue.length) return;
-  $('hazText').textContent = hazQueue.shift();
+  const hq = hazQueue.shift(); $('hazText').textContent = hq.t; $('hazSub').textContent = hq.s; $('hazSub').classList.toggle('hide', !hq.s);
   hazOn = true; b.classList.remove('hide', 'out'); void b.offsetWidth; b.classList.add('in');
   hazT = setTimeout(() => { b.classList.remove('in'); b.classList.add('out'); hazT = setTimeout(() => { hideHazard(); pumpHazard(); }, 350); }, 3000);
 }

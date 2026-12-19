@@ -173,6 +173,30 @@ function grabTarget(seen) {
   return t;
 }
 
+/* Gravity well hint: where the ball goes if the rope is let go right now. Runs releaseKick() + flightStep(), the same code as the real release
+   and flight, so the dots are the real path (wells and wind included). Pre-allocated: no per-frame allocation. Shown on the first well level only. */
+const HINT_MAX = 16, HINT_EVERY = 5, HINT_STEPS = HINT_MAX * HINT_EVERY, HINT_DT = 1 / 60;
+const hintPts = new Float32Array(HINT_MAX * 2), _hintBall = { x: 0, y: 0, vx: 0, vy: 0, r: 0, boosted: false };
+let hintN = 0, hintHit = false, hintX = 0, hintY = 0;
+const wellHintOn = () => !save.seen.wellHint && !cfg.bonus && !cfg.daily && !cfg.free && introducedAt(cfg.n).includes('well');
+/* clearing the first well level retires the hint for good */
+function markWellHintSeen() { if (introducedAt(cfg.n).includes('well') && !save.seen.wellHint) { save.seen.wellHint = 1; persist(); } }
+function updateWellHint() {
+  hintN = 0; hintHit = false;
+  if (state !== 'playing' || !P.anchor || !wells.length || !wellHintOn()) return;
+  let near = false;
+  for (let i = 0; i < wells.length; i++) { const w = wells[i]; if (Math.hypot(w.x - P.x, w.y - P.y) < w.R + 700) { near = true; break; } }
+  if (!near) return;
+  const b = _hintBall;
+  b.x = P.x; b.y = P.y; b.vx = P.vx; b.vy = P.vy; b.r = P.r; b.boosted = P.boosted;
+  releaseKick(b, P.anchor, P.charge >= OD_T);
+  for (let i = 1; i <= HINT_STEPS; i++) {
+    flightStep(b, HINT_DT);
+    if (wellCoreHit(b.x, b.y, b.r)) { hintHit = true; hintX = b.x; hintY = b.y; return; }
+    if (i % HINT_EVERY === 0) { hintPts[hintN * 2] = b.x; hintPts[hintN * 2 + 1] = b.y; hintN++; }
+  }
+}
+
 function latch(a, silent) {
   const dx = P.x - a.x, dy = P.y - a.y, d = Math.max(Math.hypot(dx, dy), 30);
   const sp = Math.hypot(P.vx, P.vy);
@@ -191,18 +215,20 @@ function latch(a, silent) {
   Snd.latch(); Snd.startHum(); if (!silent) Haptic.buzz('latch');
 }
 
+/* The launch velocity when the rope is let go: one copy of the arithmetic, used by releaseTether() and by the well hint arc. */
+function releaseKick(b, a, charged) {
+  const m = charged ? 1.45 : 1.15;
+  b.vx *= m; b.vy *= m;
+  if (a.type === 'moving') b.vx += a.vx * 0.8;                   // inherit track momentum
+  if (a.type === 'boost') { b.vx *= CFG.BOOST_LAUNCH; b.vy *= CFG.BOOST_LAUNCH; }   // green boost anchor: extra launch speed
+  const sp = Math.hypot(b.vx, b.vy);
+  if (sp > MAX_FLY) { b.vx *= MAX_FLY / sp; b.vy *= MAX_FLY / sp; }
+}
 function releaseTether(forced) {
   const a = P.anchor; if (!a) return;
   const charged = P.charge >= OD_T;
-  const m = charged ? 1.45 : 1.15;
-  P.vx *= m; P.vy *= m;
-  if (a.type === 'moving') P.vx += a.vx * 0.8;                   // inherit track momentum
-  if (a.type === 'boost') {                                      // green boost anchor: extra launch speed
-    P.vx *= CFG.BOOST_LAUNCH; P.vy *= CFG.BOOST_LAUNCH;
-    pop(P.x, P.y - 56, 'BOOST!', '#3dff9a', 16); ringFx(P.x, P.y, '#3dff9a', 110, 0.45);
-  }
-  const sp = Math.hypot(P.vx, P.vy);
-  if (sp > MAX_FLY) { P.vx *= MAX_FLY / sp; P.vy *= MAX_FLY / sp; }
+  releaseKick(P, a, charged);
+  if (a.type === 'boost') { pop(P.x, P.y - 56, 'BOOST!', '#3dff9a', 16); ringFx(P.x, P.y, '#3dff9a', 110, 0.45); }
   if (charged) {
     P.od = OD_TIME; combo++;
     const mm = mult(); peakMult = Math.max(peakMult, mm);
@@ -464,6 +490,7 @@ function levelComplete() {
   state = 'clear'; held = false; P.anchor = null; P.charge = 0; pendingClear = false;
   Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear(); slowT = 0;
   if (cfg.daily) { dailyComplete(); return; }
+  if (!wasBonus) markWellHintSeen();
   const got = runShards - levelShards0;
   let extra = 0, lifeBack = false;
   if (!wasBonus) { extra = 3 + cfg.n; runShards += extra; score += 1000 * cfg.n; }
@@ -682,7 +709,7 @@ function step(dt) {
   for (const id in featAlt) {
     if (featShown[id] || -P.bestY < featAlt[id] - 450) continue;
     featShown[id] = 1;
-    if (!save.seen[id] || cfg.free) { save.seen[id] = 1; persist(); showHazard(FEATURES.find(f => f.id === id).msg); }
+    if (!save.seen[id] || cfg.free) { save.seen[id] = 1; persist(); const f = FEATURES.find(f => f.id === id); showHazard(f.msg, f.sub); }
   }
 
   // gravity well core: same death / restart flow as the other hazards
@@ -781,7 +808,8 @@ function updateParts(dt) {
 function updateFx(dt) {
   updateParts(dt);
   pushTrail();
-  P.target = (!P.anchor && state === 'playing') ? lookAheadAnchor(dt) : null;      // the ring: the anchor the next grab takes (see lookAheadAnchor)
+  P.target = (!P.anchor && state === 'playing') ? lookAheadAnchor(dt) : null;
+  updateWellHint();      // the ring: the anchor the next grab takes (see lookAheadAnchor)
   const sk = curSkin();
   const fxMul = Q.profile.particleMul;
   if (sk.id === 'solar' && state === 'playing' && Math.hypot(P.vx, P.vy) > 120 && Math.random() < 0.7 * fxMul && partN < Q.profile.maxParts) {

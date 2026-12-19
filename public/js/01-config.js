@@ -132,7 +132,8 @@ const FEATURES = [
   { id: 'boost',   t: 5.3, msg: 'NEW: GREEN BOOST ANCHORS' },
   { id: 'wind',    t: 8.3, msg: 'NEW: WIND ZONES PUSH YOU SIDEWAYS' },
   { id: 'spinner', msg: 'NEW: ROTATING LASERS' },
-  { id: 'mine',    msg: 'NEW: DRIFTING MINES - OVERDRIVE DESTROYS THEM' }
+  { id: 'mine',    msg: 'NEW: DRIFTING MINES - OVERDRIVE DESTROYS THEM' },
+  { id: 'well',    msg: 'NEW: GRAVITY WELLS', sub: 'Fly past, never touch the core' }
 ];
 
 /* skins: unlock by shard cost OR total-star requirement (whichever the player meets) */
