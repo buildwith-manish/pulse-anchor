@@ -53,6 +53,11 @@ const CFG = {
   /* --- hazards --- */
   HAZ_FIRST_ALT: 450,      // altitude before gates/glass can spawn
 
+  /* --- gravity wells (new levels only; a level without wells never touches these) --- */
+  WELL_R: 150,             // reach: the pull acts inside this distance (px)
+  WELL_CORE: 16,           // deadly core radius (the ball dies when its centre is closer than core + ball radius)
+  WELL_K: 1400,            // pull strength: acceleration = K * (1 - d / R)^2 toward the centre (px/s^2)
+
   /* --- void --- */
   VOID_GAP: 950,           // max distance below best height
   VOID_START: 850,

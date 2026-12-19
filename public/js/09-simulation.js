@@ -112,12 +112,27 @@ function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT:
    on the rare frame that needs one, instead of every frame regardless of whether anything changed. */
 let anchorDied = false;
 
+/* Gravity well pull on a ball { x, y, vx, vy }: inside reach R the ball is accelerated toward the centre by K * (1 - d/R)^2.
+   Only flightStep() calls it, so every predictor that runs flightStep() (target ring look-ahead) gets the same pull. */
+function wellPull(b, w, dt) {
+  const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
+  if (d >= w.R || d <= 1) return;
+  const f = Math.pow(1 - d / w.R, 2) * w.K * dt / d;
+  b.vx += dx * f; b.vy += dy * f;
+}
+/* Is the ball touching a well core? (any state: touching it is deadly, only the PULL is limited to free flight) */
+function wellCoreHit(x, y, r) {
+  for (let i = 0; i < wells.length; i++) { const w = wells[i]; if (Math.hypot(x - w.x, y - w.y) < w.core + r) return w; }
+  return null;
+}
+
 /* One step of free flight for a ball { x, y, vx, vy, r, boosted }. step() runs it on the real ball; the target ring runs it on a
    copy to see where the ball will be at the next grab. One copy of the arithmetic, so the two cannot drift apart.
    onWall(): called when the ball hits a side rail hard (the real step plays the sound; the copy passes nothing). */
 function flightStep(b, dt, onWall) {
   b.vy += G_FREE * dt;
   for (const z of zones) if (b.y > z.y0 && b.y < z.y1) b.vx += z.dir * CFG.WIND_ACCEL * (z.k || 1) * dt;   // wind zones
+  for (let i = 0; i < wells.length; i++) wellPull(b, wells[i], dt);                                         // gravity wells (free flight only: flightStep is never run on a rope)
   b.x += b.vx * dt; b.y += b.vy * dt;
   const sp = Math.hypot(b.vx, b.vy);
   const lim = MAX_FLY * 1.15;
@@ -294,7 +309,7 @@ function statsByLevel() {
   for (const k in rows) { const r = rows[k]; r.avgH = r.attempts ? Math.round(r.h / r.attempts) : 0; r.avgS = r.attempts ? Math.round(r.s / r.attempts) : 0; }
   return rows;
 }
-const DEATH_SHORT = { laser: 'LASER', rotor: 'ROTOR', glass: 'GLASS', mine: 'MINE', void: 'VOID', boss: 'BOSS', quit: 'QUIT', crash: 'CRASH' };
+const DEATH_SHORT = { well: 'WELL', laser: 'LASER', rotor: 'ROTOR', glass: 'GLASS', mine: 'MINE', void: 'VOID', boss: 'BOSS', quit: 'QUIT', crash: 'CRASH' };
 function statsTopDeath(r) { const t = Object.entries(r.deaths).sort((a, b) => b[1] - a[1])[0]; return t ? { cause: DEATH_SHORT[t[0]] || t[0], n: t[1] } : null; }
 /* the "Copy as text" payload: tab-separated, one line per level, parseable by tools/difficulty.js */
 function statsText() {
@@ -368,7 +383,7 @@ function distSeg(px, py, ax, ay, bx, by) {
   return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 }
 
-const DEATH_WHY = { rotor: 'HIT A ROTOR', laser: 'HIT A LASER', glass: 'HIT GLASS', mine: 'HIT A MINE', void: 'THE VOID CAUGHT YOU', boss: 'HIT BY THE BOSS' };
+const DEATH_WHY = { well: 'PULLED INTO A WELL', rotor: 'HIT A ROTOR', laser: 'HIT A LASER', glass: 'HIT GLASS', mine: 'HIT A MINE', void: 'THE VOID CAUGHT YOU', boss: 'HIT BY THE BOSS' };
 function die(reason) {
   if (state !== 'playing') return;
   state = 'dead'; deadT = 0; gameOverShown = false; held = false;
@@ -380,6 +395,7 @@ function die(reason) {
   burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10);
   burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8);
   ringFx(P.x, P.y, '#ff4a6a', 120, 0.6);
+  if (reason === 'well') { burst(P.x, P.y, 22, '#ff4d5e', 420, 0.8, 8); burst(P.x, P.y, 12, '#ffffff', 300, 0.6, 7); }   // red + white burst
   shake = CFG.SHAKE_MAX; flash = 0.6; flashCol = '255,40,70';
   P.anchor = null; trailClear();
   if (cfg.bonus) {                       // bonus rounds never cost a life
@@ -404,6 +420,7 @@ function relocate(od, at) {               // at: put the ball back at this ancho
   P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; trailClear();
   P.bestY = Math.min(P.bestY, P.y);
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);
+  if (wells.length) wells = wells.filter(w => Math.hypot(w.x - P.x, w.y - P.y) > w.R + 60);   // like the other hazards: nothing deadly at the respawn point
   voidY = Math.max(voidY, P.y + CFG.VOID_RESPAWN_GAP);
   lastAnchor = null; held = false; voidScare = false; nearT = 0;
   /* boss re-arms if we respawned below it */
@@ -668,6 +685,9 @@ function step(dt) {
     if (!save.seen[id] || cfg.free) { save.seen[id] = 1; persist(); showHazard(FEATURES.find(f => f.id === id).msg); }
   }
 
+  // gravity well core: same death / restart flow as the other hazards
+  if (wells.length && wellCoreHit(P.x, P.y, P.r)) { die('well'); return; }
+
   // boss gate collision (a pass costs shards, not lives; brief invulnerability so one pass = one hit)
   if (boss && boss.active && !boss.passed && boss.cool <= 0 && bossHitTest(P.x, P.y, P.r * 0.8)) {
     boss.cool = CFG.BOSS_COOL; boss.hitT = 0.3;
@@ -782,6 +802,7 @@ function updateFx(dt) {
     barriers = barriers.filter(b => (b.kind === 'gate' ? b.y : b.y + b.h) < lim && (b.kind !== 'glass' || b.alive));
     gems = gems.filter(g => !g.got && g.y < lim);
     zones = zones.filter(z => z.y0 < lim);
+    if (wells.length) wells = wells.filter(w => w.y - w.R < lim);
   } else if (anchorDied) {
     anchors = anchors.filter(a => !a.dead);
     anchorDied = false;

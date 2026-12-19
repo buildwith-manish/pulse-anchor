@@ -80,6 +80,7 @@ let deathsThisLevel = 0, laserHits = 0;          // no-hit star tracking (reset 
 let boss = null;                                 // boss gate object for the current level (null if none)
 let warnPulse = 0;                               // boss warning glow timer
 let zones = [];                                  // wind zones (free-flight sideways push)
+let wells = [];                                  // gravity wells { x, y, R, core, K, seed }: pull the ball in free flight only; the core kills (new levels only, empty = old behaviour)
 let lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false };   // per-level goal tracking
 let slowT = 0, nearT = 99, voidScare = false;    // near-miss slow motion / cooldown / "the Void got close" flag
 let refBest = 0, heightPassed = false;           // best height from earlier runs (glowing line) + "passed it" flag
@@ -151,6 +152,12 @@ function addAnchor(x, y, type) {
     a.baseX = clamp(x, a.amp + 50, W - a.amp - 50); a.x = a.baseX + Math.sin(a.phase) * a.amp;
   }
   anchors.push(a); return a;
+}
+/* A gravity well. Static. Uses no random numbers (generation order of every existing level is untouched); `seed` only de-syncs the look. */
+function addWell(x, y, o) {
+  o = o || {};
+  const w = { x, y, R: o.R || CFG.WELL_R, core: o.core || CFG.WELL_CORE, K: o.K || CFG.WELL_K, seed: wells.length * 1.7 + 0.3 };
+  wells.push(w); return w;
 }
 const addGem = (x, y) => gems.push({ x: clamp(x, 30, W - 30), y, got: false, ph: gr() * TAU });
 function pickX(last) {
