@@ -63,6 +63,12 @@ const CFG = {
   PORTAL_CATCH: 1.18,      // the entry zone is this much larger than the drawn ring (the player's side: a near miss still counts)
   PORTAL_CD: 0.25,         // seconds after a jump during which no ring takes the ball (so it cannot bounce straight back)
 
+  /* --- switches (new levels only; a level without switches never touches these) --- */
+  SWITCH_R: 17,            // drawn half-size of the gold diamond (px)
+  SWITCH_TOUCH: 28,        // touch zone: a switch is touched when the ball centre is closer than this + the ball radius (px), swinging or flying
+  SWITCH_T: 3.5,           // default time the linked gate stays off after a touch (s of GAME time: pause and slow motion safe)
+  SWITCH_WARN: 0.7,        // the gate flashes amber for the last this-many seconds of the timer (s)
+
   /* --- void --- */
   VOID_GAP: 950,           // max distance below best height
   VOID_START: 850,

@@ -82,6 +82,7 @@ let warnPulse = 0;                               // boss warning glow timer
 let zones = [];                                  // wind zones (free-flight sideways push)
 let wells = [];                                  // gravity wells { x, y, R, core, K, seed }: pull the ball in free flight only; the core kills (new levels only, empty = old behaviour)
 let portals = [];                                // portal pairs { a:{x,y}, b:{x,y}, R, seed }: free flight only, in one ring and out of the other with the same velocity (new levels only, empty = old behaviour)
+let switches = [];                               // switches { x, y, gateIds, duration, timer, seed, ft }: touch (swinging or flying) turns the linked gate(s) off for `duration` s of game time (new levels only, empty = old behaviour)
 let lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false };   // per-level goal tracking
 let slowT = 0, nearT = 99, voidScare = false;    // near-miss slow motion / cooldown / "the Void got close" flag
 let refBest = 0, heightPassed = false;           // best height from earlier runs (glowing line) + "passed it" flag
@@ -297,6 +298,18 @@ function portalBoss() {
   return false;
 }
 const addGem = (x, y) => gems.push({ x: clamp(x, 30, W - 30), y, got: false, ph: gr() * TAU });
+/* ---------- Switches ----------
+   Their own seeded RNG (switchRng), never gr(): the generation order of every other layout is untouched. switchInit() re-seeds it per level.
+   A switch is a touch pickup. While its `timer` is above 0 every gate listed in `gateIds` is OFF (cannot hurt). The gates are barriers of
+   kind 'gate' that carry a `gid`; the boss gate has the id 'boss'. The timer is counted down by step() in game time and is reset by relocate(). */
+let switchRng = mulberry32(hashStr('pulse-anchor:switches:0')), switchSt = { placed: 0, bossDone: false, gid: 1 };
+function switchInit() { switchRng = mulberry32(hashStr('pulse-anchor:switches:' + cfg.n)); switchSt = { placed: 0, bossDone: false, gid: 1 }; }
+/* A switch. Static. `seed` (from the switch RNG) only de-syncs its pulse from the others; `ft` is when it was last touched (effects only). */
+function addSwitch(x, y, gateIds, o) {
+  o = o || {};
+  const s = { x, y, gateIds: gateIds || [], duration: o.duration || CFG.SWITCH_T, timer: 0, seed: switchRng() * TAU, ft: -9 };
+  switches.push(s); return s;
+}
 function pickX(last) {
   let x = last + (gr() * 2 - 1) * 170;
   if (Math.abs(x - last) < 60) x = last + (x >= last ? 60 : -60);
@@ -422,6 +435,7 @@ function updateBoss(dt) {
 /* does the ball hit either beam line? Returns true if hit */
 function bossHitTest(px, py, pr) {
   if (!boss || boss.passed || !boss.active) return false;
+  if (switches.length && bossOff()) return false;          // a switch holds the boss gate open
   const L = boss.cx - boss.gap / 2, R = boss.cx + boss.gap / 2, H = CFG.BOSS_BEAM_H;
   for (const y of [boss.y, boss.yTop]) {
     if (circleRect(px, py, pr, -3000, y - H, L + 3000, H * 2)) return true;

@@ -159,6 +159,35 @@ function portalFx(h) {
   burst(ex.x, ex.y, 10, '#ffffff', 220, 0.45, 6);
 }
 
+/* Switches. A switch is touched when the ball centre is closer than SWITCH_TOUCH + the ball radius, in ANY state (swinging or flying).
+   A touch sets its timer to `duration`; while the timer is above 0 every gate it lists is OFF (cannot hurt; drawn as a faint outline).
+   Touching again while it runs simply refreshes it (an orbit that passes the switch every turn keeps the gate open). The timer is
+   counted down by step() in game time, so a pause or the slow motion stretch it exactly like everything else. relocate() puts every
+   timer back to 0 (the gate is red again after a respawn).
+   switchRem(gid): seconds the gate `gid` stays off (0 = on). It is also what the planner and the renderer ask. */
+function switchRem(gid) {
+  let r = 0;
+  for (let i = 0; i < switches.length; i++) { const s = switches[i]; if (s.timer > r && s.gateIds.indexOf(gid) >= 0) r = s.timer; }
+  return r;
+}
+const barrierOff = b => b.gid !== undefined && switches.length > 0 && switchRem(b.gid) > 0;     // a switch gate that is off right now
+const bossOff = () => !!boss && switches.length > 0 && switchRem('boss') > 0;                    // the boss gate is off right now
+/* the look of a touch (step 3 fills it in); `fresh` = the gate was on (or the timer had run out) before this touch */
+function switchFx(s, fresh) { s.ft = time; }
+function updateSwitches(dt) {
+  const rr = CFG.SWITCH_TOUCH + P.r;
+  for (let i = 0; i < switches.length; i++) {
+    const s = switches[i];
+    if (s.timer > 0) s.timer = Math.max(0, s.timer - dt);
+    const dx = P.x - s.x, dy = P.y - s.y;
+    if (dx * dx + dy * dy < rr * rr) {
+      const fresh = s.timer <= 0;
+      s.timer = s.duration;
+      if (fresh || time - s.ft > 0.6) switchFx(s, fresh);
+    }
+  }
+}
+
 /* One step of free flight for a ball { x, y, vx, vy, r, boosted, pcd }. step() runs it on the real ball; the target ring runs it on a
    copy to see where the ball will be at the next grab. One copy of the arithmetic, so the two cannot drift apart.
    onWall(): called when the ball hits a side rail hard (the real step plays the sound; the copy passes nothing). */
@@ -487,6 +516,7 @@ function relocate(od, at) {               // at: put the ball back at this ancho
   if (best) { P.x = best.x; P.y = best === at ? best.y + 120 : Math.min(best.y + 120, P.bestY + 480); } else { P.x = W / 2; P.y = P.bestY + 300; }
   P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; P.pcd = 0; P.hop = 0; P.pin = 0; trailClear();
   P.bestY = Math.min(P.bestY, P.y);
+  for (let i = 0; i < switches.length; i++) switches[i].timer = 0;          // switches: every gate is on again after a respawn
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);
   if (wells.length) wells = wells.filter(w => Math.hypot(w.x - P.x, w.y - P.y) > w.R + 60);   // like the other hazards: nothing deadly at the respawn point
   voidY = Math.max(voidY, P.y + CFG.VOID_RESPAWN_GAP);
@@ -755,6 +785,8 @@ function step(dt) {
     if (!save.seen[id] || cfg.free) { save.seen[id] = 1; persist(); const f = FEATURES.find(f => f.id === id); showHazard(f.msg, f.sub); }
   }
 
+  if (switches.length) updateSwitches(dt);       // switch timers count down (game time) and a touch re-arms them; before the hazard tests, so touching a switch and crossing its gate in one step is safe
+
   // gravity well core: same death / restart flow as the other hazards
   if (wells.length && wellCoreHit(P.x, P.y, P.r)) { die('well'); return; }
 
@@ -789,12 +821,13 @@ function step(dt) {
       else if (b.minD < 1e8) { if (b.minD < pr + 4 + CFG.SKIM_CLEAR + 2) rewardNearMiss('skim', P.x, P.y); b.minD = 1e9; }
     } else {
       if (!laserLive(b)) continue;                              // still warming up: cannot hurt yet
+      if (b.gid !== undefined && barrierOff(b)) continue;       // a switch has opened this gate: cannot hurt (and no skim reward)
       const L = b.cx - b.gap / 2, R = b.cx + b.gap / 2;
       if (circleRect(P.x, P.y, pr, -3000, b.y - 5, L + 3000, 10) || circleRect(P.x, P.y, pr, R, b.y - 5, W + 3000 - R, 10)) { die('laser'); return; }
       if (skimLine(b.y, L, R, px0, py0)) rewardNearMiss('skim', P.x, P.y);
     }
   }
-  if (boss && boss.active && !boss.passed && boss.hitT <= 0) {      // threading the boss gate close to an emitter
+  if (boss && boss.active && !boss.passed && boss.hitT <= 0 && !(switches.length && bossOff())) {      // threading the boss gate close to an emitter (not while a switch holds it open)
     const L = boss.cx - boss.gap / 2, R = boss.cx + boss.gap / 2;
     if (skimLine(boss.y, L, R, px0, py0) || skimLine(boss.yTop, L, R, px0, py0)) rewardNearMiss('skim', P.x, P.y);
   }
@@ -874,6 +907,7 @@ function updateFx(dt) {
     gems = gems.filter(g => !g.got && g.y < lim);
     zones = zones.filter(z => z.y0 < lim);
     if (wells.length) wells = wells.filter(w => w.y - w.R < lim);
+    if (switches.length) switches = switches.filter(s => s.y < lim);
     if (portals.length) portals = portals.filter(p => Math.min(p.a.y, p.b.y) - p.R < lim);   // (a pair is kept while either ring is still above the cut)
   } else if (anchorDied) {
     anchors = anchors.filter(a => !a.dead);

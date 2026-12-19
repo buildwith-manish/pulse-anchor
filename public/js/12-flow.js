@@ -6,7 +6,7 @@ function buildLevel() {
   /* every layout is fixed: daily challenge by date, levels by level number, bonus rounds by stage */
   if (cfg.free) freeReset();
   genRng = mulberry32(cfg.daily || cfg.free ? cfg.seed : hashStr('pulse-anchor:' + (cfg.bonus ? 'bonus:' + cfg.seq : 'level:' + cfg.n)));
-  zones = []; wells = []; wellInit(); portals = []; portalInit(); lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
+  zones = []; wells = []; wellInit(); portals = []; portalInit(); switches = []; switchInit(); lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false, first: false };
   slowT = 0; nearT = 99; voidScare = false;
   featAlt = {}; featShown = {}; segCount = 0; mode = 'normal'; modeLeft = 0;
   anchors = []; barriers = []; gems = []; partN = 0; popN = 0; anchorDied = false;
