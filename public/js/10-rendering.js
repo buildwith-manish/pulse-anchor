@@ -873,6 +873,20 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
 }
 
+/* ---------- Fog (Ascent 2 levels whose table row has fog > 0) ----------
+   A visible circle around the ball: the lane, the anchors, the shards and the sky go dark outside it. Render only, nothing in the simulation.
+   Everything dangerous (lasers, rotors, mines, glass, wells, the Void, the boss gate) and the finish line are drawn AFTER the fog, so they are never hidden.
+   The radius is never below CFG.FOG_MIN (320 px, see fogRadius()): an anchor the ball can grab is at most 260 px away, so it is always in the clear part.
+   The first 1.6 s of a level start with the circle opened wide, closing to its size (not with reduced motion). */
+const FOG_STOPS = [0, 'rgba(4,6,20,0)', 0.8, 'rgba(4,6,20,0)', 0.93, 'rgba(4,6,20,0.5)', 1, 'rgba(4,6,20,0.97)'];
+function drawFog(top, bot, left, right, R) {
+  const r = R * (prefersReducedMotion ? 1 : 1 + 0.7 * clamp(1 - time / 1.6, 0, 1));
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.translate(P.x, P.y);                                                   // the gradient is built once, relative to the ball
+  ctx.fillStyle = rad('fog', 0, 0, 0, 0, 0, r, FOG_STOPS);
+  ctx.fillRect(left - P.x, top - P.y, right - left, bot - top);
+  ctx.translate(-P.x, -P.y);
+}
 const OD_STOPS = [0, 'rgba(255,190,50,0)', 1, 'rgba(255,190,50,1)'], DANGER_STOPS = [0, 'rgba(255,30,70,1)', 1, 'rgba(255,30,70,0)'], BANNER_STOPS = [0, 'rgba(255,30,60,1)', 1, 'rgba(255,30,60,0)'];
 function render() {
   const speed = Math.hypot(P.vx, P.vy), s = baseScale * zoom;
@@ -882,11 +896,17 @@ function render() {
   ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (VW / 2 - W / 2 * s + shx), dpr * (-camY * s + shy));
   const top = camY - 40, bot = camY + VH / s + 40, left = W / 2 - VW / (2 * s) - 10, right = W / 2 + VW / (2 * s) + 10;
 
+  const fogR = (state !== 'menu' && state !== 'map') ? fogRadius() : 0;      // Ascent 2 fog: 0 on every other level
   drawRails(top, bot, left, right);
-  drawFinish(top, bot, left, right);
+  if (!fogR) drawFinish(top, bot, left, right);
   if (state !== 'menu' && state !== 'map') { for (const z of zones) if (z.y1 > top && z.y0 < bot) drawZone(z, left, right); }
-  if (state !== 'menu' && state !== 'map') drawVoid(top, bot, left, right);
+  if (state !== 'menu' && state !== 'map' && !fogR) drawVoid(top, bot, left, right);
   for (const g of gems) if (!g.got && g.y > top - 30 && g.y < bot + 30) drawGem(g);
+  if (fogR) {                                                                // under the fog: the anchors and shards. On top of it: the finish line, the Void and (below) every hazard.
+    for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a);
+    drawFog(top, bot, left, right, fogR);
+    drawFinish(top, bot, left, right); drawVoid(top, bot, left, right);
+  }
   for (const b of barriers) {
     if (b.safe && b.alive !== false) {
       ctx.globalAlpha = 0.9; ctx.fillStyle = '#9dffb0'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
@@ -903,7 +923,7 @@ function render() {
   if (portals.length && state !== 'menu' && state !== 'map') drawPortals(top, bot);
   if (switches.length && state !== 'menu' && state !== 'map') drawSwitches(top, bot);
   if (state === 'playing') drawWellHint();
-  for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a);
+  if (!fogR) { for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a); }
   drawRope();
   if (state !== 'dead') { drawTrail(); drawPlayer(); }
   drawParts(); drawPops();

@@ -46,8 +46,8 @@ Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old 
 |---|---|---|---|
 | 1/7 | done (build only, nothing run) | 659ee14 | shrinking anchors: data + logic + generator + bots |
 | 2/7 | done (build only, nothing run) | 6075a17 | shrinking anchors: rendering + effects |
-| 3/7 | done (build only, nothing run) | (see git log) | doubled wind: generator + rendering |
-| 4/7 | not done | | fog: rendering |
+| 3/7 | done (build only, nothing run) | fa525cb | doubled wind: generator + rendering |
+| 4/7 | done (build only, nothing run) | (see git log) | fog: rendering |
 | 5/7 | not done | | NEW banners, hints, "ASCENT 2" labels |
 | 6/7 | not done | | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
 | 7/7 | not done | | verify (the only testing step) |
@@ -69,11 +69,21 @@ Files: `public/js/08b-chunks.js`, `public/js/10-rendering.js`, this file.
 - Intro level: `pickChunk()` uses the easy tier for gust chunks on the level that introduces `gale` (`introducedAt(n).includes('gale')`), and the first doubled zone sets `featAlt.gale` so the NEW banner (step 5) shows just before it. The teaching stretch is skipped for gale (see step 1).
 - Look (`drawZone`): a doubled zone has twice the tint, 15 streaks instead of 9, 1.7x faster and 1.5x longer, two chevrons at each rail and a small "x2" tag under them. A normal zone is drawn exactly as before (same numbers).
 
+## Step 4 - what was built
+
+Files: `public/js/10-rendering.js`, this file.
+
+- `drawFog(top, bot, left, right, R)`: one world-space radial gradient centred on the ball (`P.x`, `P.y`), fully clear out to 80% of the radius, half dark at 93%, 97% dark (`rgba(4,6,20)`) at the radius and beyond; one `fillRect` over the whole view (cheap on Low too, no glow used). The gradient is cached with `rad('fog', ...)` relative to the ball. The first 1.6 s of a level start with the circle opened up to 1.7x and close to the real size (not with reduced motion), so the player sees what it is.
+- Draw order in `render()` on a fog level (`fogRadius() > 0`, never in the menu / map / bonus / daily / Free): rails, wind zones, shards, ANCHORS -> FOG -> finish line, Void, every barrier (lasers, glass, rotors, mines), boss gate, wells, portals, switches -> rope, ball, trail, particles. So the way up (anchors, shards, the target ring) is fogged, and everything dangerous is always visible at full strength, as are the finish line and the Void. On a clear level the order is exactly as before (`fogR` is 0, the old statements run in the old order).
+- The radius comes from `fogRadius()` (08-world.js, step 1): the table's `fog` column in px, never below `CFG.FOG_MIN` = 320, which is above the grab reach (260) so any anchor the ball can grab is in the clear part.
+- Nothing in the simulation, the planner or the look-ahead knows about fog, so bots are unaffected (they do not see the screen).
+
 ## Known issues to check in the final step (written during the build steps)
 
 - Step 1: `twistAnchorType()` rolls `twistRng` once per candidate hop and only converts plain anchors made by a `hop` / `gust` move; a hazard move (glass, gate, rotor, mine) turns a shrinking anchor directly below it back into a normal one (`playMove`). Shrinking anchors need `alt >= 300`. Check in step 7 that no shrink level has a hazard it cannot be solved around.
 - Step 1: `tools/windows.js` still only flags `fragile` in its report; a shrinking anchor is not flagged there (cosmetic, only used for the window report).
 - Step 3: doubled wind with the hardest gust chunk ('crosswinds', three gusts in a row) may be too much; the `tight` value of the gale rows keeps the hard tier rare (hard share = (tight - .25) * .8). Check the bot rates of 46, 47 and 50 in step 7.
+- Step 4: fog was never looked at (no screenshot taken, by the working rules). Check in the final step that `tools/render-check.js` or the unit test renders a fog level on High and Low without errors; the look (how dark, how soft the edge) is a judgement call for a person.
 - Step 1: nothing was run (no syntax check either, by the working rules). `shrinkFx()` is a stub until step 2.
 
 ## Step 1 - what was built
