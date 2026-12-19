@@ -6,7 +6,7 @@ BASE_SHA = 13ea99d4a20e238ee0a1260ba38a81d327818e82
 | Step | Status | Commit | Files touched |
 |---|---|---|---|
 | 1/6 Data + save | done | 527ca33 | tools/reference/pulse-anchor-shop-preview-v2.html, public/js/02b-items.js, public/js/03-save.js, index.html, docs/progress/shop.md |
-| 2/6 Port the art | not done | | |
+| 2/6 Port the art | done | 9cbaa25 | public/js/10a-skins.js, index.html (script tag before 10-rendering.js), docs/progress/shop.md |
 | 3/6 Hook into the real game | not done | | |
 | 4/6 Shop screen | not done | | |
 | 5/6 Economy + flow | not done | | |
@@ -19,12 +19,18 @@ Per-item overrides live in SHOP_PRICES.override (e.g. Glass 150, Plasma 250, Pla
 ## Assumptions
 - The game already has a currency (shards) and a colour-skin system (SKINS, save.skin, save.owned). The shop is SEPARATE and does not touch them: new save.shop = { v:1, owned[], equipped{ball,trail,rope,fx,theme}, gems, glowLevel, hitbox, dailyDone, tiers, seenNew }. "gems" is the new shop currency (not the pink in-level pickups, which still give shards).
 - Default item per slot reproduces today's look by calling the game's own drawing: b_game, t_game, r_game, f_game, th_auto (level-driven theme). The reference's defaults (Neon, Comet, Thin beam, Shatter) are normal purchasable items.
-- Existing colour skins (SKINS) keep working underneath: a shop ball/trail takes its colours from the equipped colour skin so both systems combine.
+- Existing colour skins (SKINS) keep working for the DEFAULT items (b_game/t_game use the game's own drawing, which reads the colour skin). Ported shop items keep the reference art colours (they are fixed-colour designs), so a colour skin does not recolour them.
 - Themes: only the 6 existing THEMES (themeIx 0-5); equipping one overrides the level-driven sky/rails for normal levels. Bonus-round theme is never overridden.
 - Reference items that needed things the game does not track were remapped to tracked stats: Planet = clear 10 levels, Animated core = 5 no-hit clears, Speed colour = 30 stars, Glitch = 3 boss gates, Pixel burst = finish the daily challenge 5 times (unlock 'daily'). Dropped: reference "Ion Storm set" bundle (one starter bundle only) and its fake lock progress numbers.
 - Bundles: buying hands over every item in it (and marks the bundle owned); fixed price, no countdown.
 - Daily shelf (step 5): 3 items, 20% off, date-seeded own RNG, honest "changes at midnight (local time)".
 - Verify workflow has no "shop" option, so step 6 runs task=all with base_sha above.
 
+- Step 2 module names are sk-prefixed to avoid clashing with the game's own drawTrail/drawRope/drawPlayer: skDrawBall, skDrawTrail (+ skTrailPoints reading the game's trail ring buffer), skDrawRope, skSpawnFx/skDrawFx. Default ids (b_game, t_game, r_game, f_game) are NOT in the module on purpose: step 3 routes them to the game's existing drawing.
+- Glow: Off 0 / Soft .4 / Full 1 (default Soft) from save.shop.glowLevel, forced to 0 when the game's LOW quality is on. Ported art uses the reference's soft 'screen' blend.
+- Overdrive stays readable with ported ropes: skDrawRope takes (charge, od) and adds a gold under-line; step 3 keeps the game's charge ring and Overdrive aura for every ball.
+- t_speed colour ramp is mapped to speeds 200 to 500 px/s (reference used 230 to 280 from its fake physics); retune in step 6 if it never changes colour.
+- Effects are analytic (position = function of age), max 6 live effects and ~150 particles drawn per frame, particle count scaled by the game's quality profile and by 0.4 with prefers-reduced-motion (which also drops the glitch RGB flash and the shatter flash ring). Off-screen effects are skipped.
+
 ## Known issues to check in the final step
-- (none yet)
+- skDrawTrail t_ribbon outer-halo alpha expression is clumsy (clamped to 0.3 max); check how it looks at Full glow.
