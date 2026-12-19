@@ -24,12 +24,12 @@ Not changed (no switch): 32, 33, 36, 38 and every level before 31. Pattern: 31 p
 
 | Step | Status | Commit | What |
 |---|---|---|---|
-| 1/6 | done (build only, nothing run) | see git log "Switches 1/6" | data + logic |
-| 2/6 | done (build only, nothing run) | see git log "Switches 2/6" | look-ahead, planner, bots, generator |
-| 3/6 | done (build only, nothing run) | see git log "Switches 3/6" | rendering |
-| 4/6 | done (build only, nothing run) | see git log "Switches 4/6" | hint + NEW banner |
-| 5/6 | done (build only, nothing run) | see git log "Switches 5/6" | level schedule |
-| 6/6 | in progress | | tools/test-switches.js, verify, retune |
+| 1/6 | done (build only, nothing run) | 628ec59 | data + logic |
+| 2/6 | done (build only, nothing run) | ebfd41e | look-ahead, planner, bots, generator |
+| 3/6 | done (build only, nothing run) | 58b63a3 | rendering |
+| 4/6 | done (build only, nothing run) | 4598ca3 | hint + NEW banner |
+| 5/6 | done (build only, nothing run) | d3b56a1 | level schedule |
+| 6/6 | done | 60a3bd5 (test + portals list), 4c0e01d (layout snapshot, CI) | tools/test-switches.js, verify green, snapshot refreshed |
 
 ## Step 1 - what was built
 
@@ -99,7 +99,34 @@ Files: `public/js/08a-levels.js`, this file.
 - Level 31 is shorter (11000) like the portal intro 21 (10500): a short, alone, easy intro.
 - Tests that pin the old schedule and will need the new lists in step 6: `tools/test-portals.js` (planned list: 37 out, 40 in; 39 now has 1 pair), `tools/test-wells.js` (37 has a well now), and `tools/layouts.json` (refresh by CI for the changed levels).
 
-## Known issues to check in the final step (written during the build steps)
+## Step 6 - verify (the only testing step)
+
+- Added `tools/test-switches.js` (8 sections: schedule, timer in game time, touch in any state, reset on respawn, boss gate, planner, rendering High/Low, hint + banner) and wired it into `tools/test.js`. `tools/test-portals.js` pins the portal schedule, so its list became 21, 24, 25, 27, 29, 33, 39, 40 (37 gave its portal to a switch + well, 40 got one). Nothing else needed a change.
+- Verify workflow, `task=switches`, run 50492531565 (https://github.com/buildwith-manish/pulse-anchor/actions/runs/50492531565), on HEAD 60a3bd5: unit-tests PASS, byte-identity PASS, bot-clear-rates done. Byte-identity: 56 layouts + every level at 30 / 80 / 250 ms + Free mode compared with BASE_SHA; only 31, 34, 35, 37, 39, 40 differ (all allowed); every other level, every bonus round, the three dailies and Free mode are byte-identical.
+- Layout snapshot refresh (`layouts-refresh.yml`, runs the whole `tools/test.js` suite first), run 50493617738 (https://github.com/buildwith-manish/pulse-anchor/actions/runs/50493617738): every test script green, `tools/layouts.json` rewritten for the six changed levels and committed by CI (4c0e01d).
+- No retune was needed: the first run was green on everything, so there is no retune history. Levels were not touched after step 5.
+
+Bot clear rates, base -> HEAD, 60 runs per cell:
+
+| Level | strong (30 ms) | medium (80 ms) | weak (250 ms) | deaths/run (80 ms) |
+|---|---|---|---|---|
+| 31 | 98% -> 100% | 87% -> 100% | 22% -> 100% | 0.0 |
+| 34 | 98% -> 100% | 62% -> 100% | 12% -> 100% | 0.0 |
+| 35 | 55% -> 100% | 37% -> 77% | 2% -> 52% | 1.2 |
+| 37 | 95% -> 100% | 55% -> 100% | 13% -> 97% | 0.0 |
+| 39 | 100% -> 100% | 100% -> 100% | 100% -> 100% | 0.0 |
+| 40 | 30% -> 92% | 17% -> 93% | 5% -> 83% | 0.7 |
+
+The bot is not a human: compare levels with each other, not the raw numbers. Bots solve every switch level (the planner waits for the window), which is what step 2 asked for.
+
+## Known issues - status
+
+- Judgement, not a failing check: 31, 34, 37 and 39 are easy for the bots (100% at every delay, about 0 deaths). A bot only releases when the planner says the gate will be open on arrival, so a timer never kills it; the pressure is on a human, who has to release soon after the touch (timers 4.5 -> 3.25 s, amber flash at the end). Same effect as wells 14 / 19 and portals 24 / 29 / 33 / 39. Not retuned: the timer schedule is fixed by the brief and there is no human data. 40 (final boss) is 17% -> 93% for the medium bot because the old row (wind, mines, rotors, lasers, glass, amber, boost at once) is gone by design; if it should feel harder, raise `moving` or add a second portal pair first. 35 (boss): 100 / 77 / 52, 1.2 deaths per run: the boss gate is still the killer for a slow bot.
+- The brief's visual reference `tools/reference/pulse-anchor-portals-switches-demo-v2.html` is not in the repo (as with portals), so the look follows the written description: gold diamond, dotted gold link, countdown ring, gate faint while off and amber for the last 0.7 s. Drop the file into tools/reference/ and compare.
+- Not built (on purpose): no `tools/render-check.js` scene for switches (the test renders every state on High and Low without errors but nobody has looked at the pictures); no release-preview arc for the switch hint.
+- The deploy workflow fails on every push because GitHub Pages is not enabled for the repo (unrelated).
+
+## Known issues to check in the final step (written during the build steps) (written during the build steps)
 
 - The visual reference `tools/reference/pulse-anchor-portals-switches-demo-v2.html` is NOT in the repo (same as for portals): it is not in the tree or its history, so the look follows the written description (gold diamond, dotted gold link, countdown ring, gate flashing amber at the end). Drop the file into tools/reference/ to compare.
 - relocate() clears barriers within 260 px of the respawn point. A switch gate that is cleared that way is simply gone (the switch stays, harmless).
