@@ -89,7 +89,7 @@ G(`(() => {
   assert.strictEqual(timers[0], 4.5, 'timer starts at 4.5 s'); assert.strictEqual(timers[timers.length - 1], 3.0, 'timer ends at 3.0 s');
   for (let k = 1; k < timers.length; k++) assert.ok(timers[k] <= timers[k - 1], 'the timer must only get shorter: ' + timers);
   assert.ok(G('LEVEL_TABLE.slice(0, 30).every(r => !(r.switch > 0))'), 'a switch before level 31');
-  assert.ok(G('LEVEL_COLS[LEVEL_COLS.length - 1] === "switch"'), 'the switch column is the last column');
+  assert.ok(G('LEVEL_COLS[LEVEL_COLS.length - 1] === "switch"'), 'the switch column comes right before the three Ascent 2 twist columns (shrink, fog, gale; added by the remix task)');
   console.log('OK: switches on levels ' + planned.join(', ') + ' only; on a plain anchor\'s orbit, wall + catch anchor, no wind, <= 2 mechanics (40: 3), intro alone, banner on 31 only, timers ' + timers.join(' > '));
 }
 
