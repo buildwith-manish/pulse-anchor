@@ -10,7 +10,7 @@ BASE_SHA = 13ea99d4a20e238ee0a1260ba38a81d327818e82
 | 3/6 Hook into the real game | done | 40ee866 | public/js/10a-skins.js (hook helpers), public/js/10-rendering.js, public/js/09-simulation.js, public/js/11-ui.js, docs/progress/shop.md |
 | 4/6 Shop screen | done | 5c9553f | public/js/11a-shop.js (new), index.html (Shop dock button + #shop screen), src/style.css, public/js/12-flow.js (loop + Esc/Space close), public/js/10-rendering.js + 10a-skins.js (hitbox ring), docs/progress/shop.md |
 | 5/6 Economy + flow | done | 02ec39c | public/js/11b-shop-econ.js (new), public/js/11a-shop.js, public/js/02b-items.js (SHOP_ECON), public/js/03-save.js (lv, dailyPaid, price-aware shopCanBuy), public/js/09-simulation.js (2 hook lines), index.html, src/style.css, docs/progress/shop.md |
-| 6/6 Verify | done | (this commit) | docs/progress/shop.md |
+| 6/6 Verify | done | 12a6aa9 | docs/progress/shop.md |
 
 ## Prices (change them in ONE place: SHOP_PRICES in public/js/02b-items.js)
 Common 100 | Rare 150-250 (default 200) | Epic 300-400 (default 350) | Legendary 500. Bundle: Starter pack 250 (items alone: 450). Starter items cost 0.
