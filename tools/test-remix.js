@@ -50,7 +50,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
     const nShrink = an.filter(a => a[2] === 'shrink').length;
     if (c.bonus || c.n < 41) {                                                  // old levels, every bonus round: nothing of Ascent 2
       assert.strictEqual(nShrink, 0, tag + ': shrinking anchors');
-      assert.ok(zs.every(z => z.k === undefined), tag + ': a wind zone with a multiplier');
+      assert.ok(zs.every(z => z.k === undefined || z.k === 1), tag + ': a doubled wind zone (the teaching zones carry k = 1)');
       assert.strictEqual(G('fogRadius()'), 0, tag + ': fog');
       assert.strictEqual(G('twistIntro.length'), 0, tag + ': a twist introduction');
       assert.strictEqual(G('featAlt.shrink'), undefined, tag + ': shrink banner'); assert.strictEqual(G('featAlt.fog'), undefined, tag + ': fog banner'); assert.strictEqual(G('featAlt.gale'), undefined, tag + ': gale banner');
@@ -106,9 +106,9 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
   assert.strictEqual(Object.keys(found).length, 10, 'levels 41-50 all found');
   /* the daily challenge and Free mode never get a twist */
   G(`localDateKey = () => "2026-02-09"; startRun(-1); generate(-cfg.goal-400)`);
-  assert.ok(G('anchors.every(a => a.type !== "shrink") && zones.every(z => z.k === undefined) && fogRadius() === 0'), 'daily challenge with a twist');
+  assert.ok(G('anchors.every(a => a.type !== "shrink") && zones.every(z => z.k === undefined || z.k === 1) && fogRadius() === 0'), 'daily challenge with a twist');
   G('startRun(FREE.SEQ); generate(-cfg.goal-400)');
-  assert.ok(G('anchors.every(a => a.type !== "shrink") && zones.every(z => z.k === undefined) && fogRadius() === 0'), 'Free mode with a twist');
+  assert.ok(G('anchors.every(a => a.type !== "shrink") && zones.every(z => z.k === undefined || z.k === 1) && fogRadius() === 0'), 'Free mode with a twist');
   console.log('OK: Ascent 2 schedule: one twist each (41 shrink, 42 shrink + moving, 43 fog, 44 fog + boost, 45 BOSS shrink + glass, 46 doubled wind, 47 gale + moving, 48 fog + gate, 49 shrink + boost, 50 BOSS gale + glass), <= 2 mechanics, no wells / portals / switches, intros 41 / 43 / 46 short + alone after a boss or bonus round, old levels / bonus / daily / Free untouched');
 }
 
