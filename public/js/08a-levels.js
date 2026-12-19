@@ -68,11 +68,11 @@ const LEVEL_TABLE = [
   [11500, 200, .15, 49, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 420, 0], // 43  after bonus: INTRO fog - alone, short, the widest circle (420 px)
   [15000, 208, .50, 57, 128, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 380, 0], // 44  fog + boost anchors
   [15000, 212, .60, 59, 134, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 45  BOSS: shrink + glass (fuse 2.0 s) + the boss gate
-  [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 2], // 46  after boss + bonus: INTRO doubled wind - alone, short, easy gusts
-  [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .20, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
+  [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .30, 0, 0, 0, 0, 0, 0, 0, 2], // 46  after boss + bonus: INTRO doubled wind - alone, short, easy gusts
+  [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
   [15000, 212, .55, 59, 132, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0, 0, 0, 340, 0], // 48  fog + laser gates (the gates stay visible in the fog)
   [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)
-  [15000, 214, .45, 60, 138, .12, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 2]  // 50  BOSS (Ascent 2 finale): doubled wind + glass + the boss gate
+  [15000, 214, .45, 60, 138, .12, 0, 0, 0, 0, .24, 0, 0, 0, 0, 0, 0, 0, 2]  // 50  BOSS (Ascent 2 finale): doubled wind + glass + the boss gate
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
