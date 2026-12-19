@@ -8,7 +8,7 @@
 const SHOP_TAB_LABEL = { ball: 'Ball', trail: 'Trail', rope: 'Rope', fx: 'Effects', theme: 'Themes', bundle: 'Bundles' };
 const SHOP_SLOT_ONE = { ball: 'ball', trail: 'trail', rope: 'rope', fx: 'effect', theme: 'theme', bundle: 'bundle' };
 const SHOP_GLOW_LABEL = { off: 'Off', soft: 'Soft', full: 'Full' };
-let shopOpenFlag = false, shopTab = 'ball', shopSel = null, SK_HITBOX = false;
+let shopOpenFlag = false, shopTab = 'ball', shopSel = null, SK_HITBOX = false, shopCompare = false;
 const shopIsOpen = () => shopOpenFlag;
 
 /* ---------- live preview scene ---------- */
@@ -101,7 +101,7 @@ const shopSelItem = () => SHOP_BY_ID[shopSel] || null;
 function shopPreviewSync() {                       // "Try": show the item being looked at with everything already equipped. Never equips.
   const pv = Object.assign({}, save.shop.equipped), it = shopSelItem();
   if (it) { if (it.slot === 'bundle') for (const id of it.items) { const s = SHOP_BY_ID[id]; if (s) pv[s.slot] = id; } else if (pv[it.slot] !== undefined) pv[it.slot] = it.id; }
-  SK_PREVIEW = pv;
+  SK_PREVIEW = shopCompare ? Object.assign({}, save.shop.equipped) : pv;       // while comparing, show exactly what is equipped
 }
 function shopStatus(it) {                          // -> { kind, text, canBuy }
   if (it.slot === 'bundle') { if (it.items.every(shopOwns)) return { kind: 'owned', text: 'Owned' }; }
@@ -120,17 +120,12 @@ function shopRenderTop() {
   $('shopGems').textContent = g;
   if (shopLastGems >= 0 && g !== shopLastGems) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); setTimeout(() => chip.classList.remove('pop'), 650); }
   shopLastGems = g;
-  const glow = save.shop.glowLevel, gb = $('btnShopGlow'), gi = SHOP_GLOW_LEVELS.indexOf(glow);
-  gb.innerHTML = ico('spark', 'sm') + '<span class="gl" aria-hidden="true">' + [1, 2].map(n => '<i' + (gi >= n ? ' class="on"' : '') + '></i>').join('') + '</span>';
-  gb.setAttribute('aria-label', 'Glow: ' + SHOP_GLOW_LABEL[glow] + '. Tap to change'); gb.title = 'Glow: ' + SHOP_GLOW_LABEL[glow];
-  gb.classList.toggle('on', glow !== 'off');
-  const hb = $('btnShopHit'); hb.setAttribute('aria-checked', SK_HITBOX ? 'true' : 'false'); hb.classList.toggle('on', SK_HITBOX);
   const it = shopSelItem();
   if (it) {
     const st = shopStatus(it), rar = SHOP_RARITY[it.rarity], eq = st.kind === 'equipped';
-    $('shopNowName').textContent = it.name; $('shopNow').style.setProperty('--rar', rar.col);
-    $('shopNowState').textContent = eq ? 'Equipped' : st.kind === 'owned' ? 'Owned, previewing' : 'Previewing, not yours yet';
-    $('shopNow').classList.toggle('eq', eq);
+    $('shopNowName').textContent = shopCompare ? 'Equipped' : it.name; $('shopNow').style.setProperty('--rar', rar.col);
+    $('shopNowState').textContent = shopCompare ? 'Your current look. Let go to go back.' : eq ? 'Equipped' : st.kind === 'owned' ? 'Owned, previewing' : 'Previewing, not yours yet';
+    $('shopNow').classList.toggle('eq', eq || shopCompare);
   }
   document.querySelectorAll('#shopTabs [role=tab]').forEach(t => {
     const slot = t.dataset.tab, on = slot === shopTab, list = SHOP_ITEMS.filter(i => i.slot === slot);
@@ -212,21 +207,18 @@ function shopSelect(id) {
 /* ---------- open / close ---------- */
 function openShop() {
   if (shopOpenFlag) return; Snd.init(); shopOpenFlag = true;
-  shopTab = 'ball'; shopSel = save.shop.equipped.ball;
+  shopTab = 'ball'; shopSel = save.shop.equipped.ball; shopCompare = false; shopHintRefresh();
   $('menu').classList.add('hide');                        // the menu would cover the live preview window
   $('shop').classList.remove('hide'); shopRender(); shopStageRect(); shopDemoInit();
   $('shopRow').scrollLeft = 0;
 }
 function closeShop() {
-  if (!shopOpenFlag) return; if (typeof shopSheetClose === 'function') shopSheetClose(); shopOpenFlag = false; SK_PREVIEW = null; SK_HITBOX = false;
+  if (!shopOpenFlag) return; if (typeof shopSheetClose === 'function') shopSheetClose(); shopOptHide(); shopCompare = false; shopOpenFlag = false; SK_PREVIEW = null; SK_HITBOX = false;
   $('shop').classList.add('hide'); $('menu').classList.remove('hide'); skFxClear(); initMenuDemo(); refreshMenu();
 }
 $('btnShop').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openShop(); });
 $('btnShopClose').addEventListener('click', e => { e.currentTarget.blur(); closeShop(); });
 $('btnShopAct').addEventListener('click', e => { Snd.init(); shopAct(); });
-$('btnShopTry').addEventListener('click', () => { Snd.init(); shopTry(); });
-$('btnShopGlow').addEventListener('click', () => { const i = SHOP_GLOW_LEVELS.indexOf(save.shop.glowLevel); shopSetGlow(SHOP_GLOW_LEVELS[(i + 1) % SHOP_GLOW_LEVELS.length]); shopRenderTop(); shopRenderRow(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); });
-$('btnShopHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopRenderTop(); shopRenderRow(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
 $('shopTabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (!t) return; shopTab = t.dataset.tab; const first = SHOP_ITEMS.find(i => i.slot === shopTab && i.id === shopEquippedId(shopTab)) || SHOP_ITEMS.find(i => i.slot === shopTab); shopSel = first ? first.id : null; shopRender(); });
 $('shopTabs').addEventListener('keydown', e => {                       // arrow keys move between tabs
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -234,3 +226,67 @@ $('shopTabs').addEventListener('keydown', e => {                       // arrow 
   const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.click(); n.focus(); e.preventDefault();
 });
 window.addEventListener('resize', () => { if (shopOpenFlag) shopStageRect(); });
+
+/* ---------- compare: hold on the stage (or toggle the Compare button) to see what is equipped ---------- */
+const SHOP_HINT_KEY = 'pulse-anchor-shop-hint';         // its own key: the save format is not touched
+const shopHintSeen = () => { try { return localStorage.getItem(SHOP_HINT_KEY) === '1'; } catch (e) { return false; } };
+function shopHintRefresh() { const h = $('shopHint'); if (h) h.classList.toggle('hide', shopHintSeen()); }
+function shopCompareSet(on) {
+  if (on === shopCompare || !shopOpenFlag) return; shopCompare = on;
+  shopPreviewSync();
+  if (SD.still || shopCamKey() === 'fx') shopDemoReset();    // the still frame / the effect must be redrawn with the other loadout
+  const b = $('btnShopCmp'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('on', on);
+  $('shopNow').classList.toggle('cmp', on);
+  if (on) { try { localStorage.setItem(SHOP_HINT_KEY, '1'); } catch (e) { /* no storage: the hint just shows again */ } shopHintRefresh(); }
+  shopRenderTop();
+  const it = shopSelItem(); shopSay(on ? 'Showing your equipped look.' : it ? 'Back to ' + it.name + '. Not equipped.' : 'Back to the preview.');
+}
+{
+  const wrap = $('shopStageWrap');
+  wrap.addEventListener('pointerdown', e => { if (e.target.closest('#shopBar') || e.button > 0) return; try { wrap.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } shopCompareSet(true); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => wrap.addEventListener(n, e => { if (!e.target.closest('#shopBar')) shopCompareSet(false); }));
+  wrap.addEventListener('contextmenu', e => e.preventDefault());
+  $('btnShopCmp').addEventListener('click', () => shopCompareSet(!shopCompare));
+}
+
+/* ---------- Preview options sheet: Show hitbox (switch), Glow (Off / Soft / Full), Replay ---------- */
+function shopOptEnsure() {
+  if ($('shopOpt')) return;
+  const d = document.createElement('div'); d.id = 'shopOpt'; d.className = 'hide'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'shopOptT');
+  d.innerHTML = '<div class="box"><h3 id="shopOptT">Preview options</h3>' +
+    '<div class="optRow"><span id="optHitL">Show hitbox</span><button id="optHit" type="button" class="optSw" role="switch" aria-checked="false" aria-labelledby="optHitL"><i></i></button></div>' +
+    '<div class="optRow"><span id="optGlowL">Glow</span><div class="seg" role="radiogroup" aria-labelledby="optGlowL">' + SHOP_GLOW_LEVELS.map(l => '<button type="button" role="radio" data-glow="' + l + '">' + SHOP_GLOW_LABEL[l] + '</button>').join('') + '</div></div>' +
+    '<div class="optRow"><span id="optRepL">Replay the scene</span><button id="optReplay" type="button" class="btn" aria-labelledby="optRepL">Replay</button></div>' +
+    '<button id="optDone" type="button" class="btn primary">Done</button></div>';
+  $('shop').appendChild(d);
+  $('optHit').addEventListener('click', () => { SK_HITBOX = !SK_HITBOX; shopOptSync(); shopRenderRow(); shopSay('Hitbox ' + (SK_HITBOX ? 'shown' : 'hidden')); });
+  d.querySelectorAll('[role=radio]').forEach(r => r.addEventListener('click', () => { shopSetGlow(r.dataset.glow); shopOptSync(); shopRenderRow(); shopSay('Glow ' + SHOP_GLOW_LABEL[save.shop.glowLevel]); }));
+  $('optReplay').addEventListener('click', () => { shopOptClose(); Snd.init(); shopTry(); });
+  $('optDone').addEventListener('click', shopOptClose);
+  d.addEventListener('click', e => { if (e.target === d) shopOptClose(); });
+  d.addEventListener('keydown', e => {
+    const f = [...d.querySelectorAll('button')].filter(x => x.tabIndex >= 0);
+    if (e.key === 'Tab' && f.length) {                                    // keep Tab inside the sheet
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); }
+    } else if (/^Arrow(Left|Right|Up|Down)$/.test(e.key) && document.activeElement && document.activeElement.getAttribute('role') === 'radio') {
+      const rs = [...d.querySelectorAll('[role=radio]')], i = rs.indexOf(document.activeElement), n = rs[(i + (/Right|Down/.test(e.key) ? 1 : rs.length - 1)) % rs.length];
+      n.click(); n.focus(); e.preventDefault();
+    }
+  });
+}
+function shopOptSync() {
+  $('optHit').setAttribute('aria-checked', SK_HITBOX ? 'true' : 'false');
+  $('shopOpt').querySelectorAll('[role=radio]').forEach(r => { const on = r.dataset.glow === save.shop.glowLevel; r.setAttribute('aria-checked', on ? 'true' : 'false'); r.tabIndex = on ? 0 : -1; });
+}
+function shopOptOpen() { shopOptEnsure(); shopOptSync(); $('shopOpt').classList.remove('hide'); $('optHit').focus(); }
+function shopOptHide() { const d = $('shopOpt'); if (d) d.classList.add('hide'); }
+function shopOptClose() { const d = $('shopOpt'); if (d && !d.classList.contains('hide')) { d.classList.add('hide'); const b = $('btnShopOpt'); if (b && shopOpenFlag) b.focus(); } }
+const shopOptIsOpen = () => { const d = $('shopOpt'); return !!d && !d.classList.contains('hide'); };
+$('btnShopOpt').addEventListener('click', shopOptOpen);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && shopOptIsOpen()) { e.stopImmediatePropagation(); e.preventDefault(); shopOptClose(); return; }
+  // The game closes the shop on Space. Inside the shop a focused button must be pressed with Space like any button, so let it through.
+  if (e.code === 'Space' && shopOpenFlag && e.target.closest && e.target.closest('#shop button')) e.stopPropagation();
+}, true);
+document.addEventListener('keyup', e => { if (e.code === 'Space' && shopOpenFlag && e.target.closest && e.target.closest('#shop button')) e.stopPropagation(); }, true);

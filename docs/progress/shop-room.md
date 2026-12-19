@@ -10,7 +10,7 @@ Scope: shop screen look only (index.html #shop, src/style.css, public/js/11a-sho
 | 1/5 Layout and stage size | done | see git log ("Shop room 1/5") | index.html, src/style.css, public/js/11a-shop.js, public/js/11b-shop-econ.js, docs/progress/shop-room.md |
 | 2/5 Per-tab camera | done | see git log ("Shop room 2/5") | public/js/11a-shop.js, docs/progress/shop-room.md |
 | 3/5 Thumbnail row and bottom bar | done | see git log ("Shop room 3/5") | public/js/11a-shop.js, src/style.css, docs/progress/shop-room.md, docs/progress/shop-room-shots/*.png |
-| 4/5 Compare and options | not done | | |
+| 4/5 Compare and options | done | see git log ("Shop room 4/5") | index.html, public/js/11a-shop.js, src/style.css, docs/progress/shop-room.md |
 | 5/5 Verify | not done | | |
 
 ## Step 1 decisions
@@ -38,13 +38,22 @@ Measured: 390x844 stage 380px (45%), tabs, row, bar end at 844, no sideways scro
 - 390x844: ![Ball](shop-room-shots/phone-390-ball.png) ![Trail](shop-room-shots/phone-390-trail.png) ![Themes](shop-room-shots/phone-390-theme.png)
 - 360x640: ![Ball](shop-room-shots/phone-360-ball.png) ![Trail](shop-room-shots/phone-360-trail.png) ![Themes](shop-room-shots/phone-360-theme.png)
 
+## Step 4 decisions
+- Compare: press and hold anywhere on the stage (pointer capture, so it ends on release even outside the stage; long-press menu blocked) shows the equipped loadout, and the stage label switches to "Equipped / Your current look. Let go to go back." Keyboard and switch users get a visible 44px Compare button (eye icon, top right of the stage, aria-pressed) that toggles it on and off. shopPreviewSync uses the equipped loadout while `shopCompare` is on, so nothing else changes. In reduced motion and on the Effects tab the scene is re-run so the still frame / effect matches the loadout.
+- First-time hint "Hold to compare" (top left of the stage, aria-hidden; the button carries the accessible name). It hides after the first compare. The flag is stored under its own localStorage key `pulse-anchor-shop-hint`, NOT in the save, so the save format is untouched; without storage the hint simply shows every time.
+- The three icon buttons are gone. One "Preview options" button (gear, aria-haspopup=dialog) opens a bottom sheet with: Show hitbox (switch), Glow (Off / Soft / Full radio group with arrow keys), Replay (closes the sheet and replays). It traps Tab, closes with Esc, the Done button or a tap on the backdrop, and returns focus to the options button. Closing the shop also closes it.
+- Space: the game closes the shop on Space (12-flow.js). Inside the shop that made Space unusable on focused buttons (and it would have closed the shop from the new sheet). A capture handler now lets Space through to a focused button inside #shop (Enter already worked). Space with nothing focused still closes the shop. This is the only behaviour change outside the new controls.
+- Old ids btnShopTry, btnShopHit and btnShopGlow no longer exist (shopTry in 11b is still used by Replay).
+
 ## Known issues to check in the final step
 - Not looked at in a browser yet (build step, no testing). Check the vertical budget at 360x640: stage + tabs + row + bottom bar (with the shelf line and the "how to earn" line) must not overflow.
 - Thumbnails have no art until step 3.
 - Step 2 looked at in the screenshots (Ball, Trail, Themes fine). Still to look at: Rope and Effects tabs, and whether the Trail figure-eight trail is long enough (it shows one comet-length arc).
 - Not yet looked at: locked, need-gems, shelf-sale and bundle states in the bottom bar and row at 360x640 (the extra shelf line and the how-to-earn line add height).
 - The Themes rails are faint at the stage edges.
+- Step 4 not run at all (build step, no testing): check hold-to-compare with touch and mouse, the Compare button and the options sheet with keyboard only (Tab trap, arrows in Glow, Esc), Space on focused shop buttons, and the hint position at 360x640 (top left, next to two 44px buttons).
 - Dead CSS (.sItem, .shItem, #shopShelf) and the unused registry code in 11c (shopRegisterMinis, shopMinisTick) can be removed.
 - Replay while in reduced motion re-runs to the same frame (expected).
+- Step 4 not run at all (build step, no testing): check hold-to-compare with touch and mouse, the Compare button and the options sheet with keyboard only (Tab trap, arrows in Glow, Esc), Space on focused shop buttons, and the hint position at 360x640 (top left, next to two 44px buttons).
 - Dead CSS (.sItem, .shItem, #shopShelf, .sMini) can be removed in the final step.
 - The bottom bar can be tall when a shelf item is selected and gems are short (extra line plus the collapsible).
