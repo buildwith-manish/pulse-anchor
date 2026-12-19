@@ -10,6 +10,7 @@ require('./test-replay');           // replay level: same layout, best stars kep
 require('./test-free');             // free mode: phases, caps, revive, own best score
 require('./test-boost');            // green boost anchors never launch into a hazard
 require('./test-portals');          // portals: speed and direction kept, no bounce loop, never on a rope, look-ahead == reality, schedule
+require('./test-switches');         // switches: timer in game time, gate off / live, touch in any state, reset on respawn, boss gate, planner, schedule
 require('./test-wells');            // gravity wells: pull rule, core kill, 22 deg pass, no pull on a rope, old levels unchanged
 require('./test-anchor');           // anchor picking: consistent, capped upward bonus, no grab through danger, ring == grab
 require('./test-stats');            // player stats: local attempt log, revive rollback, cap, aggregation, TSV

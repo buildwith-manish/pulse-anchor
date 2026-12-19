@@ -29,7 +29,7 @@ Not changed (no switch): 32, 33, 36, 38 and every level before 31. Pattern: 31 p
 | 3/6 | done (build only, nothing run) | see git log "Switches 3/6" | rendering |
 | 4/6 | done (build only, nothing run) | see git log "Switches 4/6" | hint + NEW banner |
 | 5/6 | done (build only, nothing run) | see git log "Switches 5/6" | level schedule |
-| 6/6 | not done | | tools/test-switches.js, verify, retune |
+| 6/6 | in progress | | tools/test-switches.js, verify, retune |
 
 ## Step 1 - what was built
 

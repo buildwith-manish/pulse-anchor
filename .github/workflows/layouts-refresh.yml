@@ -21,4 +21,4 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add tools/layouts.json
-          git diff --cached --quiet && echo "snapshot unchanged" || (git commit -m "Gravity wells 6/6: refresh tools/layouts.json for the intentionally changed levels (CI)" && git push origin HEAD:main)
+          git diff --cached --quiet && echo "snapshot unchanged" || (git commit -m "Switches 6/6: refresh tools/layouts.json for the intentionally changed levels (CI)" && git push origin HEAD:main)

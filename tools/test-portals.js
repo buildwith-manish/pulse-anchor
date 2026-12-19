@@ -84,7 +84,7 @@ G(`(() => {
       assert.ok(an.every(a => a[3] === 'std'), 'level 21: only plain anchors');
     }
   }
-  assert.deepStrictEqual(planned, [21, 24, 25, 27, 29, 33, 37, 39], 'portal levels: ' + planned);
+  assert.deepStrictEqual(planned, [21, 24, 25, 27, 29, 33, 39, 40], 'portal levels: ' + planned);   // 37 gave its portal to a switch + well, 40 (final boss) got one
   assert.deepStrictEqual(banner, [21], 'the NEW banner belongs to level 21 only: ' + banner);
   assert.strictEqual(JSON.stringify(G('introducedAt(21)')), JSON.stringify(['portal']), 'level 21 introduces portals (and nothing else)');
   console.log('OK: portals on levels ' + planned.join(', ') + ' only; catch anchors, visible exits, no wind, intro alone with a wall, banner on 21 only');
