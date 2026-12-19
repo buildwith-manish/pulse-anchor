@@ -140,6 +140,21 @@ function portalHop(b) {
   }
 }
 
+/* The look of a jump (step() calls it once per jump: the real ball only, never a look-ahead copy): ripples at the entry and the exit ring,
+   a few sparks at the exit, a soft whoosh, and a cleared trail (so no streak is drawn across the screen between the two rings).
+   Reduced motion: no ripples, no sparks (the rings still flash, see drawPortals). */
+let hopT = -9;                           // time of the last jump (the ball stretch in drawPlayer)
+function portalFx(h) {
+  const p = portals[(h - 1) >> 1]; if (!p) return;
+  const s = (h - 1) & 1, en = s ? p.b : p.a, ex = s ? p.a : p.b, R = p.R;
+  p.ft = time; p.fs = s; hopT = time;
+  trailClear(); Snd.whoosh();
+  if (prefersReducedMotion) return;
+  ringFx(en.x, en.y, '#ffffff', R * 2.6, 0.5); ringFx(en.x, en.y, '#bfe8ff', R * 1.5, 0.35);
+  ringFx(ex.x, ex.y, '#ffffff', R * 3.4, 0.75); ringFx(ex.x, ex.y, '#bfe8ff', R * 2.0, 0.5);
+  burst(ex.x, ex.y, 10, '#ffffff', 220, 0.45, 6);
+}
+
 /* One step of free flight for a ball { x, y, vx, vy, r, boosted, pcd }. step() runs it on the real ball; the target ring runs it on a
    copy to see where the ball will be at the next grab. One copy of the arithmetic, so the two cannot drift apart.
    onWall(): called when the ball hits a side rail hard (the real step plays the sound; the copy passes nothing). */
@@ -706,6 +721,7 @@ function step(dt) {
   } else {
     // ---- Free flight ----
     flightStep(P, dt, wallHit);
+    if (P.hop) { portalFx(P.hop); P.hop = 0; }                    // the ball just used a portal: effects (the jump itself happened inside flightStep)
     if (P.od > 0) {
       P.od -= dt;
       if (P.od <= 0) { P.od = 0; Snd.stopSus('od'); loseCombo(); }

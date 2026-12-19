@@ -227,7 +227,7 @@ function portalInit() { portalRng = mulberry32(hashStr('pulse-anchor:portals:' +
 /* A portal pair. Static. `seed` (from the portal RNG) only de-syncs the shimmer / pulse of this pair from the others. */
 function addPortal(ax, ay, bx, by, o) {
   o = o || {};
-  const p = { a: { x: ax, y: ay }, b: { x: bx, y: by }, R: o.R || CFG.PORTAL_R, seed: portalRng() * TAU };
+  const p = { a: { x: ax, y: ay }, b: { x: bx, y: by }, R: o.R || CFG.PORTAL_R, seed: portalRng() * TAU, ft: -9, fs: 0 };   // ft / fs: when and from which side the ball last used this pair (effects only)
   portals.push(p); return p;
 }
 /* Placement (levels whose table row has portal > 0; never bonus, daily or Free mode). A pair is built as ONE section on top of the last

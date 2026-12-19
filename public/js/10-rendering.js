@@ -518,6 +518,71 @@ function drawWell(w) {
   ctx.globalAlpha = 0.9; ctx.strokeStyle = LASER_RED; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(x, y, w.core + 1, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
 }
 
+/* ---------- Portals ----------
+   Per pair: a faint dotted link (the dots drift toward the exit), two white rings (outer ring + thinner inner ring), a slow INWARD shimmer
+   (thin rings that contract toward the centre and fade), a soft glow (High only), and the EXIT ring pulses so the eye finds where the ball
+   will appear. Which ring is the exit: the one farther from the ball (the ball is going to the near one). The pulse grows as the ball gets
+   closer. A jump flashes both rings for 0.7 s (ripples are particles, see portalFx()). Low quality: no glow. Reduced motion: no drift, no
+   shimmer motion, no beacon, a steady (not pulsing) exit ring. Nothing allocates per frame. */
+const PORTAL_WHITE = '#ffffff', PORTAL_TINT = '#bfe8ff', DASH_PORTAL = [2, 9];
+function drawPortals(top, bot) {
+  const t = time, hi = Q.profile.glow, rm = prefersReducedMotion;
+  for (let i = 0; i < portals.length; i++) {
+    const p = portals[i], ya = p.a.y, yb = p.b.y;
+    if (Math.min(ya, yb) > bot + p.R * 3 || Math.max(ya, yb) < top - p.R * 3) continue;
+    const d0 = Math.hypot(P.x - p.a.x, P.y - p.a.y), d1 = Math.hypot(P.x - p.b.x, P.y - p.b.y), near = Math.min(d0, d1);
+    const live = state === 'playing' && P.pcd <= 0;
+    const kx = live ? clamp((900 - near) / 400, 0, 1) : 0, exitB = d0 <= d1;      // exit emphasis 0..1, and which ring it is
+    const fl = clamp(1 - (t - p.ft) / 0.7, 0, 1);                                  // flash after a jump
+    // dotted link
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+    ctx.setLineDash(DASH_PORTAL); ctx.lineDashOffset = rm ? 0 : (exitB ? -t * 14 : t * 14);   // dots drift toward the exit ctx.strokeStyle = PORTAL_WHITE; ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.13 + 0.1 * kx + 0.2 * fl;
+    ctx.beginPath(); ctx.moveTo(p.a.x, p.a.y); ctx.lineTo(p.b.x, p.b.y); ctx.stroke();
+    ctx.setLineDash(DASH_NONE); ctx.lineDashOffset = 0;
+    for (let s = 0; s < 2; s++) {
+      const c = s ? p.b : p.a, R = p.R, isExit = (s === 1) === exitB;
+      if (c.y < top - R * 3 || c.y > bot + R * 3) continue;
+      const k = isExit ? kx : 0, beat = rm ? 0 : Math.sin(t * 5 + p.seed) * 0.5 + 0.5;
+      const sc = 1 + (isExit ? 0.07 * k * beat : 0) + 0.12 * fl;
+      if (hi) { ctx.globalCompositeOperation = 'lighter'; glow(PORTAL_TINT, c.x, c.y, R * 2.1 * sc, 0.2 + 0.3 * k * (0.6 + 0.4 * beat) + 0.35 * fl); }
+      ctx.globalCompositeOperation = 'source-over';
+      // faint opening: the inside of the ring is slightly lighter
+      ctx.globalAlpha = 0.05 + 0.05 * k + 0.1 * fl; ctx.fillStyle = PORTAL_WHITE; ctx.beginPath(); ctx.arc(c.x, c.y, R * sc, 0, TAU); ctx.fill();
+      // slow inward shimmer: three thin rings contracting toward the centre
+      ctx.strokeStyle = PORTAL_TINT; ctx.lineWidth = 1.2;
+      for (let j = 0; j < 3; j++) {
+        const ph = rm ? (j + 0.5) / 3 : (t * 0.22 + j / 3 + p.seed * 0.159 + s * 0.5) % 1;     // 0 = at the ring, 1 = at the centre
+        ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.45; ctx.beginPath(); ctx.arc(c.x, c.y, R * sc * (0.95 - 0.8 * ph), 0, TAU); ctx.stroke();
+      }
+      // the two white rings
+      ctx.strokeStyle = PORTAL_WHITE;
+      ctx.globalAlpha = 0.95; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(c.x, c.y, R * sc, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 0.6 + 0.3 * k; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(c.x, c.y, R * sc * 0.66, 0, TAU); ctx.stroke();
+      // exit beacon: a ring that grows out of the exit and fades (a steady brighter outer ring instead with reduced motion)
+      if (isExit && k > 0) {
+        if (rm) { ctx.globalAlpha = 0.45 * k; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(c.x, c.y, R * 1.35, 0, TAU); ctx.stroke(); }
+        else for (let j = 0; j < 2; j++) {
+          const ph = (t * 0.8 + j * 0.5 + p.seed) % 1;
+          ctx.globalAlpha = (1 - ph) * 0.6 * k; ctx.lineWidth = 2 * (1 - ph) + 0.6; ctx.beginPath(); ctx.arc(c.x, c.y, R * (1.05 + 0.9 * ph), 0, TAU); ctx.stroke();
+        }
+      }
+    }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+/* the ball stretches along its velocity for a moment: as it is drawn toward a ring, and for 0.22 s after it came out (never on a rope, never with reduced motion) */
+function portalStretch() {
+  if (!portals.length || P.anchor || prefersReducedMotion) return 0;
+  let k = 0; const age = time - hopT;
+  if (age >= 0 && age < 0.22) k = 1 - age / 0.22;
+  for (let i = 0; i < portals.length; i++) {
+    const p = portals[i], q = 1 - Math.min(Math.hypot(P.x - p.a.x, P.y - p.a.y), Math.hypot(P.x - p.b.x, P.y - p.b.y)) / (p.R * 2.4);
+    if (q > 0) k = Math.max(k, q * 0.7);
+  }
+  return k;
+}
+
 function drawGem(g) {
   const bob = Math.sin(time * 3 + g.ph) * 3, x = g.x, y = g.y + bob, sz = 8 + Math.sin(time * 6 + g.ph) * 0.8;
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff6bd6', x, y, 26, 0.7);
@@ -574,8 +639,15 @@ function drawPlayer() {
   glow(od ? '#ffd24a' : sk.c1, P.x, P.y, (od ? 48 : 34) * (1 + 0.1 * Math.sin(time * 18)), 0.9);
   if (od) glow('#ffffff', P.x, P.y, 22, 0.5);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(P.x, P.y, P.r, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(8,4,20,.9)'; ctx.lineWidth = 2.5; ctx.stroke();
+  const sq = portals.length ? portalStretch() : 0;
+  if (sq > 0.02) {                                              // portal stretch: the same disc, longer along the velocity and thinner across
+    ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(Math.atan2(P.vy, P.vx)); ctx.scale(1 + 0.9 * sq, 1 - 0.4 * sq);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, P.r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(8,4,20,.9)'; ctx.lineWidth = 2.5 / (1 + 0.5 * sq); ctx.stroke(); ctx.restore();
+  } else {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(P.x, P.y, P.r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(8,4,20,.9)'; ctx.lineWidth = 2.5; ctx.stroke();
+  }
   if (P.anchor) {
     const full = P.charge >= OD_T;
     ctx.lineWidth = 3.5; ctx.strokeStyle = full ? '#ffe27a' : '#dff7ff'; ctx.globalAlpha = 0.95;
@@ -707,6 +779,7 @@ function render() {
   }
   if (state !== 'menu' && state !== 'map') drawBoss(top, bot);
   if (state !== 'menu' && state !== 'map') { for (const w of wells) if (w.y > top - w.R - 20 && w.y < bot + w.R + 20) drawWell(w); }
+  if (portals.length && state !== 'menu' && state !== 'map') drawPortals(top, bot);
   if (state === 'playing') drawWellHint();
   for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a);
   drawRope();

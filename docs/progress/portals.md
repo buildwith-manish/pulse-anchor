@@ -10,8 +10,8 @@ Verify workflow: `gh workflow run verify.yml -f task=portals` (reads this file f
 | Step | Status | Commit | What |
 |---|---|---|---|
 | 1/6 | done (build only, nothing run) | 39ee3c2 | data + physics |
-| 2/6 | done (build only, nothing run) | see git log "Portals 2/6" | look-ahead, anchor picking, bots |
-| 3/6 | not done | | rendering |
+| 2/6 | done (build only, nothing run) | 8993779 | look-ahead, anchor picking, bots |
+| 3/6 | done (build only, nothing run) | see git log "Portals 3/6" | rendering |
 | 4/6 | not done | | hint + NEW banner |
 | 5/6 | not done | | level schedule |
 | 6/6 | not done | | verify, fix, finish |
@@ -42,6 +42,23 @@ Files: `tools/planner.js`, `public/js/08-world.js`, `public/js/08a-levels.js`, t
   - `portalClear()` keeps rings and C away from anchors, gates, rotors, mines, glass, wells (outside their pull) and other rings; `wellClear()` keeps wells away from rings (only when a level has portals).
   - Own RNG: all geometry comes from `portalRng`; anchors are created with `addAnchor()` while `genRng` is swapped to `portalRng`, so `gr()` is never advanced by portals.
 - No decoy pair (one ring into a laser) is built: the brief only allows it after 3 clean portals and it is not part of the schedule. Left out on purpose.
+
+## Step 3 - what was built
+
+Files: `public/js/10-rendering.js`, `public/js/09-simulation.js`, `public/js/08-world.js`, this file.
+
+- `drawPortals(top, bot)` (10-rendering.js), drawn after the barriers and before the wells / anchors, only for levels that have portals:
+  - faint dotted link between the pair (dots drift toward the exit; a little brighter as the ball nears and after a jump);
+  - two white rings per ring: outer ring 2.6 px and a thinner inner ring at 0.66 R, with a faint lighter opening;
+  - slow INWARD shimmer: three thin rings contract from the ring toward the centre and fade (period about 4.5 s);
+  - soft glow (High quality only);
+  - EXIT pulse: the exit is the ring farther from the ball (the ball is heading for the near one). It gets a gentle size beat, a stronger glow and two beacon rings that grow out of it and fade, stronger as the ball gets closer (full from 500 px, starts at 900 px). Pulse is off while the cooldown runs and when not playing;
+  - after a jump both rings flash for 0.7 s.
+- `portalFx(h)` (09-simulation.js), called by `step()` once per real jump (never by a look-ahead copy): ripples at the entry (2 rings) and a bigger pair at the exit, 10 sparks at the exit, `Snd.whoosh()`, and `trailClear()` (no streak across the screen between the rings). Sets `p.ft/p.fs` (flash) and `hopT`.
+- Ball stretch: `portalStretch()` (0..1) in `drawPlayer()`: the disc is drawn longer along its velocity and thinner across, while it is pulled toward a ring (within 2.4 R) and for 0.22 s after it came out. Never on a rope.
+- Quality / accessibility: Low = no glow (shimmer, link, rings stay). Reduced motion = no dot drift, no shimmer motion (static rings), no beacon (a steady outer ring instead), no ripples, no sparks, no stretch, steady exit ring; the post-jump flash is kept.
+- Colours: white / pale blue only. Red (lasers), gold (switches, pickups) and amber (warnings) are not used.
+- Not done: a `tools/render-check.js` scene for portals (testing step only if needed).
 
 ## Changed levels
 
