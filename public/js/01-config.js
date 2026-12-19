@@ -69,6 +69,12 @@ const CFG = {
   SWITCH_T: 3.5,           // default time the linked gate stays off after a touch (s of GAME time: pause and slow motion safe)
   SWITCH_WARN: 0.7,        // the gate flashes amber for the last this-many seconds of the timer (s)
 
+  /* --- Ascent 2 twists (new levels only; a level without them never touches these) --- */
+  SHRINK_T: 2.4,           // shrinking anchor: seconds the ball can hold it before it has shrunk away (SHRINK_PLAN in 08a-levels.js sets it per level)
+  SHRINK_MIN: 0.2,         // smallest size (share of the full size) just before it vanishes (drawing only)
+  FOG_MIN: 320,            // smallest fog radius allowed (px): an anchor the ball can grab is at most MAX_TETHER (260) away, so it is always inside the visible circle
+  GALE_K: 2,               // doubled wind: the multiplier on WIND_ACCEL
+
   /* --- void --- */
   VOID_GAP: 950,           // max distance below best height
   VOID_START: 850,

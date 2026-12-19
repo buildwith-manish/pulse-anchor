@@ -76,6 +76,7 @@ function playMove([move, dx, type], row) {
   const dir = lastGenX < W / 2 ? 1 : -1, x = clamp(lastGenX + dir * dx, 85, W - 85);
   const y = genY - (MOVE_H[move] || row.gap + gr() * 45), mid = (lastGenX + x) / 2;
   const tr = gr(), tb = gr(), alt = -genY;
+  if (move !== 'hop' && move !== 'gust') { const bl = anchors[anchors.length - 1]; if (bl && bl.type === 'shrink') bl.type = 'std'; }   // a hazard right above: the anchor below it never melts (Ascent 2 only: no old level has a shrinking anchor)
   if (!type) type = alt > 300 && tr < row.fragile ? 'fragile' : alt > 600 && tr >= row.fragile && tr < row.fragile + row.moving ? 'moving' : alt > 400 && tb < row.boost ? 'boost' : 'std';
   if (move === 'glass') {
     const w = 120 + gr() * 50, cx = clamp(mid, w / 2 + 16, W - w / 2 - 16);
@@ -118,6 +119,7 @@ function playMove([move, dx, type], row) {
     }
     if (gr() < 0.65) addGem(mid + grand(-35, 35), (genY + y) / 2);
   }
+  type = twistAnchorType(type, move, row, alt);          // Ascent 2: some plain anchors are shrinking ones (own RNG; a no-op on every other level)
   addAnchor(x, y, type);
   if (type !== 'std' && featAlt[type] === undefined) featAlt[type] = alt;
   genY = y; lastGenX = x;

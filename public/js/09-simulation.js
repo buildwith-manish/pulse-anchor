@@ -111,6 +111,9 @@ function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT:
 /* set whenever an anchor dies (fragile burnout), so updateFx() only pays for an anchors.filter() copy
    on the rare frame that needs one, instead of every frame regardless of whether anything changed. */
 let anchorDied = false;
+/* How many seconds the ball may hold this anchor before it is gone (0 = it never goes): the amber anchor's fuse, or a shrinking anchor's own `fuse`. */
+const anchorFuse = a => a.type === 'fragile' ? FRAGILE_T : a.type === 'shrink' ? (a.fuse || CFG.SHRINK_T) : 0;
+function shrinkFx(a) { /* the look and the sound of a shrinking anchor vanishing: step 2 */ }
 
 /* Gravity well pull on a ball { x, y, vx, vy }: inside reach R the ball is accelerated toward the centre by K * (1 - d/R)^2.
    Only flightStep() calls it, so every predictor that runs flightStep() (target ring look-ahead) gets the same pull. */
@@ -784,6 +787,9 @@ function step(dt) {
         ringFx(a.x, a.y, '#ffb020', 110, 0.5); shake = Math.max(shake, 8); Snd.boom();
         releaseTether(true);
       }
+    } else if (a.type === 'shrink') {                       // Ascent 2: it shrinks while held and has vanished when the fuse is up (no blast, no damage)
+      a.crack += dt;
+      if (a.crack >= anchorFuse(a)) { a.dead = true; anchorDied = true; shrinkFx(a); releaseTether(true); }
     }
   } else {
     // ---- Free flight ----

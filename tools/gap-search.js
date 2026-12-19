@@ -33,7 +33,7 @@ function play(stage, run, react, chunk) {
     if (state !== 'playing') break;
     if (P.anchor) {
       held_ += dt; pressIn = -1;
-      const urgent = P.anchor.type === 'fragile' && P.anchor.crack > FRAGILE_T - 0.2;
+      const urgent = anchorFuse(P.anchor) > 0 && P.anchor.crack > anchorFuse(P.anchor) - 0.2;   // amber or shrinking anchor: let go before it goes
       if (releaseIn < 0) {
         const danger = !safeSwing(P.anchor, P.x, P.y, P.vx, P.vy, 0, 0.22, P.charge);
         if (danger && safeRelease(true)) releaseIn = 0;

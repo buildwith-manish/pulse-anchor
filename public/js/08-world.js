@@ -48,7 +48,7 @@ function glow(color, x, y, r, a) {
 }
 
 /* anchor colours by type (green boost anchors arrive at level 6) */
-const ANCHOR_COL = { std: '#22e6ff', fragile: '#ffb020', moving: '#b45cff', boost: '#3dff9a' };
+const ANCHOR_COL = { std: '#22e6ff', fragile: '#ffb020', moving: '#b45cff', boost: '#3dff9a', shrink: '#ff7ad9' };   // shrink (pink): Ascent 2 only
 const anchorCol = a => ANCHOR_COL[a.type] || ANCHOR_COL.std;
 
 /* ---------- Game state ---------- */
@@ -153,8 +153,28 @@ function addAnchor(x, y, type) {
     a.amp = 55 + gr() * 40; a.spd = 0.9 + gr() * 0.7;
     a.baseX = clamp(x, a.amp + 50, W - a.amp - 50); a.x = a.baseX + Math.sin(a.phase) * a.amp;
   }
+  if (type === 'shrink') a.fuse = shrinkFuse();            // seconds the ball can hold it (Ascent 2 only; no other anchor gets this field)
   anchors.push(a); return a;
 }
+/* ---------- Ascent 2 twists (levels whose table row has shrink / fog / gale > 0; never bonus, daily or Free mode) ----------
+   shrink: some plain hop anchors are shrinking anchors (type 'shrink'): while the ball holds one it shrinks, and when `fuse` seconds are up it has
+           vanished (dead) and the ball is let go. Latching again starts a new count, like the amber anchor, so grab / hold / release rules are untouched.
+   fog:    render only (drawFog), nothing in the simulation. gale: doubled wind (z.k), set where the wind zones are made (08b-chunks.js).
+   They use their own seeded RNG (twistRng), never gr(): the generation order of every other layout is untouched. */
+let twistRng = () => 0.5;
+function twistInit() { twistRng = mulberry32(hashStr('pulse-anchor:twist:' + cfg.n)); }
+const twistOn = () => !(cfg.bonus || cfg.daily || cfg.free);
+const shrinkFuse = () => { const p = typeof SHRINK_PLAN !== 'undefined' && SHRINK_PLAN[cfg.n]; return (p && p.t) || CFG.SHRINK_T; };
+/* the type for the anchor a plain hop is about to make: sometimes 'shrink'. One twistRng roll per candidate hop, whatever the map looks like.
+   Never two in a row (a normal anchor always follows), only the plain anchors of a hop / gust move (never under a hazard move: see playMove). */
+function twistAnchorType(type, move, row, alt) {
+  if (!(row.shrink > 0) || !twistOn() || type !== 'std' || (move !== 'hop' && move !== 'gust')) return type;
+  const roll = twistRng(), prev = anchors[anchors.length - 1];
+  if (alt < 300 || (prev && prev.type === 'shrink') || roll >= row.shrink) return type;
+  return 'shrink';
+}
+/* a fog radius (px) for this level, 0 = clear. Never below CFG.FOG_MIN. */
+const fogRadius = () => (!twistOn() || !(levelRow(cfg.n).fog > 0)) ? 0 : Math.max(CFG.FOG_MIN, levelRow(cfg.n).fog);
 /* ---------- Gravity well placement (levels whose table row has well > 0; never bonus, daily or Free mode) ----------
    Uses its own seeded RNG (wellRng), never gr(): the generation order of every other layout is untouched.
    A well sits BESIDE a hop (sideways of the line between two anchors), never on an anchor, a barrier or another well. */
@@ -412,7 +432,7 @@ function genTeach(id) {
   else if (id === 'gate') barriers.push({ kind: 'gate', y: my, baseCx: mid, cx: mid, gap: 180, amp: 0, spd: 0, ph: 0, side: 0 });
   else if (id === 'mine') barriers.push({ kind: 'mine', cx: mid, baseCx: mid, cy: my, y: my, h: 0, r: CFG.MINE_R, amp: 46, spd: 1, ph: 0, alive: true });
   else if (id === 'wind') zones.push({ y0: y - 40, y1: genY + 10, dir: x > lastGenX ? 1 : -1, k: 1, seed: 1 });
-  addAnchor(x, y, id === 'fragile' || id === 'moving' || id === 'boost' ? id : 'std');
+  addAnchor(x, y, id === 'fragile' || id === 'moving' || id === 'boost' || id === 'shrink' ? id : 'std');
   addGem(mid, my);
   if (featAlt[id] === undefined) featAlt[id] = -genY;
   genY = y; lastGenX = x;

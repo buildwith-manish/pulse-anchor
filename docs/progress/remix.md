@@ -1,0 +1,71 @@
+# Remix (Ascent 2) - progress
+
+BASE_SHA: fa333747ad6f3d3278dbf05ed6213c8ec4d42886
+(the commit just before "Remix 1/7": the last commit of the switches task, "Switches 6/6: progress file - step 6 done, verify green ...")
+
+Verify workflow: `gh workflow run verify.yml -f task=remix` (reads this file for BASE_SHA and "Changed levels"; step 7 adds the `remix` task to tools/verify.js and the workflow's task list).
+
+Brief: add the "Ascent 2" levels (41-50). Each level has ONE twist and at most two older mechanics. The twists are: shrinking anchors that vanish, fog (a visible circle around the ball), doubled wind (no wells, no portals). Each twist is introduced with a "NEW:" banner on an ease-off level, never on a boss. Build steps first (push after each), then one final verify step.
+
+How the brief meets the working rules in CLAUDE.md ("never more than two mechanics per level; final boss 40 is the only exception"): every Ascent 2 level has the twist + AT MOST ONE older mechanic (two mechanics in total). The brief's "at most two older mechanics" is a ceiling, and the hard rule is stricter, so the hard rule wins. The boss gate is part of a boss level, not a mechanic (as in 35: switch + glass + boss gate).
+
+## Changed levels
+
+Changed levels: 41-50
+
+Levels 1-40, every old bonus round (stages 3, 7, ... 51), the three dailies and Free mode must stay byte-identical. New stages (the map grows from 53 to 66 stages: levels 41-50 and the bonus rounds after 42, 45 and 48) cannot be "changed", they did not exist at BASE_SHA.
+
+## The twists (design decisions)
+
+| Twist | What it is | How it works | Table column |
+|---|---|---|---|
+| Shrinking anchors | A new anchor type `shrink` (pink). While the ball holds one it shrinks and, when it has shrunk away (`fuse` s of holding), it vanishes and lets the ball go. Latching again starts a new count (like the amber anchor, `crack` is reset by latch(), no change to latch / grab rules). | `a.fuse` (seconds) per anchor, from `SHRINK_PLAN[n].t` (default `CFG.SHRINK_T`). Tethered branch of `step()`: `crack += dt`, at `fuse` the anchor dies (`dead`, `anchorDied`) and `releaseTether(true)`. Never two in a row, never under a hazard (turned into a normal anchor). Own seeded RNG (`twistRng`). | `shrink` (chance per hop) |
+| Fog | A visible circle around the ball. Anchors, shards, rails and the sky go dark outside it. Everything dangerous (lasers, rotors, mines, glass, wells, the Void, the boss gate) and the finish line are drawn ON TOP of the fog, so they are always visible. | Render only: no simulation change at all, so bots and look-ahead are unaffected. The radius is never below 320 px (a grabbable anchor is at most 260 px away) so an anchor you can grab is always visible. | `fog` (radius in px, 0 = none) |
+| Doubled wind | The wind zones push twice as hard (`z.k = 2`, the field `flightStep()` and the planner already read). Marked "x2" and drawn with double arrows. Never with wells or portals. | Generator only: `gale` multiplier on every `gust` zone. | `gale` (multiplier, 0 = none; `wind` is the chance as before) |
+
+Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old row (step 6). The generator code uses `row.shrink > 0` etc., so `undefined` (daily row, Free mode, old rows before step 6) means off.
+
+## Level plan (Ascent 2) - written in step 6
+
+| Level | Role | Twist | Older mechanic |
+|---|---|---|---|
+| 41 | after final boss: INTRO shrink (NEW banner), alone, short | shrink | - |
+| 42 | test | shrink | moving |
+| 43 | after bonus: INTRO fog (NEW banner), alone, short | fog | - |
+| 44 | test | fog | boost |
+| 45 | BOSS | shrink | glass |
+| 46 | after boss + bonus: INTRO doubled wind (NEW banner), alone, short | gale | wind (the twist itself) |
+| 47 | test | gale | moving |
+| 48 | test | fog | gate |
+| 49 | after bonus: ease off | shrink | boost |
+| 50 | BOSS (Ascent 2 finale) | gale | glass |
+
+## Steps
+
+| Step | Status | Commit | What |
+|---|---|---|---|
+| 1/7 | done (build only, nothing run) | (this commit) | shrinking anchors: data + logic + generator + bots |
+| 2/7 | not done | | shrinking anchors: rendering + effects |
+| 3/7 | not done | | doubled wind: generator + rendering |
+| 4/7 | not done | | fog: rendering |
+| 5/7 | not done | | NEW banners, hints, "ASCENT 2" labels |
+| 6/7 | not done | | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
+| 7/7 | not done | | verify (the only testing step) |
+
+## Known issues to check in the final step (written during the build steps)
+
+- Step 1: `twistAnchorType()` rolls `twistRng` once per candidate hop and only converts plain anchors made by a `hop` / `gust` move; a hazard move (glass, gate, rotor, mine) turns a shrinking anchor directly below it back into a normal one (`playMove`). Shrinking anchors need `alt >= 300`. Check in step 7 that no shrink level has a hazard it cannot be solved around.
+- Step 1: `tools/windows.js` still only flags `fragile` in its report; a shrinking anchor is not flagged there (cosmetic, only used for the window report).
+- Step 1: nothing was run (no syntax check either, by the working rules). `shrinkFx()` is a stub until step 2.
+
+## Step 1 - what was built
+
+Files: `public/js/01-config.js`, `public/js/08-world.js`, `public/js/08b-chunks.js`, `public/js/09-simulation.js`, `public/js/12-flow.js`, `tools/bot.js`, `tools/bot-free.js`, `tools/gap-search.js`, this file.
+
+- `CFG.SHRINK_T` 2.4 (default fuse), `CFG.SHRINK_MIN` 0.2 (drawn size just before it vanishes, step 2), `CFG.FOG_MIN` 320 (smallest fog radius, step 4), `CFG.GALE_K` 2 (step 3).
+- `ANCHOR_COL.shrink` pink `#ff7ad9` (std cyan, amber is a warning, purple sliders, green boost; pink is not used by anything else, red stays for lasers).
+- `addAnchor(x, y, 'shrink')` gives the anchor a `fuse` (seconds) from `SHRINK_PLAN[cfg.n].t` or `CFG.SHRINK_T` (`shrinkFuse()`). No other anchor gets that field, so old layouts are unchanged.
+- Twist RNG: `twistRng = mulberry32(hashStr('pulse-anchor:twist:' + cfg.n))`, re-seeded in `buildLevel()` (`twistInit()`); it never touches `gr()`. `twistAnchorType(type, move, row, alt)` (called in `playMove` just before `addAnchor`) returns `'shrink'` with chance `row.shrink`; `row.shrink` is undefined on every old row, so it returns the type untouched and rolls nothing.
+- `anchorFuse(a)` (09-simulation.js): FRAGILE_T for an amber anchor, `a.fuse` for a shrinking one, 0 otherwise. In `step()` (tethered branch) a held shrinking anchor counts `crack` up; at its fuse it is `dead` + `anchorDied` and `releaseTether(true)` lets the ball go, exactly like the amber anchor's burn-out, without the blast, shake or damage. `latch()` is NOT changed (it already resets `crack`).
+- Bots (`bot.js`, `bot-free.js`, `gap-search.js`): the "urgent, let go before it goes" test is generic now (`anchorFuse(P.anchor)`), so amber behaves as before and a shrinking anchor is released in time. The planner needs no change: it never plans on an anchor's life, and a shrinking anchor never sits under a hazard.
+- Teaching stretch: the shrink intro keeps the normal "two safe practice anchors" (`genTeach('shrink')` makes shrinking anchors); fog and gale intro levels skip it (their banner and an easy level are the teaching).
