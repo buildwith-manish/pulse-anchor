@@ -6,7 +6,7 @@ on:
         description: Task to verify
         type: choice
         required: true
-        options: [wells, portals, switches, all]
+        options: [wells, portals, switches, remix, all]
       base_sha:
         description: Commit before the task started (empty = BASE_SHA from docs/progress/<task>.md)
         type: string

@@ -12,7 +12,8 @@
    BASE_SHA is read from the same file ("BASE_SHA: <sha>") when no base_sha input is given. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const TASKS = ['wells', 'portals', 'switches'];
+const TASKS = ['wells', 'portals', 'switches'];       // what task=all unions
+const ALL_TASKS = [...TASKS, 'remix'];                 // every task that can be asked for by name
 const REACTS = [30, 80, 250], NAMES = { 30: 'strong', 80: 'medium', 250: 'weak' };
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const die = msg => { console.error('ERROR: ' + msg); process.exit(1); };
@@ -21,7 +22,7 @@ const sha1 = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16)
 
 function taskFiles(task) {
   if (task === 'all') return TASKS;
-  if (!TASKS.includes(task)) die('unknown task "' + task + '" (wells | portals | switches | all)');
+  if (!ALL_TASKS.includes(task)) die('unknown task "' + task + '" (wells | portals | switches | remix | all)');
   return [task];
 }
 const PROGRESS_NAME = { wells: 'gravity-wells' };       // the wells task keeps its notes in docs/progress/gravity-wells.md
@@ -129,6 +130,7 @@ function identity() {
   }
   const isAllowed = label => {
     let m;
+    if (rows[label] && rows[label].layout === 'new') return true;     // a stage that did not exist at the base (the map grew) cannot be a change; its bot rows are 'new' too
     if ((m = label.match(/^level (\d+)$/))) return allowed.levels.has(Number(m[1]));
     if (label.startsWith('bonus')) return allowed.flags.has('bonus');
     if (label.startsWith('daily')) return allowed.flags.has('daily');

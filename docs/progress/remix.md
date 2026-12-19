@@ -49,8 +49,8 @@ Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old 
 | 3/7 | done (build only, nothing run) | fa525cb | doubled wind: generator + rendering |
 | 4/7 | done (build only, nothing run) | 2b6e6c8 | fog: rendering |
 | 5/7 | done (build only, nothing run) | 148b918 | NEW banners, hints, "ASCENT 2" labels |
-| 6/7 | done (build only, nothing run) | (see git log) | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
-| 7/7 | not done | | verify (the only testing step) |
+| 6/7 | done (build only, nothing run) | 26a5436 | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
+| 7/7 | in progress | | verify (the only testing step) |
 
 ## Step 2 - what was built
 
