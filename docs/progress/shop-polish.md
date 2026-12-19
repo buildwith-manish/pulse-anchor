@@ -33,6 +33,8 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 ## Step 6 decisions (asked for by the owner, with a screenshot as reference)
 - Item cards now match the reference: 84px art tile (72px on phones up to 700px high), name under it, price (gem + number, struck old price on shelf deals) under the name; state text under the name for Equipped / Owned (green check), Locked (lock) and In a bundle. The price pill and the check mark inside the tile are gone; NEW badge top right of the tile, sale badge top left, lock circle bottom right of the tile.
 - "Hold to compare" hint pill removed (hold still works, the eye button stays). The leftover hint code is harmless and null-safe.
+- Price moved back into the buy button ("BUY & EQUIP · 250 gem") like the reference; the bar keeps only the old struck price on shelf deals. Tab dots shrunk and moved to the corner so they clear the labels.
+- Looked at in headless Chromium (390x844 and 360x640, 2x, seeded save with 260 gems): fits, no console errors.
 - The FPS badge is the ?debug=1 HUD (05-debug.js, untouched). It is hidden while the shop is open (CSS :has).
 
 ## Known issues to check in the final step

@@ -202,11 +202,11 @@ function shopRenderFoot() {                // the bottom bar: name, rarity, one 
   const rar = SHOP_RARITY[it.rarity], st = shopStatus(it), pr = shopProgress(it), price = shopPriceOf(it), sale = price < it.price;
   const line = it.slot === 'bundle' ? 'Includes ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.' : it.desc;
   let html = '<span class="iHead"><b>' + it.name + '</b><span style="color:' + rar.col + '">' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + '</span>' +
-    (st.kind === 'price' ? '<span class="iPrice">' + ico('gem', 'in') + '<b>' + price + '</b>' + (sale ? ' <s>' + it.price + '</s>' : '') + '</span>' : '') + '</span>' +
+    (st.kind === 'price' && sale ? '<span class="iPrice"><s>' + it.price + '</s></span>' : '') + '</span>' +
     '<span class="iDesc one" title="' + line.replace(/"/g, '&quot;') + '">' + line + '</span>';
   if (sale && st.kind === 'price') html += '<span class="iDesc">Today\u2019s shelf, ' + Math.round(SHOP_ECON.shelfOff * 100) + '% off. New shelf in ' + shopTimeLeft() + ' (midnight, your local time).</span>';
   btn.style.removeProperty('--fill');
-  let label, dis = false, cls = 'btn primary', aria = null;
+  let label, dis = false, cls = 'btn primary', aria = null, buyPrice = 0;
   if (st.kind === 'equipped') { label = 'EQUIPPED'; dis = true; }
   else if (st.kind === 'owned') { if (it.slot === 'bundle') { label = 'OWNED'; dis = true; } else label = 'EQUIP'; }
   else if (st.kind === 'locked') {                                       // locked: the button shows how far along you are
@@ -220,10 +220,11 @@ function shopRenderFoot() {                // the bottom bar: name, rarity, one 
       label = 'NEED ' + (price - save.shop.gems) + ' MORE GEMS'; btn.setAttribute('aria-disabled', 'true'); cls += ' dim meter';
       btn.style.setProperty('--fill', Math.max(4, Math.round(save.shop.gems / price * 100)) + '%');          // how close you are, as a fill behind the label
       html += '<details class="need"><summary>You have ' + save.shop.gems + ' of ' + price + ' gems. How to earn more</summary>' + SHOP_EARN_TEXT + '</details>';
-    } else { label = it.slot === 'bundle' ? 'BUY BUNDLE' : 'BUY & EQUIP'; aria = (it.slot === 'bundle' ? 'Buy bundle ' : 'Buy and equip ') + it.name + ' for ' + price + ' gems'; }
+    } else { buyPrice = price; label = it.slot === 'bundle' ? 'BUY BUNDLE' : 'BUY & EQUIP'; aria = (it.slot === 'bundle' ? 'Buy bundle ' : 'Buy and equip ') + it.name + ' for ' + price + ' gems'; }
   }
   info.innerHTML = html;
-  btn.disabled = dis; btn.className = cls; btn.textContent = label;
+  btn.disabled = dis; btn.className = cls;
+  if (buyPrice) btn.innerHTML = label + ' \u00B7 ' + buyPrice + ' ' + ico('gem', 'in'); else btn.textContent = label;     // the price sits in the button, like the reference
   btn.setAttribute('aria-label', aria || label);
 }
 function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderRow(); shopRenderFoot(); }
