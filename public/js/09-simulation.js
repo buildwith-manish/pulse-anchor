@@ -126,7 +126,21 @@ function wellCoreHit(x, y, r) {
   return null;
 }
 
-/* One step of free flight for a ball { x, y, vx, vy, r, boosted }. step() runs it on the real ball; the target ring runs it on a
+/* Portals. In free flight a ball whose centre is inside a ring (the drawn radius * PORTAL_CATCH: a bit generous on the player's side)
+   leaves the OTHER ring of the pair: same speed, same direction, placed on the exit ring's centre. Then PORTAL_CD seconds in which no ring
+   takes the ball, so it cannot bounce back. `b.pcd` is that cooldown, `b.hop` records the jump (1 + 2 * pair + entered side) for the effects.
+   Called only from flightStep(), so a rope never uses a portal and every predictor that runs flightStep() sees the jump. */
+function portalHop(b) {
+  for (let i = 0; i < portals.length; i++) {
+    const p = portals[i], rr = p.R * CFG.PORTAL_CATCH, r2 = rr * rr;
+    let dx = b.x - p.a.x, dy = b.y - p.a.y;
+    if (dx * dx + dy * dy < r2) { b.x = p.b.x; b.y = p.b.y; b.pcd = CFG.PORTAL_CD; b.hop = 1 + i * 2; return; }
+    dx = b.x - p.b.x; dy = b.y - p.b.y;
+    if (dx * dx + dy * dy < r2) { b.x = p.a.x; b.y = p.a.y; b.pcd = CFG.PORTAL_CD; b.hop = 2 + i * 2; return; }
+  }
+}
+
+/* One step of free flight for a ball { x, y, vx, vy, r, boosted, pcd }. step() runs it on the real ball; the target ring runs it on a
    copy to see where the ball will be at the next grab. One copy of the arithmetic, so the two cannot drift apart.
    onWall(): called when the ball hits a side rail hard (the real step plays the sound; the copy passes nothing). */
 function flightStep(b, dt, onWall) {
@@ -134,6 +148,7 @@ function flightStep(b, dt, onWall) {
   for (const z of zones) if (b.y > z.y0 && b.y < z.y1) b.vx += z.dir * CFG.WIND_ACCEL * (z.k || 1) * dt;   // wind zones
   for (let i = 0; i < wells.length; i++) wellPull(b, wells[i], dt);                                         // gravity wells (free flight only: flightStep is never run on a rope)
   b.x += b.vx * dt; b.y += b.vy * dt;
+  if (portals.length) { if (b.pcd > 0) b.pcd -= dt; else portalHop(b); }                                     // portals (free flight only; velocity is untouched: same speed and direction)
   const sp = Math.hypot(b.vx, b.vy);
   const lim = MAX_FLY * 1.15;
   if (sp > lim) { b.vx *= lim / sp; b.vy *= lim / sp; }
@@ -145,12 +160,12 @@ function flightStep(b, dt, onWall) {
 /* The target ring: the anchor the NEXT grab will take. The grab runs inside step(), right after the ball has moved, so the ring
    looks one step ahead: the ball is moved one step on a copy (same flightStep()), moving anchors are put where they will be,
    and the same pickAnchor() is asked. `dt` is the frame's step length, split the way the main loop splits it. */
-const _laBall = { x: 0, y: 0, vx: 0, vy: 0, r: 0, boosted: false }, _laEnv = { last: null, lastT: 0, now: 0 };
+const _laBall = { x: 0, y: 0, vx: 0, vy: 0, r: 0, boosted: false, pcd: 0, hop: 0 }, _laEnv = { last: null, lastT: 0, now: 0 };
 let _laSaved = new Float64Array(64);
 function lookAheadAnchor(dt) {
   const n = Math.max(1, Math.ceil(dt / 0.0167)), sdt = dt / n, t1 = time + sdt;
   const ball = _laBall;
-  ball.x = P.x; ball.y = P.y; ball.vx = P.vx; ball.vy = P.vy; ball.r = P.r; ball.boosted = P.boosted;
+  ball.x = P.x; ball.y = P.y; ball.vx = P.vx; ball.vy = P.vy; ball.r = P.r; ball.boosted = P.boosted; ball.pcd = P.pcd; ball.hop = 0;
   flightStep(ball, sdt);
   /* moving anchors are put where they will be for the pick, then put back (the old code picked from copies of them) */
   const cnt = anchors.length;
@@ -176,7 +191,7 @@ function grabTarget(seen) {
 /* Gravity well hint: where the ball goes if the rope is let go right now. Runs releaseKick() + flightStep(), the same code as the real release
    and flight, so the dots are the real path (wells and wind included). Pre-allocated: no per-frame allocation. Shown on the first well level only. */
 const HINT_MAX = 16, HINT_EVERY = 5, HINT_STEPS = HINT_MAX * HINT_EVERY, HINT_DT = 1 / 60;
-const hintPts = new Float32Array(HINT_MAX * 2), _hintBall = { x: 0, y: 0, vx: 0, vy: 0, r: 0, boosted: false };
+const hintPts = new Float32Array(HINT_MAX * 2), _hintBall = { x: 0, y: 0, vx: 0, vy: 0, r: 0, boosted: false, pcd: 0, hop: 0 };
 let hintN = 0, hintHit = false, hintX = 0, hintY = 0;
 const wellHintOn = () => !save.seen.wellHint && !cfg.bonus && !cfg.daily && !cfg.free && introducedAt(cfg.n).includes('well');
 /* clearing the first well level retires the hint for good */
@@ -188,7 +203,7 @@ function updateWellHint() {
   for (let i = 0; i < wells.length; i++) { const w = wells[i]; if (Math.hypot(w.x - P.x, w.y - P.y) < w.R + 700) { near = true; break; } }
   if (!near) return;
   const b = _hintBall;
-  b.x = P.x; b.y = P.y; b.vx = P.vx; b.vy = P.vy; b.r = P.r; b.boosted = P.boosted;
+  b.x = P.x; b.y = P.y; b.vx = P.vx; b.vy = P.vy; b.r = P.r; b.boosted = P.boosted; b.pcd = P.pcd; b.hop = 0;
   releaseKick(b, P.anchor, P.charge >= OD_T);
   for (let i = 1; i <= HINT_STEPS; i++) {
     flightStep(b, HINT_DT);
@@ -206,7 +221,7 @@ function latch(a, silent) {
   const vt = clamp(Math.max(Math.abs(P.vx * tx + P.vy * ty), sp * 0.75, 260), 0, MAX_ORBIT);
   P.vx = tx * vt; P.vy = ty * vt;
   P.anchor = a; P.R = d; P.Rt = clamp(d, 85, 135);
-  P.charge = 0; P.pinged = false; P.buffer = 0;
+  P.charge = 0; P.pinged = false; P.buffer = 0; P.pcd = 0; P.hop = 0;
   a.latched = true; a.crack = 0; lastLatched = a;
   if (TUT.active && TUT.demo && !silent) TUT.demo = false;   // player took over: stop demoing
   ringFx(a.x, a.y, anchorCol(a), 60, 0.4);
@@ -443,7 +458,7 @@ function relocate(od, at) {               // at: put the ball back at this ancho
     if (d < bd) { bd = d; best = a; }
   }
   if (best) { P.x = best.x; P.y = best === at ? best.y + 120 : Math.min(best.y + 120, P.bestY + 480); } else { P.x = W / 2; P.y = P.bestY + 300; }
-  P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; trailClear();
+  P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; P.pcd = 0; P.hop = 0; trailClear();
   P.bestY = Math.min(P.bestY, P.y);
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);
   if (wells.length) wells = wells.filter(w => Math.hypot(w.x - P.x, w.y - P.y) > w.R + 60);   // like the other hazards: nothing deadly at the respawn point
@@ -831,6 +846,7 @@ function updateFx(dt) {
     gems = gems.filter(g => !g.got && g.y < lim);
     zones = zones.filter(z => z.y0 < lim);
     if (wells.length) wells = wells.filter(w => w.y - w.R < lim);
+    if (portals.length) portals = portals.filter(p => Math.min(p.a.y, p.b.y) - p.R < lim);   // (a pair is kept while either ring is still above the cut)
   } else if (anchorDied) {
     anchors = anchors.filter(a => !a.dead);
     anchorDied = false;

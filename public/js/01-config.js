@@ -58,6 +58,11 @@ const CFG = {
   WELL_CORE: 16,           // deadly core radius (the ball dies when its centre is closer than core + ball radius)
   WELL_K: 1400,            // pull strength: acceleration = K * (1 - d / R)^2 toward the centre (px/s^2)
 
+  /* --- portals (new levels only; a level without portals never touches these) --- */
+  PORTAL_R: 38,            // drawn ring radius (px)
+  PORTAL_CATCH: 1.18,      // the entry zone is this much larger than the drawn ring (the player's side: a near miss still counts)
+  PORTAL_CD: 0.25,         // seconds after a jump during which no ring takes the ball (so it cannot bounce straight back)
+
   /* --- void --- */
   VOID_GAP: 950,           // max distance below best height
   VOID_START: 850,

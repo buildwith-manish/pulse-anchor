@@ -81,6 +81,7 @@ let boss = null;                                 // boss gate object for the cur
 let warnPulse = 0;                               // boss warning glow timer
 let zones = [];                                  // wind zones (free-flight sideways push)
 let wells = [];                                  // gravity wells { x, y, R, core, K, seed }: pull the ball in free flight only; the core kills (new levels only, empty = old behaviour)
+let portals = [];                                // portal pairs { a:{x,y}, b:{x,y}, R, seed }: free flight only, in one ring and out of the other with the same velocity (new levels only, empty = old behaviour)
 let lv = { peak: 1, shards: 0, glass: 0, od: 0, voidEsc: 0, skim: 0, done: false };   // per-level goal tracking
 let slowT = 0, nearT = 99, voidScare = false;    // near-miss slow motion / cooldown / "the Void got close" flag
 let refBest = 0, heightPassed = false;           // best height from earlier runs (glowing line) + "passed it" flag
@@ -137,7 +138,7 @@ let seq = 0, cfg = levelConfig(0), lives = MAX_LIVES, bonusLeft = 0, banked = 0,
 let featAlt = {}, featShown = {}, segCount = 0, mode = 'normal', modeLeft = 0, selSeq = 0;
 
 const P = { x: W / 2, y: 0, vx: 0, vy: 0, r: 9, anchor: null, R: 0, Rt: 0, dir: 1, charge: 0, od: 0, buffer: 0,
-            bestY: 0, target: null, pinged: false };
+            bestY: 0, target: null, pinged: false, pcd: 0, hop: 0 };   // pcd: portal cooldown (s), hop: set by flightStep() when the ball just used a portal (1 + 2 * pair + entered side), cleared by step()
 
 const stars = [];
 for (let i = 0; i < 110; i++) stars.push({ x: Math.random(), y: Math.random(), z: 0.1 + Math.random() * 0.6, s: 1 + Math.random() * 1.6, a: 0.3 + Math.random() * 0.7, tw: 1 + Math.random() * 3 });
@@ -217,6 +218,16 @@ function addWell(x, y, o) {
   o = o || {};
   const w = { x, y, R: o.R || CFG.WELL_R, core: o.core || CFG.WELL_CORE, K: o.K || CFG.WELL_K, seed: wells.length * 1.7 + 0.3 };
   wells.push(w); return w;
+}
+/* ---------- Portals ----------
+   Their own seeded RNG (portalRng), never gr(): the generation order of every other layout is untouched. portalInit() re-seeds it per level. */
+let portalRng = mulberry32(hashStr('pulse-anchor:portals:0'));
+function portalInit() { portalRng = mulberry32(hashStr('pulse-anchor:portals:' + cfg.n)); }
+/* A portal pair. Static. `seed` (from the portal RNG) only de-syncs the shimmer / pulse of this pair from the others. */
+function addPortal(ax, ay, bx, by, o) {
+  o = o || {};
+  const p = { a: { x: ax, y: ay }, b: { x: bx, y: by }, R: o.R || CFG.PORTAL_R, seed: portalRng() * TAU };
+  portals.push(p); return p;
 }
 const addGem = (x, y) => gems.push({ x: clamp(x, 30, W - 30), y, got: false, ph: gr() * TAU });
 function pickX(last) {
