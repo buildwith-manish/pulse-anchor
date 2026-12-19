@@ -114,10 +114,27 @@ function shopStatus(it) {                          // -> { kind, text, canBuy }
 function shopSay(msg) { const l = $('shopLive'); if (l) l.textContent = msg; }
 
 /* ---------- render ---------- */
-let shopLastGems = -1;
+let shopLastGems = -1, shopGemRaf = 0;
+function shopGemTween(from, to) {          // the balance counts down / up instead of jumping (instant in reduced motion or on first draw)
+  const el = $('shopGems'); cancelAnimationFrame(shopGemRaf);
+  if (from < 0 || from === to || prefersReducedMotion) { el.textContent = to; return; }
+  const t0 = performance.now(), dur = Math.min(700, 250 + Math.abs(to - from) * 2);
+  const tick = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) shopGemRaf = requestAnimationFrame(tick); };
+  shopGemRaf = requestAnimationFrame(tick);
+}
+function shopToast(msg, kind) {            // a short line on the stage: "Plasma is yours"
+  const el = $('shopToast'); if (!el) return; el.textContent = msg; el.className = kind || '';
+  void el.offsetWidth; el.classList.add('show'); clearTimeout(shopToast.t); shopToast.t = setTimeout(() => el.classList.remove('show'), 1700);
+}
+function shopCelebrate(it) {               // confetti ring on the live stage. Show-only: particles for the preview scene, never the game's step().
+  if (prefersReducedMotion || SD.still || !shopOpenFlag) return;
+  const x = P.x > -9000 ? P.x : W / 2, y = P.y > -9000 ? P.y : SD.top / (baseScale * zoom) + (SD.h / (baseScale * zoom)) * 0.4;
+  const col = SHOP_RARITY[it.rarity].col;
+  try { burst(x, y, 26, col, 340, 0.9, 7); burst(x, y, 14, '#ffffff', 220, 0.7, 5); ringFx(x, y, col, 150, 0.7); } catch (e) { /* decoration only */ }
+}
 function shopRenderTop() {
   const g = save.shop.gems, chip = $('shopGems').parentNode;
-  $('shopGems').textContent = g;
+  shopGemTween(shopLastGems, g);
   if (shopLastGems >= 0 && g !== shopLastGems) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); setTimeout(() => chip.classList.remove('pop'), 650); }
   shopLastGems = g;
   const it = shopSelItem();

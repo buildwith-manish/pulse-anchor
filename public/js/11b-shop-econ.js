@@ -97,15 +97,16 @@ function shopAnim(slot) {                                       // class-based p
 function shopDoBuy(it, price) {
   const r = shopBuy(it.id, price);
   if (!r.ok) { Snd.deny(); shopSay(r.reason === 'gems' ? 'Not enough gems.' : 'Cannot buy that.'); shopRender(); return; }
-  Snd.starEarn();
+  Snd.starEarn(); Haptic.buzz('star');
   if (it.slot === 'bundle') { shopSel = it.items[0]; shopTab = SHOP_BY_ID[it.items[0]].slot; shopSay(it.name + ' bought. Its items are yours. Tap Equip to wear one.'); }
   else { shopEquip(it.id); shopSay(it.name + ' bought and equipped.'); }              // one tap: buying also equips (the item is yours to swap back any time)
-  shopRender(); shopAnim(it.slot);
+  shopRender(); shopAnim(it.slot); shopCelebrate(it); shopToast(it.slot === 'bundle' ? it.name + ' is yours' : it.name + ' equipped', 'buy');
+  const ab = $('btnShopAct'); ab.classList.remove('bought'); void ab.offsetWidth; ab.classList.add('bought'); setTimeout(() => ab.classList.remove('bought'), 1100);
 }
 function shopDoEquip(it) {
   const r = shopEquip(it.id);
   if (!r.ok) { Snd.deny(); return; }
-  Snd.ready(); shopSay(it.name + ' equipped.'); shopRender(); shopAnim(it.slot);
+  Snd.ready(); Haptic.buzz('latch'); shopSay(it.name + ' equipped.'); shopRender(); shopAnim(it.slot); shopToast(it.name + ' equipped', 'eq');
 }
 function shopNeedMsg(it) {
   const need = shopPriceOf(it) - save.shop.gems;
@@ -118,7 +119,7 @@ function shopAct() {                                            // the one botto
   if (st.kind !== 'price') return;
   const price = shopPriceOf(it), c = shopCanBuy(it.id, price);
   if (!c.ok) {
-    if (c.reason === 'gems') { Snd.deny(); shopSay(shopNeedMsg(it)); const n = document.querySelector('#shopInfo .need'); if (n) { n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); } }
+    if (c.reason === 'gems') { Snd.deny(); Haptic.buzz('warn'); const gc = $('shopGems').parentNode; gc.classList.remove('shake'); void gc.offsetWidth; gc.classList.add('shake'); setTimeout(() => gc.classList.remove('shake'), 500); shopSay(shopNeedMsg(it)); const n = document.querySelector('#shopInfo .need'); if (n) { n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); } }
     return;
   }
   if (price >= SHOP_ECON.confirmAt) shopSheetOpen(it, price); else shopDoBuy(it, price);
