@@ -29,6 +29,11 @@ For local testing of the revive flow, open the game with `?debug=1`: the old 3 s
 
 - **Laser warning.** A laser (gate or rotor) sleeps dim and harmless until you are within `CFG.LASER_ARM_DIST` (800 px), then glows amber for `CFG.LASER_WARN_T` (0.8 s) before it turns dangerous. Practice lasers and the boss gate are unchanged.
 - **Drifting mines** (levels 21+, `mine` column in the level table). A spiked orb sliding across a hop. It kills on touch; Overdrive destroys it (+400).
+- **Ascent 2** (levels 41-50). One twist per level plus at most one older mechanic (never two older ones, never wells or portals with wind). Each twist is introduced with a NEW banner on an ease-off level (41, 43, 46), never on a boss:
+  - **Shrinking anchors** (`shrink` column, `SHRINK_PLAN`): a pink anchor that melts while you hold it and has vanished when its fuse (about 2 s) is up; you are let go. Letting go in time and latching again starts a new count.
+  - **Fog** (`fog` column = radius in px, at least 320): you only see a circle around the ball. Anchors and shards fade out beyond it; lasers, rotors, glass, mines, the boss gate, the Void and the finish line are drawn on top of the fog and are never hidden.
+  - **Doubled wind** (`gale` column = 2): wind zones push twice as hard (`z.k = 2`), marked "x2". No wells or portals on those levels.
+  Plan, decisions and test results: `docs/progress/remix.md`.
 - `GATE_EASE` in `08a-levels.js` widens laser gates near the start of a chosen level (used for level 10).
 
 ## Free mode

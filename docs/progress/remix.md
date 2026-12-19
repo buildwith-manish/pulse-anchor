@@ -25,7 +25,7 @@ Levels 1-40, every old bonus round (stages 3, 7, ... 51), the three dailies and 
 
 Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old row (step 6). The generator code uses `row.shrink > 0` etc., so `undefined` (daily row, Free mode, old rows before step 6) means off.
 
-## Level plan (Ascent 2) - written in step 6
+## Level plan (Ascent 2)
 
 | Level | Role | Twist | Older mechanic |
 |---|---|---|---|
@@ -48,8 +48,8 @@ Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old 
 | 2/7 | done (build only, nothing run) | 6075a17 | shrinking anchors: rendering + effects |
 | 3/7 | done (build only, nothing run) | fa525cb | doubled wind: generator + rendering |
 | 4/7 | done (build only, nothing run) | 2b6e6c8 | fog: rendering |
-| 5/7 | done (build only, nothing run) | (see git log) | NEW banners, hints, "ASCENT 2" labels |
-| 6/7 | not done | | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
+| 5/7 | done (build only, nothing run) | 148b918 | NEW banners, hints, "ASCENT 2" labels |
+| 6/7 | done (build only, nothing run) | (see git log) | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
 | 7/7 | not done | | verify (the only testing step) |
 
 ## Step 2 - what was built
@@ -87,7 +87,33 @@ Files: `public/js/01-config.js`, `public/js/09-simulation.js`, `public/js/10-ren
   - fog: `buildLevel()` sets `featAlt.fog = 365` on the intro level, the banner shows at once.
   - gale: `featAlt.gale` is set at the first doubled wind zone (step 3), so the banner shows about 450 px before the first gust.
 - First-time hints (`twistHintOn(id)`, `twistIntro` set by `buildLevel()`, retired when the level is cleared: `save.seen.shrinkHint` / `fogHint` / `galeHint`, an open object so old saves load unchanged): shrink: the word MELTS over every pink anchor; fog: a dotted line at 90% of the radius of the clear circle. gale needs none: every doubled zone carries the x2 tag all the time.
-- "Ascent 2" labels: `CFG.ASCENT2_FROM` = 41. Level start line "ASCENT 2 \u00B7 <theme>" (levels 41+), the map's level title "ASCENT 2 \u00B7 LEVEL n", and the map's sector label on level 41 "ASCENT 2 \u00B7 SECTOR 9". The static "0 of 40 levels cleared" in `index.html` is now "0 of 50" (the script rewrites it from `LEVEL_TABLE.length` anyway).
+- "Ascent 2" labels: `CFG.ASCENT2_FROM` = 41. Level start line "ASCENT 2 · <theme>" (levels 41+), the map's level title "ASCENT 2 · LEVEL n", and the map's sector label on level 41 "ASCENT 2 · SECTOR 9". The static "0 of 40 levels cleared" in `index.html` is now "0 of 50" (the script rewrites it from `LEVEL_TABLE.length` anyway).
+
+## Step 6 - what was built
+
+Files: `public/js/08a-levels.js`, `public/js/01-config.js`, `README.md`, this file.
+
+- `'shrink', 'fog', 'gale'` appended at the END of `LEVEL_COLS`; every old row (1-40) got a trailing `0, 0, 0`. `DAILY_ROW_11` and the Free rows have no such keys (= off). Rows 41-50 are new (see the table below). `CFG.TOTAL_STAGES` 53 -> 66 (50 levels + 16 bonus rounds; the new bonus rounds follow levels 42, 45 and 48). Stages 0-52 are the same stages as before.
+- `SHRINK_PLAN` (fuse in seconds): 41: 2.6, 42: 2.3, 45: 2.0, 49: 1.9.
+- Mechanics per level (twist + at most one older; the boss gate is not counted): 41 shrink; 42 shrink + moving; 43 fog (420 px); 44 fog (380) + boost; 45 BOSS shrink + glass; 46 doubled wind (the `wind` column gives the gusts, `gale` = 2); 47 doubled wind + moving; 48 fog (340) + gate; 49 shrink + boost; 50 BOSS doubled wind + glass.
+- Introductions on ease-off levels (`introducedAt()` = first row with the column > 0): shrink 41 (after the final boss), fog 43 (after a bonus round), gale 46 (after boss 45 and its bonus round). None is a boss. Levels 41, 43 and 46 are short (11000 / 11500 / 11500) and alone, with `tight` .15-.20 and Void speeds near level 31 / 21.
+- Level table (len, gap, tight, v0 -> v1, then the used columns):
+
+| Level | len | gap | tight | Void | used |
+|---|---|---|---|---|---|
+| 41 | 11000 | 200 | .15 | 48 -> 106 | shrink .35 |
+| 42 | 15000 | 208 | .50 | 56 -> 124 | shrink .30, moving .20 |
+| 43 | 11500 | 200 | .15 | 49 -> 108 | fog 420 |
+| 44 | 15000 | 208 | .50 | 57 -> 128 | fog 380, boost .18 |
+| 45 BOSS | 15000 | 212 | .60 | 59 -> 134 | shrink .30, glass .14 |
+| 46 | 11500 | 200 | .20 | 49 -> 108 | wind .16, gale 2 |
+| 47 | 15000 | 208 | .40 | 58 -> 130 | wind .20, gale 2, moving .18 |
+| 48 | 15000 | 212 | .55 | 59 -> 132 | fog 340, gate .12 |
+| 49 | 13000 | 204 | .35 | 54 -> 120 | shrink .30, boost .16 |
+| 50 BOSS | 15000 | 214 | .45 | 60 -> 138 | wind .18, gale 2, glass .12 |
+
+- Boss gates use the existing tier formula (`tier = floor(n / 5)`: 9 for level 45, 10 for 50): the sweep is a little faster and the gap wider than on level 40, as the formula already did between 35 and 40. Not changed.
+- Expected to fail until step 7 refreshes it: `tools/test.js` compares every stage with `tools/layouts.json`, which has no entry for the 13 new stages (the `layouts-refresh.yml` workflow rewrites it, like in the earlier tasks).
 
 ## Known issues to check in the final step (written during the build steps)
 
@@ -96,6 +122,8 @@ Files: `public/js/01-config.js`, `public/js/09-simulation.js`, `public/js/10-ren
 - Step 3: doubled wind with the hardest gust chunk ('crosswinds', three gusts in a row) may be too much; the `tight` value of the gale rows keeps the hard tier rare (hard share = (tight - .25) * .8). Check the bot rates of 46, 47 and 50 in step 7.
 - Step 4: fog was never looked at (no screenshot taken, by the working rules). Check in the final step that `tools/render-check.js` or the unit test renders a fog level on High and Low without errors; the look (how dark, how soft the edge) is a judgement call for a person.
 - Step 5: after the last level (stage 65, level 50) the menu button reads "PLAY LEVEL 51" because `levelConfig(66)` keeps counting; the same already happened after level 40 / stage 52 before this task. Not changed here (a new end-of-game screen is out of scope); check what the player sees.
+- Step 6: `tools/test-switches.js` has a `MECH` list of old columns (glass ... portal) to count mechanics on its own rows; it does not know shrink / fog / gale. Step 7 adds `tools/test-remix.js` with the Ascent 2 mechanic count and must not rely on that list.
+- Step 6: the layouts of levels 41-50 were never generated (nothing run). Look for: a hazard directly after a shrinking anchor at the start of a level, a wind zone near the boss pocket on 50, a laser gate cluster in the fog on 48.
 - Step 1: nothing was run (no syntax check either, by the working rules). `shrinkFx()` is a stub until step 2.
 
 ## Step 1 - what was built

@@ -45,7 +45,7 @@ const CFG = {
   ASCENT2_FROM: 41,        // the first level of "Ascent 2" (levels 41-50: one twist each; see docs/progress/remix.md)
   MAX_LIVES: 3,            // lives per level attempt
   LEVELS_PER_BONUS: 3,     // a bonus round after every N levels
-  TOTAL_STAGES: 53,        // stages on the map (40 levels + 13 bonus rounds)
+  TOTAL_STAGES: 66,        // stages on the map (50 levels + 16 bonus rounds; Ascent 2 = levels 41-50, with bonus rounds after 42, 45 and 48)
   BONUS_TIME: 25,          // bonus round length (s)
   LEVEL_HUES: [235, 210, 265, 185, 285, 330, 160],
   EST_PXS: 130,            // typical climb speed (px/s) for the "about N min" estimate

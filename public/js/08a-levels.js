@@ -10,53 +10,69 @@
      the rest chance per section of that hazard / anchor type
      well     chance per section of a gravity well (0 = none; WELL_PLAN below has the count and strength).
      portal   chance per section of a portal pair (0 = none; PORTAL_PLAN below).
-     switch   chance per section of a switch + gate section (0 = none; SWITCH_PLAN below has the count, the timer and the special cases). Last column.
+     switch   chance per section of a switch + gate section (0 = none; SWITCH_PLAN below has the count, the timer and the special cases).
+     Ascent 2 (levels 41-50): ONE twist per level + at most one older mechanic (never wells / portals with wind).
+     shrink   chance per plain hop that the anchor is a shrinking one (pink: it melts while the ball holds it; SHRINK_PLAN below has the time). 0 = none
+     fog      radius in px of the visible circle around the ball (never below CFG.FOG_MIN = 320). 0 = clear
+     gale     wind multiplier on every gust zone of the level (2 = doubled wind; the 'wind' column still says how many gusts). 0 = normal. Last column.
    Rhythm for a new hazard: introduce (alone) -> combine -> test.
    Shape: a sawtooth. After each boss and bonus round it eases off, then climbs past the old peak.
    ====================================================================== */
-const LEVEL_COLS = ['len', 'gap', 'tight', 'v0', 'v1', 'glass', 'fragile', 'moving', 'gate', 'boost', 'wind', 'spinner', 'mine', 'well', 'portal', 'switch'];
+const LEVEL_COLS = ['len', 'gap', 'tight', 'v0', 'v1', 'glass', 'fragile', 'moving', 'gate', 'boost', 'wind', 'spinner', 'mine', 'well', 'portal', 'switch', 'shrink', 'fog', 'gale'];
 const LEVEL_TABLE = [
-//  len    gap  tight v0   v1  glass fragl moving gate boost wind spin  mine well portal switch
-  [  6500,  188,    0,  37,   81,    0,    0,    0,    0,    0,    0,    0, 0, 0, 0, 0], // 1
-  [  7500,  190,  .07,  39,   86,  .11,    0,    0,    0,    0,    0,    0, 0, 0, 0, 0], // 2
-  [  8500,  192,  .14,  41,   91,    0,  .14,    0,    0,    0,    0,    0, 0, 0, 0, 0], // 3
-  [  9500,  191,  .09,  40,   87,    0,    0,  .12,    0,    0,    0,    0, 0, 0, 0, 0], // 4  after bonus: ease off
-  [ 10500,  194,  .21,  43,   96,  .12,  .15,  .14,    0,    0,    0,    0, 0, 0, 0, 0], // 5  BOSS
-  [ 11000, 192, .05, 41, 91, 0, 0, 0, .07, 0, 0, 0, 0, 0, 0, 0], // 6  after boss: ease off
-  [ 11500,  193,  .18,  42,   94,  .12,  .15,  .13,  .10,  .16,    0,    0, 0, 0, 0, 0], // 7
-  [ 12000,  196,  .22,  44,   97,  .13,  .15,  .13,  .09,  .16,    0,    0, 0, 0, 0, 0], // 8
-  [ 12500,  198,  .32,  47,  104,    0,    0,    0,    0,    0,  .16,    0, 0, 0, 0, 0], // 9
-  [ 13000, 196, .15, 45, 99, .13, .1, .14, .08, .16, .15, 0, 0, 0, 0, 0], // 10  after bonus
-  [ 13500,  195,  .23,  44,   97,    0,    0,    0,    0,    0,    0,    0, 0, .12, 0, 0], // 11  after boss: INTRO gravity wells - one weak well, nothing else
-  [ 14000, 200, .18, 49, 109, 0, 0, 0, 0, 0, 0, .14, 0, 0, 0, 0], // 12
-  [ 14500, 197, .22, 46, 102, .13, .17, .15, .11, .15, .15, .08, 0, 0, 0, 0], // 13  after bonus
-  [ 15000,  200,  .95,  49,  110,    0,    0,  .22,    0,    0,    0,    0, 0, .10, 0, 0], // 14  one well + moving anchors
-  [ 15000,  203,  .48,  52,  115,    0,    0,    0,    0,    0,    0,    0, 0, .10, 0, 0], // 15  BOSS: one well just before the boss gate pocket
-  [ 15000, 199, .28, 48, 107, .14, .18, .16, .08, .15, .16, .07, 0, 0, 0, 0], // 16  after boss + bonus
-  [ 15000,  203,  .62,  52,  116,    0,    0,    0,  .13,    0,    0,    0, 0, .10, 0, 0], // 17  one well + laser gates
-  [ 15000,  205,  .56,  54,  121,  .15,  .21,  .18,  .13,  .13,  .18,  .13, 0, 0, 0, 0], // 18
-  [ 15000,  202,  .95,  51,  114,    0,    0,    0,    0,    0,    0,    0, 0, .10, 0, 0], // 19  after bonus: two wells
-  [ 15000,  207,  .62,  56,  125,  .15,  .22,  .19,  .13,  .12,  .19,  .14, 0, 0, 0, 0], // 20
-  [10500, 196, .15, 44, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, .70, 0], // 21  after boss: INTRO portals - one pair, easy, alone, with a laser wall in the way (the mine intro moves to 22)
-  [15000, 205, .55, 54, 120, .15, .21, .18, .10, .13, .18, .11, .12, 0, 0, 0], // 22
-  [15000, 208, .45, 57, 128, 0, 0, .19, .11, 0, 0, .12, 0, .10, 0, 0], // 23  well + lasers + moving anchors
-  [15000, 210, .66, 59, 133, 0, 0, .40, 0, 0, 0, 0, 0, 0, .12, 0], // 24  portal + moving anchors
-  [15000, 207, .62, 56, 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, 0], // 25  BOSS: portal twist - a side-by-side pair in the approach to the boss gate
-  [15000, 206, .54, 55, 124, 0, .22, 0, .10, 0, 0, .12, 0, .10, 0, 0], // 26  after boss: well + lasers + amber anchors
-  [15000, 214, 1, 63, 141, 0, 0, 0, .08, 0, 0, 0, 0, 0, .12, 0], // 27  final peak: two portal pairs + laser gates
-  [15000, 204, .35, 54, 120, 0, 0, 0, 0, .12, 0, .22, 0, .10, 0, 0], // 28  after bonus: rotor garden + well + boost anchors
-  [15000, 208, .50, 55, 124, 0, 0, 0, 0, 0, 0, 0, 0, .10, .12, 0], // 29  one portal pair + one well (no wind)
-  [15000, 207, .60, 57, 128, .15, .18, .18, .14, .14, .18, .12, .10, 0, 0, 0], // 30  BOSS
-  [11000, 198, .15, 46, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .10], // 31  after boss: INTRO switches - the switch on the first anchor's orbit, a laser wall above it, long timer (4.5 s), alone
-  [15000, 208, .62, 59, 132, 0, 0, 0, .05, 0, 0, .12, .22, .10, 0, 0], // 32  mine field + well + lasers
-  [15000, 210, 0.62, 60, 134, 0.45, 0, 0, 0, 0, 0, 0, 0, 0, .10, 0], // 33  portal + glass
-  [15000, 208, .45, 54, 122, 0, 0, .22, 0, 0, 0, 0, 0, 0, 0, .12], // 34  switch + moving anchors
-  [15000, 210, .62, 59, 134, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, .10], // 35  BOSS: the switch (before the approach pocket) opens the boss gate; plus glass
-  [15000, 214, .75, 59, 134, .18, 0, 0, .12, 0, 0, .13, 0, .10, 0, 0], // 36  grand finale: two wells + lasers + glass
-  [15000, 210, .62, 59, 131, 0, 0, 0, 0, 0, 0, 0, 0, .10, 0, .12], // 37  after bonus: switch + one well
-  [15000, 208, .62, 59, 132, 0, 0, .20, .13, 0, 0, .13, 0, .10, 0, 0], // 38  two wells + lasers + moving anchors
-  [15000, 210, .68, 60, 136, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, .12], // 39  switch + portal
-  [15000, 214, .70, 62, 141, 0, 0, .12, 0, 0, 0, 0, 0, 0, .08, .08], // 40  FINAL BOSS: switch (also opens the boss gate) + portal + moving anchors, low density, no wind
+//  len    gap  tight v0   v1  glass fragl moving gate boost wind spin  mine well portal switch shrink fog gale
+  [  6500,  188,    0,  37,   81,    0,    0,    0,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 1
+  [  7500,  190,  .07,  39,   86,  .11,    0,    0,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 2
+  [  8500,  192,  .14,  41,   91,    0,  .14,    0,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 3
+  [  9500,  191,  .09,  40,   87,    0,    0,  .12,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 4  after bonus: ease off
+  [ 10500,  194,  .21,  43,   96,  .12,  .15,  .14,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS
+  [ 11000, 192, .05, 41, 91, 0, 0, 0, .07, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  after boss: ease off
+  [ 11500,  193,  .18,  42,   94,  .12,  .15,  .13,  .10,  .16,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 7
+  [ 12000,  196,  .22,  44,   97,  .13,  .15,  .13,  .09,  .16,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 8
+  [ 12500,  198,  .32,  47,  104,    0,    0,    0,    0,    0,  .16,    0, 0, 0, 0, 0, 0, 0, 0], // 9
+  [ 13000, 196, .15, 45, 99, .13, .1, .14, .08, .16, .15, 0, 0, 0, 0, 0, 0, 0, 0], // 10  after bonus
+  [ 13500,  195,  .23,  44,   97,    0,    0,    0,    0,    0,    0,    0, 0, .12, 0, 0, 0, 0, 0], // 11  after boss: INTRO gravity wells - one weak well, nothing else
+  [ 14000, 200, .18, 49, 109, 0, 0, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, 0, 0], // 12
+  [ 14500, 197, .22, 46, 102, .13, .17, .15, .11, .15, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 13  after bonus
+  [ 15000,  200,  .95,  49,  110,    0,    0,  .22,    0,    0,    0,    0, 0, .10, 0, 0, 0, 0, 0], // 14  one well + moving anchors
+  [ 15000,  203,  .48,  52,  115,    0,    0,    0,    0,    0,    0,    0, 0, .10, 0, 0, 0, 0, 0], // 15  BOSS: one well just before the boss gate pocket
+  [ 15000, 199, .28, 48, 107, .14, .18, .16, .08, .15, .16, .07, 0, 0, 0, 0, 0, 0, 0], // 16  after boss + bonus
+  [ 15000,  203,  .62,  52,  116,    0,    0,    0,  .13,    0,    0,    0, 0, .10, 0, 0, 0, 0, 0], // 17  one well + laser gates
+  [ 15000,  205,  .56,  54,  121,  .15,  .21,  .18,  .13,  .13,  .18,  .13, 0, 0, 0, 0, 0, 0, 0], // 18
+  [ 15000,  202,  .95,  51,  114,    0,    0,    0,    0,    0,    0,    0, 0, .10, 0, 0, 0, 0, 0], // 19  after bonus: two wells
+  [ 15000,  207,  .62,  56,  125,  .15,  .22,  .19,  .13,  .12,  .19,  .14, 0, 0, 0, 0, 0, 0, 0], // 20
+  [10500, 196, .15, 44, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, .70, 0, 0, 0, 0], // 21  after boss: INTRO portals - one pair, easy, alone, with a laser wall in the way (the mine intro moves to 22)
+  [15000, 205, .55, 54, 120, .15, .21, .18, .10, .13, .18, .11, .12, 0, 0, 0, 0, 0, 0], // 22
+  [15000, 208, .45, 57, 128, 0, 0, .19, .11, 0, 0, .12, 0, .10, 0, 0, 0, 0, 0], // 23  well + lasers + moving anchors
+  [15000, 210, .66, 59, 133, 0, 0, .40, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 24  portal + moving anchors
+  [15000, 207, .62, 56, 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 25  BOSS: portal twist - a side-by-side pair in the approach to the boss gate
+  [15000, 206, .54, 55, 124, 0, .22, 0, .10, 0, 0, .12, 0, .10, 0, 0, 0, 0, 0], // 26  after boss: well + lasers + amber anchors
+  [15000, 214, 1, 63, 141, 0, 0, 0, .08, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 27  final peak: two portal pairs + laser gates
+  [15000, 204, .35, 54, 120, 0, 0, 0, 0, .12, 0, .22, 0, .10, 0, 0, 0, 0, 0], // 28  after bonus: rotor garden + well + boost anchors
+  [15000, 208, .50, 55, 124, 0, 0, 0, 0, 0, 0, 0, 0, .10, .12, 0, 0, 0, 0], // 29  one portal pair + one well (no wind)
+  [15000, 207, .60, 57, 128, .15, .18, .18, .14, .14, .18, .12, .10, 0, 0, 0, 0, 0, 0], // 30  BOSS
+  [11000, 198, .15, 46, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .10, 0, 0, 0], // 31  after boss: INTRO switches - the switch on the first anchor's orbit, a laser wall above it, long timer (4.5 s), alone
+  [15000, 208, .62, 59, 132, 0, 0, 0, .05, 0, 0, .12, .22, .10, 0, 0, 0, 0, 0], // 32  mine field + well + lasers
+  [15000, 210, 0.62, 60, 134, 0.45, 0, 0, 0, 0, 0, 0, 0, 0, .10, 0, 0, 0, 0], // 33  portal + glass
+  [15000, 208, .45, 54, 122, 0, 0, .22, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 34  switch + moving anchors
+  [15000, 210, .62, 59, 134, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, .10, 0, 0, 0], // 35  BOSS: the switch (before the approach pocket) opens the boss gate; plus glass
+  [15000, 214, .75, 59, 134, .18, 0, 0, .12, 0, 0, .13, 0, .10, 0, 0, 0, 0, 0], // 36  grand finale: two wells + lasers + glass
+  [15000, 210, .62, 59, 131, 0, 0, 0, 0, 0, 0, 0, 0, .10, 0, .12, 0, 0, 0], // 37  after bonus: switch + one well
+  [15000, 208, .62, 59, 132, 0, 0, .20, .13, 0, 0, .13, 0, .10, 0, 0, 0, 0, 0], // 38  two wells + lasers + moving anchors
+  [15000, 210, .68, 60, 136, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, .12, 0, 0, 0], // 39  switch + portal
+  [15000, 214, .70, 62, 141, 0, 0, .12, 0, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  FINAL BOSS: switch (also opens the boss gate) + portal + moving anchors, low density, no wind
+  // ---- Ascent 2 (41-50): one twist per level + at most one older mechanic; no wells / portals with wind; bonus rounds after 42, 45, 48
+  //  len    gap  tight v0   v1  glass fragl moving gate boost wind spin mine well portal switch shrink fog gale
+  [11000, 200, .15, 48, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .35, 0, 0], // 41  after final boss: INTRO shrinking anchors - alone, short, long fuse (2.6 s)
+  [15000, 208, .50, 56, 124, 0, 0, .20, 0, 0, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 42  shrink + moving anchors
+  [11500, 200, .15, 49, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 420, 0], // 43  after bonus: INTRO fog - alone, short, the widest circle (420 px)
+  [15000, 208, .50, 57, 128, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 380, 0], // 44  fog + boost anchors
+  [15000, 212, .60, 59, 134, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 45  BOSS: shrink + glass (fuse 2.0 s) + the boss gate
+  [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 2], // 46  after boss + bonus: INTRO doubled wind - alone, short, easy gusts
+  [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .20, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
+  [15000, 212, .55, 59, 132, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0, 0, 0, 340, 0], // 48  fog + laser gates (the gates stay visible in the fog)
+  [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)
+  [15000, 214, .45, 60, 138, .12, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 2]  // 50  BOSS (Ascent 2 finale): doubled wind + glass + the boss gate
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
@@ -118,6 +134,16 @@ const SWITCH_PLAN = {
   37: { n: 2, dur: 3.5 },                    // switch + one well
   39: { n: 2, dur: 3.25 },                   // switch + one portal pair
   40: { n: 1, boss: true, dur: 3.0 }         // final boss: one ordinary switch + the boss-gate switch, shortest timer
+};
+
+/* Shrinking anchors (Ascent 2). The table's 'shrink' column is the chance per plain hop; this is the rest of the plan.
+     t   seconds the ball can hold a shrinking anchor before it has shrunk away (default CFG.SHRINK_T 2.4); shorter as the levels get harder
+   Twist RNG: twistRng (own seeded RNG), never the shared generation one. Fog and doubled wind need no plan: the 'fog' column is the radius, the 'gale' column the multiplier. */
+const SHRINK_PLAN = {
+  41: { t: 2.6 },       // intro: alone, the longest fuse
+  42: { t: 2.3 },       // + sliding anchors
+  45: { t: 2.0 },       // boss: + glass
+  49: { t: 1.9 }        // ease-off level: + boost anchors
 };
 
 /* Wider laser gates near the start of a level that the bot found too sharp (px added to the gap, fading to nothing by 'until').
