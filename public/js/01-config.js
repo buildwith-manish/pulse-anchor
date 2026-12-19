@@ -145,7 +145,8 @@ const FEATURES = [
   { id: 'spinner', msg: 'NEW: ROTATING LASERS' },
   { id: 'mine',    msg: 'NEW: DRIFTING MINES - OVERDRIVE DESTROYS THEM' },
   { id: 'well',    msg: 'NEW: GRAVITY WELLS', sub: 'Fly past, never touch the core' },
-  { id: 'portal',  msg: 'NEW: PORTALS', sub: 'Enter one ring, leave the other' }
+  { id: 'portal',  msg: 'NEW: PORTALS', sub: 'Enter one ring, leave the other' },
+  { id: 'switch',  msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' }
 ];
 
 /* skins: unlock by shard cost OR total-star requirement (whichever the player meets) */

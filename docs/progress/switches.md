@@ -16,7 +16,7 @@ Changed levels: none yet (filled in step 5)
 | 1/6 | done (build only, nothing run) | see git log "Switches 1/6" | data + logic |
 | 2/6 | done (build only, nothing run) | see git log "Switches 2/6" | look-ahead, planner, bots, generator |
 | 3/6 | done (build only, nothing run) | see git log "Switches 3/6" | rendering |
-| 4/6 | not done | | hint + NEW banner |
+| 4/6 | done (build only, nothing run) | see git log "Switches 4/6" | hint + NEW banner |
 | 5/6 | not done | | level schedule |
 | 6/6 | not done | | tools/test-switches.js, verify, retune |
 
@@ -67,6 +67,14 @@ Files: `public/js/10-rendering.js`, `public/js/09-simulation.js`, `public/js/07-
 - Colours: gold only for the switch, its link and ring; amber only for the warning; red only for the live gate.
 - `switchHintOn()` is a stub returning false (step 4).
 - Not done: a `tools/render-check.js` scene for switches (step 6 only if needed).
+
+## Step 4 - what was built
+
+Files: `public/js/01-config.js`, `public/js/09-simulation.js`, this file.
+
+- `FEATURES` gets `{ id: 'switch', msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' }`. The existing machinery shows it once per save, on the level that `introducedAt()` says introduces it (the first table row with `switch > 0`, level 31 after step 5), when the player gets within 450 px of `featAlt.switch` (set by `switchFirst()` to 365 so it shows at the start). The level map's NEW label uses the same entry ("SWITCHES"). Nothing is shown on any other level; there is no teaching stretch (`teachQ` skips `switch`).
+- Hint: `switchHintOn()` = intro level only, until the level has been cleared once (`save.seen.switchHint`, set by `markSwitchHintSeen()` next to the well and portal ones in `levelComplete()`; old saves load unchanged because `seen` is an open object). While on, `drawSwitches()` makes the diamond pulse twice as strong, draws the dotted link brighter and a small gold word TOUCH above the switch (only while the gate is on).
+- Not built (on purpose): a release-preview arc like the portal one. A switch has nothing to predict; the banner, the pulse and the word are the whole hint.
 
 ## Known issues to check in the final step (written during the build steps)
 

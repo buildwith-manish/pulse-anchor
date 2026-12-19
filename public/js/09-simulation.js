@@ -165,7 +165,11 @@ function portalFx(h) {
    counted down by step() in game time, so a pause or the slow motion stretch it exactly like everything else. relocate() puts every
    timer back to 0 (the gate is red again after a respawn).
    switchRem(gid): seconds the gate `gid` stays off (0 = on). It is also what the planner and the renderer ask. */
-const switchHintOn = () => false;      // the first-time hint (step 4 turns it on for the intro level)
+/* The first-time hint (the intro level only, once per save): the gold diamond pulses bigger, its dotted link is brighter and a small word TOUCH
+   hangs above it (drawSwitches). Together with the banner "NEW: SWITCHES - Touch gold to open the gate" (FEATURES, shown on the intro level only).
+   Clearing the level retires the hint for good (markSwitchHintSeen, next to the well and portal ones). */
+const switchHintOn = () => !save.seen.switchHint && !cfg.bonus && !cfg.daily && !cfg.free && switches.length > 0 && introducedAt(cfg.n).includes('switch');
+function markSwitchHintSeen() { if (introducedAt(cfg.n).includes('switch') && !save.seen.switchHint) { save.seen.switchHint = 1; persist(); } }
 function switchRem(gid) {
   let r = 0;
   for (let i = 0; i < switches.length; i++) { const s = switches[i]; if (s.timer > r && s.gateIds.indexOf(gid) >= 0) r = s.timer; }
@@ -583,7 +587,7 @@ function levelComplete() {
   state = 'clear'; held = false; P.anchor = null; P.charge = 0; pendingClear = false;
   Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear(); slowT = 0;
   if (cfg.daily) { dailyComplete(); return; }
-  if (!wasBonus) { markWellHintSeen(); markPortalHintSeen(); }
+  if (!wasBonus) { markWellHintSeen(); markPortalHintSeen(); markSwitchHintSeen(); }
   const got = runShards - levelShards0;
   let extra = 0, lifeBack = false;
   if (!wasBonus) { extra = 3 + cfg.n; runShards += extra; score += 1000 * cfg.n; }
