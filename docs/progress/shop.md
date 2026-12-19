@@ -10,7 +10,7 @@ BASE_SHA = 13ea99d4a20e238ee0a1260ba38a81d327818e82
 | 3/6 Hook into the real game | done | 40ee866 | public/js/10a-skins.js (hook helpers), public/js/10-rendering.js, public/js/09-simulation.js, public/js/11-ui.js, docs/progress/shop.md |
 | 4/6 Shop screen | done | 5c9553f | public/js/11a-shop.js (new), index.html (Shop dock button + #shop screen), src/style.css, public/js/12-flow.js (loop + Esc/Space close), public/js/10-rendering.js + 10a-skins.js (hitbox ring), docs/progress/shop.md |
 | 5/6 Economy + flow | done | 02ec39c | public/js/11b-shop-econ.js (new), public/js/11a-shop.js, public/js/02b-items.js (SHOP_ECON), public/js/03-save.js (lv, dailyPaid, price-aware shopCanBuy), public/js/09-simulation.js (2 hook lines), index.html, src/style.css, docs/progress/shop.md |
-| 6/6 Verify | not done | | |
+| 6/6 Verify | done | (this commit) | docs/progress/shop.md |
 
 ## Prices (change them in ONE place: SHOP_PRICES in public/js/02b-items.js)
 Common 100 | Rare 150-250 (default 200) | Epic 300-400 (default 350) | Legendary 500. Bundle: Starter pack 250 (items alone: 450). Starter items cost 0.
@@ -56,3 +56,9 @@ Per-item overrides live in SHOP_PRICES.override (e.g. Glass 150, Plasma 250, Pla
 - Gems currently have NO source (step 5 adds it), so Buy is untestable until then.
 - skDrawTrail t_ribbon outer-halo alpha expression is clumsy (clamped to 0.3 max); check how it looks at Full glow.
 - Step 5: the shop gem chip on the main menu is not shown (only inside the shop). Check #lcGems placement on the clear screen and the shelf card layout on a 360 px phone.
+
+## Step 6 verify result
+- Verify workflow run (task=all, base_sha=BASE_SHA above): https://github.com/buildwith-manish/pulse-anchor/actions/runs/50503896161 -> byte-identity success, bot-clear-rates success, unit-tests success. Run once, nothing needed fixing.
+- This proves: every level / Free mode is byte-identical to BASE_SHA at 30 / 80 / 250 ms, the bots clear as before, and all existing tools/test-*.js pass.
+- NOT covered by that workflow (it has no shop checks): old-save load of the shop section, equal hitbox for every skin, default skins pixel-identical, frame time with the heaviest trail + effect. These are by construction (shopMigrate falls back to defaults; skins never write P.r; default ids call the game's own drawing; effects capped at 6 live / ~150 particles) but have NOT been run in CI. A tools/test-shop.js would be picked up by task=all automatically.
+- Tag: shop-done
