@@ -59,12 +59,14 @@ globalThis.makePlanner = function () {
     if (a.type === 'boost') { vx *= CFG.BOOST_LAUNCH; vy *= CFG.BOOST_LAUNCH; }
     const k = Math.min(1, MAX_FLY / Math.hypot(vx, vy)); vx *= k; vy *= k;
     let x = P.x, y = P.y;
-    const fb = { x: 0, y: 0, vx: 0, vy: 0 };                      // scratch ball so the pull below is the game's own wellPull()
+    const fb = { x: 0, y: 0, vx: 0, vy: 0, pcd: 0, hop: 0 };      // scratch ball so the pull / the jump below are the game's own wellPull() / portalHop()
+    let pcd = P.pcd || 0;                                          // portal cooldown (0 on a rope: latch() resets it)
     for (let u = h; u < 1.4; u += h) {
       vy += G_FREE * h;
       for (const z of zones) if (y > z.y0 && y < z.y1) vx += z.dir * CFG.WIND_ACCEL * (z.k || 1) * h;
       if (wells.length) { fb.x = x; fb.y = y; fb.vx = vx; fb.vy = vy; for (const w of wells) wellPull(fb, w, h); vx = fb.vx; vy = fb.vy; }   // gravity wells: same pull as flightStep()
       x += vx * h; y += vy * h;
+      if (portals.length) { if (pcd > 0) pcd -= h; else { fb.x = x; fb.y = y; fb.pcd = 0; portalHop(fb); if (fb.pcd > 0) { x = fb.x; y = fb.y; pcd = fb.pcd; } } }   // portals: the game's own jump (same speed and direction), so a release through a ring is predicted
       if (x < P.r) { x = P.r; vx = Math.abs(vx) * 0.7; } else if (x > W - P.r) { x = W - P.r; vx = -Math.abs(vx) * 0.7; }
       if (hit(x, y, u, charged)) return false;
       if (-y >= cfg.goal) return true;

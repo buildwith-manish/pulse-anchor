@@ -82,6 +82,15 @@ const WELL_PLAN = {
   38: { n: 2, K: 1400, off: 90 }
 };
 
+/* Portals. The table's 'portal' column is the chance per section; this is the rest of the plan for those levels (filled in step 5)
+     n        how many pairs the level gets (a section rolls the chance until n are placed; a late section forces the rest)
+     wall     a full-width laser wall just above the entry ring: the rings are the only way up (the intro)
+     boss     the pair is built in the approach to the boss gate pocket, side by side (lateral), not at a random section
+     rise     how far above the entry ring the exit ring is (default 280)
+     minAlt   earliest altitude (default 600)
+   Portals use their own seeded RNG (portalRng), never the shared generation one. */
+const PORTAL_PLAN = {};
+
 /* Wider laser gates near the start of a level that the bot found too sharp (px added to the gap, fading to nothing by 'until').
    Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.
    Levels 8 and 13: the first gate caused most weak-player deaths.

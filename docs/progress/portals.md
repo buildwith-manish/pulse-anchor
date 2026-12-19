@@ -9,8 +9,8 @@ Verify workflow: `gh workflow run verify.yml -f task=portals` (reads this file f
 
 | Step | Status | Commit | What |
 |---|---|---|---|
-| 1/6 | done (build only, nothing run) | see git log "Portals 1/6" | data + physics |
-| 2/6 | not done | | look-ahead, anchor picking, bots |
+| 1/6 | done (build only, nothing run) | 39ee3c2 | data + physics |
+| 2/6 | done (build only, nothing run) | see git log "Portals 2/6" | look-ahead, anchor picking, bots |
 | 3/6 | not done | | rendering |
 | 4/6 | not done | | hint + NEW banner |
 | 5/6 | not done | | level schedule |
@@ -27,6 +27,21 @@ Files: `public/js/01-config.js`, `public/js/08-world.js`, `public/js/09-simulati
 - The look-ahead ball (`lookAheadAnchor`) and the hint ball copy `pcd` from `P`, so they predict the jump with the same code. Nothing else was needed for the target ring to see it.
 - `updateFx()` drops a pair once both rings are below the Void cut line.
 - No old level has portals: all loops are guarded by `portals.length`, so old levels are byte-identical (not run, to be proven in step 6).
+
+## Step 2 - what was built
+
+Files: `tools/planner.js`, `public/js/08-world.js`, `public/js/08a-levels.js`, this file.
+
+- Look-ahead: nothing more was needed. `lookAheadAnchor()` (target ring) and the hint run `flightStep()`, which already contains the jump (step 1), so the ring points at the catch anchor when the ball is about to enter a ring.
+- `planner.js safeRelease()`: after each simulated move it calls the game's own `portalHop()` on a scratch ball (same ring test, same cooldown), so a release through a ring is predicted; `hit()` is checked at the exit position. The bots (`bot.js`, `bot-free.js`, `windows.js`, gap-search) all go through `makePlanner()`, so they all use portals; after the exit they take the catch anchor through the game's own `findAnchor()`.
+- Generator (08-world.js, "Portals" section), active only when the table row has `portal > 0` (column added in step 5; `row.portal` is undefined on every old row, so nothing changes for them):
+  - `portalSection(row, crowded)` is called after every normal section next to `wellSection`: one roll of the row's chance against `portalRng`, a late section forces the pair (`goal * (0.30 + 0.28 * placed)`), window altitude `minAlt` (600) .. goal - 1500, never when crowded or in a boss pocket. `PORTAL_PLAN[level]` (08a-levels.js, empty for now) holds n / wall / boss / rise / minAlt.
+  - `tryPortal(plan)` builds the pair as one section on top of the last anchor L: entry ring E about 160 px above L and 65-135 px to the side (where the next anchor would be), exit ring X 280-300 px above E and mirrored sideways (so X is on screen while L is held: the view shows at least 520 px above the ball; E to X is 280-300 and L to X about 450), and a CATCH ANCHOR C 95-120 px above X and 30-70 px further in the direction of travel. C is a normal `std` anchor well inside grab reach (MAX_TETHER 260) of X. No other anchor is between E and X.
+  - `plan.wall`: a full-width laser wall (gate with gap 0, no motion), midway between L and C. Midway on purpose: `relocate()` clears hazards within 260 px of the respawn point, so the wall has to be more than 260 px from both L and C or it would vanish after a death.
+  - `plan.boss` (lateral): `portalBoss()` builds the pair at the start of the boss approach (when the next section would be 520 px from the pocket): E and X side by side on opposite sides (|dx| >= 200), C at least 340 px below the boss beams. It replaces that section.
+  - `portalClear()` keeps rings and C away from anchors, gates, rotors, mines, glass, wells (outside their pull) and other rings; `wellClear()` keeps wells away from rings (only when a level has portals).
+  - Own RNG: all geometry comes from `portalRng`; anchors are created with `addAnchor()` while `genRng` is swapped to `portalRng`, so `gr()` is never advanced by portals.
+- No decoy pair (one ring into a laser) is built: the brief only allows it after 3 clean portals and it is not part of the schedule. Left out on purpose.
 
 ## Changed levels
 

@@ -174,6 +174,7 @@ function wellClear(x, y, plan) {
     else if (b.kind === 'glass') { if (Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)) < 75) return false; }
   }
   for (const w of wells) if (Math.hypot(w.x - x, w.y - y) < 500) return false;
+  for (const p of portals) { if (Math.hypot(p.a.x - x, p.a.y - y) < CFG.WELL_R + 90 || Math.hypot(p.b.x - x, p.b.y - y) < CFG.WELL_R + 90) return false; }   // never in a ring's way (portal levels only)
   if (boss && (plan.boss ? y > boss.y - 380 && y < boss.y + 380 : Math.abs(y - boss.y) < 430 + 150)) return false;   // the pocket around the gate stays free of wells
   return true;
 }
@@ -221,13 +222,79 @@ function addWell(x, y, o) {
 }
 /* ---------- Portals ----------
    Their own seeded RNG (portalRng), never gr(): the generation order of every other layout is untouched. portalInit() re-seeds it per level. */
-let portalRng = mulberry32(hashStr('pulse-anchor:portals:0'));
-function portalInit() { portalRng = mulberry32(hashStr('pulse-anchor:portals:' + cfg.n)); }
+let portalRng = mulberry32(hashStr('pulse-anchor:portals:0')), portalSt = { placed: 0, bossDone: false };
+function portalInit() { portalRng = mulberry32(hashStr('pulse-anchor:portals:' + cfg.n)); portalSt = { placed: 0, bossDone: false }; }
 /* A portal pair. Static. `seed` (from the portal RNG) only de-syncs the shimmer / pulse of this pair from the others. */
 function addPortal(ax, ay, bx, by, o) {
   o = o || {};
   const p = { a: { x: ax, y: ay }, b: { x: bx, y: by }, R: o.R || CFG.PORTAL_R, seed: portalRng() * TAU };
   portals.push(p); return p;
+}
+/* Placement (levels whose table row has portal > 0; never bonus, daily or Free mode). A pair is built as ONE section on top of the last
+   anchor L: the entry ring E where the next anchor would normally be (about 160 px up, to one side), the exit ring X some 280 px higher
+   and mirrored sideways (so the jump is obvious and X is on screen while L is held: the viewport shows at least 520 px above the ball),
+   and a CATCH ANCHOR C just above X, well inside grab reach (MAX_TETHER 260) of the exit. No other anchor lies between E and X, so the
+   rings are the way up. plan.wall: a full-width laser wall just above E, so the rings are the only way (the intro). plan.lateral: the
+   boss twist, the rings are side by side (the exit is on the far side of the gate approach). All numbers come from portalRng; the
+   anchors are made with addAnchor() but with portalRng swapped in for gr(), so the shared generation stream is never touched. */
+const portalPlan = () => (cfg.bonus || cfg.daily || cfg.free || !(levelRow(cfg.n).portal > 0)) ? null : (PORTAL_PLAN[cfg.n] || { n: 1 });
+/* is (x, y) a fair spot for something of radius rad (a ring or the catch anchor)? */
+function portalClear(x, y, rad) {
+  if (x < rad + 40 || x > W - rad - 40) return false;
+  for (const a of anchors) { const dx = Math.max(0, Math.abs(x - a.baseX) - a.amp); if (Math.hypot(dx, a.y - y) < rad + 60) return false; }
+  for (const b of barriers) {
+    if (b.kind === 'gate') { if (Math.abs(b.y - y) < rad + 70) return false; }
+    else if (b.kind === 'spinner') { if (Math.hypot(b.cx - x, b.cy - y) < b.len + rad + 40) return false; }
+    else if (b.kind === 'mine') { if (Math.hypot(Math.max(0, Math.abs(x - b.baseCx) - b.amp), b.cy - y) < rad + 80) return false; }
+    else if (b.kind === 'glass') { if (Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)) < rad + 50) return false; }
+  }
+  for (const w of wells) if (Math.hypot(w.x - x, w.y - y) < w.R + rad + 30) return false;      // never inside a well's pull
+  for (const p of portals) { if (Math.hypot(p.a.x - x, p.a.y - y) < 220 || Math.hypot(p.b.x - x, p.b.y - y) < 220) return false; }
+  return true;
+}
+function tryPortal(plan) {
+  const R = CFG.PORTAL_R, y0 = genY, x0 = lastGenX, s0 = portalRng() < 0.5 ? -1 : 1;
+  for (let k = 0; k < 6; k++) {
+    const side = k % 2 ? -s0 : s0;
+    const ey = y0 - (plan.entryDy || 160) - portalRng() * 20;
+    let ex = clamp(x0 + side * (65 + portalRng() * 70), 100, W - 100);
+    if (Math.abs(ex - x0) < 50) ex = clamp(x0 - side * 90, 100, W - 100);
+    const rise = (plan.rise || 280) + portalRng() * 20;
+    const lat = plan.lateral || plan.boss, xy = ey - (lat ? 40 + portalRng() * 30 : rise);
+    let xx = lat ? (ex < W / 2 ? W - 105 - portalRng() * 25 : 105 + portalRng() * 25) : clamp(W - ex + (portalRng() - 0.5) * 70, 100, W - 100);
+    if (Math.abs(xx - ex) < (lat ? 200 : 110)) xx = ex < W / 2 ? Math.min(W - 100, ex + 150) : Math.max(100, ex - 150);
+    const dirx = xx >= ex ? 1 : -1, cx = clamp(xx + dirx * (30 + portalRng() * 40), 95, W - 95), cy = xy - 95 - portalRng() * 25;
+    const wy = (y0 + cy) / 2;                    // the wall: midway between L and C, so more than 260 px from both (relocate() clears hazards within 260 px of a respawn point: the wall must survive a death)
+    if (!portalClear(ex, ey, R) || !portalClear(xx, xy, R) || !portalClear(cx, cy, 30)) continue;
+    if (boss && cy < boss.y + 340) continue;      // the catch anchor never sits near the boss beams
+    if (plan.wall && (Math.abs(wy - y0) < 265 || Math.abs(wy - cy) < 265 || barriers.some(b => b.kind === 'gate' && Math.abs(b.y - wy) < 150))) continue;
+    addPortal(ex, ey, xx, xy);
+    if (plan.wall) barriers.push({ kind: 'gate', y: wy, baseCx: W / 2, cx: W / 2, gap: 0, amp: 0, spd: 0, ph: 0, side: 0, armT: -1 });   // full-width laser wall: no gap, no motion
+    const keep = genRng; genRng = portalRng;
+    addAnchor(cx, cy, 'std');
+    genRng = keep;
+    if (featAlt.portal === undefined && introducedAt(cfg.n).includes('portal')) featAlt.portal = -ey;   // the NEW banner: the intro level only
+    genY = cy; lastGenX = cx;
+    return true;
+  }
+  return false;
+}
+/* called after every normal section (like wellSection): roll the table's chance once per eligible section; a late section forces the pair */
+function portalSection(row, crowded) {
+  const plan = portalPlan();
+  if (!plan || plan.boss) return;
+  const alt = -genY;
+  if (portalSt.placed >= plan.n || alt < (plan.minAlt || 600) || alt > cfg.goal - 1500 || crowded || inBossZone(genY)) return;
+  const roll = portalRng();
+  if (roll < row.portal || alt > cfg.goal * (0.30 + 0.28 * portalSt.placed)) { if (tryPortal(plan)) portalSt.placed++; }
+}
+/* boss level: one lateral pair in the approach to the boss gate pocket. Returns true when it built the section (genSegment then stops). */
+function portalBoss() {
+  const plan = portalPlan();
+  if (!plan || !plan.boss || portalSt.bossDone) return false;
+  portalSt.bossDone = true;
+  if (tryPortal(plan)) { portalSt.placed++; return true; }
+  return false;
 }
 const addGem = (x, y) => gems.push({ x: clamp(x, 30, W - 30), y, got: false, ph: gr() * TAU });
 function pickX(last) {
@@ -264,6 +331,7 @@ function genSegment() {
   if (teachQ.length) { genTeach(teachQ.shift()); return; }
   const alt = -genY, row = cfg.free ? freeRow(alt) : rowFor(cfg), diff = row.tight, r = gr();
   segCount++;
+  if (cfg.boss && row.portal > 0 && !portalSt.bossDone && inBossZone(genY - 520) && portalBoss()) return;   // the boss twist: the rings ARE this section
   if (cfg.boss && row.well > 0 && inBossZone(genY - 220)) wellBoss();
   if (alt > cfg.goal - 650) { mode = 'gemrun'; modeLeft = 1; }          // final stretch: no hazards, gem trail to the finish line
   else if (inBossZone(genY - 220)) mode = 'gemrun';                    // boss approach pocket: breather anchors only
@@ -283,7 +351,10 @@ function genSegment() {
   const y0 = genY, nb = barriers.length, na = anchors.length - 1;     // na: the anchor this section starts from
   for (const m of chunk.moves) playMove(m, row);
   if (cfg.free) freeNote(chunk, y0, genY, nb);
-  else if (row.well > 0) wellSection(row, na, crowded);
+  else {
+    if (row.well > 0) wellSection(row, na, crowded);
+    if (row.portal > 0) portalSection(row, crowded);
+  }
 }
 /* A green anchor is a reward, so it must never fling the player into a hazard: once the world above it is built,
    any boost anchor with a laser, rotor, mine, glass wall or boss within reach above it turns into a normal anchor.
