@@ -7,7 +7,18 @@ Verify workflow: `gh workflow run verify.yml -f task=switches` (reads this file 
 
 ## Changed levels
 
-Changed levels: none yet (filled in step 5)
+Changed levels: 31, 34, 35, 37, 39, 40
+
+| Level | Before | Now |
+|---|---|---|
+| 31 | boost run (after boss) | INTRO switches: alone, 11000 px (was 15000), switch on the first anchor's orbit, laser wall above it, 4.5 s; plus 2 more of the same later |
+| 34 | laser maze (everything, with wind) | switch + moving anchors only, 4.2 s |
+| 35 (boss) | everything incl. wind + boss gate | switch before the approach pocket opens the boss gate, plus glass only, 3.8 s, no wind |
+| 37 | portal + laser gates | switch + one well, 3.5 s (portal and gates removed) |
+| 39 | portal + mines | switch + one portal pair, 3.25 s (mines removed) |
+| 40 (final boss) | everything incl. wind | switch (one ordinary + one that opens the boss gate) + one portal pair + moving anchors, low density, 3.0 s, no wind, no mines/spinners/gates/glass/fragile/boost |
+
+Not changed (no switch): 32, 33, 36, 38 and every level before 31. Pattern: 31 puzzle, 32 reflex, 33 reflex, 34 puzzle, 35 boss, 36 reflex, 37 puzzle, 38 reflex, 39 puzzle, 40 final boss.
 
 ## Steps
 
@@ -17,7 +28,7 @@ Changed levels: none yet (filled in step 5)
 | 2/6 | done (build only, nothing run) | see git log "Switches 2/6" | look-ahead, planner, bots, generator |
 | 3/6 | done (build only, nothing run) | see git log "Switches 3/6" | rendering |
 | 4/6 | done (build only, nothing run) | see git log "Switches 4/6" | hint + NEW banner |
-| 5/6 | not done | | level schedule |
+| 5/6 | done (build only, nothing run) | see git log "Switches 5/6" | level schedule |
 | 6/6 | not done | | tools/test-switches.js, verify, retune |
 
 ## Step 1 - what was built
@@ -75,6 +86,18 @@ Files: `public/js/01-config.js`, `public/js/09-simulation.js`, this file.
 - `FEATURES` gets `{ id: 'switch', msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' }`. The existing machinery shows it once per save, on the level that `introducedAt()` says introduces it (the first table row with `switch > 0`, level 31 after step 5), when the player gets within 450 px of `featAlt.switch` (set by `switchFirst()` to 365 so it shows at the start). The level map's NEW label uses the same entry ("SWITCHES"). Nothing is shown on any other level; there is no teaching stretch (`teachQ` skips `switch`).
 - Hint: `switchHintOn()` = intro level only, until the level has been cleared once (`save.seen.switchHint`, set by `markSwitchHintSeen()` next to the well and portal ones in `levelComplete()`; old saves load unchanged because `seen` is an open object). While on, `drawSwitches()` makes the diamond pulse twice as strong, draws the dotted link brighter and a small gold word TOUCH above the switch (only while the gate is on).
 - Not built (on purpose): a release-preview arc like the portal one. A switch has nothing to predict; the banner, the pulse and the word are the whole hint.
+
+## Step 5 - what was built
+
+Files: `public/js/08a-levels.js`, this file.
+
+- `'switch'` appended at the END of `LEVEL_COLS`; every old row got a trailing `0` (levels 1-40; `DAILY_ROW_11` has no switch key, `row.switch` is undefined there = no switch). Only rows 31, 34, 35, 37, 39, 40 have a value > 0 (the chance per section: .10 / .12 / .10 / .12 / .12 / .08).
+- `SWITCH_PLAN`: timers shorten gradually: 31: 4.5 s, 34: 4.2, 35: 3.8, 37: 3.5, 39: 3.25, 40: 3.0. `n` = ordinary switch sections (31: first anchor + 2; 34: 3; 35: 0 + the boss one; 37: 2; 39: 2; 40: 1 + the boss one).
+- `WELL_PLAN[37]` added (one well, K 1400, off 90). `PORTAL_PLAN[37]` removed (37 has no portal any more), `PORTAL_PLAN[39]` now `n: 1` (was 2, next to a switch), `PORTAL_PLAN[40]` added (`n: 1`).
+- Mechanics per level (never more than two; 40 has three at low density): 31 switch; 34 switch + moving; 35 switch + glass (+ boss gate); 37 switch + well; 39 switch + portal; 40 switch + portal + moving. Never with wind (wind column 0 on every switch row). Level 40 has no well on purpose: `tools/test-wells.js` pins "only boss 15 has a well".
+- The NEW banner and the hint come from `introducedAt()` (first row with `switch > 0`): level 31 only.
+- Level 31 is shorter (11000) like the portal intro 21 (10500): a short, alone, easy intro.
+- Tests that pin the old schedule and will need the new lists in step 6: `tools/test-portals.js` (planned list: 37 out, 40 in; 39 now has 1 pair), `tools/test-wells.js` (37 has a well now), and `tools/layouts.json` (refresh by CI for the changed levels).
 
 ## Known issues to check in the final step (written during the build steps)
 
