@@ -74,21 +74,31 @@ function shopStatus(it) {                          // -> { kind, text, canBuy }
 function shopSay(msg) { const l = $('shopLive'); if (l) l.textContent = msg; }
 
 /* ---------- render ---------- */
+let shopLastGems = -1;
 function shopRenderTop() {
-  $('shopGems').textContent = save.shop.gems;
-  const glow = save.shop.glowLevel, gb = $('btnShopGlow');
-  gb.innerHTML = ico('spark', 'sm') + '<span>Glow: ' + SHOP_GLOW_LABEL[glow] + '</span>';
-  gb.setAttribute('aria-label', 'Glow: ' + SHOP_GLOW_LABEL[glow] + '. Tap to change');
+  const g = save.shop.gems, chip = $('shopGems').parentNode;
+  $('shopGems').textContent = g;
+  if (shopLastGems >= 0 && g !== shopLastGems) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); setTimeout(() => chip.classList.remove('pop'), 650); }
+  shopLastGems = g;
+  const glow = save.shop.glowLevel, gb = $('btnShopGlow'), gi = SHOP_GLOW_LEVELS.indexOf(glow);
+  gb.innerHTML = ico('spark', 'sm') + '<span class="gl" aria-hidden="true">' + [1, 2].map(n => '<i' + (gi >= n ? ' class="on"' : '') + '></i>').join('') + '</span>';
+  gb.setAttribute('aria-label', 'Glow: ' + SHOP_GLOW_LABEL[glow] + '. Tap to change'); gb.title = 'Glow: ' + SHOP_GLOW_LABEL[glow];
+  gb.classList.toggle('on', glow !== 'off');
   const hb = $('btnShopHit'); hb.setAttribute('aria-checked', SK_HITBOX ? 'true' : 'false'); hb.classList.toggle('on', SK_HITBOX);
-  const lo = $('shopLoadout'); lo.innerHTML = '';
-  for (const slot of SHOP_EQUIP_SLOTS) {
-    const it = SHOP_BY_ID[save.shop.equipped[slot]], b = document.createElement('button');
-    b.className = 'lo'; b.dataset.slot = slot; b.type = 'button'; b.setAttribute('aria-label', SHOP_TAB_LABEL[slot] + ' equipped: ' + it.name + '. Tap to see');
-    b.innerHTML = '<i>' + SHOP_TAB_LABEL[slot] + '</i><b>' + it.name + '</b>';
-    b.addEventListener('click', () => { shopTab = slot; shopSel = it.id; shopRender(); });
-    lo.appendChild(b);
+  const it = shopSelItem();
+  if (it) {
+    const st = shopStatus(it), rar = SHOP_RARITY[it.rarity], eq = st.kind === 'equipped';
+    $('shopNowName').textContent = it.name; $('shopNow').style.setProperty('--rar', rar.col);
+    $('shopNowState').textContent = eq ? 'Equipped' : st.kind === 'owned' ? 'Owned, previewing' : 'Previewing, not yours yet';
+    $('shopNow').classList.toggle('eq', eq);
   }
-  document.querySelectorAll('#shopTabs [role=tab]').forEach(t => { const on = t.dataset.tab === shopTab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; t.classList.toggle('on', on); });
+  document.querySelectorAll('#shopTabs [role=tab]').forEach(t => {
+    const slot = t.dataset.tab, on = slot === shopTab, list = SHOP_ITEMS.filter(i => i.slot === slot);
+    const have = list.filter(i => (slot === 'bundle' ? i.items.every(shopOwns) : shopOwns(i.id))).length;
+    t.querySelector('.tc').textContent = have + '/' + list.length;
+    t.setAttribute('aria-label', SHOP_TAB_LABEL[slot] + ', ' + have + ' of ' + list.length + ' owned');
+    t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; t.classList.toggle('on', on);
+  });
 }
 function shopRenderGrid() {
   const box = $('shopGrid'); box.innerHTML = '';
@@ -111,8 +121,9 @@ function shopRenderGrid() {
     if (st.kind === 'locked') { const lk = document.createElement('span'); lk.className = 'tag lk'; lk.innerHTML = ico('lock', 'in') + 'Locked'; tile.appendChild(lk); }
     b.appendChild(tile);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
-    const rr = document.createElement('span'); rr.className = 'rr'; rr.textContent = rar.name + (it.isNew ? ' \u00B7 NEW' : ''); b.appendChild(rr);
-    const sl = document.createElement('span'); sl.className = 'stl'; sl.innerHTML = line; b.appendChild(sl);
+    const row = document.createElement('span'); row.className = 'meta' + (st.kind === 'price' && save.shop.gems < shopPriceOf(it) ? ' short' : '');
+    const sl = document.createElement('span'); sl.className = 'stl'; sl.innerHTML = line; row.appendChild(sl);
+    const rr = document.createElement('span'); rr.className = 'rr'; rr.textContent = rar.name; row.appendChild(rr); b.appendChild(row);
     if (st.kind === 'locked') {
       const bar = document.createElement('span'); bar.className = 'pgBar sBar'; bar.innerHTML = '<i style="width:' + Math.round(pr.have / pr.goal * 100) + '%"></i>'; b.appendChild(bar);
       const h = document.createElement('span'); h.className = 'hint'; h.textContent = it.req.hint + ' (' + pr.have + '/' + pr.goal + ')'; b.appendChild(h);
@@ -128,10 +139,10 @@ function shopRenderFoot() {
   if (tryB) { tryB.disabled = false; tryB.setAttribute('aria-label', 'Try ' + it.name + ' in the preview. Does not equip it'); }
   const rar = SHOP_RARITY[it.rarity], st = shopStatus(it), pr = shopProgress(it), price = shopPriceOf(it), sale = price < it.price;
   let extra = '';
-  if (it.slot === 'bundle') extra = ' Includes: ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.';
-  const priceTxt = it.price ? ico('gem', 'in') + (sale ? '<s>' + it.price + '</s> <b>' + price + '</b> on today\u2019s shelf' : it.price) : 'Free';
-  let html = '<b>' + it.name + '</b> \u00B7 <span style="color:' + rar.col + '">' + rar.name + '</span> ' + SHOP_SLOT_ONE[it.slot] + ' \u00B7 ' + priceTxt + '<br>' + it.desc + extra;
-  if (st.kind === 'locked') html += '<br><b>' + it.req.hint + '</b>: ' + pr.have + ' of ' + pr.goal + ' <span class="pgBar sBar" role="img" aria-label="' + pr.have + ' of ' + pr.goal + '"><i style="width:' + Math.round(pr.have / pr.goal * 100) + '%"></i></span>';
+  if (it.slot === 'bundle') extra = ' Includes ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.';
+  let html = '<span class="iHead"><b>' + it.name + '</b><span style="color:' + rar.col + '">' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + '</span>' + (sale && st.kind === 'price' ? '<span class="sale">Today\u2019s shelf, was <s>' + it.price + '</s></span>' : '') + '</span><span class="iDesc">' + it.desc + extra + '</span>';
+  if (st.kind === 'locked') html += '<span class="iDesc"><b>' + it.req.hint + '</b>: ' + pr.have + ' of ' + pr.goal + ' <span class="pgBar sBar" role="img" aria-label="' + pr.have + ' of ' + pr.goal + '"><i style="width:' + Math.round(pr.have / pr.goal * 100) + '%"></i></span></span>';
+  btn.style.removeProperty('--fill');
   let label, dis = false;
   if (st.kind === 'equipped') { label = 'EQUIPPED'; dis = true; }
   else if (st.kind === 'owned') { if (it.slot === 'bundle') { label = 'OWNED'; dis = true; } else label = 'EQUIP'; }
@@ -141,18 +152,19 @@ function shopRenderFoot() {
     const c = shopCanBuy(it.id, price);
     if (c.reason === 'gems') {                                          // stays tappable so the message (and how to earn) can be heard / seen
       label = 'NEED ' + (price - save.shop.gems) + ' MORE GEMS'; btn.setAttribute('aria-disabled', 'true');
-      html += '<br><span class="need" tabindex="-1">' + (price - save.shop.gems) + ' more gems needed. ' + SHOP_EARN_TEXT + '</span>';
-    } else label = 'BUY \u00B7 ' + price + ' GEMS';
+      btn.style.setProperty('--fill', Math.max(4, Math.round(save.shop.gems / price * 100)) + '%');          // how close you are, as a fill behind the label
+      html += '<details class="need"><summary>You have ' + save.shop.gems + ' of ' + price + ' gems. How to earn more</summary>' + SHOP_EARN_TEXT + '</details>';
+    } else label = (it.slot === 'bundle' ? 'BUY BUNDLE' : 'BUY & EQUIP') + ' \u00B7 ' + price + ' GEMS';
   }
   info.innerHTML = html;
-  btn.disabled = dis; btn.className = 'btn primary' + (btn.getAttribute('aria-disabled') ? ' dim' : ''); btn.innerHTML = label.replace('GEMS', ico('gem', 'in'));
+  btn.disabled = dis; btn.className = 'btn primary' + (btn.getAttribute('aria-disabled') ? ' dim meter' : ''); btn.innerHTML = label.replace('GEMS', ico('gem', 'in'));
   btn.setAttribute('aria-label', label.replace(/\u00B7/g, ''));
 }
 function shopRender() { shopPreviewSync(); shopRenderTop(); shopRenderShelf(); shopRenderGrid(); shopRenderFoot(); shopRegisterMinis(); }
 function shopSelect(id) {
   shopSel = id; if (save.shop.seenNew && SHOP_BY_ID[id] && SHOP_BY_ID[id].isNew && !save.shop.seenNew[id]) { save.shop.seenNew[id] = 1; persist(); } shopPreviewSync();
   document.querySelectorAll('#shopGrid .sItem').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  shopRenderFoot(); shopDemoReset();                                  // restart the little scene so the new look is seen from the swing
+  shopRenderTop(); shopRenderFoot(); shopDemoReset();                  // restart the little scene so the new look is seen from the swing
   const it = shopSelItem(); if (it) shopSay('Previewing ' + it.name + '. Not equipped.');
 }
 /* ---------- open / close ---------- */
