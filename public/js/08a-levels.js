@@ -70,7 +70,7 @@ const rowFor = c => (c.daily && c.n === 11) ? DAILY_ROW_11 : levelRow(c.n);
    Wells use their own seeded RNG (wellRng), never the shared generation one. */
 const WELL_PLAN = {
   11: { n: 1, K: 800,  off: 100 },
-  14: { n: 1, K: 2200, off: 70 },
+  14: { n: 1, K: 2400, off: 58 },
   15: { n: 1, K: 1100, off: 95, boss: true },
   17: { n: 1, K: 1400, off: 85 },
   19: { n: 2, K: 2200, off: 70 },
