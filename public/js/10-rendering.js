@@ -480,22 +480,32 @@ function drawMine(b) {
 /* wind zone: tinted band with streaks that blow in the wind direction */
 const ZONE_STOPS = [0, 'rgba(120,220,255,0)', 0.5, 'rgba(120,220,255,0.10)', 1, 'rgba(120,220,255,0)'];
 function drawZone(z, left, right) {
-  const h = z.y1 - z.y0, w = right - left;
+  const h = z.y1 - z.y0, w = right - left, k = z.k || 1, gale = k > 1;      // gale: Ascent 2 doubled wind (stronger tint, more and faster streaks, double arrows, a "x2" tag)
   ctx.globalCompositeOperation = 'source-over';
   let zg = _zoneG.get(h);
   if (!zg) { zg = ctx.createLinearGradient(0, 0, 0, h); for (let i = 0; i < ZONE_STOPS.length; i += 2) zg.addColorStop(ZONE_STOPS[i], ZONE_STOPS[i + 1]); _zoneG.set(h, zg); }
-  ctx.translate(0, z.y0); ctx.fillStyle = zg; ctx.fillRect(left, 0, w, h); ctx.translate(0, -z.y0);
-  ctx.strokeStyle = 'rgba(190,240,255,0.5)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-  const n = 9;
+  ctx.translate(0, z.y0); ctx.fillStyle = zg; ctx.fillRect(left, 0, w, h);
+  if (gale) { ctx.globalAlpha = 0.7; ctx.fillRect(left, 0, w, h); ctx.globalAlpha = 1; }      // the same tint again: twice as thick
+  ctx.translate(0, -z.y0);
+  ctx.strokeStyle = gale ? 'rgba(225,248,255,0.65)' : 'rgba(190,240,255,0.5)'; ctx.lineWidth = gale ? 2.6 : 2; ctx.lineCap = 'round';
+  const n = gale ? 15 : 9, fast = gale ? 1.7 : 1;
   for (let i = 0; i < n; i++) {
-    const fy = z.y0 + h * ((i + 0.5) / n), sp = 150 + ((i * 53 + z.seed * 17) % 90), off = (time * sp * z.dir + i * 97 + z.seed * 40);
-    const len = 38 + (i % 3) * 14, x = left + (((off % (w + 120)) + (w + 120)) % (w + 120)) - 60;
+    const fy = z.y0 + h * ((i + 0.5) / n), sp = (150 + ((i * 53 + z.seed * 17) % 90)) * fast, off = (time * sp * z.dir + i * 97 + z.seed * 40);
+    const len = (38 + (i % 3) * 14) * (gale ? 1.5 : 1), x = left + (((off % (w + 120)) + (w + 120)) % (w + 120)) - 60;
     ctx.globalAlpha = 0.35 + 0.2 * ((i + 1) % 3) / 2;
     ctx.beginPath(); ctx.moveTo(x, fy); ctx.lineTo(x + len * z.dir, fy); ctx.stroke();
   }
   ctx.globalAlpha = 0.5; ctx.fillStyle = 'rgba(190,240,255,0.8)';                    // direction arrows near the rails
-  for (let k = 0; k < 2; k++) {
-    const ax = k ? W - 28 : 28, ay = (z.y0 + z.y1) / 2; ctx.beginPath(); ctx.moveTo(ax - 8 * z.dir, ay - 9); ctx.lineTo(ax + 8 * z.dir, ay); ctx.lineTo(ax - 8 * z.dir, ay + 9); ctx.closePath(); ctx.fill();
+  for (let kk = 0; kk < 2; kk++) {
+    const ax = kk ? W - 28 : 28, ay = (z.y0 + z.y1) / 2;
+    for (let c = 0; c < (gale ? 2 : 1); c++) {                                         // gale: two chevrons side by side
+      const bx = ax + c * 14 * z.dir; ctx.beginPath(); ctx.moveTo(bx - 8 * z.dir, ay - 9); ctx.lineTo(bx + 8 * z.dir, ay); ctx.lineTo(bx - 8 * z.dir, ay + 9); ctx.closePath(); ctx.fill();
+    }
+    if (gale) {                                                                        // the "x2" tag under the arrows
+      ctx.globalAlpha = 0.85; ctx.textAlign = 'center'; ctx.font = '900 13px Orbitron, system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2,4,18,.85)';
+      ctx.strokeText('x2', ax + 7 * z.dir, ay + 28); ctx.fillStyle = '#e6f9ff'; ctx.fillText('x2', ax + 7 * z.dir, ay + 28);
+      ctx.fillStyle = 'rgba(190,240,255,0.8)'; ctx.globalAlpha = 0.5;
+    }
   }
   ctx.globalAlpha = 1;
 }

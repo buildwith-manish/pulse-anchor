@@ -66,7 +66,7 @@ function pickChunk(row, allowHazard) {
   }
   const u = gr(), hard = Math.max(0, row.tight - 0.25) * 0.8, med = 0.1 + row.tight * 0.6;
   let tier = u < hard ? 2 : u < hard + med ? 1 : 0;
-  if (introducedAt(cfg.n).includes(kind)) tier = 0;        // the level that introduces a hazard uses easy chunks
+  if (introducedAt(cfg.n).includes(kind) || (kind === 'wind' && introducedAt(cfg.n).includes('gale'))) tier = 0;        // the level that introduces a hazard uses easy chunks (doubled wind: easy gusts)
   const same = CHUNKS.filter(c => c.kind === kind);
   const fits = same.filter(c => c.tier === tier);          // variants take turns by height: same level, same layout
   return fits.length ? fits[Math.floor(Math.abs(genY) / 100) % fits.length] : same[same.length - 1];
@@ -114,8 +114,11 @@ function playMove([move, dx, type], row) {
     if (featAlt.gate === undefined) featAlt.gate = alt;
   } else {
     if (move === 'gust') {
-      zones.push({ y0: y - 40, y1: genY + 10, dir: gr() < 0.5 ? -1 : 1, seed: gr() * 10 });
+      const z = { y0: y - 40, y1: genY + 10, dir: gr() < 0.5 ? -1 : 1, seed: gr() * 10 };
+      if (row.gale > 0 && twistOn()) z.k = row.gale;                 // Ascent 2, doubled wind: flightStep() and the planner already read z.k (no old zone has the field)
+      zones.push(z);
       if (featAlt.wind === undefined) featAlt.wind = alt;
+      if (z.k > 1 && featAlt.gale === undefined && introducedAt(cfg.n).includes('gale')) featAlt.gale = alt;     // the NEW banner: the intro level only
     }
     if (gr() < 0.65) addGem(mid + grand(-35, 35), (genY + y) / 2);
   }

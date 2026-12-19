@@ -45,8 +45,8 @@ Columns go at the END of `LEVEL_COLS` (`shrink`, `fog`, `gale`), 0 on every old 
 | Step | Status | Commit | What |
 |---|---|---|---|
 | 1/7 | done (build only, nothing run) | 659ee14 | shrinking anchors: data + logic + generator + bots |
-| 2/7 | done (build only, nothing run) | (see git log) | shrinking anchors: rendering + effects |
-| 3/7 | not done | | doubled wind: generator + rendering |
+| 2/7 | done (build only, nothing run) | 6075a17 | shrinking anchors: rendering + effects |
+| 3/7 | done (build only, nothing run) | (see git log) | doubled wind: generator + rendering |
 | 4/7 | not done | | fog: rendering |
 | 5/7 | not done | | NEW banners, hints, "ASCENT 2" labels |
 | 6/7 | not done | | level schedule (columns, rows 41-50, plans, TOTAL_STAGES) |
@@ -60,10 +60,20 @@ Files: `public/js/07-audio.js`, `public/js/08-world.js`, `public/js/09-simulatio
 - Effects (`shrinkFx`): when it has vanished: a small white ring, 14 pink + 5 white motes, `Snd.vanish()` (new in 07-audio.js: a short falling tone and a soft puff). No blast, no shake, no damage. While held it sheds a pink mote now and then. Reduced motion: only the ring and the sound.
 - The ring of the target look-ahead, the pulse and the glow code are unchanged; a dead shrinking anchor is removed by the existing `anchorDied` filter.
 
+## Step 3 - what was built
+
+Files: `public/js/08b-chunks.js`, `public/js/10-rendering.js`, this file.
+
+- Generator (`playMove`, the `gust` move): when the row has `gale > 0` the zone gets `k = row.gale` (the table holds the multiplier, 2). `flightStep()` (`WIND_ACCEL * (z.k || 1)`) and `tools/planner.js` already read `z.k`, so the real ball, the target-ring look-ahead, the release hint and the bots all use the doubled push with no other change. The zone is built exactly as before otherwise (same two `gr()` calls in the same order), so every old level's zones are identical (no `k` field appears on them).
+- The doubled wind does not change which levels get wind: the `wind` column still decides how many gust chunks a level has. Gale rows will have `well = 0` and `portal = 0` (step 6), as for every wind level.
+- Intro level: `pickChunk()` uses the easy tier for gust chunks on the level that introduces `gale` (`introducedAt(n).includes('gale')`), and the first doubled zone sets `featAlt.gale` so the NEW banner (step 5) shows just before it. The teaching stretch is skipped for gale (see step 1).
+- Look (`drawZone`): a doubled zone has twice the tint, 15 streaks instead of 9, 1.7x faster and 1.5x longer, two chevrons at each rail and a small "x2" tag under them. A normal zone is drawn exactly as before (same numbers).
+
 ## Known issues to check in the final step (written during the build steps)
 
 - Step 1: `twistAnchorType()` rolls `twistRng` once per candidate hop and only converts plain anchors made by a `hop` / `gust` move; a hazard move (glass, gate, rotor, mine) turns a shrinking anchor directly below it back into a normal one (`playMove`). Shrinking anchors need `alt >= 300`. Check in step 7 that no shrink level has a hazard it cannot be solved around.
 - Step 1: `tools/windows.js` still only flags `fragile` in its report; a shrinking anchor is not flagged there (cosmetic, only used for the window report).
+- Step 3: doubled wind with the hardest gust chunk ('crosswinds', three gusts in a row) may be too much; the `tight` value of the gale rows keeps the hard tier rare (hard share = (tight - .25) * .8). Check the bot rates of 46, 47 and 50 in step 7.
 - Step 1: nothing was run (no syntax check either, by the working rules). `shrinkFx()` is a stub until step 2.
 
 ## Step 1 - what was built
