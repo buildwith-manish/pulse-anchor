@@ -656,3 +656,16 @@ canvas.sMini{position:static;inset:auto;width:100%;height:auto;aspect-ratio:1;to
 #shopOpt .seg button[aria-checked=true]{background:var(--accent);color:#03131f;border-color:transparent}
 #shopOpt button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#shopOpt .optSw i,#shopOpt .optSw i::after{transition:none}}
+
+/* ---- Shop polish 1/5: swipe to browse, snapping row, counter ---- */
+#shopRow{scroll-snap-type:x proximity;scroll-padding:0 var(--sideL);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)}
+.sTh{scroll-snap-align:center;transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}
+.sTh.sel{transform:translateY(-3px) scale(1.04)}
+#shopPos{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:2;padding:4px 10px;border-radius:999px;background:rgba(7,10,36,.72);color:#c9d3f5;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em;pointer-events:none}
+#shopPos.hide{display:none}
+#shopStageWrap.nudgeL #shopStage,#shopStageWrap.nudgeL #shopNow{animation:shopNudgeL .26s ease-out}
+#shopStageWrap.nudgeR #shopStage,#shopStageWrap.nudgeR #shopNow{animation:shopNudgeR .26s ease-out}
+@keyframes shopNudgeL{40%{transform:translateX(-10px)}}
+@keyframes shopNudgeR{40%{transform:translateX(10px)}}
+@media (max-width:420px){#shopHint{font-size:11px;padding:5px 9px;max-width:46vw;white-space:normal}#shopPos{top:auto;bottom:62px;left:auto;right:var(--sideR);transform:none}}
+@media (prefers-reduced-motion:reduce){.sTh,.sTh.sel{transition:none}#shopStageWrap.nudgeL #shopStage,#shopStageWrap.nudgeR #shopStage,#shopStageWrap.nudgeL #shopNow,#shopStageWrap.nudgeR #shopNow{animation:none}}

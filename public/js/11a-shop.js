@@ -163,7 +163,7 @@ function shopRenderRow() {                // ONE horizontally scrolling row of t
     b.addEventListener('click', () => shopSelect(it.id));
     box.appendChild(b);
   }
-  const sel = box.querySelector('.sel'); if (sel) box.scrollLeft = Math.max(0, sel.offsetLeft - (box.clientWidth - sel.offsetWidth) / 2);
+  shopCenterSel(false); shopRenderPos();
 }
 function shopRenderFoot() {                // the bottom bar: name, rarity, one description line, price, one big button
   const it = shopSelItem(), btn = $('btnShopAct'), info = $('shopInfo'), tryB = $('btnShopTry');
@@ -202,7 +202,26 @@ function shopSelect(id) {
   shopSel = id; if (save.shop.seenNew && SHOP_BY_ID[id] && SHOP_BY_ID[id].isNew && !save.shop.seenNew[id]) { save.shop.seenNew[id] = 1; persist(); } shopPreviewSync();
   document.querySelectorAll('#shopRow .sTh').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   shopRenderTop(); shopRenderFoot(); shopDemoReset();                  // restart the little scene so the new look is seen from the swing
+  shopCenterSel(true); shopRenderPos();
   const it = shopSelItem(); if (it) shopSay('Previewing ' + it.name + '. Not equipped.');
+}
+/* ---------- browse: swipe the stage, the row snaps and follows, a small counter shows where you are ---------- */
+const shopTabItems = () => SHOP_ITEMS.filter(i => i.slot === shopTab);
+function shopCenterSel(smooth) {
+  const box = $('shopRow'), sel = box && box.querySelector('.sel'); if (!sel) return;
+  box.scrollTo({ left: Math.max(0, sel.offsetLeft - (box.clientWidth - sel.offsetWidth) / 2), behavior: smooth && !prefersReducedMotion ? 'smooth' : 'auto' });
+}
+function shopRenderPos() {
+  const el = $('shopPos'); if (!el) return;
+  const list = shopTabItems(), i = list.findIndex(x => x.id === shopSel);
+  el.textContent = i < 0 ? '' : (i + 1) + ' / ' + list.length;
+  el.classList.toggle('hide', i < 0 || list.length < 2);
+}
+function shopStep(dir) {                 // dir: +1 next, -1 previous. Stops at the ends (a small nudge says so).
+  const list = shopTabItems(), i = list.findIndex(x => x.id === shopSel), n = i + dir;
+  if (i < 0 || list.length < 2) return;
+  if (n < 0 || n >= list.length) { const w = $('shopStageWrap'); w.classList.remove('nudgeL', 'nudgeR'); void w.offsetWidth; w.classList.add(dir > 0 ? 'nudgeL' : 'nudgeR'); return; }
+  shopSelect(list[n].id); Snd.ui(); Haptic.buzz('latch');
 }
 /* ---------- open / close ---------- */
 function openShop() {
@@ -243,8 +262,27 @@ function shopCompareSet(on) {
 }
 {
   const wrap = $('shopStageWrap');
-  wrap.addEventListener('pointerdown', e => { if (e.target.closest('#shopBar') || e.button > 0) return; try { wrap.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } shopCompareSet(true); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => wrap.addEventListener(n, e => { if (!e.target.closest('#shopBar')) shopCompareSet(false); }));
+  let dn = null, holdT = 0;                              // dn: where the finger went down. Hold still = compare; drag sideways = next / previous item.
+  const holdOff = () => { clearTimeout(holdT); holdT = 0; };
+  wrap.addEventListener('pointerdown', e => {
+    if (e.target.closest('#shopBar') || e.button > 0) return;
+    try { wrap.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
+    dn = { x: e.clientX, y: e.clientY, swiped: false }; holdOff(); holdT = setTimeout(() => { holdT = 0; if (dn && !dn.swiped) shopCompareSet(true); }, 170);
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!dn || dn.swiped) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y;
+    if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.2) { dn.swiped = true; holdOff(); shopCompareSet(false); }
+  });
+  const up = e => {
+    if (e.target.closest && e.target.closest('#shopBar')) return;
+    const d = dn; dn = null; holdOff();
+    if (d && d.swiped && e.type === 'pointerup') { const dx = e.clientX - d.x; if (Math.abs(dx) > 40) shopStep(dx < 0 ? 1 : -1); }
+    shopCompareSet(false);
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => wrap.addEventListener(n, up));
+  wrap.addEventListener('keydown', e => {                // arrow keys on the stage area / row also browse
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (e.target.closest('#shopTabs,#shopOpt')) return; shopStep(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault(); }
+  });
   wrap.addEventListener('contextmenu', e => e.preventDefault());
   $('btnShopCmp').addEventListener('click', () => shopCompareSet(!shopCompare));
 }
