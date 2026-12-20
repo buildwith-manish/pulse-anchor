@@ -1,4 +1,4 @@
-# Level beats: bot results (run 50656734066, commit 29f8ed4)
+# Level beats: bot results (run 50660090475, commit c898ecf)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run and clear time at 80 ms, Score = tools/difficulty.js botScore (100 - weighted clear rate), Load = hazard load of the script, D = Score + 0.35 x Load.
 Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 shards, own seed ranges). Sector = 1-10 ... 41-50; block = 1-5 ... 46-50.
@@ -14,7 +14,7 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 | 7 | 1 | intro (light) | 97 | 98 | 72 | 0.42 | 74 | 10 | 41 | 24.4 | 60 |  |
 | 8 | 1 | intro (light) | 100 | 100 | 97 | 0.32 | 75 | 1 | 39 | 14.7 | 60 |  |
 | 9 | 1 | pressure + intro (light) | 100 | 100 | 100 | 0.03 | 73 | 0 | 37 | 13 | 60 | pre-boss |
-| 10 | 1 | boss | 51 | 41 | 16 | 2.15 | 102 | 64 | 46 | 80.1 | 300* | final(partner of 50), block-rate(partner of 15), pre-boss(partner of 9) |
+| 10 | 1 | boss | 43 | 43 | 18 | 2.21 | 102 | 65 | 46 | 81.1 | 300* | final(partner of 50), block-rate(partner of 15), pre-boss(partner of 9) |
 | 11 | 2 | intro (heavy) | 100 | 100 | 98 | 0.47 | 74 | 1 | 37 | 14 | 60 |  |
 | 12 | 2 | normal | 100 | 100 | 95 | 0 | 85 | 2 | 50 | 19.5 | 60 |  |
 | 13 | 2 | normal | 88 | 90 | 63 | 0.58 | 87 | 19 | 52 | 37.2 | 60 |  |
@@ -61,8 +61,8 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 | Group | Levels | Average D | Change | Average 80 ms % | Average time s |
 |---|---|---|---|---|---|
 | Block 1 | 1-5 | 17.1 | - | 96.4 | 52.2 |
-| Block 2 | 6-10 | 29.3 | +12.2 | 87.8 | 77 |
-| Block 3 | 11-15 | 34.3 | +5 | 89.2 | 87 |
+| Block 2 | 6-10 | 29.5 | +12.4 | 88.2 | 77 |
+| Block 3 | 11-15 | 34.3 | +4.8 | 89.2 | 87 |
 | Block 4 | 16-20 | 39.3 | +5.1 | 89.6 | 85 |
 | Block 5 | 21-25 | 31.6 | -7.7 | 93 | 93 |
 | Block 6 | 26-30 | 41.3 | +9.7 | 86.8 | 94.4 |
@@ -70,16 +70,16 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 | Block 8 | 36-40 | 34.1 | -1.5 | 88 | 91 |
 | Block 9 | 41-45 | 30.5 | -3.7 | 90.4 | 82.6 |
 | Block 10 | 46-50 | 40.4 | +9.9 | 84.8 | 84.4 |
-| Sector 1 | 1-10 | 23.2 | - | 92.1 | 64.6 |
-| Sector 2 | 11-20 | 36.8 | +13.6 | 89.4 | 86 |
+| Sector 1 | 1-10 | 23.3 | - | 92.3 | 64.6 |
+| Sector 2 | 11-20 | 36.8 | +13.5 | 89.4 | 86 |
 | Sector 3 | 21-30 | 36.4 | -0.4 | 89.9 | 93.7 |
 | Sector 4 | 31-40 | 34.9 | -1.5 | 87.6 | 86.5 |
 | Sector 5 | 41-50 | 35.4 | +0.5 | 87.6 | 83.5 |
 
 ## PASS RULES
 
-- **FAIL** level 50 (48%) is not the lowest 80 ms rate: 10 (41%), 40 (43%) are as low or lower
-- **FAIL** rule e: block 11-15 averages 89.2% at 80 ms, not below the block before (87.8%)
+- **FAIL** level 50 (48%) is not the lowest 80 ms rate: 10 (43%), 40 (43%) are as low or lower
+- **FAIL** rule e: block 11-15 averages 89.2% at 80 ms, not below the block before (88.2%)
 - **FAIL** rule e: block 16-20 averages 89.6% at 80 ms, not below the block before (89.2%)
 - **FAIL** rule a: block 21-25 averages D 31.6, only -7.7 above the block before (39.3), needs 3
 - **FAIL** rule e: block 21-25 averages 93% at 80 ms, not below the block before (89.6%)
@@ -100,7 +100,7 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 
 - level 5: boss at 80% x61, laser at 70% x35, void at 70% x3
 - level 9: laser at 80% x2
-- level 10: boss at 90% x421, rotor at 80% x58, rotor at 60% x48
+- level 10: boss at 90% x439, rotor at 80% x58, rotor at 60% x48
 - level 15: boss at 90% x499, well at 30% x76, rotor at 60% x40
 - level 20: boss at 90% x66, void at 50% x16, laser at 50% x12
 - level 24: void at 90% x4, void at 60% x1, laser at 60% x1
