@@ -7,6 +7,7 @@
      e. tight capped at .70 everywhere except the final boss (.75); level 50 has the highest tight / v0 / v1, the widest fog (420) and the shortest switch timer (2.75); it carries a 4th type (gate .08, accepted deviation)
      f. plans: every well / portal / switch / shrink level has a plan entry, no plan entry on a level without that mechanic; the listed numbers of the task text
      g. structure that must not move: 50 rows, boss = every 5th level, bonus rounds count based (LEVELS_PER_BONUS 3, 66 stages), daily table frozen (rows 4-11)
+     i. what is really PLACED: every level is generated and its barriers / hazards / anchor types are counted; every intro level places at least one of its mechanic, none is placed before its intro level
      h. daily, bonus and Free layouts are byte-identical to BASE_SHA (needs the commit in the clone; the byte-identity job of the workflow does the same on a full clone)
    No monotonic check on purpose: the old rows are not monotonic by design. */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
@@ -148,5 +149,35 @@ for (const n of range(1, N)) if (!isBoss(n)) for (const plan of [WELL, PORTAL, S
     console.log('h: ' + fixed.length + ' daily / bonus / free layouts identical to BASE_SHA ' + m[1].slice(0, 7));
   }
 }
+
+/* ---------- i. what is really PLACED (generate every level, count barriers / hazards / anchor types) ---------- */
+const PLACE = ['glass', 'fragile', 'moving', 'gate', 'boost', 'wind', 'spinner', 'mine', 'well', 'portal', 'switch', 'shrink'];   // fog is a draw radius, not a placed object
+const placed = {};
+for (let i = 0; i < J('TOTAL_STAGES'); i++) {
+  const c = J(`levelConfig(${i})`);
+  if (c.bonus) continue;
+  G(`startRun(${i}); generate(-cfg.goal-400)`);
+  placed[c.n] = J(`({
+    glass: barriers.filter(b => b.kind === 'glass').length,
+    gate: barriers.filter(b => b.kind === 'gate' && b.gap > 0).length,       /* gap 0 = the full-width wall of a switch / portal level: that is not a laser gate */
+    spinner: barriers.filter(b => b.kind === 'spinner').length,
+    mine: barriers.filter(b => b.kind === 'mine').length,
+    well: wells.length, portal: portals.length, switch: switches.length, wind: zones.length,
+    fragile: anchors.filter(a => a.type === 'fragile').length, moving: anchors.filter(a => a.type === 'moving').length,
+    boost: anchors.filter(a => a.type === 'boost').length, shrink: anchors.filter(a => a.type === 'shrink').length })`);
+}
+ok(Object.keys(placed).length === N, 'placed counts for ' + Object.keys(placed).length + ' levels, expected ' + N);
+for (const [k, at] of Object.entries(INTRO)) {
+  if (!PLACE.includes(k)) continue;
+  for (let n = 1; n < at; n++) ok(placed[n][k] === 0, k + ': ' + placed[n][k] + ' placed on level ' + n + ', before its intro level ' + at);
+}
+for (const [n, k] of [[3, 'gate'], [7, 'spinner'], [11, 'well'], [16, 'mine'], [21, 'switch'], [31, 'portal']])
+  ok(placed[n][k] >= 1, 'intro level ' + n + ' places no ' + k + ' (table chance ' + row(n)[k] + ')');
+for (const n of range(1, N)) {                                                   // a type that is placed must be in the table row (the other direction is the report below)
+  for (const k of PLACE) if (placed[n][k] > 0) ok(has(n, k), 'level ' + n + ' places ' + placed[n][k] + ' x ' + k + ' but its row has none');
+}
+const missing = range(1, N).map(n => [n, PLACE.filter(k => has(n, k) && placed[n][k] === 0)]).filter(([, l]) => l.length);
+console.log('i: listed in the table but NOT placed: ' + (missing.map(([n, l]) => 'L' + n + ' ' + l.join('+')).join(', ') || 'none'));
+console.log('i: placed per level (gl fr mv ga bo wi sp mi we po sw sh): ' + range(1, N).map(n => 'L' + n + ' ' + PLACE.map(k => placed[n][k]).join('/')).join(' | '));
 
 console.log('OK: test-order.js (' + checks + ' checks): intro order, type caps, pools, intros, tight, plans, structure');

@@ -215,6 +215,16 @@ Verify run 3 (50596458344, on 38a9d51): ALL PASS RULES held at 60 runs (bot rate
   gate .01-.03 removes the gate (windows ok, but 85 % at 80 ms: L50 not the lowest), gate .04 / .05 with switch .12 keep a tight gate @11139, switch .13-.18 alone moves it to @7960 (still 133 ms).
   Picked **L50 gate .05 + switch .14** (was gate .08 + switch .12): windows ok (4 gates, all >= 150 ms), bots 33 / 45 / 15 % (80 ms: 45 %, 13 points under L30's 58 %, 10 above the 35 % boss floor), portal pairs and 4 switches still placed.
   Gate .04 + switch .14 (63 / 48 / 32 %) was the alternative. Deviation list update: L50 gate .05 (4th type), switch .14, SWITCH_PLAN[50].n 3, PORTAL_PLAN[50].n 2.
+- Task 3 confirmed on 95252e6 (sweep run 50602915836, windows job equivalent = `tools/windows.js --min 150` per level): L50 windows ok (4 gates), L42 windows ok.
+  Pushed to main as 95252e6 (L50 gate .05 / switch .14) and 6fd5e18 (test-order level 50 assertion); the test-anchor fix is 3332531.
+- Task 4 (`tools/test-order.js` block i): every level is generated (`startRun(i); generate(-cfg.goal-400)`, same as tools/layouts.js) and the PLACED barriers / hazards / anchor types are counted
+  (glass, laser gates with gap > 0 [gap 0 = the wall of a switch / portal level], spinners, mines, wells, portal pairs, switches, wind zones, fragile / moving / boost / shrink anchors; fog is a draw radius, not placed).
+  Asserted: each intro level places at least one of its mechanic (L3 gate 4, L7 spinner 2, L11 well 1, L16 mine 7, L21 switch 3, L31 portal pair 1 - no tuning was needed), nothing is placed before its intro level
+  (glass 2, gate 3, fragile 4, moving 6, spinner 7, boost 8, wind 9, well 11, mine 16, switch 21, portal 31, shrink 41), and a placed type is always listed in the row.
+  **Levels where the table lists a mechanic but none is placed** (printed by the test as "i: listed in the table but NOT placed", accepted, not asserted): **L8 gate .06** (known), **L12 glass .13**, **L38 spinner .08**.
+  L5 is no longer in the list (its gate chance is 0, see deviations). Those three levels play as the types that ARE placed (L8 boost, L12 well, L38 gate + fragile): fewer real types than the table, never more.
+  Not tuned: they are not intro levels, every bot rule holds on them, and any chance change moves the whole level layout (plateaus).
+  Placed counts per level (gl fr mv ga bo wi sp mi we po sw sh) are printed by the same test (see CI log of `static`).
 
 ## Open items (resume here in the next session; everything else of step 6 is done)
 1. `tools/test-anchor.js` still throws `TypeError: Cannot read properties of undefined (reading 'x')` (anchors[ax] undefined inside __trial). It is NOT the stage choice (it fails on level 13 = stage 16, and on level 6 = stage 6).
