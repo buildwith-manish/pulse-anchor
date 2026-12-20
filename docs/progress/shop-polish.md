@@ -50,6 +50,9 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 ## Step 12: item cards move again (owner asked)
 - shopDemo calls shopMinisTick each frame and shopRenderRow ends with shopRegisterMinis(), so the cards on screen redraw every other frame (ball spins and bobs, trail travels, rope swings, effects replay, bundle orbits), on the clean background. Off-screen cards are skipped (IntersectionObserver); reduced motion keeps one still frame. Measured in headless Chromium: every card kind changes between two captures 0.4 s apart, no console errors. tools/test-shop.js passes. Not measured: battery / frame rate on a real phone.
 
+## Step 13: anchor centred in the stage
+- Ball / bundle / rope views: the anchor sits at the exact middle of the stage (y0 + hS*0.5, x = W/2). The ball radius is capped by stage height and by the visible width (ball: min(0.26 hS, 0.7 hw); rope: min(0.38 hS, hw*0.95/0.91)) so the ball, rope and orbit ring stay inside the stage on phones (360x640, 390x844) and on a 1440x900 desktop window. Effects keeps its own layout (release and crash needs the laser below); trail has no anchor.
+
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).

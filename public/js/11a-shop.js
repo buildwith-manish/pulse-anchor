@@ -45,14 +45,14 @@ function shopSceneStep(dt) {
   const s = baseScale * zoom, y0 = SD.top / s, hS = SD.h / s, hw = VW / (2 * s), c = SD.clock;
   time += dt; camY = 0; boss = null;
   if (k === 'ball') {                                   // close-up: the ball hangs near the middle of the stage and sways a little
-    demoA.x = W / 2; demoA.y = y0 + hS * 0.2; const R = hS * 0.35;
+    demoA.x = W / 2; demoA.y = y0 + hS * 0.5; const R = Math.min(hS * 0.26, hw * 0.7);   // anchor in the exact middle of the stage; the ball and its orbit stay inside it (phone, laptop)
     shopSwingTo(demoA, R, Math.PI / 2 + 0.38 * Math.sin(c * 1.1), -0.42 * Math.cos(c * 1.1)); pushTrail();
   } else if (k === 'trail') {                           // figure-eight so the trail is long and easy to read; no anchor in view
     const A = hw * 0.68, B = hS * 0.26, w = 2.2, u = c * w;
     P.anchor = null; P.x = W / 2 + A * Math.sin(u); P.y = y0 + hS * 0.47 + B * Math.sin(2 * u);
     P.vx = A * w * Math.cos(u); P.vy = 2 * B * w * Math.cos(2 * u); pushTrail();
   } else if (k === 'rope') {                            // wide swing close to the anchor: the rope fills the stage
-    demoA.x = W / 2; demoA.y = y0 + hS * 0.08; const R = hS * 0.62;
+    demoA.x = W / 2; demoA.y = y0 + hS * 0.5; const R = Math.min(hS * 0.38, hw * 0.95 / 0.91);   // anchor in the middle; the widest swing (1.15 rad) still fits the width
     shopSwingTo(demoA, R, Math.PI / 2 + 1.15 * Math.sin(c * 1.9), 1.15 * 1.9 * Math.cos(c * 1.9)); pushTrail();
   } else if (k === 'theme') {                           // the sky and rails are the picture; the ball swings small in the middle
     demoA.x = W / 2; demoA.y = y0 + hS * 0.3; const R = hS * 0.2;
