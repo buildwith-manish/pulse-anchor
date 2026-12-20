@@ -25,54 +25,54 @@ const LEVEL_TABLE = [
   [7500, 190, .07, 39, 86, .11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 2  INTRO glass walls
   [8500, 192, .14, 41, 91, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 3  INTRO laser gates (GATE_EASE: wide early gates)
   [9500, 191, .09, 40, 87, 0, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 4  INTRO amber anchors
-  [10500, 194, .21, 43, 96, .12, .15, 0, .08, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS: gate + glass + amber
+  [10500, 194, .21, 43, 96, .12, .1, 0, .04, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS: gate + glass + amber  [step 6 tuned: gate, fragile]
   [11000, 192, .05, 41, 91, 0, 0, .12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  INTRO sliding anchors
-  [11500, 193, .14, 42, 94, 0, 0, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, 0, 0], // 7  INTRO rotating lasers (the laser fan)
-  [12000, 196, .22, 44, 97, 0, 0, 0, .09, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  INTRO boost anchors + a few laser gates (GATE_EASE)
+  [11500, 193, .14, 42, 94, 0, 0, 0, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0], // 7  INTRO rotating lasers (the laser fan)  [step 6 tuned: spinner]
+  [12000, 196, .22, 44, 97, 0, 0, 0, .06, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  INTRO boost anchors + a few laser gates (GATE_EASE)  [step 6 tuned: gate]
   [12500, 198, .32, 47, 104, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0], // 9  INTRO wind zones
-  [13000, 196, .3, 46, 106, 0, 0, 0, .08, 0, .15, .1, 0, 0, 0, 0, 0, 0, 0], // 10  BOSS: rotors + laser gates + wind (GATE_EASE)
+  [13000, 196, .24, 46, 106, 0, 0, 0, .06, 0, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 10  BOSS: rotors + laser gates + wind (GATE_EASE)  [step 6 tuned: spinner, gate, tight]
   [11000, 195, .15, 40, 89, 0, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0], // 11  INTRO gravity wells: one weak well, nothing else, short
   [14000, 200, .18, 49, 109, .13, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  well + glass
   [14500, 197, .22, 46, 102, 0, .17, .15, 0, 0, 0, .08, 0, 0, 0, 0, 0, 0, 0], // 13  rotors + sliding + amber
   [15000, 200, .7, 49, 110, 0, 0, .22, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 14  well + sliding anchors (tight capped at .70; the well is softened in WELL_PLAN)
-  [15000, 203, .48, 52, 115, .12, 0, 0, .1, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 15  BOSS: well beside the last section before the gate + laser gates + glass
+  [15000, 203, .48, 52, 115, .12, 0, 0, .06, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 15  BOSS: well beside the last section before the gate + laser gates + glass  [step 6 tuned: gate]
   [11000, 199, .15, 48, 99, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0], // 16  INTRO drifting mines: alone, short, easy
   [15000, 203, .62, 52, 116, 0, 0, 0, 0, 0, .15, 0, .14, 0, 0, 0, 0, 0, 0], // 17  mines + wind
   [15000, 205, .56, 54, 121, 0, 0, 0, 0, 0, 0, 0, .14, .1, 0, 0, 0, 0, 0], // 18  mines + well
   [15000, 202, .7, 51, 114, 0, 0, 0, 0, .15, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 19  two wells + boost anchors (tight capped at .70; wells softened in WELL_PLAN)
-  [15000, 207, .62, 56, 125, 0, 0, .19, .13, 0, 0, 0, .14, 0, 0, 0, 0, 0, 0], // 20  BOSS: mines + laser gates + sliding anchors (no old data for this mix: retune in step 6)
+  [15000, 207, .6, 56, 125, 0, 0, .19, .1, 0, 0, 0, .1, 0, 0, 0, 0, 0, 0], // 20  BOSS: mines + laser gates + sliding anchors (no old data for this mix: retune in step 6)  [step 6 tuned: gate, mine, tight]
   [10500, 196, .15, 44, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 21  INTRO switches: short, easy, alone (switch on the first anchor orbit, laser wall above it, longest timer)
-  [15000, 205, .55, 54, 120, 0, 0, 0, .1, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 22  switch + laser gates
+  [15000, 205, .55, 54, 120, 0, 0, 0, .06, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 22  switch + laser gates  [step 6 tuned: gate]
   [15000, 208, .45, 57, 128, 0, 0, .19, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 23  switch + sliding anchors
   [15000, 210, .66, 59, 133, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 24  switch + well
-  [15000, 207, .62, 56, 125, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 25  BOSS: the switch (before the approach pocket) opens the boss gate + glass
-  [15000, 206, .54, 55, 124, 0, 0, 0, 0, 0, .15, .12, 0, 0, 0, 0, 0, 0, 0], // 26  after boss: rotors + wind (old row 26 base numbers)
-  [15000, 214, .7, 56, 128, 0, 0, 0, .08, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 27  well + laser gates (old row had v1 141: a spike; v0 56, v1 128, tight capped at .70)
+  [15000, 207, .4, 56, 125, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 25  BOSS: the switch (before the approach pocket) opens the boss gate + glass  [step 6 tuned: tight]
+  [15000, 206, .5, 55, 124, 0, 0, 0, 0, 0, .15, .12, 0, 0, 0, 0, 0, 0, 0], // 26  after boss: rotors + wind (old row 26 base numbers)  [step 6 tuned: tight]
+  [15000, 214, .6, 56, 128, 0, 0, 0, .06, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 27  well + laser gates (old row had v1 141: a spike; v0 56, v1 128, tight capped at .70)  [step 6 tuned: tight, gate]
   [15000, 204, .35, 54, 120, 0, .18, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0], // 28  mines + amber anchors
   [15000, 208, .5, 55, 124, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 29  two switches + boost anchors
-  [15000, 207, .6, 57, 128, 0, 0, .18, .14, 0, 0, .12, .1, 0, 0, 0, 0, 0, 0], // 30  BOSS: laser gates + sliding anchors + rotors + mines (4 types)
+  [15000, 207, .5, 57, 128, 0, 0, .18, .14, 0, 0, .12, .1, 0, 0, 0, 0, 0, 0], // 30  BOSS: laser gates + sliding anchors + rotors + mines (4 types)  [step 6 tuned: tight]
   [11000, 198, .15, 46, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, .7, 0, 0, 0, 0], // 31  INTRO portals: one pair, alone, short, easy, a laser wall between the rings
   [15000, 208, .62, 59, 132, 0, 0, 0, .05, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 32  portal + laser gates (old gate chance .05 kept)
   [15000, 210, .62, 60, 134, .45, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0], // 33  portal + glass (the old row 33)
   [15000, 208, .45, 54, 122, 0, 0, .22, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 34  two portal pairs + sliding anchors
-  [15000, 210, .62, 59, 134, 0, 0, 0, .1, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 35  BOSS: side-by-side portal pair in the approach to the boss gate + laser gates
-  [15000, 214, .7, 59, 134, 0, 0, 0, .12, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 36  after boss: two wells + laser gates (tight capped at .70)
+  [15000, 210, .5, 59, 134, 0, 0, 0, .1, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 35  BOSS: side-by-side portal pair in the approach to the boss gate + laser gates  [step 6 tuned: tight]
+  [15000, 214, .55, 59, 134, 0, 0, 0, .07, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 36  after boss: two wells + laser gates (tight capped at .70)  [step 6 tuned: gate, tight]
   [15000, 210, .62, 59, 131, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 37  switch + one well
-  [15000, 208, .62, 59, 132, 0, .12, 0, .13, 0, 0, .13, 0, 0, 0, 0, 0, 0, 0], // 38  rotors + laser gates + amber anchors
+  [15000, 208, .5, 59, 132, 0, .12, 0, .13, 0, 0, .08, 0, 0, 0, 0, 0, 0, 0], // 38  rotors + laser gates + amber anchors  [step 6 tuned: spinner, tight]
   [15000, 210, .68, 60, 136, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, .12, 0, 0, 0], // 39  switch + portal
-  [15000, 214, .7, 62, 141, 0, 0, .12, 0, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  BOSS: switch (also opens the boss gate) + portal + sliding anchors, low density, no wind
+  [15000, 214, .65, 62, 141, 0, 0, .16, 0, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  BOSS: switch (also opens the boss gate) + portal + sliding anchors, low density, no wind  [step 6 tuned: moving, tight]
   // ---- Ascent 2 (41-50): one twist per level + at most one older mechanic (50: three at low density); no wells / portals with wind; bonus rounds after 42, 45, 48
   //  len    gap  tight v0   v1  glass fragl moving gate boost wind spin mine well portal switch shrink fog gale
   [11000, 200, .15, 48, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .35, 0, 0], // 41  after final boss: INTRO shrinking anchors - alone, short, long fuse (2.6 s)
-  [15000, 208, .5, 56, 124, 0, 0, 0, 0, 0, 0, 0, .14, 0, 0, 0, .3, 0, 0], // 42  shrink + mines
+  [15000, 208, .6, 56, 124, 0, 0, 0, .1, 0, 0, 0, .14, 0, 0, 0, .3, 0, 0], // 42  shrink + mines  [step 6 tuned: gate, tight]
   [11500, 200, .15, 49, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 420, 0], // 43  after bonus: INTRO fog - alone, short, the widest circle (420 px)
   [15000, 208, .50, 57, 128, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 380, 0], // 44  fog + boost anchors
   [15000, 212, .6, 59, 134, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, .3, 0, 0], // 45  BOSS: shrink + glass + rotors (fuse 2.0 s) + the boss gate
   [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .30, 0, 0, 0, 0, 0, 0, 0, 2], // 46  after boss + bonus: INTRO gale (doubled wind) - alone, short, easy gusts
   [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
-  [15000, 212, .55, 59, 132, 0, 0, 0, .12, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  portal + laser gates
+  [15000, 212, .45, 59, 128, 0, 0, 0, .07, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  portal + laser gates  [step 6 tuned: gate, tight, v1]
   [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)
-  [15000, 214, .75, 64, 146, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, .1, 0, 420, 0] // 50  FINAL BOSS: switch (also opens the boss gate) + portal + fog (420 px), low density, the hardest level; the only tight .75
+  [15000, 214, .75, 64, 146, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  FINAL BOSS: switch (also opens the boss gate) + portal + fog (420 px), low density, the hardest level; the only tight .75  [step 6 tuned: switch]
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
@@ -131,7 +131,7 @@ const PORTAL_PLAN = {
   39: { n: 1 },                              // switch + portal (SWITCH_PLAN 39)
   40: { n: 1 },                              // boss: switch + portal + moving anchors
   48: { n: 1 },                              // portal + laser gates
-  50: { n: 1 }                               // final boss: switch + portal + fog
+  50: { n: 2 }                               // final boss: switch + portal + fog (step 6: two pairs)
 };
 
 /* Switches. The table's 'switch' column (last column, 0 = none; step 5 adds it) is the chance per section; this is the rest of the plan for those levels
@@ -150,8 +150,8 @@ const SWITCH_PLAN = {
   29: { n: 2, dur: 3.5 },                    // switch + boost anchors
   37: { n: 2, dur: 3.5 },                    // switch + one well
   39: { n: 2, dur: 3.25 },                   // switch + one portal pair
-  40: { n: 1, boss: true, dur: 3.0 },        // boss: one ordinary switch + the boss-gate switch
-  50: { n: 1, boss: true, dur: 2.75 }        // final boss: one ordinary switch + the boss-gate switch, the shortest timer of the game
+  40: { n: 2, boss: true, dur: 3.0 },        // boss: two ordinary switches + the boss-gate switch (step 6: was n 1, 90% clear)
+  50: { n: 6, boss: true, dur: 2.75 }        // final boss: ordinary switches + the boss-gate switch, the shortest timer of the game (step 6: n 1 -> 6; 55% clear, the lowest of all)
 };
 
 /* Shrinking anchors (Ascent 2). The table's 'shrink' column is the chance per plain hop; this is the rest of the plan.
