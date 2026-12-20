@@ -210,6 +210,11 @@ Verify run 3 (50596458344, on 38a9d51): ALL PASS RULES held at 60 runs (bot rate
 ### Session 4 (sandbox was a bare template again: repo cloned to /home/user/pulse-anchor, gh 2.108 in /tmp/ghbin, token only in /tmp/.ghtok outside the repo and passed as GH_TOKEN / a credential helper, never in a URL; REVOKE IT when the task is done)
 - Task 1 (test-anchor `generate(-3600)` on the three level-3 blocks): found already on main as 3332531, nothing to redo. `node tools/test-anchor.js` passes locally.
 - Task 2: `tools/test-order.js` level 50 assertion is now `gate,portal,switch,fog` (4 types = the boss cap). Deviation recorded: L50 carries a 4th type (gate .08), see the deviation list above.
+- Task 3 (windows 41-50): the tight gate (`gate @11190 size 141 median 133ms`) was on **L50**, not L42 (the L42 gate .12 fix worked: L42 windows are 500 / 200 / 467 ms). L50's gate chance .06-.12 all give the SAME layout
+  (the gate rolls are below .06; a chance is only a threshold on the roll), so ".01 steps" cannot move that gate; tight is pinned (test: L50 tight .75 = the only one above .70). Sweeps 50602645735 / 50602789973 (60 runs, windows + bots, 25 variants):
+  gate .01-.03 removes the gate (windows ok, but 85 % at 80 ms: L50 not the lowest), gate .04 / .05 with switch .12 keep a tight gate @11139, switch .13-.18 alone moves it to @7960 (still 133 ms).
+  Picked **L50 gate .05 + switch .14** (was gate .08 + switch .12): windows ok (4 gates, all >= 150 ms), bots 33 / 45 / 15 % (80 ms: 45 %, 13 points under L30's 58 %, 10 above the 35 % boss floor), portal pairs and 4 switches still placed.
+  Gate .04 + switch .14 (63 / 48 / 32 %) was the alternative. Deviation list update: L50 gate .05 (4th type), switch .14, SWITCH_PLAN[50].n 3, PORTAL_PLAN[50].n 2.
 
 ## Open items (resume here in the next session; everything else of step 6 is done)
 1. `tools/test-anchor.js` still throws `TypeError: Cannot read properties of undefined (reading 'x')` (anchors[ax] undefined inside __trial). It is NOT the stage choice (it fails on level 13 = stage 16, and on level 6 = stage 6).

@@ -72,7 +72,7 @@ const LEVEL_TABLE = [
   [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
   [15000, 212, .45, 59, 128, 0, 0, 0, .07, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  portal + laser gates  [step 6 tuned: gate, tight, v1]
   [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)
-  [15000, 214, .75, 64, 146, 0, 0, 0, .08, 0, 0, 0, 0, 0, .1, .12, 0, 420, 0] // 50  FINAL BOSS: switch (also opens the boss gate) + portal + fog (420 px), low density, the hardest level; the only tight .75  [step 6 tuned]
+  [15000, 214, .75, 64, 146, 0, 0, 0, .05, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  FINAL BOSS: switch (also opens the boss gate) + portal + fog (420 px) + a few gates (4th type, boss cap), low density, the hardest level; the only tight .75  [step 6 tuned: gate .05 / switch .14 keep every gate window >= 150 ms]
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
