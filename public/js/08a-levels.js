@@ -64,7 +64,7 @@ const LEVEL_TABLE = [
   // ---- Ascent 2 (41-50): one twist per level + at most one older mechanic (50: three at low density); no wells / portals with wind; bonus rounds after 42, 45, 48
   //  len    gap  tight v0   v1  glass fragl moving gate boost wind spin mine well portal switch shrink fog gale
   [11000, 200, .15, 48, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .35, 0, 0], // 41  after final boss: INTRO shrinking anchors - alone, short, long fuse (2.6 s)
-  [15000, 208, .6, 56, 124, 0, 0, 0, .1, 0, 0, 0, .14, 0, 0, 0, .3, 0, 0], // 42  shrink + mines  [step 6 tuned: gate, tight]
+  [15000, 208, .6, 56, 124, 0, 0, 0, .12, 0, 0, 0, .14, 0, 0, 0, .3, 0, 0], // 42  shrink + mines  [step 6 tuned: gate, tight]
   [11500, 200, .15, 49, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 420, 0], // 43  after bonus: INTRO fog - alone, short, the widest circle (420 px)
   [15000, 208, .50, 57, 128, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 380, 0], // 44  fog + boost anchors
   [15000, 212, .6, 59, 134, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, .3, 0, 0], // 45  BOSS: shrink + glass + rotors (fuse 2.0 s) + the boss gate
