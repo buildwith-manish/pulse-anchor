@@ -153,7 +153,7 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .nst .nh{color:#ffe9a8;text-shadow:0 0 9px #ffd24a;font-size:10px}
   .nboss{position:absolute;transform:translate(-50%,-50%);background:rgba(255,40,80,.22);border:1px solid rgba(255,90,120,.85);color:#ff9aac;
     font-weight:900;font-size:8px;letter-spacing:.12em;padding:2px 5px;border-radius:6px;white-space:nowrap;pointer-events:none;text-shadow:0 0 6px rgba(255,60,90,.8)}
-  #mapInfo .btn:disabled{opacity:.4;cursor:default}
+  #mapInfo .btn:disabled,#mapInfo .btn.lockedBtn{opacity:.4;cursor:default;box-shadow:none;filter:saturate(.4)}
   #lcStars{font-size:26px;color:#ffd24a;letter-spacing:.18em;text-shadow:0 0 12px rgba(255,200,60,.7);margin:2px 0 4px}
   #lcStars .no{color:#fff;opacity:.2;text-shadow:none}
   #lcStars .nh{color:#ffe9a8;font-size:22px;text-shadow:0 0 14px #ffd24a}
@@ -758,3 +758,12 @@ body:has(#shop:not(.hide)) #debugHud{display:none!important}
 .sTh.st-locked .tile{opacity:1}
 .sTh:focus-visible .tile{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sTh.legendary.sel .tile,.sTh.legendary.sel .tile::after{animation:none}}
+/* level map: selected node ring + scale-up, locked Play shake */
+.node.sel{outline:3px solid #fff;outline-offset:4px;transform:scale(1.12)}
+.node.bonus.sel{transform:rotate(45deg) scale(1.12)}
+.node.sel:active{transform:scale(1.04)}
+.node.bonus.sel:active{transform:rotate(45deg) scale(1.04)}
+@keyframes mapShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+#btnMapPlay.shk{animation:mapShake .36s ease-in-out 1}
+@media (prefers-reduced-motion:reduce){#btnMapPlay.shk{animation:none}}
+@media (prefers-reduced-motion:no-preference){.node{transition:transform .12s}}

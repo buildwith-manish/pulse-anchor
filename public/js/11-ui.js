@@ -338,7 +338,9 @@ function selectStage(i) {
   const c = levelConfig(i), locked = i > (save.unlocked || 0), st = save.stars[i] || 0;
   $('miTitle').textContent = c.bonus ? 'BONUS ROUND' : (c.n >= CFG.ASCENT2_FROM ? 'ASCENT 2 \u00B7 ' : '') + 'LEVEL ' + c.n + (c.boss ? ' \u00B7 BOSS' : '');
   $('miDesc').innerHTML = locked ? 'Locked \u2014 clear the previous stage first.' : stageDesc(i) + (st && !c.bonus ? '<br>STARS ' + ico('star', 'in').repeat(st) + ico('star', 'in ic-o').repeat(3 - st) : '');
-  $('btnMapPlay').disabled = locked;
+  /* locked: Play stays pressable (it shakes) but looks dimmed and says LOCKED */
+  $('btnMapPlay').classList.toggle('lockedBtn', locked);
+  $('btnMapPlay').setAttribute('aria-disabled', locked ? 'true' : 'false');
   $('btnMapPlay').textContent = locked ? 'LOCKED' : (save.stars[i] ? 'PLAY AGAIN' : 'PLAY');
 }
 function renderMap() {
@@ -366,7 +368,18 @@ function renderMap() {
     b.style.left = pts[i].x + 'px'; b.style.top = pts[i].y + 'px';
     if (!c.bonus) b.style.setProperty('--th', c.theme.hue);
     b.innerHTML = '<span>' + (c.bonus ? ico('star') : c.n) + '</span>';
-    b.addEventListener('click', () => { Snd.init(); selectStage(i); });
+    /* a tap selects; a drag/pan or a long press never does. Keyboard clicks (detail 0) always count. */
+    b.addEventListener('pointerdown', e => { mapDown = { x: e.clientX, y: e.clientY, t: performance.now(), sy: $('mapScroll').scrollTop }; });
+    b.addEventListener('pointercancel', () => { mapDown = null; });
+    b.addEventListener('click', e => {
+      Snd.init();
+      const d = mapDown; mapDown = null;
+      if (d && e.detail !== 0) {
+        const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || Math.abs($('mapScroll').scrollTop - d.sy) > 4;
+        if (moved || performance.now() - d.t > 500) return;
+      }
+      mapTapNode(i);
+    });
     inner.appendChild(b);
     if (!c.bonus && (i === 0 || (levelConfig(i - 1).boss || (levelConfig(i - 1).bonus && i > 1 && levelConfig(i - 2).boss)) && !c.bonus)) {
       const sec = document.createElement('div'); sec.className = 'sector';
@@ -413,7 +426,12 @@ function renderMap() {
   /* once seen, the NEW badge is cleared */
   if (newest >= 0) { save.newStage = -1; persist(); }
 }
-let scrollAnim = 0;
+let scrollAnim = 0, mapDown = null;
+/* tap on a node: select it; tapping the already-selected unlocked node starts it (locked never starts) */
+function mapTapNode(i) {
+  if (i === selSeq && i <= (save.unlocked || 0) && onScreen('map')) { startRun(i); return; }
+  selectStage(i);
+}
 function openMap() {
   noteAttempt(false, 'quit');             // play log: an attempt abandoned mid-run (no-op once it already has its record)
   Snd.stopHum(); Portal.gameplayStop(); Snd.setIntensity(0); state = 'map';

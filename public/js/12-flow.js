@@ -312,7 +312,15 @@ $('btnLevels').addEventListener('click', e => { Snd.init(); e.currentTarget.blur
 $('btnRetry').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) startRun(seq); });
 $('btnMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) { bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
 $('mapBack').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('map')) toMenu(); });
-$('btnMapPlay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('map') && selSeq <= (save.unlocked || 0)) startRun(selSeq); });
+$('btnMapPlay').addEventListener('click', e => {
+  const b = e.currentTarget; b.blur();
+  if (!onScreen('map')) return;
+  if (selSeq <= (save.unlocked || 0)) { startRun(selSeq); return; }
+  Haptic.buzz('warn');                                   // respects the vibration setting
+  if (prefersReducedMotion) return;                      // no shake under reduced motion
+  b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk');
+  setTimeout(() => b.classList.remove('shk'), 380);
+});
 $('btnQuit').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('pause')) { Snd.setMusicPaused(false); bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
 $('btnNext').addEventListener('click', e => { e.currentTarget.blur(); nextStage(); });
 $('btnReplay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) replayLevel(); });
