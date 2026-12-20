@@ -41,16 +41,16 @@ const LEVEL_TABLE = [
   [15000, 205, .56, 54, 121, 0, 0, 0, 0, 0, 0, 0, .14, .1, 0, 0, 0, 0, 0], // 18  mines + well
   [15000, 202, .7, 51, 114, 0, 0, 0, 0, .15, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 19  two wells + boost anchors (tight capped at .70; wells softened in WELL_PLAN)
   [15000, 207, .62, 56, 125, 0, 0, .19, .13, 0, 0, 0, .14, 0, 0, 0, 0, 0, 0], // 20  BOSS: mines + laser gates + sliding anchors (no old data for this mix: retune in step 6)
-  [10500, 196, .15, 44, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, .70, 0, 0, 0, 0], // 21  after boss: INTRO portals - one pair, easy, alone, with a laser wall in the way (the mine intro moves to 22)
-  [15000, 205, .55, 54, 120, .15, .21, .18, .10, .13, .18, .11, .12, 0, 0, 0, 0, 0, 0], // 22
-  [15000, 208, .45, 57, 128, 0, 0, .19, .11, 0, 0, .12, 0, .10, 0, 0, 0, 0, 0], // 23  well + lasers + moving anchors
-  [15000, 210, .66, 59, 133, 0, 0, .40, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 24  portal + moving anchors
-  [15000, 207, .62, 56, 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 25  BOSS: portal twist - a side-by-side pair in the approach to the boss gate
-  [15000, 206, .54, 55, 124, 0, .22, 0, .10, 0, 0, .12, 0, .10, 0, 0, 0, 0, 0], // 26  after boss: well + lasers + amber anchors
-  [15000, 214, 1, 63, 141, 0, 0, 0, .08, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 27  final peak: two portal pairs + laser gates
-  [15000, 204, .35, 54, 120, 0, 0, 0, 0, .12, 0, .22, 0, .10, 0, 0, 0, 0, 0], // 28  after bonus: rotor garden + well + boost anchors
-  [15000, 208, .50, 55, 124, 0, 0, 0, 0, 0, 0, 0, 0, .10, .12, 0, 0, 0, 0], // 29  one portal pair + one well (no wind)
-  [15000, 207, .60, 57, 128, .15, .18, .18, .14, .14, .18, .12, .10, 0, 0, 0, 0, 0, 0], // 30  BOSS
+  [10500, 196, .15, 44, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 21  INTRO switches: short, easy, alone (switch on the first anchor orbit, laser wall above it, longest timer)
+  [15000, 205, .55, 54, 120, 0, 0, 0, .1, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 22  switch + laser gates
+  [15000, 208, .45, 57, 128, 0, 0, .19, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 23  switch + sliding anchors
+  [15000, 210, .66, 59, 133, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 24  switch + well
+  [15000, 207, .62, 56, 125, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 25  BOSS: the switch (before the approach pocket) opens the boss gate + glass
+  [15000, 206, .54, 55, 124, 0, 0, 0, 0, 0, .15, .12, 0, 0, 0, 0, 0, 0, 0], // 26  after boss: rotors + wind (old row 26 base numbers)
+  [15000, 214, .7, 56, 128, 0, 0, 0, .08, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 27  well + laser gates (old row had v1 141: a spike; v0 56, v1 128, tight capped at .70)
+  [15000, 204, .35, 54, 120, 0, .18, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0], // 28  mines + amber anchors
+  [15000, 208, .5, 55, 124, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 29  two switches + boost anchors
+  [15000, 207, .6, 57, 128, 0, 0, .18, .14, 0, 0, .12, .1, 0, 0, 0, 0, 0, 0], // 30  BOSS: laser gates + sliding anchors + rotors + mines (4 types)
   [11000, 198, .15, 46, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .10, 0, 0, 0], // 31  after boss: INTRO switches - the switch on the first anchor's orbit, a laser wall above it, long timer (4.5 s), alone
   [15000, 208, .62, 59, 132, 0, 0, 0, .05, 0, 0, .12, .22, .10, 0, 0, 0, 0, 0], // 32  mine field + well + lasers
   [15000, 210, 0.62, 60, 134, 0.45, 0, 0, 0, 0, 0, 0, 0, 0, .10, 0, 0, 0, 0], // 33  portal + glass
@@ -109,10 +109,8 @@ const WELL_PLAN = {
   15: { n: 1, K: 1100, off: 95, boss: true },
   18: { n: 1, K: 1400, off: 90 },
   19: { n: 2, K: 1800, off: 80 },
-  23: { n: 1, K: 1000, off: 100 },
-  26: { n: 1, K: 1300, off: 95 },
-  28: { n: 1, K: 1400, off: 90 },
-  29: { n: 1, K: 2400, off: 58 },
+  24: { n: 1, K: 1200, off: 95 },
+  27: { n: 1, K: 1300, off: 95 },
   32: { n: 1, K: 1400, off: 90 },
   36: { n: 2, K: 1400, off: 90 },
   37: { n: 1, K: 1400, off: 90 },
@@ -127,11 +125,6 @@ const WELL_PLAN = {
      minAlt   earliest altitude (default 600)
    Portals use their own seeded RNG (portalRng), never the shared generation one. */
 const PORTAL_PLAN = {
-  21: { n: 1, wall: true, minAlt: 500 },     // teach: one pair, alone, a laser wall between the rings: the portal is the obvious way
-  24: { n: 2, minAlt: 900 },                 // test: no wall, the rings are simply the way up (with sliding anchors around)
-  25: { n: 1, boss: true },                  // twist: side-by-side pair in the approach to the boss gate
-  27: { n: 2 },                              // test: two pairs between laser gates
-  29: { n: 1 },                              // one pair + one well (WELL_PLAN 29), no wind
   33: { n: 1 },
   39: { n: 1 },                              // switch + portal (SWITCH_PLAN 39)
   40: { n: 1 }                               // final boss: switch + portal + moving anchors
@@ -145,6 +138,12 @@ const PORTAL_PLAN = {
      minAlt   earliest altitude (default 600)
    Switches use their own seeded RNG (switchRng), never the shared generation one. */
 const SWITCH_PLAN = {
+  21: { n: 2, first: true, dur: 4.5 },       // intro: the switch on the FIRST anchor's orbit, then two more of the same, alone, longest timer
+  22: { n: 2, dur: 4.2 },                    // switch + laser gates
+  23: { n: 2, dur: 4.0 },                    // switch + sliding anchors
+  24: { n: 1, dur: 3.8 },                    // switch + one well
+  25: { n: 0, boss: true, dur: 3.8 },        // boss: only the switch before the approach pocket; it opens the boss gate
+  29: { n: 2, dur: 3.5 },                    // switch + boost anchors
   31: { n: 2, first: true, dur: 4.5 },       // intro: the switch on the FIRST anchor's orbit, then two more of the same, alone, longest timer
   34: { n: 3, dur: 4.2 },                    // switch + sliding anchors
   35: { n: 0, boss: true, dur: 3.8 },        // boss: only the switch before the approach pocket; it opens the boss gate
