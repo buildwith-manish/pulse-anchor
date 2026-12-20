@@ -17,10 +17,10 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 | 1/8 audit, mix table, plan tables, verify task | done (see "Step 1") | 0182e6c | pushed to main as 0182e6c |
 | 2/8 08b-beats.js: parser, sequencer, switch, beats G L F M S B W (+R, FIN), scripts 1-10 | done (the library also already has Wl Mi Sw P Sh Fg Ga, BOSS: step 3 only has to script and tune them) | see Push log | see Push log |
 | 3/8 beats Wl Mi Sw P Sh Fg Ga, pairs, BOSS, first meetings, shard lines, scripts 11-25 | done except shard lines (Open items 3a) | 5435738 | pushed to main as 5435738 |
-| 4/8 scripts 26-50, lengths from the time plan, goals / stars / rewards | done (stars / rewards need no change, see Step 1 list) | see Push log | see Push log |
+| 4/8 scripts 26-50, lengths from the time plan, goals / stars / rewards | done (stars / rewards need no change, see Step 1 list) | d0865a8 | pushed to main as d0865a8 |
 | 5/8 texts and stats, tools/level-strip.js, docs/levels.md | partly: EST_PXS and goal scaling done in step 4; level-strip.js, docs/levels.md, mix hint line, tests of old tasks TODO | | |
 | 6/8 tools/test-beats.js (+ test-order.js) | partly: tools/test-beats.js has grammar a-g, placed mix, fit, 8% rule, determinism, one-beat replacement for all 50 levels (3926 checks). TODO: mix-table role checks (sector story, h), type caps, return windows, no repeated mix, min safe windows, byte-identity of daily / bonus / Free, update of test-order / test-wells / test-portals / test-switches / test-remix | | |
-| 7/8 verify loops, 300-run confirmation, layout hashes | todo | | |
+| 7/8 verify loops, 300-run confirmation, layout hashes | STARTED: first run done (see "Verify loop 1"), tuning not started | | |
 | 8/8 human playtest sheet | todo | | |
 
 ## Push log
@@ -28,7 +28,8 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 - 1/8: pushed to main as 0182e6c. Verify run 50627038641 (runs=30): job `byte-identity` PASS (50 levels may differ; bonus rounds, 3 dailies, 2 Free seeds identical to BASE_SHA); `static` red as announced.
 - 2/8: pushed to main as 1df0f78
 - 3/8: pushed to main as 5435738
-- 4/8: see the commit "Level beats 4/8" (sha added in the next commit)
+- 4/8: pushed to main as d0865a8
+- 7/8 first loop: verify run 50628422852 (runs=30, commit d0865a8): result below; no tuning commit yet
 
 ## Preconditions checked (session 1)
 - docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
@@ -204,6 +205,15 @@ Files: `public/js/08b-beats.js` (new), `index.html` (script tag after 08-world.j
 - Stars (lives + no-hit), par times (none exist), gem rewards (first well / portal / switch clear by table column; GOAL_SHARDS flat 8) and achievements (counts) are not keyed to length or time: nothing to re-key. `ASCENT2_FROM 41` stays by position.
 - Bot-time check of the plan: the plan assumed 208 px/s from the measured bot times of run 50607172095; the verify loop (step 7) measures the new times.
 
+## Verify loop 1 (run 50628422852, runs=30, commit d0865a8; full table: docs/progress/level-beats-results.md, written by CI)
+Jobs: byte-identity PASS (daily, bonus, Free identical to BASE_SHA), render PASS, bots ran for all 50 levels. `static` FAIL (the four old tests listed under "Known red tests" + test-order), `windows` FAIL in all five groups (not read yet: run
+`gh run view 50628422852 --log-failed` and look for the windows that are under 150 ms / 300 ms; fix by widening that beat), `report` FAIL = PASS RULES (the OLD rules of tools/level-rules.js; the new block rules a-f still have to be written, step 7).
+PASS RULES (80 ms clear rate): level 3 76%, 4 79%, 8 58%, 9 74% (need >= 90%); bosses 10 (9%), 15 (14%), 30 (34%), 35 (33%), 40 (20%) are below 35%; levels 18 (27%) and 19 (39%) are below 50%; 20 is a spike partner of 19; the 300-run flagged levels
+confirm 3, 10, 15, 30 (deaths/run 1.3 / 2.9 / 2.8 / 2.4). Other bosses 5 / 20 / 25 / 45 / 50 are inside 35-85%. The new levels are about 20-30 points harder than the old ones at the same number: the whole climb needs to come down.
+Tuning knobs for the next session (never the mix table, the grammar or the rules): (1) `beatRow` tight multipliers [0.6, 1, 1.35] -> e.g. [0.45, 0.8, 1.05]; (2) swap rating-3 beats for rating 2 and rating-2 for rating 1 in the scripts of the failing levels
+(grammar still has to pass: `node tools/test-beats.js`); (3) the BOSS cells use the old boss gate with the level's old `tight`: lower `tight` of the boss rows 10, 15, 30, 35, 40; (4) v0 / v1 by at most 6 on a flagged level; (5) plan numbers (K, off, dur, n).
+Start with levels 3, 4, 8, 9 (the early levels are far too hard: the gate gap / spinner of rating 1 at tight x 0.6), then the bosses, then 18, 19.
+
 ## Known red tests during steps 1-5 (expected, not a regression)
 After the mix table: `node tools/test-order.js` (heavy intro 11 must be alone: it now has the laser at low density, as the brief says), `test-portals.js` (31 has glass), `test-remix.js` (44 has fragile + boost),
 `test-switches.js` (switch level list now includes 30 and 49), `test-wells.js` (level 15 well count with the old generator). They encode the previous mix and are rewritten in steps 5-6 (test-order.js is extended by the new
@@ -213,6 +223,13 @@ The `static` job of verify.yml therefore stays red until step 6; the `byte-ident
 ## Deviations
 - Brief example scripts (L3, L7, ...) have more beats than the time plan allows; the time plan wins (rule g).
 - Sector story roles are only partly enforced in test-beats.js so far (h and the mix-table rules are step 6).
+
+## NEXT SESSION - resume here
+1. Read this file, then `git pull --rebase origin main` (CI pushes `docs/progress/level-beats-results.md`).
+2. Step 5 rest: tools/level-strip.js (docs/levels.md), the level-panel mix hint ("GLASS + LASER"), update the four old tests (test-wells / test-portals / test-switches / test-remix + test-order) to the new mix table so `static` goes green.
+3. Step 6 rest: mix-table checks in tools/test-beats.js (type caps 3 / 4, intro order, no wind with well / portal, no repeated mix, return windows, sector story roles h, min safe windows, byte-identity vs BASE_SHA).
+4. Step 7: shard lines inside beats (Open item 3a), the windows failures, the tuning loop above, the new rules a-f (tools/level-rules-beats.js + hazard-load score, chosen by task in tools/verify.js plan / report), 300-run confirmation, `LEVELS_MOVED = false` + layout refresh.
+5. Step 8: playtest sheet (50 rows).
 
 ## Open items
 1. Every push deploys the half-built game (see Decisions).
