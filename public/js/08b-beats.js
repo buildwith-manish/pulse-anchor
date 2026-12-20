@@ -25,18 +25,18 @@ const BEAT_SCRIPTS = {
   5: 'R, G1, R, L1, F1, R, F2+G1, L3, BOSS',
   6: 'R, L1, R, M1*, M1, L1, M2, L1+M2, FIN',
   7: 'R, F1, R, S1*, S1, F1+S1, S2, F2, S2, FIN',
-  8: 'R, G1, R, B1*, R, B1, L1, G1+B2, L2, B2+L1, FIN',
-  9: 'R, M1, R, W1*, R, W1, L1, M2, W2+L1, L1+M2, FIN',
-  10: 'R, M1, R, L1, S1, R, W1, L1+M2, S2, W2+M1, L3, S3, BOSS',
+  8: 'R, G1, R, B1*, R, B1, L1, G1+B1, L2, B1+L1, FIN',
+  9: 'R, M1, R, W1*, R, W1, L1, M1, W2+L1, L1+M1, FIN',
+  10: 'R, M1, R, L1, S1, R, W1, L1+M1, S2, W1+M1, L2, S3, BOSS',
   11: 'R, L1, R, Wl1*, R, Wl1, L1, Wl2, L1+Wl2, FIN',
-  12: 'R, M1, R, Wl1, M1, R, Wl2, M2, R, M2+Wl2, Wl3, R, FIN',
+  12: 'R, M1, R, Wl1, M1, R, Wl2, M2, R, M3+Wl2, Wl3, R, FIN',
   13: 'R, B1, R, S1, Wl1, R, S1+Wl1, B1+Wl2, R, S2+Wl2, B2+S1, Wl3, FIN',
-  14: 'R, F1, R, G1, Wl1, R, F1+Wl1, G1+Wl2, R, F2+Wl2, G2+Wl1, Wl3, FIN',
-  15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S2+Wl2, R, L2, Wl3, BOSS',
+  14: 'R, F1, R, G1, Wl1, R, F1+Wl1, G1+Wl2, R, F3+Wl2, G1+Wl1, Wl3, FIN',
+  15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S1+Wl2, R, L2, Wl3, BOSS',
   16: 'R, F1, R, Mi1*, R, Mi2, F2, F1+Mi1, FIN',
   17: 'R, B1, R, Mi1, W1, R, B1+W1, Mi2, R, Mi1+W2, B2+Mi1, W3, FIN',
-  18: 'R, L1, R, Mi1, Wl1, R, L1+Wl1, Mi2, R, L2+Wl2, Mi2+Wl2, Wl3, FIN',
-  19: 'R, S1, R, Mi1, Wl1, R, S2+Wl2, Mi1+Wl3, R, S3+Wl2, Mi2+Wl3, FIN',
+  18: 'R, L1, R, Mi1, Wl1, R, L1+Wl1, Mi1+Wl1, R, L2+Wl1, Mi2+Wl1, Wl2, FIN',
+  19: 'R, S1, R, Mi1, Wl1, R, S2+Wl1, Mi1+Wl2, R, S2+Wl2, Mi2+Wl2, FIN',
   20: 'R, L1, R, M1, Mi1, Wl1, R, M2+Wl1, L2+Wl2, R, Mi2+Wl2, Mi3, Wl3, BOSS',
   21: 'R, G1, R, Sw1*, R, Sw1, Sw2, G1+Sw2, G2, FIN',
   22: 'R, L1, R, Sw1, L1, R, L1+Sw1, Sw2, L2, R, L1+Sw2, Sw3, R, FIN',
@@ -45,24 +45,24 @@ const BEAT_SCRIPTS = {
   25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw2, S2, R, L2, Sw3, BOSS',
   26: 'R, M1, R, S1, W1, R, M1+W1, S1+W2, R, M2, S2, W2+M1, S1+W1, FIN',
   27: 'R, L1, R, M1, Wl1, R, L1+Wl1, M2+Wl1, R, L2, M2+Wl2, Wl3, R, FIN',
-  28: 'R, F1, R, Mi1, W1, R, F1+W1, Mi2, R, F2, W3, FIN',
+  28: 'R, F1, R, Mi1, W1, R, F1+W1, Mi2, R, F2+W1, W3, FIN',
   29: 'R, B1, R, L1, Sw1, R, L1+Sw2, B2+L1, R, L2, Sw3, L3, FIN',
-  30: 'R, L1, R, M1, S1, R, Sw1, L1+Sw2, M2, S2, L2, Sw3, BOSS',
+  30: 'R, L1, R, M1, S1, R, Sw1, L1+Sw2, M2, S1, L2, Sw3, BOSS',
   31: 'R, G1, R, P1*, R, P1, G1, P2, G1+P1, FIN',
   32: 'R, L1, R, P1, L1, R, L1+P1, P2, L2, R, P2, P3, FIN',
   33: 'R, F1, R, S1, P1, R, F1+S1, S1+P1, R, F2, P3, FIN',
   34: 'R, B1, R, M1, P1, R, B1+M1, P2, R, M2, B2, P3, FIN',
-  35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2, S2, G2, L1+P1, P3, BOSS',
+  35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2, S1, G2, L1+P1, P3, BOSS',
   36: 'R, F1, R, Mi1, Wl1, R, F1+Wl1, Mi1+Wl2, R, F2, Mi2+Wl1, F1+Mi1, FIN',
   37: 'R, B1, R, Sw1, Wl1, R, B1+Sw1, Sw1+Wl2, R, B2+Wl2, Sw2+Wl1, Wl3, FIN',
   38: 'R, F1, R, S1, W1, R, F1+W1, S1+W2, R, F2, S2, W3, FIN',
   39: 'R, G1, R, Sw1, P1, R, G1+Sw2, G2, R, P2, Sw3, P3, FIN',
-  40: 'R, L1, R, M1, Sw1, P1, R, L1+Sw2, M2, L2, Sw3, P3, BOSS',
+  40: 'R, L1, R, M1, Sw1, P1, R, L1+Sw1, M2, L1, Sw2, P3, BOSS',
   41: 'R, R, R, Sh1*, R, Sh1, Sh2, R, Sh2, FIN',
   42: 'R, L1, R, Mi1, Sh1, R, L1+Sh1, Mi2, R, Sh2, L2, Sh3, R, FIN',
   43: 'R, R, R, Fg1*, R, Fg1, Fg2, R, Fg2, FIN',
   44: 'R, B1, R, F1, Fg1, R, B1+Fg1, F1+Fg2, R, B2+Fg2, F2+Fg2, Fg3, FIN',
-  45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L2, S2, G2, Sh3, BOSS',
+  45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L2, S1, G1, Sh3, BOSS',
   46: 'R, R, R, Ga1*, R, Ga1, Ga2, R, Ga2, FIN',
   47: 'R, M1, R, Ga1, M1, R, M1+Ga1, Ga2, R, M2, Ga2+M1, Ga3, FIN',
   48: 'R, F1, R, L1, P1, R, L1+P1, F2, L2, R, P2, F2+L1, P3, FIN',
@@ -128,12 +128,18 @@ function beatUnits(parts, sep) {
 const beatCost = us => us.reduce((s, u) => s + moveCost(u.mv), 0);
 
 /* the table row a move is built with: the level's own row (gap, tight, gale) with every chance zeroed (the SCRIPT decides what comes), tight scaled by the rating */
+/* ease table (loop 2 tuning): extra laser-gate width in px by rating, a tight multiplier by rating, and a rotor speed factor, by level range.
+   Same knobs the old generator had (gate width = max(125, 175 - tight * 45) + gateExtra, rotor speed 1 + tight * .8 times spinMul). */
+const BEAT_EASE = n => n <= 9 ? { gate: [48, 32, 16], tm: [0.5, 0.85, 1.1], spin: [0.8, 0.9, 1] }
+                    : n <= 20 ? { gate: [40, 26, 12], tm: [0.5, 0.85, 1.1], spin: [0.8, 0.9, 1] }
+                    : n <= 35 ? { gate: [30, 18, 6], tm: [0.5, 0.85, 1.15], spin: [0.85, 0.93, 1] }
+                    : { gate: [24, 12, 2], tm: [0.55, 0.9, 1.2], spin: [0.88, 0.95, 1] };
 function beatRow(r, first, shrink) {
-  const base = levelRow(cfg.n);
+  const base = levelRow(cfg.n), E = BEAT_EASE(cfg.n);
   return Object.assign({}, base, {
-    tight: first ? 0.02 : clamp(base.tight * [0.6, 1, 1.35][r - 1], 0.05, 0.8),
+    tight: first ? 0.02 : clamp(base.tight * E.tm[r - 1], 0.05, 0.8),
     glass: 0, fragile: 0, moving: 0, gate: 0, boost: 0, wind: 0, spinner: 0, mine: 0, shrink: shrink || 0,
-    gateExtra: first ? 55 : 0, spinMul: first ? 0.75 : 1
+    gateExtra: first ? 55 : E.gate[r - 1], spinMul: first ? 0.75 : E.spin[r - 1]
   });
 }
 const beatSeed = (i, id) => hashStr('pulse-anchor:beat:' + cfg.n + ':' + i + ':' + id);
@@ -191,8 +197,8 @@ function beatBuild(b) {
     } else playMove(u.mv, row);
   }
   for (const p of parts) if (p.m === 'Wl') {                                          // the well sits beside one hop of this beat
-    const base = WELL_PLAN[cfg.n] || { n: 1 }, f = b.first ? 0.9 : [0.85, 1, 1.12][p.r - 1];
-    const plan = { n: 1, K: Math.round((base.K || CFG.WELL_K) * f), off: (base.off || 95) + (b.first ? 10 : [8, 0, -6][p.r - 1]) };
+    const base = WELL_PLAN[cfg.n] || { n: 1 }, f = b.first ? 0.85 : [0.75, 0.92, 1.05][p.r - 1];
+    const plan = { n: 1, K: Math.round((base.K || CFG.WELL_K) * f), off: (base.off || 95) + (b.first ? 14 : [14, 4, -2][p.r - 1]) };
     let placedW = false;                                                              // a crowded beat may need a weaker spot: retry with the well a little further from the path
     for (const extra of [0, 20, 40, 60]) if (!placedW) placedW = tryWell(Object.assign({}, plan, { off: plan.off + extra }), i0, anchors.length - 1, false);
     if (!placedW) meta.miss.push('Wl');
