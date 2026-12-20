@@ -93,7 +93,7 @@ function shopCanBuy(id, price) {
   const it = SHOP_BY_ID[id]; if (!it) return { ok: false, reason: 'unknown' };
   if (it.slot === 'bundle') { if (it.items.every(shopOwns)) return { ok: false, reason: 'owned' }; }
   else if (shopOwns(id)) return { ok: false, reason: 'owned' };
-  if (it.unlock === 'bundle') return { ok: false, reason: 'bundle-only' };
+  if (it.unlock === 'bundle' && it.slot !== 'bundle') return { ok: false, reason: 'bundle-only' };   // a bundle is bought itself; only items sold in a bundle are bundle-only
   if ((it.unlock === 'achievement' || it.unlock === 'daily') && !shopProgress(it).ok) return { ok: false, reason: 'locked' };
   if (save.shop.gems < ((typeof price === 'number' && price >= 0 && price <= it.price) ? price : it.price)) return { ok: false, reason: 'gems' };
   return { ok: true, reason: '' };

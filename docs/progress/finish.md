@@ -19,7 +19,7 @@ Rules: push to main after every step (`git pull --rebase origin main`, `git push
 | 2/5 Level order leftovers | done | see git log ("Finish 2/5") | public/js/08a-levels.js, tools/test-order.js, public/js/11b-shop-econ.js, public/js/02b-items.js (comment), docs/progress/level-order.md, docs/progress/finish.md |
 | 3/5 Shop cards like the reference | done | see git log ("Finish 3/5") | src/style.css, public/js/11a-shop.js, public/js/11c-shop-minis.js, docs/progress/finish.md |
 | 4/5 Shop tests | done | see git log ("Finish 4/5") | tools/test-shop.js, tools/shop-browser.js (new), tools/verify.js, .github/workflows/verify.yml, docs/progress/finish.md |
-| 5/5 Verify and finish | not done | | |
+| 5/5 Verify and finish | in progress | see git log ("Finish 5/5") | public/js/03-save.js, docs/progress/finish.md |
 
 ## Step 1 - Deploy
 - Latest "Deploy game" run on main: 50603580993 (commit 4a2d764), conclusion success. The deploy jobs "Deploy game" runs on every push to main; the workflow needs no change.
@@ -60,6 +60,10 @@ Assumptions / decisions of step 3:
 - tools/shop-browser.js (new, Playwright, Chromium): the REAL shop at 390x844 (touch) and 1280x800: presses the Shop button, visits the 5 tabs, fails on a page / console error, a canvas bigger than the viewport (canvas#c is exactly the viewport and allowed; any other canvas covering 90 % of the screen fails too), a card canvas with zero size / outside its tile / `position:fixed` / `touch-action:none` (computed style), and on a tab without card canvases; screenshots with `#shopStageWrap` masked (magenta) per view and tab; reports the frame time with the heaviest look equipped (report only, no GPU on CI).
 - verify.yml: task option `shop`; jobs `shop-unit` (node tools/verify.js tests --task shop) and `shop-browser` (npm ci, build, `vite preview`, Playwright, artifact `shop-screenshots`); `shop-browser` also runs for task=all. The five old jobs are skipped for `shop`.
 - verify.js: task=all now reads ONLY docs/progress/finish.md ("Changed levels: 7, 27") instead of the union of wells / portals / switches (those lists are old level numbers and would have let levels change that must not). `shop` and `finish` are task names.
+
+## Step 5 - Verify and finish (log, newest last)
+- Run 1 (first CI run of step 4's tests; shop run 50606284094, all run 50606286521, base_sha 7bb6bc1): shop-browser job GREEN (390x844 and 1280x800), byte-identity job GREEN (every level except 7 / 27, daily, bonus, Free identical to 7bb6bc1), bot-shards and bot-clear-rates GREEN, test-order GREEN (pool windows and caps on PLACED levels: no exceptions, nothing listed-but-not-placed). ONE failure: tools/test-shop.js section 8, `bd_starter: two presses charged 0, expected one price (250)`.
+  Cause = a REAL shop bug, not a test bug: the bundle `bd_starter` has `unlock: 'bundle'` and `shopCanBuy` (03-save.js) answered `bundle-only` for it, so the Starter pack could never be bought ("ONLY IN A BUNDLE" button, disabled). Fix: `shopCanBuy` returns bundle-only only when `it.slot !== 'bundle'`. Shop code only: no level, RNG, physics or hitbox is touched.
 
 ## Known issues to check in step 5
 - Nothing of step 2-4 has been run. Expect small fixes: stub gaps of the node harness in the new test-shop sections (glowSprite, shopDoBuy of a bundle), selectors in tools/shop-browser.js, the Playwright install step.
