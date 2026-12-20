@@ -151,7 +151,7 @@ const SWITCH_PLAN = {
   37: { n: 2, dur: 3.5 },                    // switch + one well
   39: { n: 2, dur: 3.25 },                   // switch + one portal pair
   40: { n: 2, boss: true, dur: 3.0 },        // boss: two ordinary switches + the boss-gate switch (step 6: was n 1, 90% clear)
-  50: { n: 6, boss: true, dur: 2.75 }        // final boss: ordinary switches + the boss-gate switch, the shortest timer of the game (step 6: n 1 -> 6; 55% clear, the lowest of all)
+  50: { n: 4, boss: true, dur: 2.75 }        // final boss: ordinary switches + the boss-gate switch, the shortest timer of the game (step 6: n 1 -> 4, the most a level places)
 };
 
 /* Shrinking anchors (Ascent 2). The table's 'shrink' column is the chance per plain hop; this is the rest of the plan.

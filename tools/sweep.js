@@ -13,6 +13,9 @@ if (what.includes('wells')) {
   for (let i = 0; i < G('TOTAL_STAGES') && stage < 0; i++) { const c = JSON.parse(G(`JSON.stringify(levelConfig(${i}))`)); if (!c.bonus && c.n === level) stage = i; }
   G(`startRun(${stage}); for (let k = 0; k < 6; k++) generate(-cfg.goal-400)`);
   out.push('wells ' + G('wells.length') + ' portals ' + G('portals.length') + ' switches ' + G('switches.length'));
+  // boss pockets: the boss well must be 380..2300 px below the gate, boss portal rings > 400 px below it (tools/test-wells.js, test-portals.js)
+  const pk = JSON.parse(G('JSON.stringify({ b: boss ? Math.round(boss.y) : null, w: wells.map(w => boss ? Math.round(w.y - boss.y) : null), p: portals.map(q => boss ? [Math.round(q.a.y - boss.y), Math.round(q.b.y - boss.y)] : null) })'));
+  if (pk.b !== null) out.push('pocket well ' + JSON.stringify(pk.w) + ' portal ' + JSON.stringify(pk.p));
 }
 if (what.includes('windows')) {
   const r = spawnSync('node', ['tools/windows.js', '--level', String(level), '--min', '150'], { cwd: root, encoding: 'utf8', env: process.env });

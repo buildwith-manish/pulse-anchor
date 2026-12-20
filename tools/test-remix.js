@@ -26,7 +26,7 @@ G(`(() => {
 
 const TWIST = { 41: 'shrink', 42: 'shrink', 43: 'fog', 44: 'fog', 45: 'shrink', 46: 'gale', 47: 'gale', 49: 'shrink', 50: 'fog' };      // 48 has no twist (portal + gate); 50 = fog + portal + switch
 const OLD_MECH = ['glass', 'fragile', 'moving', 'gate', 'boost', 'spinner', 'mine', 'well', 'portal', 'switch'];      // wind is the twist itself on gale levels
-const WANT_OLD = { 41: [], 42: ['mine', 'gate'], 43: [], 44: ['boost'], 45: ['glass', 'spinner'], 46: [], 47: ['moving'], 48: ['gate', 'portal'], 49: ['boost'], 50: ['portal', 'switch'] };      // Level order task
+const WANT_OLD = { 41: [], 42: ['gate', 'mine'], 43: [], 44: ['boost'], 45: ['glass', 'spinner'], 46: [], 47: ['moving'], 48: ['gate', 'portal'], 49: ['boost'], 50: ['portal', 'switch'] };      // Level order task
 const INTRO = { 41: 'shrink', 43: 'fog', 46: 'gale' };
 const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === n) return i; return -1; };
 
