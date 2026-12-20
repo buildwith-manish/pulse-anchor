@@ -775,3 +775,9 @@ body:has(#shop:not(.hide)) #debugHud{display:none!important}
 #fnStars .lcStar.pop{animation:starPop 360ms cubic-bezier(.2,.9,.3,1.3) both}
 #finish .big{font-size:clamp(22px,7vw,30px);line-height:1.15;margin:6px 0 4px}
 @media (prefers-reduced-motion:reduce){#fnStars .lcStar.pop{animation:none!important}#fnStars .lcStar{transition:none!important}}
+/* desktop: faint static grid in the side areas only (body.sides is set by resize(); --lx is the lane margin). Phones never get body.sides. */
+body.sides::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:linear-gradient(rgba(127,240,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,240,255,.06) 1px,transparent 1px);background-size:48px 48px;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(var(--lx,0px) - 12px),transparent var(--lx,0px),transparent calc(100% - var(--lx,0px)),#000 calc(100% - var(--lx,0px) + 12px),#000 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(var(--lx,0px) - 12px),transparent var(--lx,0px),transparent calc(100% - var(--lx,0px)),#000 calc(100% - var(--lx,0px) + 12px),#000 100%)}
+.sdHint{margin-top:18px;font-size:10px;letter-spacing:.14em;line-height:1.5;text-transform:uppercase;color:var(--acc);opacity:.8}
