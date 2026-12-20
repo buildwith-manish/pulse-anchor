@@ -347,8 +347,7 @@ function releaseTether(forced) {
     bumpCombo();
     ringFx(P.x, P.y, '#ffd24a', 90, 0.5);
     ringFx(P.x, P.y, '#ffffff', 55, 0.3);
-    flash = Math.max(flash, 0.18); flashCol = '255,210,80';
-    burst(P.x, P.y, 16, '#ffd24a', 380, 0.5, 9);
+    burst(P.x, P.y, 16, '#ffd24a', 380, 0.5, 9);      // no full-screen gold flash here (removed)
     shake = Math.max(shake, 5);
     Haptic.buzz('overdrive');
     if (mm >= 10) checkAchievements();           // 10x combo achievement
