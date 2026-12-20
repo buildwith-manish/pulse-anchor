@@ -18,7 +18,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 | 3/6 rows 21-40 + plans | done (2 commits: rows 21-30, rows 31-40) | 5321b35 (21-30), see Push log (31-40) | see Push log |
 | 4/6 rows 41-50 + plans, final boss | done | 6037d52 | pushed to main as 6037d52 |
 | 5/6 texts, tests and tools updated to the new order | done | 306aeec | pushed to main as 306aeec |
-| 6/6 test-order.js, verify loop until green | in progress (tuning loop 3 running; see Step 6 log, session 3) | see Step 6 log | |
+| 6/6 test-order.js, verify loop until green | IN PROGRESS: bots all green, 3 tooling / test items open (see "Open items") | 996f278 | pushed to main as 996f278 |
 
 ## Push log
 (one line per push: step, sha)
@@ -204,4 +204,19 @@ Deviations from the brief (all inside "step 6 may change mechanic chances, tight
 - L50 carries a 4th type: gate .08 (boss cap is 4) + switch .12, SWITCH_PLAN[50].n 3, PORTAL_PLAN[50].n 2: it is the only way found to put L50 below all other levels (48 % at 80 ms; without the gate it was 58 %,
   as low as L35 / L15). Still the highest tight / v0 / v1, fog 420, shortest switch timer.
 - L40 has SWITCH_PLAN n 2 (the brief: n 1), moving .16 (the brief: .12): n 1 gave 90 % (a boss must be 35-85 %).
-Verify run 3 (runs=60): 50596458344 on 38a9d51 (results below when done).
+Verify run 3 (50596458344, on 38a9d51): ALL PASS RULES held at 60 runs (bot rates). Failures were static tests + windows 41-50 only. Run 4 (50596811292, on 996f278, after L42 gate .12 and test fixes): PASS RULES still all hold;
+`static` and `windows 41-50` still red. The table of that run is in docs/progress/level-order-results.md (committed by CI).
+
+## Open items (resume here in the next session; everything else of step 6 is done)
+1. `tools/test-anchor.js` still throws `TypeError: Cannot read properties of undefined (reading 'x')` (anchors[ax] undefined inside __trial). It is NOT the stage choice (it fails on level 13 = stage 16, and on level 6 = stage 6).
+   It passed before this task, so a table / row-3 / row-16 change breaks one of its blocks (the first two blocks print OK, the failing one is after "anchor rule"). Find the block (log: `gh run view <id> --log-failed`), probably a block with a hard-coded
+   stage (`startRun(2)` at line 88 = level 3, now a laser-gate intro with GATE_EASE; or `startRun(20)` leftovers: grep). Fix the TEST (guard `if (!anchors[ax]) return [-1, -1, 'skip']` or pick a stage that still has what it needs), not the game.
+2. `tools/test-order.js`: "level 50 = portal + switch + fog, has gate+portal+switch+fog" - L50 has a 4th type (gate .08, deviation listed above; the boss cap is 4). Update that assertion to gate + portal + switch + fog.
+3. windows 41-50: `gate @11190 size 141 median 133ms worst 67ms <-- tight` is still reported. Open `out/windows-41-50.txt` of the run (artifact) to see which level it is: if it is L50 (the gate .08 added in loop 2; the plateau .07-.12 gave 48 % for
+   every value), try gate .07 / .09 / .12 with `sweep.yml` (what=bots,windows) and take one whose windows are ok; if it is L42 try .09 / .11 / .13 (all 19-12 points). Then re-run verify (runs=60), then the flagged 300-run confirmation of the levels
+   within 8 points of a limit: boss 5 (68 %), 15 (62 %), 30 (62 %), 35 (70 %), 50 (48 %, must stay lowest and >= 35 %).
+4. After it is green: write the final bot table (CI writes docs/progress/level-order-results.md) and the human list here: fog and wind on a real screen, boss pockets (15 well, 35 portal pair, 25 / 40 / 50 switch), level 50 fog + portal + switch
+   (render PNGs of the `levels` scene: if the fog is unreadable, replace fog on 50 by moving and note it), real-device feel. Then set LEVELS_MOVED = false in tools/layouts.js and refresh tools/layouts.json (workflow "Refresh layout snapshot").
+5. Not part of this task: the `Deploy game` workflow fails because GitHub Pages is not enabled on the repo (configure-pages: Not Found).
+6. REVOKE THE TOKEN the owner pasted (classic, scopes repo + workflow) when the task is done.
+
