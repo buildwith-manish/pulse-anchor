@@ -18,7 +18,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 | 3/6 rows 21-40 + plans | done (2 commits: rows 21-30, rows 31-40) | 5321b35 (21-30), see Push log (31-40) | see Push log |
 | 4/6 rows 41-50 + plans, final boss | done | 6037d52 | pushed to main as 6037d52 |
 | 5/6 texts, tests and tools updated to the new order | done | 306aeec | pushed to main as 306aeec |
-| 6/6 test-order.js, verify loop until green | in progress (test-order.js written; verify loop running) | see Step 6 log | |
+| 6/6 test-order.js, verify loop until green | in progress (tuning loop 3 running; see Step 6 log, session 3) | see Step 6 log | |
 
 ## Push log
 (one line per push: step, sha)
@@ -182,3 +182,26 @@ and through `gh auth git-credential`. REVOKE IT when the task is done.)
 - Tooling added for tuning (not game changes): `tools/lo-eval.js` (LO_EVAL snippet overrides table / plan numbers inside the sandbox; used by windows.js and bot-level.js, no effect without the variable),
   `tools/sweep.js` (one level + one variant: bots / windows / wells in one SWEEP line), `.github/workflows/sweep.yml` (matrix of variants, runs only tools). The static job now runs every tools/test-*.js
   separately and reports all failures at once.
+
+### Session 3 (the sandbox was a bare template again: repo cloned to ./pulse-anchor, gh 2.108 in ~/bin, token only in ~/.ghenv outside the repo; REVOKE IT when the task is done)
+Method: 8 sweep runs (`sweep.yml`, 60 or 120 runs per variant, ~200 variants) on the levels of run 1 (50591392918) that failed. Level layouts are deterministic per level and
+chunk choice flips with the chances, so clear rates are PLATEAUS (a level jumps between 2-3 states, e.g. L5: 85 % / 49 % / 8 %), not smooth curves: a variant was picked by its plateau, not by a trend.
+Loop 1 (a24c588), numbers from the sweeps: 5 fragile .10, 7 spinner .09 (windows: with spinner > ~.0975 a spinner at 1230 m has no safe window), 8 gate .06 (>= .064 puts 2 gates in the
+level: 78 % at 80 ms and weak bot 30 %; at .06 the level places no gate), 10 tight .24 / spinner .08 / gate .06 (v0 46 v1 106 as listed), 15 gate .06, 20 gate .10 mine .10 tight .60,
+22 gate .06, 25 tight .40, 26 tight .50, 27 tight .60 gate .06, 30 tight .50, 35 tight .50, 36 gate .07 tight .55, 38 spinner .08 tight .50, 40 moving .16 tight .65 + SWITCH_PLAN[40].n 2,
+42 gate .10 tight .60 (see below), 48 gate .07 tight .45 v1 128, 50 switch .14 + PORTAL_PLAN[50].n 2 + SWITCH_PLAN[50].n.
+Run 2 (50595886485 on a24c588): only `static` ran (it failed, which skipped the rest). Failures found and fixed in 7547de3 / 38a9d51:
+- test-anchor: used stage 20 (was old level 16 with moving anchors, now the mine intro) -> stage 16 (level 13: moving anchors).
+- test-order: L10 "tight .30" -> "<= .30" (tuned); test-remix: WANT_OLD 42 = gate, mine; type cap 4 on bosses; 50 = gate, portal, switch.
+- test-wells: L15 boss well was 3856 px below the gate (not in its pocket) with gate .06 + glass .12: gate .04 / glass .12 puts it 834 px below the gate (tools/sweep.js now prints the pocket positions).
+- test-portals: L35 had no portal pair at tight .50 (the pair needs a plain hop): gate .16 + tight .50 places it (70 % at 80 ms).
+- test-switches: a level places at most 4 ordinary switches (n 6 placed 4): SWITCH_PLAN[50].n = 3 (+ the boss switch = 4).
+Deviations from the brief (all inside "step 6 may change mechanic chances, tight, plan numbers"; say if you want them reverted):
+- L5 gate 0: the boss has glass + fragile only. With gate .04 the level had the same layout and no gate anyway, but its clear rate sat exactly on the 85 % boundary; gate 0 = 68 %.
+- L8 gate .06: the gate column is > 0 but the level places no gate (any chance >= .064 puts 2 gates that cost 22 points at 80 ms and fail the >= 90 % rule).
+- L42 shrink + mine + GATE .10 (the brief: shrink + mine only): every shrink / mine / tight / v variant (shrink up to 1.0, mine up to .6, tight .7, fuse down to 1.0 s) clears 100 / 100 / 100 %, so L42 is
+  0 points and L43 (fog intro, also 0) can never be "10 points easier". A low gate chance is the only mechanic chance that makes L42 harder (19 points). 3 types, within the cap.
+- L50 carries a 4th type: gate .08 (boss cap is 4) + switch .12, SWITCH_PLAN[50].n 3, PORTAL_PLAN[50].n 2: it is the only way found to put L50 below all other levels (48 % at 80 ms; without the gate it was 58 %,
+  as low as L35 / L15). Still the highest tight / v0 / v1, fog 420, shortest switch timer.
+- L40 has SWITCH_PLAN n 2 (the brief: n 1), moving .16 (the brief: .12): n 1 gave 90 % (a boss must be 35-85 %).
+Verify run 3 (runs=60): 50596458344 on 38a9d51 (results below when done).
