@@ -47,6 +47,9 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 ## Step 11: stage name card removed
 - The "Plasma / Previewing, not yours yet" card on the stage is hidden (#shopNow display:none). Name, rarity and price live in the info bar and the buy button. The clean thumbnail background (step 10) is shared by every tab: Ball, Trail, Rope, Effects, Bundles.
 
+## Step 12: item cards move again (owner asked)
+- shopDemo calls shopMinisTick each frame and shopRenderRow ends with shopRegisterMinis(), so the cards on screen redraw every other frame (ball spins and bobs, trail travels, rope swings, effects replay, bundle orbits), on the clean background. Off-screen cards are skipped (IntersectionObserver); reduced motion keeps one still frame. Measured in headless Chromium: every card kind changes between two captures 0.4 s apart, no console errors. tools/test-shop.js passes. Not measured: battery / frame rate on a real phone.
+
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).

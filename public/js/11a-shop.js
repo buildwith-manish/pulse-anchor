@@ -82,6 +82,7 @@ function shopSceneStep(dt) {
   updateParts(dt);
 }
 function shopDemo(dt) {
+  shopMinisTick();                                      // keeps the visible item cards alive (every other frame; nothing in reduced motion)
   if (SD.cam !== shopCamKey()) shopDemoReset();
   if (SD.still) {                                       // reduced motion: run the scene once to a fixed moment, then draw that frame
     if (!SD.frozen) {
@@ -162,8 +163,8 @@ function shopPillMove() {                  // the cyan pill under the active tab
   pill.style.width = on.offsetWidth + 'px'; pill.style.transform = 'translateX(' + on.offsetLeft + 'px)'; pill.classList.toggle('inst', !pill.dataset.ready); pill.dataset.ready = '1';
   box.classList.add('hasPill');
 }
-function shopThumbCanvas(it, w, h) {      // ONE static drawing of the item with the sk* art functions (via shopMiniDraw at a fixed moment). No animation, no timers.
-  const cv = document.createElement('canvas'); cv.className = 'sMini'; cv.setAttribute('aria-hidden', 'true');
+function shopThumbCanvas(it, w, h) {      // first paint = one drawing of the item with the sk* art functions; shopRegisterMinis (11c) then keeps the visible cards moving.
+  const cv = document.createElement('canvas'); cv.className = 'sMini'; cv.dataset.id = it.id; cv.setAttribute('aria-hidden', 'true');
   const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   try { shopMiniDraw({ ctx: cv.getContext('2d'), w, h, dpr, item: it }, 1.4); } catch (e) { /* art is decoration only */ }
   return cv;
@@ -193,6 +194,7 @@ function shopRenderRow() {                // ONE horizontally scrolling row of t
     box.appendChild(b);
   }
   shopCenterSel(false); shopRenderPos();
+  try { shopRegisterMinis(); } catch (e) { /* cards stay as the still first paint */ }
 }
 function shopRenderFoot() {                // the bottom bar: name, rarity, one description line, price, one big button
   const it = shopSelItem(), btn = $('btnShopAct'), info = $('shopInfo'), tryB = $('btnShopTry');
