@@ -30,4 +30,10 @@ for (const [scene, n, kind] of [['gate', 3, 'gate'], ['rotor', 7, 'spinner'], ['
     fs.writeFileSync(path.join(OUT, `${LABEL}-${scene}-${name}.png`), main.toBuffer('image/png'));
   }
 }
+G(`startRun(${stageOf(1)}); TUT.stop(false); generate(-3000)`);
+for (const [name, off] of [['far', 260], ['near', 70]]) {
+  G(`state = 'playing'; P.x = 240; P.y = -200; P.vx = 0; P.vy = 0; P.anchor = null; P.target = null; camY = P.y - viewH() * 0.65; voidY = P.y + ${off}; time = 3; zoom = 1; shake = 0; flash = 0; hitStop = 0; parts.length = 0; partN = 0; popN = 0`);
+  G('render()');
+  fs.writeFileSync(path.join(OUT, `${LABEL}-void-${name}.png`), main.toBuffer('image/png'));
+}
 console.log('wrote ' + fs.readdirSync(OUT).filter(f => f.startsWith(LABEL)).length + ' PNGs');

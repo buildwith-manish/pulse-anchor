@@ -31,6 +31,9 @@ jobs:
             for w in before after; do montage $w-$s-asleep.png $w-$s-warming.png $w-$s-live.png -tile 3x1 -geometry +4+4 -background '#111' $w-$s.png.tmp && mv $w-$s.png.tmp sheet-$w-$s.png; done
             convert sheet-before-$s.png sheet-after-$s.png -append compare-$s.png
           done
+          montage before-void-far.png before-void-near.png -tile 2x1 -geometry +4+4 -background '#111' sheet-before-void.png
+          montage after-void-far.png after-void-near.png -tile 2x1 -geometry +4+4 -background '#111' sheet-after-void.png
+          convert sheet-before-void.png sheet-after-void.png -append compare-void.png
           ls -l
       - run: |
           git config user.name "level-beats agent"; git config user.email "agent@users.noreply.github.com"
