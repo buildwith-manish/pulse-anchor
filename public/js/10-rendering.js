@@ -899,7 +899,7 @@ function render() {
   const speed = Math.hypot(P.vx, P.vy), s = baseScale * zoom;
   drawBackground(s, state === 'menu' || state === 'map' ? 0 : speed);
   drawSides(s);
-  const shx = (Math.random() - 0.5) * shake, shy = (Math.random() - 0.5) * shake;
+  const shk = prefersReducedMotion ? 0 : shake, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk;   // no screen shake under reduced motion
   ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (VW / 2 - W / 2 * s + shx), dpr * (-camY * s + shy));
   const top = camY - 40, bot = camY + VH / s + 40, left = W / 2 - VW / (2 * s) - 10, right = W / 2 + VW / (2 * s) + 10;
 
@@ -974,6 +974,6 @@ function render() {
       }
     }
   }
-  if (flash > 0.01) { ctx.fillStyle = 'rgba(' + flashCol + ',' + Math.min(0.6, flash) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  if (flash > 0.01) { ctx.fillStyle = 'rgba(' + flashCol + ',' + Math.min(0.6, flash) * (prefersReducedMotion ? 0.35 : 1) + ')'; ctx.fillRect(0, 0, VW, VH); }
   drawTutorial();
 }

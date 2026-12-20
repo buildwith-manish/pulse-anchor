@@ -402,6 +402,11 @@ const Snd = {
     this.tone(220, 70, 0.3, 'sine', 0.2, 0.02);
     if (isVoid) this.bell(NOTE.E6, 0.09, 0.08, 0.4, { rev: 0.3 });
   },
+  graze() {                                   // tiny tick for a close pass (max about 3 per second; the big near-miss has its own sound)
+    if (!this.once('graze', 330)) return;
+    this.tone(2600, 3400, 0.035, 'triangle', 0.05, 0, { attack: 0.002 });
+    this.noise(0.02, 0.025, 'highpass', 6000, 0);
+  },
   goal() {                                    // level goal complete: bright rising arpeggio
     [NOTE.G5, NOTE.B5, NOTE.D6, NOTE.G6].forEach((f, i) => this.bell(f, i * 0.07, 0.1, 0.5, { rev: 0.32, dly: 0.18, pan: -0.3 + i * 0.2 }));
   },

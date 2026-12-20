@@ -160,6 +160,39 @@ function menuDemo(dt) {
   pushTrail(); updateParts(dt);
 }
 
+/* ---------- Feel: graze tick + spark, short death hit-stop (these only READ positions and state) ---------- */
+const grazed = new WeakSet();                       // a hazard grazes at most once
+let grazeLast = 0, deadHold = 0, deadHeld = false;
+const GRAZE_PX = 25, GRAZE_GAP = 340;               // within about 25 px of a hazard, at most 3 per second
+function grazeScan() {
+  const now = performance.now();
+  if (cfg.bonus || now - grazeLast < GRAZE_GAP || nearT < 0.5) return;       // nearT: the big near-miss reward just fired
+  const pr = P.r * 0.8;
+  for (const b of barriers) {
+    if (b.safe || b.kind === 'glass' || grazed.has(b)) continue;
+    let gap;                                         // free distance between the ball's hit circle and the hazard (0 = touching)
+    if (b.kind === 'spinner') {
+      if (!laserLive(b) || Math.abs(P.y - b.cy) > b.len + 60) continue;
+      const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len;
+      gap = distSeg(P.x, P.y, b.cx - ca, b.cy - sa, b.cx + ca, b.cy + sa) - (pr + 4);
+    } else if (b.kind === 'mine') {
+      if (b.alive === false || Math.abs(P.y - b.cy) > 80) continue;
+      gap = Math.hypot(P.x - b.cx, P.y - b.cy) - (pr + b.r - 2);
+    } else {
+      if (!laserLive(b) || (b.gid !== undefined && barrierOff(b)) || Math.abs(P.y - b.y) > 60) continue;
+      const L = b.cx - b.gap / 2, R = b.cx + b.gap / 2;
+      const dxs = (P.x <= L || P.x >= R) ? 0 : Math.min(P.x - L, R - P.x);
+      gap = Math.hypot(dxs, Math.max(0, Math.abs(P.y - b.y) - 5)) - pr;
+    }
+    if (gap > 0 && gap < GRAZE_PX) {
+      grazed.add(b); grazeLast = now;
+      Snd.graze();                                   // respects the sound setting and mute
+      if (!prefersReducedMotion) burst(P.x, P.y, 3, '#ffffff', 200, 0.25, 4);     // one small spark (pool-capped by burst)
+      return;
+    }
+  }
+}
+
 /* ---------- Main loop ---------- */
 function frame(ts) {
   requestAnimationFrame(frame);
@@ -180,10 +213,14 @@ function frame(ts) {
       const sdtAll = dt * ts, n = Math.ceil(sdtAll / 0.0167), sdt = sdtAll / n;
       for (let i = 0; i < n && state === 'playing'; i++) step(sdt);
       if (state === 'playing') updateFx(sdtAll);
+      if (state === 'playing') grazeScan();
       updateCamera(dt, false);
     }
   } else if (state === 'dead') {
-    deadT += dt; time += dt * 0.3; updateParts(dt * 0.5); updateCamera(dt, false);
+    if (deadT > 0) deadHeld = false;
+    else if (!deadHeld) { deadHeld = true; deadHold = prefersReducedMotion ? 0 : 0.08; }   // 80 ms hit-stop on the frame of death (none under reduced motion)
+    if (deadHold > 0) deadHold -= dt;
+    else { deadT += dt; time += dt * 0.3; updateParts(dt * 0.5); updateCamera(dt, false); }
     if (deadT > 0.85 && $('adOverlay').classList.contains('hide')) {
       if (pendingClear) levelComplete();
       else if (lives > 0) respawn();
@@ -203,7 +240,7 @@ function frame(ts) {
   } else if (state === 'menu' || state === 'map') {
     if (shopIsOpen()) shopDemo(dt); else menuDemo(dt);
   }
-  shake *= Math.exp(-dt * 9); if (shake < 0.1) shake = 0;
+  shake *= Math.exp(-dt * 40); if (shake < 0.1) shake = 0;     // every shake is over in about 120 ms (the biggest one, 16, ends at 127 ms)
   flash = Math.max(0, flash - dt * 1.8);
   wallFlash = Math.max(0, wallFlash - dt * 3);
   render();
