@@ -41,7 +41,7 @@ const BEAT_SCRIPTS = {
   21: 'R, G1, R, Sw1*, R, Sw1, Sw2, G1+Sw2, G2, FIN',
   22: 'R, L1, R, Sw1, L1, R, L1+Sw1, Sw2, L2, R, L1+Sw2, Sw3, R, FIN',
   23: 'R, F1, R, S1, Sw1, R, F1+Sw1, S2, R, F2, Sw3, F1+S1, FIN',
-  24: 'R, B1, R, M1, Sw1, R, B1+Sw1, M1+Sw1, R, M2, B2+M1, Sw3, FIN',
+  24: 'R, B1, R, M1, Sw1, R, B2+Sw1, M1+Sw1, R, M2, B2+M1, Sw3, FIN',
   25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw2, S2, R, L2, Sw3, BOSS',
   26: 'R, M1, R, S1, W1, R, M1+W1, S1+W2, R, M2, S2, W2+M1, S1+W1, FIN',
   27: 'R, L1, R, M1, Wl1, R, L1+Wl1, M2+Wl1, R, L1, M1+Wl2, Wl3, R, FIN',
@@ -51,7 +51,7 @@ const BEAT_SCRIPTS = {
   31: 'R, G1, R, P1*, R, P1, G1, P2, G1+P1, FIN',
   32: 'R, L1, R, P1, L1, R, L1+P1, P2, L2, R, P2, P3, FIN',
   33: 'R, F1, R, S1, P1, R, F1+S1, S1+P1, R, F2, P3, FIN',
-  34: 'R, B1, R, M1, P1, R, B1+M1, P2, R, M2, B2, P3, FIN',
+  34: 'R, B1, R, M1, P1, R, B2+M1, P2, R, M2, B2, P3, FIN',
   35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2, S1, G2, L1+P1, P3, BOSS',
   36: 'R, F1, R, Mi1, Wl1, R, F1+Wl1, Mi1+Wl2, R, F2, Mi2+Wl1, F1+Mi1, FIN',
   37: 'R, B1, R, Sw1, Wl1, R, B1+Sw1, Sw1+Wl1, R, B2+Wl1, Sw2+Wl1, Wl3, FIN',
@@ -130,7 +130,7 @@ const beatCost = us => us.reduce((s, u) => s + moveCost(u.mv), 0);
 /* the table row a move is built with: the level's own row (gap, tight, gale) with every chance zeroed (the SCRIPT decides what comes), tight scaled by the rating */
 /* ease table (loop 2 tuning): extra laser-gate width in px by rating, a tight multiplier by rating, and a rotor speed factor, by level range.
    Same knobs the old generator had (gate width = max(125, 175 - tight * 45) + gateExtra, rotor speed 1 + tight * .8 times spinMul). */
-const BEAT_EASE = n => n <= 9 ? { gate: [48, 32, 16], tm: [0.5, 0.85, 1.1], spin: [0.66, 0.62, 0.62] }
+const BEAT_EASE = n => n <= 10 ? { gate: [48, 32, 16], tm: [0.5, 0.85, 1.1], spin: [0.66, 0.62, 0.62] }
                     : n <= 20 ? { gate: [40, 26, 12], tm: [0.5, 0.85, 1.1], spin: [0.62, 0.68, 0.74] }
                     : n <= 35 ? { gate: [30, 18, 6], tm: [0.5, 0.85, 1.15], spin: [0.74, 0.74, 0.74] }
                     : { gate: [24, 12, 2], tm: [0.55, 0.9, 1.2], spin: [0.74, 0.74, 0.74] };

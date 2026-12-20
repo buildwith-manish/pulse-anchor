@@ -56,6 +56,14 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 - New tools/level-rules-beats.js (rules a-f of the brief on top of the old PASS RULES; verify.js plan / report use it when TASK = level-beats). Score D(n) = botScore + 0.35 x LOAD, LOAD = min(100, 100 x (sum of beat ratings x 60 / (beats x 7 s)) / 24 + v1 / 10) (R / FIN 0, BOSS 1). The report table gets Load and D columns.
   Dry run on the loop-3 table: sectors 3-5 are NOT harder than sector 2 (D 36.5 / 36.1 / 32.2 / 30.9), blocks 16-20, 21-25, 31-35, 41-50 do not rise, levels 9 / 24 / 34 / 39 / 44 (before a boss) are 2-8 D points easier than their block: the late sectors need more hazard load (next loops).
 
+## Session 4 (log)
+- Repo access in this sandbox needed the session's add_repo tool (the API answered 403 before it); the pasted PAT is used only through the GH_TOKEN environment variable of the shell commands (a mode-600 file outside the repo), nowhere in the repo. REVOKE IT at the end.
+- Loop 4 result (run 50642666271, commit 5a12ead, table in level-beats-results.md): old PASS RULES: only "level 50 not the lowest" fails (10: 39%, 25: 41%, 30: 51%, 40: 39%, 45: 54% are at or below 50's 55%). New rules: a fails in blocks 11-15, 21-25, 31-35, 36-40, 41-45; e in 11-15, 16-20, 31-35, 41-45; d on 9, 24, 34; f on sector 4. Rules b and c hold.
+  Finding: levels 24 28 31 34 36 37 39 44 47 clear 100% at all three delays: the late non-boss levels are too easy; the beat windows are >= 150 ms by rule, so only speed (v0 / v1 = the rising Void), plan numbers and ratings can add difficulty.
+- Loop 5 tuning (all inside the +-6 limit of BASE_SHA's v0 / v1): Void speed +4 / +6 on 9 12 13 14 17 22 23 24 26 27 28 32 33 34 36 37 38 39 42 44 47 48 49; bosses eased: 10 (v0 46 -> 41, rotor ease table now also for level 10), 25 (tight .4 -> .34, v0 / v1 52 / 120), 30 (v0 / v1 55 / 124), 40 (tight .5 -> .42, v0 58), 45 (tight .46, 57 / 131);
+  final boss harder: SWITCH_PLAN 50 dur 2.5 -> 2.4 (tests follow). Scripts: 24 (B1+Sw1 -> B2+Sw1), 34 (B1+M1 -> B2+M1). Tried L2+M1 on level 9 and M2+Sw1 on 24: they do not fit a 7 s cell (test-beats caught it), reverted.
+  Local: test-beats (3928 checks), test-order, test-switches, test-wells, test-portals, test-remix, test.js all green.
+
 ## Preconditions checked (session 1)
 - docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
   `LEVELS_MOVED = false` in tools/layouts.js, tools/layouts.json refreshed by commit 7bb6bc1, later verify runs (50607172095 etc.) green. => precondition met.
