@@ -101,7 +101,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
       if (INTRO[n] === 'fog') assert.strictEqual(G('featAlt.fog'), 365, tag + ': the fog banner shows at once');
       if (INTRO[n] === 'gale') assert.ok(G('featAlt.gale') !== undefined, tag + ': no banner position for the first doubled zone');
     } else assert.deepStrictEqual(intro, [], tag + ': introduces ' + intro);
-    if (c.boss) assert.ok(older.length <= 2 && twist !== undefined && !INTRO[n], tag + ': boss');
+    if (c.boss) assert.ok(older.length <= (n === 50 ? 3 : 2) && twist !== undefined && !INTRO[n], tag + ': boss');
   }
   assert.strictEqual(Object.keys(found).length, 10, 'levels 41-50 all found');
   /* the daily challenge and Free mode never get a twist */

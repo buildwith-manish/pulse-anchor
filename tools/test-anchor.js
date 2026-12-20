@@ -136,7 +136,7 @@ const trial = (...a) => G('__trial(' + a.join(',') + ')');
 }
 {
   /* c. moving anchors, wind zones and the side rails are part of the look-ahead too: the ring still equals the grab */
-  G('startRun(16); generate(-3000); state = "playing"');
+  G('startRun(6); generate(-3000); state = "playing"');
   const kinds = JSON.parse(G('JSON.stringify([anchors.filter(a => a.type === "moving").length, zones.length])'));
   let n = 0;
   for (let ax = 0; ax < Math.min(30, G('anchors.length')); ax++)
@@ -148,7 +148,7 @@ const trial = (...a) => G('__trial(' + a.join(',') + ')');
 }
 {
   /* c2. a MOVING anchor just released is on its 0.3 s cooldown: the look-ahead moves anchors on copies, the cooldown must still hold */
-  G('startRun(16); generate(-3000); state = "playing"');
+  G('startRun(6); generate(-3000); state = "playing"');
   const movers = JSON.parse(G('JSON.stringify(anchors.map((a, i) => a.type === "moving" ? i : -1).filter(i => i >= 0))'));
   assert.ok(movers.length > 0, 'test set-up: level 20 has moving anchors'); let n = 0;
   for (const m of movers) for (const [dx, dy] of [[30, 60], [-50, 90], [10, 130], [70, 40]]) {

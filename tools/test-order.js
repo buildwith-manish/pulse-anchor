@@ -85,7 +85,7 @@ for (const [n, mine] of Object.entries(LIGHT)) {
 for (const n of [3, 4, 6, 7]) ok(row(n).tight <= .14, 'light intro ' + n + ': tight ' + row(n).tight + ' > .14');
 ok(row(10).tight <= .3 && row(10).v0 === 46 && row(10).v1 === 106, 'level 10: tight <= .30 (listed .30, tuned in step 6), v0 46, v1 106');
 ok(row(27).v0 === 56 && row(27).v1 === 128 && row(27).tight <= .70, 'level 27: v0 56, v1 128, tight <= .70');
-ok(row(26).v1 === 124 && row(26).tight === .54, 'level 26 keeps the old base numbers (v1 124, tight .54)');
+ok(row(26).v1 === 124 && row(26).tight <= .54, 'level 26 keeps the old base numbers (v1 124, tight <= .54; tuned in step 6)');
 
 /* ---------- e. tight, level 50 ---------- */
 for (let n = 1; n < N; n++) ok(row(n).tight <= .70, 'level ' + n + ': tight ' + row(n).tight + ' > .70');

@@ -260,8 +260,8 @@ const noGravFlight = (list, ang) => { G(`__arena(${JSON.stringify(list)}, false)
   })()`);
   assert.strictEqual(flag.set, true, 'clearing the first well level sets save.seen.wellHint');
   assert.strictEqual(flag.oldSeen, '{"glass":1}', 'an old save loads with its seen flags unchanged');
-  assert.strictEqual(JSON.stringify(flag.msg), JSON.stringify({ id: 'well', msg: 'NEW: GRAVITY WELLS', sub: 'Fly past, never touch the core' }));
-  console.log('OK: seen flag set on clearing the first well level; old saves load unchanged; "NEW: GRAVITY WELLS" + subtitle in FEATURES');
+  assert.strictEqual(JSON.stringify(flag.msg), JSON.stringify({ id: 'well', msg: 'NEW: GRAVITY WELL', sub: 'Fly past, never touch the core' }));
+  console.log('OK: seen flag set on clearing the first well level; old saves load unchanged; "NEW: GRAVITY WELL" + subtitle in FEATURES');
 }
 
 /* i. the hint draws on High and Low; it has no animation, so reduced motion looks the same */
