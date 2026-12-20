@@ -27,12 +27,12 @@ const LEVEL_TABLE = [
   [9500, 191, .09, 40, 87, 0, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 4  INTRO amber anchors
   [10500, 194, .21, 43, 96, .12, .1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS: gate + glass + amber  [step 6 tuned]
   [11000, 192, .05, 41, 91, 0, 0, .12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  INTRO sliding anchors
-  [11500, 193, .14, 42, 94, 0, 0, 0, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0], // 7  INTRO rotating lasers (the laser fan)  [step 6 tuned: spinner]
-  [12000, 196, .22, 44, 97, 0, 0, 0, .06, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  INTRO boost anchors + a few laser gates (GATE_EASE)  [step 6 tuned: gate]
+  [11500, 193, .14, 40, 88, 0, 0, 0, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0], // 7  INTRO rotating lasers (the laser fan)  [step 6 tuned: spinner]  [finish 2/5: v0 42 -> 40, v1 94 -> 88 = more room under the 15-point spike rule (L7 sat at 14 points, limit 15); the Void speed is not read by level generation]
+  [12000, 196, .22, 44, 97, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  INTRO boost anchors  [finish 2/5: gate .06 -> 0: the level never placed a gate (any chance >= .064 places 2 and fails the >= 90 % rule). GATE_EASE[8] stays: the daily challenge (n 8) still has gates]
   [12500, 198, .32, 47, 104, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0], // 9  INTRO wind zones
   [13000, 196, .24, 46, 106, 0, 0, 0, .06, 0, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 10  BOSS: rotors + laser gates + wind (GATE_EASE)  [step 6 tuned: spinner, gate, tight]
   [11000, 195, .15, 40, 89, 0, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0], // 11  INTRO gravity wells: one weak well, nothing else, short
-  [14000, 200, .18, 49, 109, .13, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  well + glass
+  [14000, 200, .18, 49, 109, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  well  [finish 2/5: glass .13 -> 0: no glass wall was ever placed here]
   [14500, 197, .22, 46, 102, 0, .17, .15, 0, 0, 0, .08, 0, 0, 0, 0, 0, 0, 0], // 13  rotors + sliding + amber
   [15000, 200, .7, 49, 110, 0, 0, .22, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 14  well + sliding anchors (tight capped at .70; the well is softened in WELL_PLAN)
   [15000, 203, .48, 52, 115, .12, 0, 0, .04, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 15  BOSS: well beside the last section before the gate + laser gates + glass  [step 6 tuned]
@@ -47,7 +47,7 @@ const LEVEL_TABLE = [
   [15000, 210, .66, 59, 133, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 24  switch + well
   [15000, 207, .4, 56, 125, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 25  BOSS: the switch (before the approach pocket) opens the boss gate + glass  [step 6 tuned: tight]
   [15000, 206, .5, 55, 124, 0, 0, 0, 0, 0, .15, .12, 0, 0, 0, 0, 0, 0, 0], // 26  after boss: rotors + wind (old row 26 base numbers)  [step 6 tuned: tight]
-  [15000, 214, .6, 56, 128, 0, 0, 0, .06, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 27  well + laser gates (old row had v1 141: a spike; v0 56, v1 128, tight capped at .70)  [step 6 tuned: tight, gate]
+  [15000, 214, .6, 54, 122, 0, 0, 0, .06, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 27  well + laser gates (old row had v1 141: a spike; listed v0 56, v1 128, tight capped at .70)  [step 6 tuned: tight, gate]  [finish 2/5: v0 56 -> 54, v1 128 -> 122 = more room under the 15-point spike rule (L27 sat at 14 points, limit 15); the Void speed is not read by level generation]
   [15000, 204, .35, 54, 120, 0, .18, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0], // 28  mines + amber anchors
   [15000, 208, .5, 55, 124, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 29  two switches + boost anchors
   [15000, 207, .5, 57, 128, 0, 0, .18, .14, 0, 0, .12, .1, 0, 0, 0, 0, 0, 0], // 30  BOSS: laser gates + sliding anchors + rotors + mines (4 types)  [step 6 tuned: tight]
@@ -58,7 +58,7 @@ const LEVEL_TABLE = [
   [15000, 210, .5, 59, 134, 0, 0, 0, .16, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 35  BOSS: side-by-side portal pair in the approach to the boss gate + laser gates  [step 6 tuned]
   [15000, 214, .55, 59, 134, 0, 0, 0, .07, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 36  after boss: two wells + laser gates (tight capped at .70)  [step 6 tuned: gate, tight]
   [15000, 210, .62, 59, 131, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 37  switch + one well
-  [15000, 208, .5, 59, 132, 0, .12, 0, .13, 0, 0, .08, 0, 0, 0, 0, 0, 0, 0], // 38  rotors + laser gates + amber anchors  [step 6 tuned: spinner, tight]
+  [15000, 208, .5, 59, 132, 0, .12, 0, .13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 38  laser gates + amber anchors  [finish 2/5: spinner .08 -> 0: no rotor was ever placed here]
   [15000, 210, .68, 60, 136, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, .12, 0, 0, 0], // 39  switch + portal
   [15000, 214, .65, 62, 141, 0, 0, .16, 0, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  BOSS: switch (also opens the boss gate) + portal + sliding anchors, low density, no wind  [step 6 tuned: moving, tight]
   // ---- Ascent 2 (41-50): one twist per level + at most one older mechanic (50: three at low density); no wells / portals with wind; bonus rounds after 42, 45, 48
@@ -72,7 +72,7 @@ const LEVEL_TABLE = [
   [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
   [15000, 212, .45, 59, 128, 0, 0, 0, .07, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  portal + laser gates  [step 6 tuned: gate, tight, v1]
   [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)
-  [15000, 214, .75, 64, 146, 0, 0, 0, .05, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  FINAL BOSS: switch (also opens the boss gate) + portal + fog (420 px) + a few gates (4th type, boss cap), low density, the hardest level; the only tight .75  [step 6 tuned: gate .05 / switch .14 keep every gate window >= 150 ms]
+  [15000, 214, .75, 64, 146, 0, 0, 0, .05, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  FINAL BOSS (KEPT ON PURPOSE: a 4th type, gate .05 - boss cap 4; see docs/progress/level-order.md "Human must look at"): switch (also opens the boss gate) + portal + fog (420 px) + a few gates (4th type, boss cap), low density, the hardest level; the only tight .75  [step 6 tuned: gate .05 / switch .14 keep every gate window >= 150 ms]
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
@@ -167,7 +167,7 @@ const SHRINK_PLAN = {
 /* Wider laser gates near the start of a level (px added to the gap, fading to nothing by 'until').
     Level 3: the gate intro - wide, forgiving gates for the first 300 m (level order task).
     Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.
-    Level 8: the first gate caused most weak-player deaths (boost intro + a few gates).
+    Level 8: the first gate caused most weak-player deaths (old level 8). The level order task removed the gates from level 8, but the DAILY challenge (n 4-11, its own frozen table) still plays n = 8 with gates, so this entry must stay.
     (Levels 13 and 17 had an entry too; after the level order task they have no laser gates, so the entries are gone.) */
 const GATE_EASE = { 3: { until: 3000, extra: 48 }, 8: { until: 1500, extra: 40 }, 10: { until: 3000, extra: 64 } };
 const gateEase = (n, alt) => { const e = GATE_EASE[n]; return e && alt < e.until ? e.extra * (1 - alt / e.until * 0.35) : 0; };

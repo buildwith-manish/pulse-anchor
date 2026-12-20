@@ -6,6 +6,9 @@ BASE_SHA: 7bb6bc1148562f63cdffcc9f71a6f2a67c25345e
 LEVEL_ORDER_FINAL: 7bb6bc1148562f63cdffcc9f71a6f2a67c25345e
 (the level-order final commit = BASE_SHA of this task. Step 5 compares every level against THIS sha. Daily, bonus and Free are byte-identical to the older level-order BASE_SHA ac1ba378bccb34c9f229582f644b20f9ee77384f, which `docs/progress/level-order.md` carries.)
 
+Changed levels: 7, 27
+(`tools/verify.js` reads this line for task=all. Only L7 and L27 may play differently from BASE_SHA: step 2 lowered their Void speed. Every other level, daily, bonus and Free must be byte-identical to BASE_SHA, bot text included. Levels 8, 12 and 38 had a table column set to 0 that was never placed anyway: they must stay identical too, which is the test of that claim.)
+
 Start of every session: read this file, resume at the first step not marked done.
 Rules: push to main after every step (`git pull --rebase origin main`, `git push origin main`), never force-push, no branch, no PR. Steps 1-4 write code and run nothing; step 5 is the only test step (GitHub Actions only).
 
@@ -13,7 +16,7 @@ Rules: push to main after every step (`git pull --rebase origin main`, `git push
 | Step | Status | Commit | Files |
 |---|---|---|---|
 | 1/5 Deploy | done | see git log ("Finish 1/5") | docs/progress/finish.md |
-| 2/5 Level order leftovers | not done | | |
+| 2/5 Level order leftovers | done | see git log ("Finish 2/5") | public/js/08a-levels.js, tools/test-order.js, public/js/11b-shop-econ.js, public/js/02b-items.js (comment), docs/progress/level-order.md, docs/progress/finish.md |
 | 3/5 Shop cards like the reference | not done | | |
 | 4/5 Shop tests | not done | | |
 | 5/5 Verify and finish | not done | | |
@@ -25,6 +28,17 @@ Rules: push to main after every step (`git pull --rebase origin main`, `git push
 - PROBLEM FOUND (not fixable inside the workflow): `https://buildwith-manish.github.io/pulse-anchor/` answers 301 -> `http://payranked.me/pulse-anchor/`, and that host answers 404 (served by Cloudflare, not by GitHub Pages). The cause is the account's user site `buildwith-manish.github.io`, which has the custom domain `payranked.me`; GitHub sends every project site of the account to that domain. The repo's own Pages setting has no cname. Per the brief, Pages settings are not touched.
   Human fix, pick one: (a) point payranked.me DNS / Cloudflare at GitHub Pages so `/pulse-anchor/` is served, or (b) remove the custom domain from the `buildwith-manish.github.io` repo, or (c) host the game under another domain.
 - vite.config.js base path was not changed (the build is a single file, see tools/single-file.js).
+
+## Step 2 - Level order leftovers
+Decisions (nothing was run; step 5 verifies all of it):
+- L8 gate .06, L12 glass .13, L38 spinner .08: chosen option = CHANGE THE TABLE TO WHAT PLAYS (the three columns are 0 now). Why not raise the chance: a chance is only a threshold on a deterministic roll; the level-order run (sweeps) found that on L8 any chance >= .064 places 2 gates that cost 22 points at 80 ms and break the ">= 90 % on levels 1-9" rule. On L12 / L38 a raise would add a hazard the bots were never tuned with. Cause (not measured here, only reasoned): no roll of the level's section stream fell under the threshold in a section that could take the hazard ("chance too low for the section count"); there is no "no room" rule that removes barriers (wellSection and the portal / switch sections only add things).
+  Why the layout does not change: pickChunk always draws the same random numbers; a column is only compared with the roll `r`, and no roll fell in the removed band (otherwise a hazard would have been placed, except in the "crowded" end sections, which become a single hop either way). Level goals (levelTask) read gate / glass / spinner only on n % 6 in {3, 0}: L8, L12 and L38 are not affected. Step 5 proves it (bot text and layout of 8, 12, 38 must be identical to BASE_SHA).
+  GATE_EASE[8] stays (the daily challenge plays n = 8 with gates from its frozen table); test-order exempts level 8 from "GATE_EASE only on levels with gates".
+- L7 and L27 margin (both 14 points vs 15 allowed, from the weak 250 ms bot): lowered the Void speed only, because it is not read by level generation (layouts stay identical) and a slower Void gives a slow bot more tries at a timing window. L7: v0 42 -> 40, v1 94 -> 88 (-2 / -6). L27: v0 56 -> 54, v1 128 -> 122 (-2 / -6). Both inside "v0/v1 by at most 6". tight and the chances were NOT touched (they move the whole layout: plateaus). test-order now accepts v0 / v1 within 6 of the listed numbers. If step 5 shows no margin gained, the next lever is tight (L7 .14 -> .10; L27 .60 -> .55), see the sweeps in level-order.md.
+- L50: kept the 4th type (gate .05, switch n 3, portal n 2). One-line comment added to its table row; written under "Human must look at" in docs/progress/level-order.md; test-order message updated.
+- tools/test-order.js: the pool windows (12-23, 24-35, 36-50) and the type caps (3, boss 4; no wind with well / portal; at least one type) are now also checked on the PLACED counts of every generated level (fog = table, it is a draw radius). Every missing window is printed ("i: pool-window exceptions on what is PLACED") and fails unless it is in PLACED_EXCEPTIONS with a reason. The table-only window check was removed. Known exceptions today: none known (the map was never printed; if the first CI run prints some, they go into PLACED_EXCEPTIONS with the reason, or a chance is retuned).
+- docs/progress/level-order.md: stale "Known issues" and "sandbox cannot run anything" removed, new "Human must look at" list (fog 43 / 44 / 50, wind / gale 9 10 17 26 46 47, boss pockets 15 35 25 40 50, level 50, feel of 3 7 11 16 21 31), open items rewritten.
+- Shop texts keyed to levels: grep of the lock hints, achievements and gem rewards found no level number (hints are counts: "Clear 10 levels", "Clear 5 levels without a hit", "Earn 30 stars", "Get past 3 boss gates", "Finish the daily challenge 5 times"; achievements are counts; the gem reward is "first clear of a level with wells / portals / switches", read from the table). The only text that depended on the old order was the list "wells, portals or switches" of the earn text: now "wells, switches or portals" (the order they appear: 11, 21, 31). The prompt examples "clear level 20" / "survive 60 s on level 15" do not exist in this repo.
 
 ## Assumptions
 - Token: the owner pasted a classic PAT (scopes repo + workflow) in the chat. It was only given to commands through the GH_TOKEN environment variable of the shell, git uses `gh auth git-credential` (no token in any URL, file or commit). REVOKE IT when the task is done.

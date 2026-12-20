@@ -4,7 +4,7 @@
    Gem rewards touch ONLY save.shop. The daily shelf uses its OWN date-seeded RNG (never the level RNG), so levels stay byte-identical.
    ====================================================================== */
 const SHOP_EARN_TEXT = 'Earn gems: clear levels (+' + SHOP_ECON.clear + '), clear with no hits (+' + SHOP_ECON.noHit + '), finish the daily challenge (+' + SHOP_ECON.dailyFirst +
-  '), and your first clear of a level with gravity wells, portals or switches (+' + SHOP_ECON.tier + ' each).';
+  '), and your first clear of a level with gravity wells, switches or portals (+' + SHOP_ECON.tier + ' each).';
 
 /* ---------- earning ---------- */
 function shopGemLine(res) {                                    // one line on the clear screen: "+25 gems" and why

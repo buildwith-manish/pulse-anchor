@@ -16,7 +16,7 @@ const SHOP_ECON = {
   bonus: 5,         // first clear of each bonus round
   dailyFirst: 40,   // finishing the daily challenge, first time each day
   dailyAgain: 5,    // finishing it again the same day
-  tier: 50,         // first clear of a level that has gravity wells / portals / switches (once per mechanic)
+  tier: 50,         // first clear of a level that has gravity wells / switches / portals (once per mechanic; they come in that order: levels 11, 21, 31)
   confirmAt: 300,   // a confirm sheet is shown only when the price is this or more
   shelfCount: 3, shelfOff: 0.2   // daily shelf: 3 items, 20% off, picked from a date-seeded RNG of its own
 };

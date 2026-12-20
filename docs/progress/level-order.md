@@ -157,17 +157,15 @@ Unchanged old rows: 41 (shrink intro), 43 (fog intro, 420), 44 (fog 380 + boost,
   types <= 3, boss 4; GALE banner text), `tools/test-portals.js` (intro 31, portal levels 31-35, 39, 40, 48, 50), `tools/test-switches.js` (intro 21, switch levels 21-25, 29, 37, 39, 40, 50, last timer 2.75,
   type caps), `tools/test.js` (comment). `tools/test-wells.js` needs no change (well intro 11, boss 15 is the only well boss, no wind with wells all still hold). The `> 40` skips in portals / switches were
   removed (levels 48 and 50 now have portals / a switch). README: level order paragraph, GATE_EASE levels, mines level.
-- Not changed on purpose: tools/baseline-5b904f2, tools/gap-search.js, perf tools, browser-check.js, tools/layouts.json (see Known issues).
+- Not changed on purpose: tools/baseline-5b904f2, tools/gap-search.js, perf tools, browser-check.js, tools/layouts.json.
 
-## Known issues to check in the final step
-- CLAUDE.md says "never more than two mechanics per level (final boss 40: up to three)". The task text allows 3 types (boss 4). The task text wins here; CLAUDE.md was not edited.
-- tools/test-wells / test-portals / test-switches / test-remix hard-code the old schedule (see audit). Step 5 updates them best-effort without running them; any failure in the `static` job
-  of step 6 is a test/tooling fix, not a game fix.
-- `tools/layouts.json` still holds the old level hashes (skipped via LEVELS_MOVED). Refresh + set LEVELS_MOVED = false at the very end (or leave it and say so).
-- First-time CI code: `layouts` free hashes, `bot-level.js` (function-source extraction from bot.js), the `plan` / `report` commands, the `levels` render scene and the new workflow jobs have
-  never run. Expect one or two tooling fix loops in step 6 before level tuning starts.
-- Flagged re-runs of 300 runs per level may need more than 150 minutes on a slow level; if one times out, raise `timeout-minutes` or split the delays.
-- The sandbox cannot run anything (by order). Everything above is unverified until the step 6 run.
+## Human must look at
+Nothing of this can be judged by a bot (the bots only measure clear rates). Open it on a real screen:
+- Fog on levels 43, 44, 50 and wind / gale on levels 9, 10, 17, 26, 46, 47: readable, no flicker, the anchors in grab reach are visible.
+- Boss pockets: level 15 (gravity well), 35 (side-by-side portal pair), 25 / 40 / 50 (switch: the boss gate really opens, the pocket is reachable).
+- Level 50 as a whole (fog + portals + switches + a few gates). It carries a 4th type on purpose: gate .05 (boss cap is 4) next to switch .14, portal and fog 420; without the gate it was as easy as L15 / L35.
+  If the fog is unreadable with the rings and switches, replace fog on 50 by moving anchors (the brief says so). Render PNGs: artifact `render` of a verify run.
+- Feel of the intro levels 3 (laser gates), 7 (laser fan), 11 (well), 16 (mines), 21 (switch), 31 (portal): the first new object is understood without text, and the level is gentle.
 
 ## Step 6 - log
 Session 2 (the sandbox was a bare template again: the repo was cloned to /tmp/pulse-anchor, gh 2.108 downloaded to ~/bin; the token the owner pasted lives only in ~/.ghenv outside the repo, used as GH_TOKEN
@@ -288,21 +286,16 @@ Verify run 3 (50596458344, on 38a9d51): ALL PASS RULES held at 60 runs (bot rate
 | 50 | 39 | 42 | 10 | 2.13 | 68 |
 
 ## Deviations (all accepted, all inside "step 6 may change chances / tight / plan numbers / v0 v1")
-- L5 gate chance 0 (boss: glass + fragile only) | L8 gate .06 (the column is > 0, no gate is placed) | L42 shrink + mine + gate .12 | L40 switch n 2 and moving .16 | L50 has a 4th type: gate .05 (was .08) with switch .14 (was .12), SWITCH_PLAN[50].n 3, PORTAL_PLAN[50].n 2
+- L5 gate chance 0 (boss: glass + fragile only) | L8 gate .06 (was never placed; set to 0 in "Finish line" 2/5) | L42 shrink + mine + gate .12 | L40 switch n 2 and moving .16 | L50 has a 4th type: gate .05 (was .08) with switch .14 (was .12), SWITCH_PLAN[50].n 3, PORTAL_PLAN[50].n 2
   (test-order now asserts exactly gate + portal + switch + fog on L50, boss cap 4).
-- Listed in the table, NOT placed (found by the new placement check in test-order.js): L8 gate .06, L12 glass .13, L38 spinner .08 (L5 is no longer one: its gate chance is 0). Not tuned: not intro levels, bot rules hold, chances are plateaus.
+- Listed in the table, NOT placed (found by the placement check in test-order.js): L8 gate .06, L12 glass .13, L38 spinner .08. Resolved in "Finish line" 2/5: the three columns are 0 now (table = what plays).
 - Gate at 11190 m on L50 (window 133 ms) is gone: gate chance .06-.12 gave the same layout, so the fix was gate .05 + switch .14 (all 4 gates now >= 150 ms).
 
 ## Open items (nothing blocks the task; these are for the owner)
-1. `Deploy game` fails because GitHub Pages is not enabled (configure-pages: Not Found). Not part of this task, untouched.
-2. L7 and L27 sit 1 point under the 15-point spike limit (deterministic, green in CI). Any later change to the chances / tight of L7, L8, L27 or L28 needs a re-check with verify.yml.
-3. L12 glass and L38 spinner are in the table but not placed (see Deviations); L8 gate too. Harmless; list them if the level-map text should name placed mechanics only.
-4. Human checklist (nothing of this can be judged by a bot):
-   - fog (43, 44, 50) and wind / gale (9, 10, 17, 26, 46, 47) on a real screen: readable, no flicker, anchors in grab reach visible;
-   - boss pockets: 15 well, 35 portal pair, 25 / 40 / 50 switch (the boss gate really opens, the pocket is reachable);
-   - level 50 with fog + portals + switches + gates together: readable? (If the fog is unreadable: replace fog on 50 by moving, brief says so. Render PNGs: artifact `render` of the verify run.)
-   - real-device feel of levels 3 (laser gates), 7 (laser fan), 11 (well), 16 (mines), 21 (switch), 31 (portal): the intro is gentle, the first new object is understood without text.
-5. REVOKE THE TOKEN (classic PAT, scopes repo + workflow) now. It lived only in /tmp/.ghtok of the sandbox and was never written to the repo.
+1. L7 and L27 sat 1 point under the 15-point spike limit; "Finish line" step 2 lowered their Void speed (L7 v0 40 / v1 88, L27 v0 54 / v1 122) for margin. Any later change to the chances / tight of L7, L8, L27 or L28 needs a re-check with verify.yml.
+2. L8 gate, L12 glass and L38 spinner were listed in the table but never placed. "Finish line" step 2 set those columns to 0, so the table says what plays (see `docs/progress/finish.md`). GATE_EASE[8] stays for the daily challenge.
+3. The human list is above ("Human must look at").
+4. REVOKE THE TOKEN (classic PAT, scopes repo + workflow) when the work is done.
 
 ## Layout hashes
 `LEVELS_MOVED = false` in tools/layouts.js (levels are compared again) and tools/layouts.json is rewritten by the "Refresh layout snapshot" workflow, whose commit message now reads "Level order 6/6: refresh tools/layouts.json". That CI commit is the last commit of the task.
