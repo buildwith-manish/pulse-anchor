@@ -240,11 +240,13 @@ function closeAchievements() { $('achievements').classList.add('hide'); refreshM
 
 /* ---------- Settings UI ---------- */
 function renderSettings() {
-  const seg = (id, on) => document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === on));
+  const seg = (id, on) => document.querySelectorAll('#' + id + ' button').forEach(b => { b.classList.toggle('on', b.dataset.v === on); b.setAttribute('aria-pressed', b.dataset.v === on ? 'true' : 'false'); });
   seg('setSound', save.sound !== false ? 'on' : 'off');
   seg('setMusic', save.music !== false ? 'on' : 'off');
   seg('setVibe', save.vibrate !== false ? 'on' : 'off');
   seg('setQual', save.quality === 'low' ? 'low' : 'high');
+  seg('setMotion', save.motion === 'on' || save.motion === 'off' ? save.motion : 'auto');
+  seg('setHaz', save.hcHazards === true ? 'on' : 'off');
   /* the reset button always returns to its un-armed look when the panel re-renders */
   const rb = $('btnReset'); rb.classList.remove('arm'); rb.textContent = 'RESET PROGRESS'; rb.dataset.arm = '0';
 }
@@ -261,6 +263,7 @@ function resetProgress() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   const fresh = JSON.parse(JSON.stringify(DEFAULT_SAVE));
   save = Object.assign(save, fresh);
+  applyMotion();
   persist(); resize();          // quality is back to High: High's canvas resolution
   score = 0; runShards = 0; banked = 0; lives = MAX_LIVES; seq = 0; revived = false;
   hc.score = hc.combo = hc.shards = hc.best = hc.od = hc.lives = -1; hc.lbl = ''; hc.lw = -1;

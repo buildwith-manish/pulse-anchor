@@ -9,7 +9,10 @@ const canvas = $('c'), ctx = canvas.getContext('2d', { alpha: false });
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rand = (a, b) => a + Math.random() * (b - a);
-const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const OS_REDUCED_MQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+/* The effective reduced-motion value that the whole game reads. It starts as the phone's setting; applyMotion() (03-save.js) replaces it with the
+   Reduced motion choice from Settings: Auto = follow the phone, On = reduced, Off = full motion. */
+let prefersReducedMotion = !!(OS_REDUCED_MQ && OS_REDUCED_MQ.matches);
 const DEBUG = /[?&]debug=1(?:&|$)/.test(location.search || '');   // hidden debug mode, URL-gated
 
 /* persistent audio nodes that may need a cooldown-safe teardown (ad overlay etc.) */

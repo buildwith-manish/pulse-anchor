@@ -22,7 +22,9 @@ const DEFAULT_SAVE = {
   heights: {},       // { seq: px } best height reached per level (drawn as the glowing line)
   dailyCh: { date: '', best: 0, plays: 0, height: 0, done: false },  // today's daily challenge record
   shop: null,        // cosmetic shop: { v, owned[], equipped{}, gems, glowLevel, ... } (normalized in loadSave by shopMigrate)
-  attempts: []       // latest level attempts { lv, ok, cause, h, s } (lv 0 = daily); local only, capped at CFG.ATTEMPTS_MAX
+  attempts: [],      // latest level attempts { lv, ok, cause, h, s } (lv 0 = daily); local only, capped at CFG.ATTEMPTS_MAX
+  motion: 'auto',    // reduced motion: 'auto' (follow the phone) | 'on' | 'off'  (a missing key = auto)
+  hcHazards: false   // "High contrast hazards": bold white outlines on lasers and mines (a missing key = off)
 };
 
 function loadSave() {
@@ -45,6 +47,8 @@ function loadSave() {
   if (!Array.isArray(s.attempts)) s.attempts = [];       // per-attempt play log (latest CFG.ATTEMPTS_MAX)
   if (typeof s.freeBest !== 'number' || !(s.freeBest >= 0)) s.freeBest = 0;   // Free mode's own best score (starts at 0, separate from the old 'best')
   if (s.quality !== 'low') s.quality = 'high';
+  if (s.motion !== 'on' && s.motion !== 'off') s.motion = 'auto';
+  s.hcHazards = s.hcHazards === true;
   if (!SKINS.some(k => k.id === s.skin)) s.skin = 'core';
   s.shop = shopMigrate(s.shop);
   return s;
@@ -123,6 +127,14 @@ function shopAddGems(n) { n = Math.floor(n); if (!(n > 0)) return 0; save.shop.g
 function shopSetGlow(level) { if (!SHOP_GLOW_LEVELS.includes(level)) return; save.shop.glowLevel = level; persist(); }
 let save = loadSave();
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+/* Reduced motion: the setting overrides the phone's value everywhere the game checks it. JS reads prefersReducedMotion; CSS reads the classes
+   html.rm (reduced) and html.rm-no (full motion), which replace the old @media (prefers-reduced-motion) blocks. */
+function applyMotion() {
+  prefersReducedMotion = save.motion === 'on' ? true : save.motion === 'off' ? false : !!(OS_REDUCED_MQ && OS_REDUCED_MQ.matches);
+  const h = document.documentElement; h.classList.toggle('rm', prefersReducedMotion); h.classList.toggle('rm-no', !prefersReducedMotion);
+}
+applyMotion();
+if (OS_REDUCED_MQ) { const onOs = () => { if (save.motion === 'auto') applyMotion(); }; if (OS_REDUCED_MQ.addEventListener) OS_REDUCED_MQ.addEventListener('change', onOs); else if (OS_REDUCED_MQ.addListener) OS_REDUCED_MQ.addListener(onOs); }
 const curSkin = () => SKINS.find(s => s.id === save.skin) || SKINS[0];
 
 /* stats helpers (ach._stats also tracks lifetime shards for the 500-shard achievement) */

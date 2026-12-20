@@ -410,6 +410,8 @@ segWire('setSound', v => { save.sound = v === 'on'; applyAudioToggles(); });
 segWire('setMusic', v => { save.music = v === 'on'; applyAudioToggles(); });
 segWire('setVibe', v => { save.vibrate = v === 'on'; if (save.vibrate) Haptic.buzz('star'); });
 segWire('setQual', v => { save.quality = v === 'low' ? 'low' : 'high'; Q._auto = false; Q._checked = true; resize(); });   // an explicit choice wins over the automatic one, which then stays off
+segWire('setMotion', v => { save.motion = (v === 'on' || v === 'off') ? v : 'auto'; applyMotion(); });
+segWire('setHaz', v => { save.hcHazards = v === 'on'; });
 /* reset progress: two-step confirmation */
 $('btnReset').addEventListener('click', e => {
   const b = $('btnReset'); e.currentTarget.blur();

@@ -251,8 +251,10 @@ function drawAnchor(a) {
   glow(col, x, y, 46 * pulse * (1 + k * 0.4) * sc, 0.8);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.lineWidth = 2.5; ctx.strokeStyle = col;
+  if (a.type === 'fragile') ctx.setLineDash(DASH_FRAGILE);      // a broken ring: fragile anchors differ by outline, not only by amber
   ctx.beginPath(); ctx.arc(x, y, (a.r + 4) * sc, 0, TAU); ctx.stroke();
-  ctx.fillStyle = k > 0.6 && Math.sin(time * 40) > 0 ? '#ff8a8a' : '#fff';
+  if (a.type === 'fragile') ctx.setLineDash(DASH_NONE);
+  ctx.fillStyle = k > 0.6 && (prefersReducedMotion || Math.sin(time * 18) > 0) ? '#ff8a8a' : '#fff';
   ctx.beginPath(); ctx.arc(x, y, a.r * 0.55 * sc, 0, TAU); ctx.fill();
   if (a.type === 'shrink') {
     /* the full-size ring stays behind as a faint dotted outline (the anchor melts inside it); while held, a countdown arc empties clockwise:
@@ -264,14 +266,14 @@ function drawAnchor(a) {
       ctx.strokeText('MELTS', x, y - a.r - 18); ctx.fillStyle = '#ffb3ea'; ctx.fillText('MELTS', x, y - a.r - 18); ctx.globalAlpha = 1;
     }
     if (P.anchor === a) {
-      const warn = anchorFuse(a) - a.crack < 0.6, on = !warn || prefersReducedMotion || Math.sin(time * 34) > -0.2;
-      if (on) { ctx.strokeStyle = warn ? '#ffb020' : '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, a.r + 11, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - sk)); ctx.stroke(); }
+      const warn = anchorFuse(a) - a.crack < 0.6, on = !warn || prefersReducedMotion || Math.sin(time * 18) > -0.2;      // at most about 3 flashes a second
+      if (on) { ctx.strokeStyle = warn ? '#ffb020' : '#fff'; ctx.lineWidth = 3; if (warn) ctx.setLineDash(DASH_FRAGILE); ctx.beginPath(); ctx.arc(x, y, a.r + 11, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - sk)); ctx.stroke(); ctx.setLineDash(DASH_NONE); }      // the last 0.6 s: dashed as well as amber
     }
   } else if (a.type === 'fragile') {
     ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + k * 0.6) + ')'; ctx.lineWidth = 1.5; ctx.beginPath();
     for (let i = 0; i < 4; i++) { const an = a.seed + i * 1.6; ctx.moveTo(x + Math.cos(an) * 5, y + Math.sin(an) * 5); ctx.lineTo(x + Math.cos(an + 0.3) * (a.r + 3), y + Math.sin(an + 0.3) * (a.r + 3)); }
     ctx.stroke();
-    if (a.latched) { ctx.strokeStyle = k > 0.6 ? '#ff5a5a' : '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, a.r + 11, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); ctx.stroke(); }
+    if (a.latched) { ctx.strokeStyle = k > 0.6 ? '#ff5a5a' : '#fff'; ctx.lineWidth = 3; if (k > 0.6) ctx.setLineDash(DASH_FRAGILE); ctx.beginPath(); ctx.arc(x, y, a.r + 11, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); ctx.stroke(); ctx.setLineDash(DASH_NONE); }      // the last stretch: dashed as well as red
   } else if (a.type === 'boost') {                        // green boost anchor: pulsing upward chevrons
     ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
     for (let i = 0; i < 2; i++) {
@@ -320,12 +322,39 @@ function drawGlass(b) {
   let g = _glassG.get(b.h);                                   // one gradient per pane height, drawn relative to the pane's top
   if (!g) { g = ctx.createLinearGradient(0, 0, 0, b.h); g.addColorStop(0, 'rgba(210,240,255,0.55)'); g.addColorStop(1, 'rgba(110,170,255,0.25)'); _glassG.set(b.h, g); }
   ctx.translate(b.x, b.y); ctx.fillStyle = g; ctx.fillRect(0, 0, b.w, b.h); ctx.translate(-b.x, -b.y);
-  ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 1.5; ctx.strokeRect(b.x, b.y, b.w, b.h);
+  ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = hcHaz() ? 3 : 1.5; ctx.setLineDash(DASH_GLASS); ctx.strokeRect(b.x, b.y, b.w, b.h); ctx.setLineDash(DASH_NONE);      // dashed frame: glass is told apart by its outline
   ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath();
   for (let x = b.x + 12; x < b.x + b.w - 6; x += 26) { ctx.moveTo(x, b.y + b.h); ctx.lineTo(x + 10, b.y); }
   ctx.stroke();
-  const sx = b.x + ((time * 70 + b.x) % b.w);
+  const sx = prefersReducedMotion ? b.x + b.w * 0.5 : b.x + ((time * 70 + b.x) % b.w);
   ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(sx - 1, b.y + 2, 2, b.h - 4);
+}
+
+/* ---- Accessibility: hazards read by shape and pattern, never by colour alone ----
+   Live lasers have a dark-striped core and a white warning triangle on the beam next to each emitter; mines are spiked; fragile anchors have a
+   broken ring; glass has a dashed frame. "High contrast hazards" (Settings) adds a bold white outline. Stripes crawl under 2 per second and stand
+   still with reduced motion. Nothing here blinks faster than about 3 times a second. */
+const DASH_LASER = [6, 10], DASH_FRAGILE = [7, 4], DASH_GLASS = [9, 5];
+const hcHaz = () => save.hcHazards === true;
+const laserFlick = ph => prefersReducedMotion ? 1 : 0.86 + 0.14 * Math.sin(time * 16 + ph);      // beam shimmer (about 2.5 per second, small)
+function laserStripe(x0, y0, x1, y1, th, a) {                       // dark dashes over a beam of thickness th; call with source-over
+  const len = Math.hypot(x1 - x0, y1 - y0); if (a <= 0.02 || len < 1) return;
+  const lc = ctx.lineCap; ctx.lineCap = 'butt';
+  ctx.globalAlpha = a; ctx.strokeStyle = LASER_BODY; ctx.lineWidth = th; ctx.setLineDash(DASH_LASER); ctx.lineDashOffset = prefersReducedMotion ? 0 : -time * 30;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  if (hcHaz()) {                                                    // two solid white edge lines
+    const nx = -(y1 - y0) / len * (th / 2 + 2.5), ny = (x1 - x0) / len * (th / 2 + 2.5);
+    ctx.setLineDash(DASH_NONE); ctx.lineDashOffset = 0; ctx.globalAlpha = a * 0.9; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0 + nx, y0 + ny); ctx.lineTo(x1 + nx, y1 + ny); ctx.moveTo(x0 - nx, y0 - ny); ctx.lineTo(x1 - nx, y1 - ny); ctx.stroke();
+  }
+  ctx.setLineDash(DASH_NONE); ctx.lineDashOffset = 0; ctx.lineCap = lc; ctx.globalAlpha = 1;
+}
+function hazardCap(x, y, r, a) {                                    // warning triangle with an exclamation mark
+  if (a <= 0.02) return;
+  ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.fillStyle = LASER_BODY; ctx.strokeStyle = '#fff'; ctx.lineWidth = hcHaz() ? 3 : 2;
+  ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.95, y + r * 0.65); ctx.lineTo(x - r * 0.95, y + r * 0.65); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - 1, y - r * 0.35, 2, r * 0.55); ctx.fillRect(x - 1, y + r * 0.36, 2, 2);
+  ctx.lineJoin = 'miter'; ctx.globalAlpha = 1;
 }
 
 /* How a laser should look: asleep (dim), warming up (amber glow that blinks faster and brighter) or live.
@@ -333,7 +362,7 @@ function drawGlass(b) {
 function laserLook(b) {
   const k = laserLevel(b);
   if (k >= 1) return { a: 1, warn: 0 };
-  const blink = 0.5 + 0.5 * Math.sin(time * (14 + k * 26));
+  const blink = prefersReducedMotion ? 1 : 0.5 + 0.5 * Math.sin(time * 17);      // steady with reduced motion; otherwise under 3 blinks a second (the urgency is the brightness, which grows with k)
   return { a: 0.2 + 0.55 * k, warn: k > 0 ? (0.45 + 0.55 * blink) * (0.35 + 0.65 * k) : 0 };
 }
 
@@ -342,7 +371,7 @@ function laserLook(b) {
 function drawGateOff(g, rem) {
   const y = g.y, L = g.cx - g.gap / 2, R = g.cx + g.gap / 2, pl = g.gap === 0 ? 12 : L, pr = g.gap === 0 ? W - 12 : R;
   const warn = rem <= CFG.SWITCH_WARN, k = warn ? 1 - rem / CFG.SWITCH_WARN : 0;
-  const bl = !warn ? 0 : prefersReducedMotion ? 1 : (Math.sin(time * (16 + 22 * k)) > -0.15 ? 1 : 0.2);
+  const bl = !warn ? 0 : prefersReducedMotion ? 1 : (Math.sin(time * 18) > -0.15 ? 1 : 0.2);      // at most about 3 flashes a second
   g.offT = time;
   if (warn) {
     ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
@@ -367,7 +396,7 @@ function drawGateOff(g, rem) {
 }
 function drawGate(g) {
   if (g.gid !== undefined && switches.length) { const rem = switchRem(g.gid); if (rem > 0) { drawGateOff(g, rem); return; } }
-  const y = g.y, L = g.cx - g.gap / 2, R = g.cx + g.gap / 2, fl = 0.82 + 0.18 * Math.sin(time * 50 + g.ph);
+  const y = g.y, L = g.cx - g.gap / 2, R = g.cx + g.gap / 2, fl = laserFlick(g.ph);
   const look = laserLook(g), la = look.a;
   ctx.globalCompositeOperation = 'lighter';
   for (let k = 0; k < 2; k++) {
@@ -377,6 +406,9 @@ function drawGate(g) {
     ctx.globalAlpha = fl * la; ctx.fillStyle = LASER_RED; ctx.fillRect(s0, y - 3.5, w, 7);
     ctx.globalAlpha = la; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1.2, w, 2.4);   // white-hot core
   }
+  ctx.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < 2; k++) laserStripe(k ? R : -3000, y, k ? W + 3000 : L, y, 7, la);      // striped core
+  ctx.globalCompositeOperation = 'lighter';
   const pl = g.gid !== undefined && g.gap === 0 ? 12 : L, pr = g.gid !== undefined && g.gap === 0 ? W - 12 : R;      // switch walls: pods at the rails
   const re = g.offT !== undefined ? clamp(1 - (time - g.offT) / 0.35, 0, 1) : 0;                                   // red again: a short white-hot flash right after the gate closes
   if (re > 0 && time > g.offT + 0.02) { ctx.globalAlpha = 0.5 * re; ctx.fillStyle = '#fff'; ctx.fillRect(-3000, y - 9, W + 6000, 18); }
@@ -385,6 +417,8 @@ function drawGate(g) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = LASER_BODY; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2.5;
   for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(k ? pr : pl, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
+  const rail = g.gid !== undefined && g.gap === 0;
+  hazardCap(pl + (rail ? 26 : -26), y, 7, la); hazardCap(pr + (rail ? -26 : 26), y, 7, la);      // warning end-caps
   if (la >= 1 && Math.random() < 0.3) { const sx = Math.random() < 0.5 ? L : R; ctx.fillStyle = '#fff'; ctx.fillRect(sx + rand(-14, 14), y + rand(-10, 10), 2, 2); }
 }
 
@@ -394,14 +428,14 @@ function drawBoss(top, bot) {
   const b = boss;
   if (b.y + 120 < top || b.yTop - 120 > bot) return;     // off screen
   const rem = switches.length ? switchRem('boss') : 0, warnB = rem > 0 && rem <= CFG.SWITCH_WARN;          // a switch holds the boss gate open (faint), amber flash in the last SWITCH_WARN s
-  const blB = !warnB ? 1 : prefersReducedMotion ? 1 : (Math.sin(time * (16 + 22 * (1 - rem / CFG.SWITCH_WARN))) > -0.15 ? 1 : 0.2);
+  const blB = !warnB ? 1 : prefersReducedMotion ? 1 : (Math.sin(time * 18) > -0.15 ? 1 : 0.2);      // at most about 3 flashes a second
   if (rem > 0) b.offT = time;
   const dim = rem > 0 ? (warnB ? 0.9 * blB : 0.16) : b.passed ? 0.25 : (b.active ? 1 : 0.55);
   const L = b.cx - b.gap / 2, R = b.cx + b.gap / 2;
   const hueBase = b.passed ? 120 : 345;                   // green-ish when cleared, red-hot when live
   const t = time;
   for (let yi = 0; yi < 2; yi++) {
-    const y = yi ? b.yTop : b.y, fl = 0.75 + 0.25 * Math.sin(t * 42 + y * 0.05);
+    const y = yi ? b.yTop : b.y, fl = laserFlick(y * 0.05);
     ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
     /* same red when live or cleared; `dim` carries the state */
     const main = warnB ? WARN_AMBER : LASER_GLOW, core = warnB ? WARN_AMBER : LASER_RED;   // cleared gates are the same red, just dimmed (green is reserved for boost anchors)
@@ -412,11 +446,15 @@ function drawBoss(top, bot) {
       ctx.globalAlpha = dim; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1.2, w, 2.4);   // white-hot core
       /* moving energy dashes */
       ctx.globalAlpha = 0.55 * dim; ctx.fillStyle = core;
-      const dashOff = ((t * 130 + (y > b.y ? 40 : 0)) % 64);
+      const dashOff = (((prefersReducedMotion ? 0 : t * 130) + (y > b.y ? 40 : 0)) % 64);
       for (let x = s0 + dashOff; x < s1; x += 64) { if (x > -2000 && x < W + 2000) ctx.fillRect(x, y - 12, 18, 24); }
     }
+    ctx.globalCompositeOperation = 'source-over';
+    for (let k = 0; k < 2; k++) laserStripe(k ? R : -3000, y, k ? W + 3000 : L, y, 8, dim);      // striped core
+    ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
     glow(main, L, y, 40, dim); glow(main, R, y, 40, dim);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    hazardCap(L - 28, y, 8, dim); hazardCap(R + 28, y, 8, dim);      // warning end-caps
     /* emitter pods at the gap edges */
     ctx.fillStyle = LASER_BODY; ctx.strokeStyle = core; ctx.lineWidth = 2.5;
     for (let k = 0; k < 2; k++) {
@@ -444,7 +482,7 @@ function drawBoss(top, bot) {
 
 /* rotating laser bar */
 function drawSpinner(b) {
-  const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len, fl = 0.82 + 0.18 * Math.sin(time * 50 + b.ph);
+  const ca = Math.cos(b.ang) * b.len, sa = Math.sin(b.ang) * b.len, fl = laserFlick(b.ph);
   const x1 = b.cx - ca, y1 = b.cy - sa, x2 = b.cx + ca, y2 = b.cy + sa;
   const look = laserLook(b), la = look.a;
   ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
@@ -452,13 +490,16 @@ function drawSpinner(b) {
     ctx.strokeStyle = WARN_AMBER; ctx.globalAlpha = 0.4 * look.warn; ctx.lineWidth = 38; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   }
   ctx.strokeStyle = LASER_GLOW; ctx.globalAlpha = 0.3 * fl * la; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  if (hcHaz()) { ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.9 * la; ctx.lineWidth = 12; ctx.stroke(); }      // high contrast: bold white outline under the beam
   ctx.strokeStyle = LASER_RED; ctx.globalAlpha = fl * la; ctx.lineWidth = 7; ctx.stroke();
   ctx.strokeStyle = '#fff'; ctx.globalAlpha = la; ctx.lineWidth = 2.4; ctx.stroke();   // white-hot core
+  ctx.globalCompositeOperation = 'source-over'; laserStripe(x1, y1, x2, y2, 7, la); ctx.globalCompositeOperation = 'lighter';      // striped core
   glow(LASER_GLOW, x1, y1, 30, 0.9 * la); glow(LASER_GLOW, x2, y2, 30, 0.9 * la);
   if (look.warn > 0) { glow(WARN_AMBER, x1, y1, 46, look.warn); glow(WARN_AMBER, x2, y2, 46, look.warn); }
   ctx.globalAlpha = 0.14 + 0.5 * look.warn; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_SWEEP);   // faint sweep circle
   ctx.beginPath(); ctx.arc(b.cx, b.cy, b.len, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  hazardCap(x1, y1, 8, la); hazardCap(x2, y2, 8, la);      // warning end-caps
   ctx.fillStyle = LASER_BODY; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(b.cx, b.cy, 9, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = LASER_RED; ctx.beginPath(); ctx.arc(b.cx, b.cy, 3.5, 0, TAU); ctx.fill();
@@ -482,6 +523,7 @@ function drawMine(b) {
   ctx.beginPath(); ctx.arc(b.cx, b.cy, r, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(255,' + Math.round(77 + 100 * pulse) + ',' + Math.round(94 + 90 * pulse) + ',' + (0.7 + 0.3 * pulse) + ')';
   ctx.beginPath(); ctx.arc(b.cx, b.cy, r * 0.42, 0, TAU); ctx.fill();
+  if (hcHaz()) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(b.cx, b.cy, r + 12, 0, TAU); ctx.stroke(); }      // high contrast: bold white ring
 }
 
 /* wind zone: tinted band with streaks that blow in the wind direction */
