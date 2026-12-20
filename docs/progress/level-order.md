@@ -207,6 +207,10 @@ Deviations from the brief (all inside "step 6 may change mechanic chances, tight
 Verify run 3 (50596458344, on 38a9d51): ALL PASS RULES held at 60 runs (bot rates). Failures were static tests + windows 41-50 only. Run 4 (50596811292, on 996f278, after L42 gate .12 and test fixes): PASS RULES still all hold;
 `static` and `windows 41-50` still red. The table of that run is in docs/progress/level-order-results.md (committed by CI).
 
+### Session 4 (sandbox was a bare template again: repo cloned to /home/user/pulse-anchor, gh 2.108 in /tmp/ghbin, token only in /tmp/.ghtok outside the repo and passed as GH_TOKEN / a credential helper, never in a URL; REVOKE IT when the task is done)
+- Task 1 (test-anchor `generate(-3600)` on the three level-3 blocks): found already on main as 3332531, nothing to redo. `node tools/test-anchor.js` passes locally.
+- Task 2: `tools/test-order.js` level 50 assertion is now `gate,portal,switch,fog` (4 types = the boss cap). Deviation recorded: L50 carries a 4th type (gate .08), see the deviation list above.
+
 ## Open items (resume here in the next session; everything else of step 6 is done)
 1. `tools/test-anchor.js` still throws `TypeError: Cannot read properties of undefined (reading 'x')` (anchors[ax] undefined inside __trial). It is NOT the stage choice (it fails on level 13 = stage 16, and on level 6 = stage 6).
    It passed before this task, so a table / row-3 / row-16 change breaks one of its blocks (the first two blocks print OK, the failing one is after "anchor rule"). Find the block (log: `gh run view <id> --log-failed`), probably a block with a hard-coded

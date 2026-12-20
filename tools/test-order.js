@@ -4,7 +4,7 @@
      b. type caps: 3 types (wind + gale count as one), boss levels 4; no wind / gale together with a well or a portal
      c. the pool windows 12-23, 24-35, 36-50 (only windows that start after the intro)
      d. light intros: the new type + at most one older type at low density; heavy intros (11, 16, 21, 31, 41, 43, 46): the new type ALONE, len <= 11500
-     e. tight capped at .70 everywhere except the final boss (.75); level 50 has the highest tight / v0 / v1, the widest fog (420) and the shortest switch timer (2.75)
+     e. tight capped at .70 everywhere except the final boss (.75); level 50 has the highest tight / v0 / v1, the widest fog (420) and the shortest switch timer (2.75); it carries a 4th type (gate .08, accepted deviation)
      f. plans: every well / portal / switch / shrink level has a plan entry, no plan entry on a level without that mechanic; the listed numbers of the task text
      g. structure that must not move: 50 rows, boss = every 5th level, bonus rounds count based (LEVELS_PER_BONUS 3, 66 stages), daily table frozen (rows 4-11)
      h. daily, bonus and Free layouts are byte-identical to BASE_SHA (needs the commit in the clone; the byte-identity job of the workflow does the same on a full clone)
@@ -93,7 +93,7 @@ ok(row(50).tight === .75, 'level 50 tight is .75');
 for (const k of ['tight', 'v0', 'v1']) for (let n = 1; n < N; n++) ok(row(50)[k] > row(n)[k], 'level 50 ' + k + ' (' + row(50)[k] + ') is not above level ' + n + ' (' + row(n)[k] + ')');
 ok(row(50).v0 === 64 && row(50).v1 === 146, 'level 50: v0 64, v1 146');
 ok(row(50).fog === 420 && range(1, N).every(n => row(n).fog <= 420), 'level 50 fog 420 is the widest');
-ok(types(50).join() === 'portal,switch,fog', 'level 50 = portal + switch + fog, has ' + types(50).join('+'));
+ok(types(50).join() === 'gate,portal,switch,fog', 'level 50 = gate + portal + switch + fog (4 types, the boss cap; accepted deviation: gate .08), has ' + types(50).join('+'));
 ok(row(50).wind === 0 && row(50).gale === 0, 'level 50: no wind');
 ok(row(50).len === 15000, 'level 50 is a full-length level');
 
