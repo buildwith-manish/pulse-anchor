@@ -102,7 +102,7 @@ const BEAT_UNITS = {
   L:  [[['gate', 40]], [['gate', 70], BH(-100), ['gate', 90]], [['gate', 100], ['gate', -100], ['gate', 80]]],
   F:  [[BH(120, 'fragile'), BH(-90)], [BH(130, 'fragile'), BH(-100, 'fragile'), BH(90)], [BH(140, 'fragile'), BH(-110, 'fragile'), BH(120, 'fragile'), BH(-80)]],
   M:  [[BH(100, 'moving'), BH(-80)], [BH(110, 'moving'), BH(-100, 'moving'), BH(90)], [BH(130, 'moving'), BH(-120, 'moving'), BH(100, 'moving'), BH(-80)]],
-  S:  [[['spin', 110]], [['spin', 120], BH(-100), ['spin', 110]], [['spin', 130], BH(-100), ['spin', -110]]],     // session 3: no twin rotor without a calm anchor between (the first rotor of a twin had a 133 ms window)
+  S:  [[['spin', 110]], [['spin', 105], BH(-100), ['spin', 110]], [['spin', 105], BH(-100), ['spin', -110]]],     // session 3: no twin rotor without a calm anchor between (the first rotor of a twin had a 133 ms window)
   B:  [[BH(110, 'boost'), BH(-90)], [BH(110, 'boost'), BH(-130)], [BH(110, 'boost'), BH(-130), BH(110, 'boost'), BH(-90)]],
   W:  [[['gust', 110]], [['gust', 120], ['gust', -90]], [['gust', 140], ['gust', -120], ['gust', 110]]],
   Mi: [[['mine', 100]], [['mine', 100], BH(-100), ['mine', -110]], [['mine', 120], ['mine', -100], ['mine', 110]]],
