@@ -57,6 +57,10 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 - SHOP_CAM_Z is 1 for every tab (the game's own zoom, 08-world.js zoom = 1) and the ball tab's zoom pulse is gone, so the anchor, ball and rope are the same size on Ball, Bundles, Rope, Effects and Trail, as in play. Positions from step 13 are unchanged (anchor centred on Ball / Bundles / Rope).
 - Desktop side effect: at zoom 1 the game's own side walls (dashed lines at the world edges) are visible on every tab on wide windows, as they are in the game.
 
+## Step 15: subtitle removed
+- "Looks only. Play stays the same." is gone from the shop header (index.html). Checked in headless Chromium: buy + equip + reload keeps gems, ownership and the equipped item, and skEq('ball') (what the game reads in play) returns the equipped ball.
+- Open question for the owner: the shop balance is save.shop.gems (earned from clears and dailies), a different number from the main menu's shards (save.shards). Not changed.
+
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).
