@@ -30,7 +30,7 @@ const LEVEL_TABLE = [
   [14500, 193, .14, 40, 88, 0, .14, 0, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0], // 7  FOUNDATIONS | slot 7 I | F S  [level-beats 1/8: mix table; mechanic columns only]
   [15950, 196, .22, 44, 97, .12, 0, 0, .10, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  FOUNDATIONS | slot 8 I | B G L  [level-beats 1/8: mix table; mechanic columns only]
   [15950, 198, .32, 51, 110, 0, 0, .16, .10, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0], // 9  FOUNDATIONS | slot 9 I | L M W  [level-beats 1/8: mix table; mechanic columns only]
-  [20300, 196, .20, 41, 100, 0, 0, .16, .06, 0, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 10  FOUNDATIONS | slot 10 SB | L M S W  [level-beats 1/8: mix table; mechanic columns only]
+  [20300, 196, .20, 44, 100, 0, 0, .16, .06, 0, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 10  FOUNDATIONS | slot 10 SB | L M S W  [level-beats 1/8: mix table; mechanic columns only]
   [14500, 195, .15, 40, 89, 0, 0, 0, .05, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0], // 11  GRAVITY | slot 1 I | L Wl  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 200, .18, 53, 115, 0, 0, .16, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  GRAVITY | slot 2 Ln | M Wl  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 197, .22, 50, 108, 0, 0, 0, 0, .15, 0, .08, 0, .10, 0, 0, 0, 0, 0], // 13  GRAVITY | slot 3 Pr | B S Wl  [level-beats 1/8: mix table; mechanic columns only]
