@@ -476,7 +476,7 @@ function drawBoss(top, bot) {
     ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
     glow(main, L, y, 40, dim); glow(main, R, y, 40, dim);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    laserEmitter(L, y, 15, -1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined); laserEmitter(R, y, 15, 1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined);      // emitters at the gap edges
+    laserEmitter(L, y, 10, -1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined); laserEmitter(R, y, 10, 1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined);      // emitters at the gap edges
   }
   /* emitter spine connecting the two beam lines at the gap (rotating energy ring) */
   ctx.globalCompositeOperation = 'source-over';
