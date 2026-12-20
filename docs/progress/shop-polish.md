@@ -66,6 +66,11 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 - Tap the selected, owned card a second time to equip it (first tap selects and previews). Bundles and unowned items are unaffected; buying still goes through the button.
 - tools/test-shop.js passes. Checked in headless Chromium: first tap keeps the old ball equipped, second tap equips Glass, toast shows, no console errors.
 
+## Step 17: one gem icon for the whole game (owner chose the pink faceted gem)
+- ICONS.gem and ICONS.shard are now the same faceted-gem silhouette with white facet lines (ICON_FACETS in 02a-icons.js; sprite and canvas drawIcon both draw them). --gem is #ff8fe3 (same pink as --shard). The in-run pick-up (drawGem in 10-rendering.js) draws the same icon with its glow, so the pick-up, HUD counter, menu chip, results, daily gift and the shop all match.
+- Still two separate balances (save.shards and save.shop.gems): NOT merged. Pending the owner's decision.
+- Checked in headless Chromium (menu, shop, a level with pick-ups): correct, no console errors. tools/test-shop.js passes.
+
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).

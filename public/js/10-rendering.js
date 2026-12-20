@@ -708,14 +708,11 @@ function portalStretch() {
   return k;
 }
 
-function drawGem(g) {
+function drawGem(g) {                                   // the pick-up is the same pink faceted gem as the icon everywhere else (ICONS.gem)
   const bob = Math.sin(time * 3 + g.ph) * 3, x = g.x, y = g.y + bob, sz = 8 + Math.sin(time * 6 + g.ph) * 0.8;
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff6bd6', x, y, 26, 0.7);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#ff9fe9';
-  ctx.beginPath(); ctx.moveTo(x, y - sz); ctx.lineTo(x + sz * 0.7, y); ctx.lineTo(x, y + sz); ctx.lineTo(x - sz * 0.7, y); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(8,4,20,.9)'; ctx.lineWidth = 3.8; ctx.stroke();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+  drawIcon(ctx, 'gem', x, y, sz * 2.7, '#ff8fe3', 'rgba(8,4,20,.9)', 1.9);
 }
 
 function drawRope() {

@@ -453,7 +453,7 @@ body.free #progBar,body.free #lives{display:none!important}
 .goTiles.n3{grid-template-columns:repeat(3,1fr)}
 
 /* ---- SHOP (cosmetics) ---- */
-:root{--gem:#b79bff}
+:root{--gem:#ff8fe3}
 .dock{grid-template-columns:repeat(5,1fr);gap:6px}
 #shop.screen{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 #shop .scrHead{background:rgba(8,11,34,.94)}
@@ -500,7 +500,7 @@ body.free #progBar,body.free #lives{display:none!important}
 @media (prefers-reduced-motion:reduce){.sCtl .sw,.sCtl .sw::after{transition:none}}
 
 /* ---- shop step 5: shelf, confirm sheet, need-gems, try, pop animation, clear-screen gem line ---- */
-#shopShelf{margin:0 0 12px;padding:8px;border-radius:14px;border:1px dashed rgba(183,155,255,.5);background:rgba(183,155,255,.06)}
+#shopShelf{margin:0 0 12px;padding:8px;border-radius:14px;border:1px dashed rgba(255,143,227,.5);background:rgba(255,143,227,.06)}
 #shopShelf .shHead{font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.4}#shopShelf .shHead b{color:var(--ink);font-size:13px}
 #shopShelf .shRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .shItem{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:5px;border-radius:12px;border:2px solid var(--rar,#5f6f99);background:rgba(150,170,255,.06);color:var(--ink);font-family:var(--ui);cursor:pointer;text-align:left}
@@ -509,14 +509,14 @@ body.free #progBar,body.free #lives{display:none!important}
 .shItem .stl{font-size:11px;font-weight:600;display:flex;align-items:center;gap:3px;flex-wrap:wrap}.shItem .stl .ic{width:12px;height:12px;color:var(--gem)}.shItem s,.sItem s,#shopInfo s{opacity:.6}
 .shopBtns{display:flex;gap:8px}.shopBtns .btn{min-height:48px}.shopBtns #btnShopTry{flex:0 0 auto;min-width:76px}.shopBtns #btnShopAct{flex:1}
 #btnShopAct.dim{opacity:.7}
-#shopInfo .need{display:block;margin-top:4px;padding:6px 8px;border-radius:10px;background:rgba(183,155,255,.14);color:var(--ink)}
+#shopInfo .need{display:block;margin-top:4px;padding:6px 8px;border-radius:10px;background:rgba(255,143,227,.14);color:var(--ink)}
 #shopInfo .pgBar{display:inline-block;width:80px;vertical-align:middle;margin-left:6px}
 #shopSheet{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,5,18,.6)}
 #shopSheet.hide{display:none}
 #shopSheet .box{width:100%;max-width:520px;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;background:#10163d;border:1px solid rgba(150,170,255,.3);text-align:left}
 #shopSheet h3{margin:0 0 6px;font-size:18px}#shopSheet p{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--muted)}#shopSheet .ic{width:14px;height:14px;color:var(--gem);vertical-align:-2px}
 #shopSheet .row{display:flex;gap:8px}#shopSheet .btn{flex:1;min-height:48px}
-@keyframes shopPop{0%{transform:scale(1)}35%{transform:scale(1.07);box-shadow:0 0 0 6px rgba(183,155,255,.35)}100%{transform:scale(1)}}
+@keyframes shopPop{0%{transform:scale(1)}35%{transform:scale(1.07);box-shadow:0 0 0 6px rgba(255,143,227,.35)}100%{transform:scale(1)}}
 .pop{animation:shopPop .55s ease-out}
 #lcGems{margin-top:6px;font-size:14px;color:var(--gem);display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}#lcGems.hide{display:none}
 #lcGems .ic{width:15px;height:15px}#lcGems span{color:var(--muted);font-size:12px}
@@ -561,10 +561,10 @@ canvas.sMini{position:static;inset:auto;width:100%;height:auto;aspect-ratio:1;to
 #shopInfo .iHead b{font-size:15px}#shopInfo .iHead>span{font-size:12px;font-weight:600}
 #shopInfo .iHead .sale{color:var(--gem);margin-left:auto}
 #shopInfo .iDesc{font-size:12px;line-height:1.4;color:var(--muted)}
-#shopInfo details.need{margin-top:2px;padding:6px 10px;border-radius:10px;background:rgba(183,155,255,.12);color:var(--muted);font-size:12px;line-height:1.45}
+#shopInfo details.need{margin-top:2px;padding:6px 10px;border-radius:10px;background:rgba(255,143,227,.12);color:var(--muted);font-size:12px;line-height:1.45}
 #shopInfo details.need summary{cursor:pointer;color:var(--ink);min-height:30px;display:flex;align-items:center}
 #shopInfo details.need summary:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:6px}
-#btnShopAct.meter{background:linear-gradient(90deg,rgba(183,155,255,.55) var(--fill,0%),rgba(150,170,255,.12) var(--fill,0%));color:var(--ink);box-shadow:none;border:1px solid rgba(183,155,255,.5)}
+#btnShopAct.meter{background:linear-gradient(90deg,rgba(255,143,227,.55) var(--fill,0%),rgba(150,170,255,.12) var(--fill,0%));color:var(--ink);box-shadow:none;border:1px solid rgba(255,143,227,.5)}
 .chip.gm.pop{animation:shopPop .55s ease-out}
 @media (prefers-reduced-motion:reduce){.chip.gm.pop{animation:none}}
 #shopGrid{grid-template-columns:repeat(3,1fr);gap:16px 10px}
@@ -672,7 +672,7 @@ canvas.sMini{position:static;inset:auto;width:100%;height:auto;aspect-ratio:1;to
 
 /* ---- Shop polish 2/5: the buy moment ---- */
 #shopToast{position:absolute;left:50%;top:38%;transform:translate(-50%,10px) scale(.9);z-index:3;padding:8px 18px;border-radius:999px;background:rgba(7,10,36,.88);border:1px solid #7ff0b0;color:#7ff0b0;font-size:15px;font-weight:800;letter-spacing:.03em;white-space:nowrap;opacity:0;pointer-events:none}
-#shopToast.buy{border-color:var(--gem);color:#fff;box-shadow:0 0 24px rgba(183,155,255,.5)}
+#shopToast.buy{border-color:var(--gem);color:#fff;box-shadow:0 0 24px rgba(255,143,227,.5)}
 #shopToast.show{animation:shopToast 1.7s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes shopToast{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}14%{opacity:1;transform:translate(-50%,0) scale(1.04)}22%{transform:translate(-50%,0) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px) scale(1)}}
 #btnShopAct.bought{animation:shopBought 1.1s ease-out}
@@ -707,7 +707,7 @@ canvas.sMini{position:static;inset:auto;width:100%;height:auto;aspect-ratio:1;to
 .sTh.st-locked .pp,.sTh.st-locked .pp .ic,.sTh.st-bundle .pp{color:var(--muted)}
 .sTh .bd{top:6px;left:auto;right:6px;padding:2px 8px;border-radius:999px;font-size:10px;letter-spacing:.08em}
 .sTh .bd.sale{left:6px;right:auto}
-.sTh .mk.lk{top:auto;right:6px;bottom:6px;width:24px;height:24px;border:1px solid rgba(183,155,255,.5)}
+.sTh .mk.lk{top:auto;right:6px;bottom:6px;width:24px;height:24px;border:1px solid rgba(255,143,227,.5)}
 body:has(#shop:not(.hide)) #debugHud{display:none!important}
 
 #shopTabs [role=tab].ready::after{top:3px;right:4px;width:6px;height:6px}
@@ -729,3 +729,7 @@ body:has(#shop:not(.hide)) #debugHud{display:none!important}
 
 /* ---- Shop polish 11: no name card on the stage (name, rarity and price are in the info bar and the button) ---- */
 #shopNow{display:none!important}
+
+/* ---- One gem icon for the whole game: the pink faceted gem (shop, menu, results, daily gift, in-run pick-up) ---- */
+#btnShopAct .ic{color:#c4208f}
+#btnShop .ic{color:var(--gem)}
