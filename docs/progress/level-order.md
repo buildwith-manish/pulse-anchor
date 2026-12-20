@@ -15,7 +15,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 |---|---|---|---|
 | 1/6 audit, daily freeze, tooling | done | f3d81e1 | pushed to main as f3d81e1 |
 | 2/6 rows 1-20 + plans + GATE_EASE | done (2 commits: rows 1-10, rows 11-20) | 2294ad2 (1-10), see Push log (11-20) | see Push log |
-| 3/6 rows 21-40 + plans | not done | | |
+| 3/6 rows 21-40 + plans | done (2 commits: rows 21-30, rows 31-40) | 5321b35 (21-30), see Push log (31-40) | see Push log |
 | 4/6 rows 41-50 + plans, final boss | not done | | |
 | 5/6 texts, tests and tools updated to the new order | not done | | |
 | 6/6 test-order.js, verify loop until green | not done | | |
@@ -24,7 +24,9 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 (one line per push: step, sha)
 - 1/6: pushed to main as f3d81e1 (+ 2e21bb5 progress)
 - 2/6 part 1 (rows 1-10, GATE_EASE 3): pushed to main as 2294ad2
-- 2/6 part 2 (rows 11-20, WELL_PLAN <= 20, GATE_EASE 13/17 deleted): see the next line (filled in right after the push)
+- 2/6 part 2 (rows 11-20, WELL_PLAN <= 20, GATE_EASE 13/17 deleted): pushed to main as 2ec618d
+- 3/6 part 1 (rows 21-30 + SWITCH_PLAN 21-29, WELL_PLAN 24 / 27, PORTAL_PLAN old entries removed): pushed to main as 5321b35
+- 3/6 part 2 (rows 31-40 + portal block 31-35, plan clean-up): see the next line (filled in right after the push)
 
 ## Step 1 - what was done
 Files touched:
@@ -116,6 +118,19 @@ Rows follow the brief's target list; base columns (len, gap, v0, v1, tight) are 
   kept 8 and 10, deleted 13 and 17 (those levels have no laser gates any more).
 - Level 20 has no old data for mine + gate + moving: retune in step 6 (chances only).
 - During steps 2-3 the table is half old, half new (levels 21-50 still have the old rows and old plan entries); that state is never run.
+
+## Step 3 - what was done (rows 21-40, `public/js/08a-levels.js`)
+Base columns = old row of the same number unless listed; mechanic chances: old value where the level had that mechanic, else the brief's ranges.
+- 21 switch .10 (the old row 21 numbers, was the portal intro) | 22 switch .12 + gate .10 | 23 switch .12 + moving .19 | 24 switch .12 + well .10 | 25 B switch .10 + glass .14 (old row 35's pair) |
+  26 spinner .12 + wind .15, old row 26 base numbers | 27 well .10 + gate .08, tight .70 (cap), v0 56, v1 128 (listed) | 28 mine .16 + fragile .18 | 29 switch .12 + boost .14 |
+  30 B gate .14 + moving .18 + spinner .12 + mine .10 (old chances).
+- 31 portal .70 (the old row 31 numbers: short and easy; was the switch intro) | 32 portal .12 + gate .05 (the old gate chance of row 32 kept, literal reading of the brief:
+  watch it in step 6, a gate level with 5% gates) | 33 portal .10 + glass .45 (the old row 33 as it is) | 34 portal .12 + moving .22 | 35 B portal .12 + gate .10 |
+  36 well .10 + gate .12, tight .75 -> .70 (cap) | 37 switch .12 + well .10 | 38 spinner .13 + gate .13 + fragile .12 | 39 switch .12 + portal .12 (old) | 40 B moving .12 + portal .08 + switch .08 (old, unchanged).
+- WELL_PLAN now = 11, 12, 14, 15 (boss), 18, 19, 24, 27, 36, 37 (the old 23, 26, 28, 29, 32, 38 deleted).
+- PORTAL_PLAN now = 31 (wall, minAlt 500: the old 21 entry), 32, 33, 34 (n 2, minAlt 900: the old 24 entry), 35 (boss: the old 25 entry), 39, 40 (48 and 50 come in step 4).
+- SWITCH_PLAN now = 21 (first, n 2, 4.5), 22 (n 2, 4.2), 23 (n 2, 4.0), 24 (n 1, 3.8), 25 (boss, n 0, 3.8), 29 (n 2, 3.5), 37 (n 2, 3.5), 39 (n 2, 3.25), 40 (boss, n 1, 3.0); the old 31 / 34 / 35 deleted (50 comes in step 4).
+- Types: every non-boss level <= 3 types, bosses <= 4 (30 has four). No wind with a well / portal (wind only on 9, 10, 17, 26).
 
 ## Known issues to check in the final step
 - CLAUDE.md says "never more than two mechanics per level (final boss 40: up to three)". The task text allows 3 types (boss 4). The task text wins here; CLAUDE.md was not edited.
