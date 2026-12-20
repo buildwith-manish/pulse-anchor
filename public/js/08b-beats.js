@@ -30,8 +30,8 @@ const BEAT_SCRIPTS = {
   10: 'R, M1, R, L1, S1, R, W1, L1+M1, S1, W1+M1, L2, S3, BOSS',
   11: 'R, L1, R, Wl1*, R, Wl1, L1, Wl2, L1+Wl2, FIN',
   12: 'R, M1, R, Wl1, M1, R, Wl2, M3, R, M3+Wl3, Wl3, R, FIN',
-  13: 'R, B1, R, S1, Wl1, R, S3+Wl3, B3+Wl3, R, B2+Wl2, B2+S1, Wl3, FIN',
-  14: 'R, F1, R, G1, Wl1, R, F3+Wl3, G2+Wl3, R, F3+Wl3, G1+Wl1, Wl3, FIN',
+  13: 'R, B1, R, S1, Wl1, R, S2+Wl1, B2+Wl3, R, B2+Wl2, B2+S1, Wl3, FIN',
+  14: 'R, F1, R, G1, Wl1, R, F1+Wl2, G1+Wl3, R, F3+Wl3, G1+Wl1, Wl3, FIN',
   15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S1+Wl2, R, L2, Wl3, BOSS',
   16: 'R, F1, R, Mi1*, R, Mi2, F2, F1+Mi1, FIN',
   17: 'R, B1, R, Mi1, W1, R, B2+W2, Mi3, R, Mi1+W2, B2+Mi1, W3, FIN',
@@ -42,9 +42,9 @@ const BEAT_SCRIPTS = {
   22: 'R, L1, R, Sw1, L1, R, L1+Sw1, Sw2, L3, R, L1+Sw3, Sw3, R, FIN',
   23: 'R, F1, R, S1, Sw1, R, F1+Sw1, S3, R, F3, Sw3, F1+S1, FIN',
   24: 'R, B1, R, M1, Sw1, R, B2+Sw1, M1+Sw1, R, M2, B2+M1, Sw3, FIN',
-  25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw2, S2, R, L2, Sw3, BOSS',
+  25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw1, S2, R, L1, Sw3, BOSS',
   26: 'R, M1, R, S1, W1, R, M2+W1, S1+W2, R, M2, S2, W2+M1, S1+W2, FIN',
-  27: 'R, L1, R, M1, Wl1, R, L2+Wl3, M3+Wl3, R, L2, M3+Wl3, Wl3, R, FIN',
+  27: 'R, L1, R, M1, Wl1, R, L1+Wl3, M2+Wl3, R, L2, M1+Wl2, Wl3, R, FIN',
   28: 'R, F1, R, Mi1, W1, R, F2+W1, Mi3, R, F2+W1, W3, FIN',
   29: 'R, B1, R, L1, Sw1, R, L1+Sw2, B2+L1, R, L2, Sw3, L3, FIN',
   30: 'R, L1, R, M1, S1, R, Sw1, L1+Sw2, M2, S1, L2, Sw3, BOSS',
@@ -57,17 +57,17 @@ const BEAT_SCRIPTS = {
   37: 'R, B1, R, Sw1, Wl1, R, B2+Sw1, Sw3+Wl3, R, B2+Wl2, Sw3+Wl3, Wl3, FIN',
   38: 'R, F1, R, S1, W1, R, F1+W2, S1+W2, R, F2, S3, W3, FIN',
   39: 'R, G1, R, Sw1, P1, R, G1+Sw3, G3, R, P2, Sw3, P3, FIN',
-  40: 'R, L1, R, M1, Sw1, P1, R, L1+Sw1, M2, L1, Sw2, P3, BOSS',
+  40: 'R, L1, R, M1, Sw1, P1, R, L1+Sw1, M2, L1, Sw1, P3, BOSS',
   41: 'R, R, R, Sh1*, R, Sh1, Sh2, R, Sh2, FIN',
   42: 'R, L1, R, Mi1, Sh1, R, L1+Sh1, Mi3, R, Sh2, L3, Sh3, R, FIN',
   43: 'R, R, R, Fg1*, R, Fg1, Fg2, R, Fg2, FIN',
   44: 'R, B1, R, F1, Fg1, R, B3+Fg3, F3+Fg3, R, B2+Fg2, F3+Fg3, Fg3, FIN',
-  45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L2, S1, G1, Sh3, BOSS',
+  45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L1, S1, G1, Sh3, BOSS',
   46: 'R, R, R, Ga1*, R, Ga1, Ga2, R, Ga2, FIN',
   47: 'R, M1, R, Ga1, M1, R, M1+Ga2, Ga3, R, M2, Ga2+M1, Ga3, FIN',
   48: 'R, F1, R, L1, P1, R, L1+P1, F3, L3, R, P2, F2+L1, P3, FIN',
   49: 'R, S1, R, Sw1, Wl1, R, S1+Sw1, Sw3+Wl3, R, S3+Wl3, Sw3+Wl3, FIN',
-  50: 'R, L1, R, Sw1, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg2, P3+Fg3, BOSS'
+  50: 'R, L1, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg2, P3+Fg3, BOSS'
 };
 const BEAT_MECH = { G: 'glass', L: 'gate', F: 'fragile', M: 'moving', S: 'spinner', B: 'boost', W: 'wind', Ga: 'wind', Wl: 'well', Mi: 'mine', Sw: 'switch', P: 'portal', Sh: 'shrink', Fg: 'fog' };
 const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])$/;
