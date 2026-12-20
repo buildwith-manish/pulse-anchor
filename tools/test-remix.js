@@ -26,7 +26,7 @@ G(`(() => {
 
 const TWIST = { 41: 'shrink', 42: 'shrink', 43: 'fog', 44: 'fog', 45: 'shrink', 46: 'gale', 47: 'gale', 49: 'shrink', 50: 'fog' };      // 48 has no twist (portal + gate); 50 = fog + portal + switch
 const OLD_MECH = ['glass', 'fragile', 'moving', 'gate', 'boost', 'spinner', 'mine', 'well', 'portal', 'switch'];      // wind is the twist itself on gale levels
-const WANT_OLD = { 41: [], 42: ['gate', 'mine'], 43: [], 44: ['boost'], 45: ['glass', 'spinner'], 46: [], 47: ['moving'], 48: ['gate', 'portal'], 49: ['boost'], 50: ['portal', 'switch'] };      // Level order task
+const WANT_OLD = { 41: [], 42: ['gate', 'mine'], 43: [], 44: ['boost'], 45: ['glass', 'spinner'], 46: [], 47: ['moving'], 48: ['gate', 'portal'], 49: ['boost'], 50: ['gate', 'portal', 'switch'] };      // Level order task
 const INTRO = { 41: 'shrink', 43: 'fog', 46: 'gale' };
 const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === n) return i; return -1; };
 
@@ -61,7 +61,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
     assert.deepStrictEqual(['shrink', 'fog', 'gale'].filter(k => row[k] > 0), twist ? [twist] : [], tag + ': exactly one twist (none on 48)');
     const older = OLD_MECH.filter(k => row[k] > 0);
     assert.deepStrictEqual(older, WANT_OLD[n], tag + ': older mechanics ' + older);
-    assert.ok((twist ? 1 : 0) + older.length <= 3, tag + ': ' + ((twist ? 1 : 0) + older.length) + ' mechanics (Level order task: at most 3 types, 4 on a boss)');
+    assert.ok((twist ? 1 : 0) + older.length <= (n % 5 === 0 ? 4 : 3), tag + ': ' + ((twist ? 1 : 0) + older.length) + ' mechanics (Level order task: at most 3 types, 4 on a boss)');
     if (twist === 'gale') { assert.ok(row.wind > 0, tag + ': a gale level without gusts'); assert.strictEqual(row.gale, G('CFG.GALE_K'), tag + ': gale must be the doubled factor'); }
     else assert.strictEqual(row.wind, 0, tag + ': wind on a level without the doubled-wind twist');
     assert.strictEqual(row.well, 0, tag + ': a well');

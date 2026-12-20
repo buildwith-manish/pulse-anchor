@@ -25,7 +25,7 @@ const LEVEL_TABLE = [
   [7500, 190, .07, 39, 86, .11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 2  INTRO glass walls
   [8500, 192, .14, 41, 91, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 3  INTRO laser gates (GATE_EASE: wide early gates)
   [9500, 191, .09, 40, 87, 0, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 4  INTRO amber anchors
-  [10500, 194, .21, 43, 96, .12, .1, 0, .04, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS: gate + glass + amber  [step 6 tuned: gate, fragile]
+  [10500, 194, .21, 43, 96, .12, .1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS: gate + glass + amber  [step 6 tuned]
   [11000, 192, .05, 41, 91, 0, 0, .12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  INTRO sliding anchors
   [11500, 193, .14, 42, 94, 0, 0, 0, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0], // 7  INTRO rotating lasers (the laser fan)  [step 6 tuned: spinner]
   [12000, 196, .22, 44, 97, 0, 0, 0, .06, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  INTRO boost anchors + a few laser gates (GATE_EASE)  [step 6 tuned: gate]
@@ -35,7 +35,7 @@ const LEVEL_TABLE = [
   [14000, 200, .18, 49, 109, .13, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  well + glass
   [14500, 197, .22, 46, 102, 0, .17, .15, 0, 0, 0, .08, 0, 0, 0, 0, 0, 0, 0], // 13  rotors + sliding + amber
   [15000, 200, .7, 49, 110, 0, 0, .22, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 14  well + sliding anchors (tight capped at .70; the well is softened in WELL_PLAN)
-  [15000, 203, .48, 52, 115, .12, 0, 0, .06, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 15  BOSS: well beside the last section before the gate + laser gates + glass  [step 6 tuned: gate]
+  [15000, 203, .48, 52, 115, .12, 0, 0, .04, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 15  BOSS: well beside the last section before the gate + laser gates + glass  [step 6 tuned]
   [11000, 199, .15, 48, 99, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0], // 16  INTRO drifting mines: alone, short, easy
   [15000, 203, .62, 52, 116, 0, 0, 0, 0, 0, .15, 0, .14, 0, 0, 0, 0, 0, 0], // 17  mines + wind
   [15000, 205, .56, 54, 121, 0, 0, 0, 0, 0, 0, 0, .14, .1, 0, 0, 0, 0, 0], // 18  mines + well
@@ -55,7 +55,7 @@ const LEVEL_TABLE = [
   [15000, 208, .62, 59, 132, 0, 0, 0, .05, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 32  portal + laser gates (old gate chance .05 kept)
   [15000, 210, .62, 60, 134, .45, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0], // 33  portal + glass (the old row 33)
   [15000, 208, .45, 54, 122, 0, 0, .22, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 34  two portal pairs + sliding anchors
-  [15000, 210, .5, 59, 134, 0, 0, 0, .1, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 35  BOSS: side-by-side portal pair in the approach to the boss gate + laser gates  [step 6 tuned: tight]
+  [15000, 210, .5, 59, 134, 0, 0, 0, .16, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 35  BOSS: side-by-side portal pair in the approach to the boss gate + laser gates  [step 6 tuned]
   [15000, 214, .55, 59, 134, 0, 0, 0, .07, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 36  after boss: two wells + laser gates (tight capped at .70)  [step 6 tuned: gate, tight]
   [15000, 210, .62, 59, 131, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 37  switch + one well
   [15000, 208, .5, 59, 132, 0, .12, 0, .13, 0, 0, .08, 0, 0, 0, 0, 0, 0, 0], // 38  rotors + laser gates + amber anchors  [step 6 tuned: spinner, tight]
@@ -72,7 +72,7 @@ const LEVEL_TABLE = [
   [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
   [15000, 212, .45, 59, 128, 0, 0, 0, .07, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  portal + laser gates  [step 6 tuned: gate, tight, v1]
   [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)
-  [15000, 214, .75, 64, 146, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  FINAL BOSS: switch (also opens the boss gate) + portal + fog (420 px), low density, the hardest level; the only tight .75  [step 6 tuned: switch]
+  [15000, 214, .75, 64, 146, 0, 0, 0, .08, 0, 0, 0, 0, 0, .1, .12, 0, 420, 0] // 50  FINAL BOSS: switch (also opens the boss gate) + portal + fog (420 px), low density, the hardest level; the only tight .75  [step 6 tuned]
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
@@ -151,7 +151,7 @@ const SWITCH_PLAN = {
   37: { n: 2, dur: 3.5 },                    // switch + one well
   39: { n: 2, dur: 3.25 },                   // switch + one portal pair
   40: { n: 2, boss: true, dur: 3.0 },        // boss: two ordinary switches + the boss-gate switch (step 6: was n 1, 90% clear)
-  50: { n: 4, boss: true, dur: 2.75 }        // final boss: ordinary switches + the boss-gate switch, the shortest timer of the game (step 6: n 1 -> 4, the most a level places)
+  50: { n: 3, boss: true, dur: 2.75 }        // final boss: ordinary switches + the boss-gate switch, the shortest timer of the game (step 6: n 1 -> 3)
 };
 
 /* Shrinking anchors (Ascent 2). The table's 'shrink' column is the chance per plain hop; this is the rest of the plan.

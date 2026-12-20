@@ -112,7 +112,7 @@ for (const [n, K, off] of [[11, 800, 100], [12, 1000, 95], [14, 1600, 75], [18, 
   ok(WELL[n].K === K && WELL[n].off === off, 'WELL_PLAN ' + n + ': K ' + K + ', off ' + off + ' (has ' + WELL[n].K + ', ' + WELL[n].off + ')');
 ok(WELL[19].n === 2 && WELL[36].n === 2 && WELL[15].boss === true, 'wells: 19 and 36 have n 2, 15 is the boss well');
 ok(PORTAL[31].wall === true && PORTAL[34].n === 2 && PORTAL[34].minAlt === 900 && PORTAL[35].boss === true, 'portals: 31 wall, 34 n 2 / minAlt 900, 35 boss');
-const S = { 21: [4.5, 2], 22: [4.2, 2], 23: [4.0, 2], 24: [3.8, 1], 25: [3.8, 0], 29: [3.5, 2], 37: [3.5, 2], 39: [3.25, 2], 40: [3.0, 2], 50: [2.75, 4] };
+const S = { 21: [4.5, 2], 22: [4.2, 2], 23: [4.0, 2], 24: [3.8, 1], 25: [3.8, 0], 29: [3.5, 2], 37: [3.5, 2], 39: [3.25, 2], 40: [3.0, 2], 50: [2.75, 3] };
 for (const [n, [dur, cnt]] of Object.entries(S)) ok(SWITCH[n].dur === dur && SWITCH[n].n === cnt, 'SWITCH_PLAN ' + n + ': dur ' + dur + ', n ' + cnt);
 ok(SWITCH[21].first === true, 'SWITCH_PLAN 21 is the first-anchor intro');
 ok(SWITCH[25].boss === true && SWITCH[40].boss === true && SWITCH[50].boss === true, 'boss switches on 25, 40, 50');
