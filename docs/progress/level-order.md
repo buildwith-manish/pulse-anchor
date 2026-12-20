@@ -14,7 +14,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 | Step | Status | Commit | Pushed |
 |---|---|---|---|
 | 1/6 audit, daily freeze, tooling | done | f3d81e1 | pushed to main as f3d81e1 |
-| 2/6 rows 1-20 + plans + GATE_EASE | not done | | |
+| 2/6 rows 1-20 + plans + GATE_EASE | done (2 commits: rows 1-10, rows 11-20) | 2294ad2 (1-10), see Push log (11-20) | see Push log |
 | 3/6 rows 21-40 + plans | not done | | |
 | 4/6 rows 41-50 + plans, final boss | not done | | |
 | 5/6 texts, tests and tools updated to the new order | not done | | |
@@ -22,7 +22,9 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 
 ## Push log
 (one line per push: step, sha)
-- 1/6: pushed to main as f3d81e1
+- 1/6: pushed to main as f3d81e1 (+ 2e21bb5 progress)
+- 2/6 part 1 (rows 1-10, GATE_EASE 3): pushed to main as 2294ad2
+- 2/6 part 2 (rows 11-20, WELL_PLAN <= 20, GATE_EASE 13/17 deleted): see the next line (filled in right after the push)
 
 ## Step 1 - what was done
 Files touched:
@@ -100,6 +102,20 @@ Tools and tests with hard-coded levels (updated in step 5, checked in step 6; no
 - Level 5 is a boss: the boss rule (35-85%) applies to it, not the "levels 1-9 >= 90%" rule (which would contradict it). Level 50 "lowest" is strict: lower than every other non-intro level.
 - "Non-intro" in the level 50 rule = not in {2,3,4,6,7,8,9} and not in {11,16,21,31,41,43,46} (level 1 and all bosses count as non-intro).
 - PASS RULES use 80 ms for the clear rates; difficulty points = botScore (0.25 / 0.45 / 0.30 weights at 30 / 80 / 250 ms), no player stats.
+
+## Step 2 - what was done (rows 1-20, `public/js/08a-levels.js`)
+Rows follow the brief's target list; base columns (len, gap, v0, v1, tight) are the old row of the same number except where the brief lists a number:
+- 1 none | 2 glass .11 | 3 gate .09 (old gate intro was .07 at 6; .09 = old level 8 value so the intro has real gates; tight .14) | 4 fragile .14 (old intro value, tight .09) |
+  5 B gate .08 + glass .12 + fragile .15 | 6 moving .12 (old intro value) | 7 spinner .14 (old intro value at 12; tight .18 -> .14) | 8 boost .16 + gate .09 (old chances) |
+  9 wind .16 | 10 B spinner .10 + gate .08 + wind .15, tight .30, v0 46, v1 106 (listed).
+- 11 well .12, len 11000, tight .15, v0 40, v1 89 (listed) | 12 well .10 + glass .13 | 13 fragile .17 + moving .15 + spinner .08 (old chances) | 14 well .10 + moving .22, tight .95 -> .70 (cap) |
+  15 B well .10 + gate .10 + glass .12 | 16 mine .12 (old intro value), len 11000, tight .15, v1 107 -> 99 (8 below the old row) | 17 mine .14 + wind .15 | 18 mine .14 + well .10 |
+  19 well .10 + boost .15, tight .95 -> .70 (cap) | 20 B mine .14 + gate .13 + moving .19 (old chances for gate / moving; mine is a new number).
+- WELL_PLAN: 12 added (K 1000, off 95), 14 softened (K 1600, off 75), 17 deleted, 18 added (K 1400, off 90), 19 softened (K 1800, off 80); 11 and 15 unchanged. Entries for levels > 20 are step 3.
+- GATE_EASE: added 3 `{ until: 3000, extra: 48 }` (it is an "easy gates" rule: extra width, fading with altitude; the numbers for 3 are my choice, 48 px at the start fading to about 31 px at 300 m),
+  kept 8 and 10, deleted 13 and 17 (those levels have no laser gates any more).
+- Level 20 has no old data for mine + gate + moving: retune in step 6 (chances only).
+- During steps 2-3 the table is half old, half new (levels 21-50 still have the old rows and old plan entries); that state is never run.
 
 ## Known issues to check in the final step
 - CLAUDE.md says "never more than two mechanics per level (final boss 40: up to three)". The task text allows 3 types (boss 4). The task text wins here; CLAUDE.md was not edited.

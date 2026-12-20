@@ -31,16 +31,16 @@ const LEVEL_TABLE = [
   [12000, 196, .22, 44, 97, 0, 0, 0, .09, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  INTRO boost anchors + a few laser gates (GATE_EASE)
   [12500, 198, .32, 47, 104, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0], // 9  INTRO wind zones
   [13000, 196, .3, 46, 106, 0, 0, 0, .08, 0, .15, .1, 0, 0, 0, 0, 0, 0, 0], // 10  BOSS: rotors + laser gates + wind (GATE_EASE)
-  [ 13500,  195,  .23,  44,   97,    0,    0,    0,    0,    0,    0,    0, 0, .12, 0, 0, 0, 0, 0], // 11  after boss: INTRO gravity wells - one weak well, nothing else
-  [ 14000, 200, .18, 49, 109, 0, 0, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, 0, 0], // 12
-  [ 14500, 197, .22, 46, 102, .13, .17, .15, .11, .15, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 13  after bonus
-  [ 15000,  200,  .95,  49,  110,    0,    0,  .22,    0,    0,    0,    0, 0, .10, 0, 0, 0, 0, 0], // 14  one well + moving anchors
-  [ 15000,  203,  .48,  52,  115,    0,    0,    0,    0,    0,    0,    0, 0, .10, 0, 0, 0, 0, 0], // 15  BOSS: one well just before the boss gate pocket
-  [ 15000, 199, .28, 48, 107, .14, .18, .16, .08, .15, .16, .07, 0, 0, 0, 0, 0, 0, 0], // 16  after boss + bonus
-  [ 15000,  203,  .62,  52,  116,    0,    0,    0,  .13,    0,    0,    0, 0, .10, 0, 0, 0, 0, 0], // 17  one well + laser gates
-  [ 15000,  205,  .56,  54,  121,  .15,  .21,  .18,  .13,  .13,  .18,  .13, 0, 0, 0, 0, 0, 0, 0], // 18
-  [ 15000,  202,  .95,  51,  114,    0,    0,    0,    0,    0,    0,    0, 0, .10, 0, 0, 0, 0, 0], // 19  after bonus: two wells
-  [ 15000,  207,  .62,  56,  125,  .15,  .22,  .19,  .13,  .12,  .19,  .14, 0, 0, 0, 0, 0, 0, 0], // 20
+  [11000, 195, .15, 40, 89, 0, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0], // 11  INTRO gravity wells: one weak well, nothing else, short
+  [14000, 200, .18, 49, 109, .13, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  well + glass
+  [14500, 197, .22, 46, 102, 0, .17, .15, 0, 0, 0, .08, 0, 0, 0, 0, 0, 0, 0], // 13  rotors + sliding + amber
+  [15000, 200, .7, 49, 110, 0, 0, .22, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 14  well + sliding anchors (tight capped at .70; the well is softened in WELL_PLAN)
+  [15000, 203, .48, 52, 115, .12, 0, 0, .1, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 15  BOSS: well beside the last section before the gate + laser gates + glass
+  [11000, 199, .15, 48, 99, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0], // 16  INTRO drifting mines: alone, short, easy
+  [15000, 203, .62, 52, 116, 0, 0, 0, 0, 0, .15, 0, .14, 0, 0, 0, 0, 0, 0], // 17  mines + wind
+  [15000, 205, .56, 54, 121, 0, 0, 0, 0, 0, 0, 0, .14, .1, 0, 0, 0, 0, 0], // 18  mines + well
+  [15000, 202, .7, 51, 114, 0, 0, 0, 0, .15, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 19  two wells + boost anchors (tight capped at .70; wells softened in WELL_PLAN)
+  [15000, 207, .62, 56, 125, 0, 0, .19, .13, 0, 0, 0, .14, 0, 0, 0, 0, 0, 0], // 20  BOSS: mines + laser gates + sliding anchors (no old data for this mix: retune in step 6)
   [10500, 196, .15, 44, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, .70, 0, 0, 0, 0], // 21  after boss: INTRO portals - one pair, easy, alone, with a laser wall in the way (the mine intro moves to 22)
   [15000, 205, .55, 54, 120, .15, .21, .18, .10, .13, .18, .11, .12, 0, 0, 0, 0, 0, 0], // 22
   [15000, 208, .45, 57, 128, 0, 0, .19, .11, 0, 0, .12, 0, .10, 0, 0, 0, 0, 0], // 23  well + lasers + moving anchors
@@ -104,10 +104,11 @@ const introFor = c => c.daily ? (DAILY_INTRO[c.n] || []) : introducedAt(c.n);
    Wells use their own seeded RNG (wellRng), never the shared generation one. */
 const WELL_PLAN = {
   11: { n: 1, K: 800,  off: 100 },
-  14: { n: 1, K: 2400, off: 58 },
+  12: { n: 1, K: 1000, off: 95 },
+  14: { n: 1, K: 1600, off: 75 },
   15: { n: 1, K: 1100, off: 95, boss: true },
-  17: { n: 1, K: 1400, off: 85 },
-  19: { n: 2, K: 2200, off: 70 },
+  18: { n: 1, K: 1400, off: 90 },
+  19: { n: 2, K: 1800, off: 80 },
   23: { n: 1, K: 1000, off: 100 },
   26: { n: 1, K: 1300, off: 95 },
   28: { n: 1, K: 1400, off: 90 },
@@ -162,11 +163,12 @@ const SHRINK_PLAN = {
   49: { t: 1.9 }        // ease-off level: + boost anchors
 };
 
-/* Wider laser gates near the start of a level that the bot found too sharp (px added to the gap, fading to nothing by 'until').
-   Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.
-   Levels 8 and 13: the first gate caused most weak-player deaths.
-   Level 17: weak players died in its first laser region (10% height); the row itself is the intended climb between 16 and 18, so only its early gates are widened, keeping the rest of the course intact. */
-const GATE_EASE = { 3: { until: 3000, extra: 48 }, 8: { until: 1500, extra: 40 }, 10: { until: 3000, extra: 64 }, 13: { until: 1200, extra: 40 }, 17: { until: 7500, extra: 72 } };
+/* Wider laser gates near the start of a level (px added to the gap, fading to nothing by 'until').
+    Level 3: the gate intro - wide, forgiving gates for the first 300 m (level order task).
+    Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.
+    Level 8: the first gate caused most weak-player deaths (boost intro + a few gates).
+    (Levels 13 and 17 had an entry too; after the level order task they have no laser gates, so the entries are gone.) */
+const GATE_EASE = { 3: { until: 3000, extra: 48 }, 8: { until: 1500, extra: 40 }, 10: { until: 3000, extra: 64 } };
 const gateEase = (n, alt) => { const e = GATE_EASE[n]; return e && alt < e.until ? e.extra * (1 - alt / e.until * 0.35) : 0; };
 
 /* the mechanics that appear for the very first time in level n */
