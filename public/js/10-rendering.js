@@ -683,6 +683,7 @@ const wellSpin = (w, t) => prefersReducedMotion ? 0 : t * (0.5 + w.K / 1600);
    fading with distance; a red ring at the end if that path ends in a core. Same on Low and with reduced motion (the dots never move). */
 function drawWellHint() {
   if (!hintN && !hintHit) return;
+  if (!portals.length) return;                    // the dotted pull hint is no longer shown for gravity wells (portal levels keep their jump preview)
   if (hintJ) {                                    // portal preview: a small white ring where the preview enters and where it leaves
     ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
     ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(hintJump[0], hintJump[1], 9, 0, TAU); ctx.stroke();
