@@ -13,7 +13,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 ## Steps
 | Step | Status | Commit | Pushed |
 |---|---|---|---|
-| 1/6 audit, daily freeze, tooling | done | see git log ("Level order 1/6") | pushed to main as (filled in by the commit after this one, see "Push log") |
+| 1/6 audit, daily freeze, tooling | done | f3d81e1 | pushed to main as f3d81e1 |
 | 2/6 rows 1-20 + plans + GATE_EASE | not done | | |
 | 3/6 rows 21-40 + plans | not done | | |
 | 4/6 rows 41-50 + plans, final boss | not done | | |
@@ -22,6 +22,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 
 ## Push log
 (one line per push: step, sha)
+- 1/6: pushed to main as f3d81e1
 
 ## Step 1 - what was done
 Files touched:
