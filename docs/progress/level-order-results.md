@@ -1,4 +1,4 @@
-# Level order: bot results (run 50595886485, commit a24c588)
+# Level order: bot results (run 50596458344, commit 38a9d51)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run at 80 ms, difficulty points (tools/difficulty.js botScore: 100 - weighted clear rate).
 Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-run. I = intro (light `l`, heavy `H`), B = boss.
@@ -9,7 +9,7 @@ Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-r
 | 2 | l | 100 | 100 | 100 | 0 | 0 | 60 |  |
 | 3 | l | 100 | 100 | 80 | 0.1 | 6 | 60 |  |
 | 4 | l | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
-| 5 | B | 67 | 82 | 72 | 1.05 | 25 | 60 |  |
+| 5 | B | 100 | 68 | 57 | 1.37 | 27 | 60 |  |
 | 6 | l | 100 | 100 | 100 | 0 | 0 | 60 |  |
 | 7 | l | 100 | 100 | 57 | 0 | 13 | 60 |  |
 | 8 | l | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
@@ -19,7 +19,7 @@ Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-r
 | 12 | - | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
 | 13 | - | 100 | 100 | 73 | 0.48 | 8 | 60 |  |
 | 14 | - | 100 | 100 | 92 | 0.12 | 2 | 60 |  |
-| 15 | B | 83 | 72 | 27 | 1.45 | 39 | 60 |  |
+| 15 | B | 65 | 62 | 13 | 2.03 | 52 | 60 |  |
 | 16 | H | 100 | 100 | 100 | 0 | 0 | 60 |  |
 | 17 | - | 100 | 100 | 100 | 0 | 0 | 60 |  |
 | 18 | - | 100 | 100 | 98 | 0 | 1 | 60 |  |
@@ -39,7 +39,7 @@ Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-r
 | 32 | - | 100 | 98 | 73 | 0.37 | 9 | 60 |  |
 | 33 | - | 100 | 100 | 98 | 0 | 1 | 60 |  |
 | 34 | - | 100 | 100 | 100 | 0 | 0 | 60 |  |
-| 35 | B | 82 | 72 | 58 | 1.3 | 30 | 60 |  |
+| 35 | B | 55 | 70 | 12 | 1.53 | 51 | 60 |  |
 | 36 | - | 100 | 100 | 68 | 0.23 | 10 | 60 |  |
 | 37 | - | 100 | 100 | 95 | 0.02 | 2 | 60 |  |
 | 38 | - | 100 | 100 | 88 | 0.12 | 4 | 60 |  |
@@ -54,7 +54,7 @@ Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-r
 | 47 | - | 100 | 100 | 98 | 0 | 1 | 60 |  |
 | 48 | - | 100 | 98 | 73 | 0.9 | 9 | 60 |  |
 | 49 | - | 100 | 100 | 100 | 0.03 | 0 | 60 |  |
-| 50 | B | 23 | 55 | 63 | 1.58 | 51 | 60 |  |
+| 50 | B | 60 | 48 | 10 | 2.03 | 60 | 60 |  |
 
 ## PASS RULES
 
@@ -62,13 +62,13 @@ Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-r
 
 ## Top death spots at 80 ms (bosses and flagged levels)
 
-- level 5: boss at 80% x63
+- level 5: boss at 80% x82
 - level 10: boss at 80% x58, laser at 50% x16, laser at 20% x9
-- level 15: boss at 80% x38, boss at 90% x25, void at 50% x13
+- level 15: boss at 80% x66, laser at 70% x21, laser at 40% x13
 - level 20: boss at 80% x60, laser at 40% x16, laser at 30% x11
 - level 25: boss at 80% x53, boss at 90% x26
 - level 30: rotor at 10% x36, boss at 80% x34, rotor at 0% x23
-- level 35: boss at 80% x39, boss at 90% x33, laser at 60% x4
+- level 35: laser at 10% x33, boss at 80% x29, boss at 90% x18
 - level 40: boss at 80% x46, boss at 90% x21, void at 60% x1
 - level 45: boss at 80% x56, rotor at 50% x26, rotor at 10% x14
-- level 50: boss at 80% x88, boss at 90% x7
+- level 50: laser at 80% x37, laser at 40% x19, laser at 70% x17
