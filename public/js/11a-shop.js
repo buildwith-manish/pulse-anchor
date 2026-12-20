@@ -179,10 +179,11 @@ function shopRenderRow() {                // ONE horizontally scrolling row of t
     b.setAttribute('aria-pressed', it.id === shopSel ? 'true' : 'false');
     b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? price + ' gems' + (sale ? ', ' + off.slice(1) + ' off on today\u2019s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
     const tile = document.createElement('span'); tile.className = 'tile';
-    tile.appendChild(shopThumbCanvas(it, it.slot === 'bundle' ? 148 : 84, 84));
-    if (st.kind === 'price' && sale) { const d = document.createElement('span'); d.className = 'bd sale'; d.textContent = off; tile.appendChild(d); }
-    else if (it.isNew && !save.shop.seenNew[it.id] && !shopOwns(it.id)) { const d = document.createElement('span'); d.className = 'bd nw'; d.textContent = 'NEW'; tile.appendChild(d); }
-    if (st.kind === 'locked') { const m = document.createElement('span'); m.className = 'mk lk'; m.innerHTML = ico('lock', 'in'); tile.appendChild(m); }
+    if (st.kind === 'locked') tile.classList.add('locked');
+    tile.appendChild(shopThumbCanvas(it, it.slot === 'bundle' ? 168 : 112, 84));      // 4:3 tile (bundles 16:8); the real size is read again when the card is registered
+    if (st.kind === 'price' && sale) { const d = document.createElement('span'); d.className = 'tag sv'; d.textContent = off; tile.appendChild(d); }
+    else if (it.isNew && !save.shop.seenNew[it.id] && !shopOwns(it.id)) { const d = document.createElement('span'); d.className = 'tag nw'; d.textContent = 'NEW'; tile.appendChild(d); }
+    if (st.kind === 'locked') { const m = document.createElement('span'); m.className = 'tag lk'; m.innerHTML = ico('lock', 'in') + 'Locked'; tile.appendChild(m); }
     b.appendChild(tile);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
     const pp = document.createElement('span'); pp.className = 'pp' + (st.kind === 'price' && save.shop.gems < price ? ' short' : '');   // state / price UNDER the name, like the reference
