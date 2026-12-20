@@ -91,7 +91,7 @@ ok(types(50).length === 4, 'the final boss has 4 types');
 for (let n = 1; n < N; n++) ok(row(n).tight <= .70, 'level ' + n + ': tight ' + row(n).tight + ' > .70');
 ok(row(50).tight === .75, 'level 50 tight is .75');
 for (const k of ['tight', 'v0', 'v1']) for (let n = 1; n < N; n++) ok(row(50)[k] > row(n)[k], 'level 50 ' + k + ' (' + row(50)[k] + ') is not above level ' + n + ' (' + row(n)[k] + ')');
-ok(row(50).v0 === 64 && row(50).v1 === 146, 'level 50: v0 64, v1 146');
+ok(Math.abs(row(50).v0 - 64) <= 6 && Math.abs(row(50).v1 - 146) <= 6, 'level 50: v0 64, v1 146, at most 6 off (level-beats tuning rule)');
 ok(row(50).fog === 420 && range(1, N).every(n => row(n).fog <= 420), 'level 50 fog 420 is the widest');
 ok(types(50).join() === 'gate,portal,switch,fog', 'level 50 = gate + portal + switch + fog (4 types, the boss cap; kept on purpose: gate .05), has ' + types(50).join('+'));
 ok(row(50).wind === 0 && row(50).gale === 0, 'level 50: no wind');

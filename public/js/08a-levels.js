@@ -25,17 +25,17 @@ const LEVEL_TABLE = [
   [7500, 190, .07, 39, 86, .11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 2  FOUNDATIONS | slot 2 I | G  [level-beats 1/8: mix table; mechanic columns only]
   [13050, 192, .14, 41, 91, .12, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 3  FOUNDATIONS | slot 3 I | G L  [level-beats 1/8: mix table; mechanic columns only]
   [13050, 191, .09, 40, 87, 0, .14, 0, .10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 4  FOUNDATIONS | slot 4 I | F L  [level-beats 1/8: mix table; mechanic columns only]
-  [14500, 194, .21, 43, 96, .12, .1, 0, .10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  FOUNDATIONS | slot 5 MB | F G L  [level-beats 1/8: mix table; mechanic columns only]
+  [14500, 194, .30, 43, 100, .12, .1, 0, .10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  FOUNDATIONS | slot 5 MB | F G L  [level-beats 1/8: mix table; mechanic columns only]
   [13050, 192, .05, 41, 91, 0, 0, .12, .06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  FOUNDATIONS | slot 6 I, easier | L M  [level-beats 1/8: mix table; mechanic columns only]
   [14500, 193, .14, 40, 88, 0, .14, 0, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0], // 7  FOUNDATIONS | slot 7 I | F S  [level-beats 1/8: mix table; mechanic columns only]
   [15950, 196, .22, 44, 97, .12, 0, 0, .10, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  FOUNDATIONS | slot 8 I | B G L  [level-beats 1/8: mix table; mechanic columns only]
   [15950, 198, .32, 47, 104, 0, 0, .16, .10, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0], // 9  FOUNDATIONS | slot 9 I | L M W  [level-beats 1/8: mix table; mechanic columns only]
-  [20300, 196, .24, 46, 106, 0, 0, .16, .06, 0, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 10  FOUNDATIONS | slot 10 SB | L M S W  [level-beats 1/8: mix table; mechanic columns only]
+  [20300, 196, .20, 44, 100, 0, 0, .16, .06, 0, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 10  FOUNDATIONS | slot 10 SB | L M S W  [level-beats 1/8: mix table; mechanic columns only]
   [14500, 195, .15, 40, 89, 0, 0, 0, .05, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0], // 11  GRAVITY | slot 1 I | L Wl  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 200, .18, 49, 109, 0, 0, .16, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  GRAVITY | slot 2 Ln | M Wl  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 197, .22, 46, 102, 0, 0, 0, 0, .15, 0, .08, 0, .10, 0, 0, 0, 0, 0], // 13  GRAVITY | slot 3 Pr | B S Wl  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 200, .7, 49, 110, .12, .14, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 14  GRAVITY | slot 4 Pr | F G Wl  [level-beats 1/8: mix table; mechanic columns only]
-  [21750, 203, .34, 52, 115, 0, 0, .16, .04, 0, 0, .10, 0, .1, 0, 0, 0, 0, 0], // 15  GRAVITY | slot 5 MB | L M S Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [21750, 203, .34, 50, 110, 0, 0, .16, .04, 0, 0, .10, 0, .1, 0, 0, 0, 0, 0], // 15  GRAVITY | slot 5 MB | L M S Wl  [level-beats 1/8: mix table; mechanic columns only]
   [13050, 199, .15, 48, 99, 0, .06, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0], // 16  GRAVITY | slot 6 BR + mine intro | F Mi  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 203, .62, 52, 116, 0, 0, 0, 0, .15, .15, 0, .14, 0, 0, 0, 0, 0, 0], // 17  GRAVITY | slot 7 CB | B Mi W  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 205, .45, 54, 121, 0, 0, 0, .10, 0, 0, 0, .14, .1, 0, 0, 0, 0, 0], // 18  GRAVITY | slot 8 CB | L Mi Wl  [level-beats 1/8: mix table; mechanic columns only]
@@ -60,7 +60,7 @@ const LEVEL_TABLE = [
   [18850, 210, .62, 59, 131, 0, 0, 0, 0, .15, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 37  WARP | slot 7 CB | B Sw Wl  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 208, .5, 59, 132, 0, .12, 0, 0, 0, .15, .10, 0, 0, 0, 0, 0, 0, 0], // 38  WARP | slot 8 CB | F S W  [level-beats 1/8: mix table; mechanic columns only]
   [18850, 210, .68, 60, 136, .12, 0, 0, 0, 0, 0, 0, 0, 0, .12, .12, 0, 0, 0], // 39  WARP | slot 9 PS | G Sw P  [level-beats 1/8: mix table; mechanic columns only]
-  [20300, 214, .5, 62, 141, 0, 0, .16, .10, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  WARP | slot 10 SB | L M Sw P  [level-beats 1/8: mix table; mechanic columns only]
+  [20300, 214, .5, 60, 135, 0, 0, .16, .10, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  WARP | slot 10 SB | L M Sw P  [level-beats 1/8: mix table; mechanic columns only]
   // ---- Ascent 2 (41-50): one twist per level + at most one older mechanic (50: three at low density); no wells / portals with wind; bonus rounds after 42, 45, 48
   //  len    gap  tight v0   v1  glass fragl moving gate boost wind spin mine well portal switch shrink fog gale
   [14500, 200, .15, 48, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .35, 0, 0], // 41  MASTERY | slot 1 I, alone | Sh  [level-beats 1/8: mix table; mechanic columns only]
@@ -72,7 +72,7 @@ const LEVEL_TABLE = [
   [18850, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  MASTERY | slot 7 CB | M W (gale)  [level-beats 1/8: mix table; mechanic columns only]
   [20300, 212, .45, 59, 128, 0, .14, 0, .07, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  MASTERY | slot 8 CB | F L P  [level-beats 1/8: mix table; mechanic columns only]
   [17400, 204, .35, 54, 120, 0, 0, 0, 0, 0, 0, .10, 0, .10, 0, .12, 0, 0, 0], // 49  MASTERY | slot 9 PS | S Sw Wl  [level-beats 1/8: mix table; mechanic columns only]
-  [20300, 214, .75, 64, 146, 0, 0, 0, .05, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  MASTERY | slot 10 FINAL BOSS | L Sw P Fg  [level-beats 1/8: mix table; mechanic columns only]
+  [20300, 214, .75, 70, 152, 0, 0, 0, .05, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  MASTERY | slot 10 FINAL BOSS | L Sw P Fg  [level-beats 1/8: mix table; mechanic columns only]
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 /* level length before the Level beats task (world px): shard goals scale with len / OLD_LEN (08-world.js levelTask) */
 const OLD_LEN = [6500, 7500, 8500, 9500, 10500, 11000, 11500, 12000, 12500, 13000, 11000, 14000, 14500, 15000, 15000, 11000, 15000, 15000, 15000, 15000, 10500, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 11000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 11000, 15000, 11500, 15000, 15000, 11500, 15000, 15000, 13000, 15000];

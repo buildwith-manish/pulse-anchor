@@ -27,10 +27,10 @@ const BEAT_SCRIPTS = {
   7: 'R, F1, R, S1*, S1, F1+S1, S2, F2, S2, FIN',
   8: 'R, G1, R, B1*, R, B1, L1, G1+B1, L2, B1+L1, FIN',
   9: 'R, M1, R, W1*, R, W1, L1, M1, W2+L1, L1+M1, FIN',
-  10: 'R, M1, R, L1, S1, R, W1, L1+M1, S2, W1+M1, L2, S3, BOSS',
+  10: 'R, M1, R, L1, S1, R, W1, L1+M1, S1, W1+M1, L2, S3, BOSS',
   11: 'R, L1, R, Wl1*, R, Wl1, L1, Wl2, L1+Wl2, FIN',
   12: 'R, M1, R, Wl1, M1, R, Wl2, M2, R, M3+Wl2, Wl3, R, FIN',
-  13: 'R, B1, R, S1, Wl1, R, S1+Wl1, B1+Wl2, R, S2+Wl2, B2+S1, Wl3, FIN',
+  13: 'R, B1, R, S1, Wl1, R, S1+Wl1, B1+Wl2, R, B2+Wl2, B2+S1, Wl3, FIN',
   14: 'R, F1, R, G1, Wl1, R, F1+Wl1, G1+Wl2, R, F3+Wl2, G1+Wl1, Wl3, FIN',
   15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S1+Wl2, R, L2, Wl3, BOSS',
   16: 'R, F1, R, Mi1*, R, Mi2, F2, F1+Mi1, FIN',
@@ -44,7 +44,7 @@ const BEAT_SCRIPTS = {
   24: 'R, B1, R, M1, Sw1, R, B1+Sw1, M1+Sw1, R, M2, B2+M1, Sw3, FIN',
   25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw2, S2, R, L2, Sw3, BOSS',
   26: 'R, M1, R, S1, W1, R, M1+W1, S1+W2, R, M2, S2, W2+M1, S1+W1, FIN',
-  27: 'R, L1, R, M1, Wl1, R, L1+Wl1, M2+Wl1, R, L2, M2+Wl2, Wl3, R, FIN',
+  27: 'R, L1, R, M1, Wl1, R, L1+Wl1, M2+Wl1, R, L1, M1+Wl2, Wl3, R, FIN',
   28: 'R, F1, R, Mi1, W1, R, F1+W1, Mi2, R, F2+W1, W3, FIN',
   29: 'R, B1, R, L1, Sw1, R, L1+Sw2, B2+L1, R, L2, Sw3, L3, FIN',
   30: 'R, L1, R, M1, S1, R, Sw1, L1+Sw2, M2, S1, L2, Sw3, BOSS',
@@ -67,7 +67,7 @@ const BEAT_SCRIPTS = {
   47: 'R, M1, R, Ga1, M1, R, M1+Ga1, Ga2, R, M2, Ga2+M1, Ga3, FIN',
   48: 'R, F1, R, L1, P1, R, L1+P1, F2, L2, R, P2, F2+L1, P3, FIN',
   49: 'R, S1, R, Sw1, Wl1, R, S1+Sw1, Sw2+Wl2, R, S3+Wl2, Sw3+Wl3, FIN',
-  50: 'R, L1, R, Sw1, P1, Fg1, R, L1+Sw2, P2+Fg2, L2+Fg2, Sw3+Fg2, P3+Fg3, BOSS'
+  50: 'R, L1, R, Sw1, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg2, P3+Fg3, BOSS'
 };
 const BEAT_MECH = { G: 'glass', L: 'gate', F: 'fragile', M: 'moving', S: 'spinner', B: 'boost', W: 'wind', Ga: 'wind', Wl: 'well', Mi: 'mine', Sw: 'switch', P: 'portal', Sh: 'shrink', Fg: 'fog' };
 const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])$/;
