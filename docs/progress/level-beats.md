@@ -16,7 +16,7 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 |---|---|---|---|
 | 1/8 audit, mix table, plan tables, verify task | done (see "Step 1") | 0182e6c | pushed to main as 0182e6c |
 | 2/8 08b-beats.js: parser, sequencer, switch, beats G L F M S B W (+R, FIN), scripts 1-10 | done (the library also already has Wl Mi Sw P Sh Fg Ga, BOSS: step 3 only has to script and tune them) | see Push log | see Push log |
-| 3/8 beats Wl Mi Sw P Sh Fg Ga, pairs, BOSS, first meetings, shard lines, scripts 11-25 | todo | | |
+| 3/8 beats Wl Mi Sw P Sh Fg Ga, pairs, BOSS, first meetings, shard lines, scripts 11-25 | done except shard lines (see Open items 5) | see Push log | see Push log |
 | 4/8 scripts 26-50, lengths from the time plan, goals / stars / rewards | todo | | |
 | 5/8 texts and stats, tools/level-strip.js, docs/levels.md | todo | | |
 | 6/8 tools/test-beats.js (+ test-order.js) | todo | | |
@@ -26,7 +26,8 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 ## Push log
 (one line per push: step, sha)
 - 1/8: pushed to main as 0182e6c. Verify run 50627038641 (runs=30): job `byte-identity` PASS (50 levels may differ; bonus rounds, 3 dailies, 2 Free seeds identical to BASE_SHA); `static` red as announced.
-- 2/8: see the commit "Level beats 2/8" (sha added in the next commit)
+- 2/8: pushed to main as 1df0f78
+- 3/8: see the commit "Level beats 3/8" (sha added in the next commit)
 
 ## Preconditions checked (session 1)
 - docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
@@ -185,6 +186,13 @@ Files: `public/js/08b-beats.js` (new), `index.html` (script tag after 08-world.j
   Lengths now: L3 13050, L4 13050, L5 14500, L6 13050, L7 14500, L8 15950, L9 15950, L10 20300 px (levels 1-2 unchanged). Level 10 at 98 s is under the 120 s boss cap.
 - The brief's example scripts have more beats than the time plan allows (L3 example 13 beats = 91 s, plan 9 beats = 61 s): the time plan (rule g) wins, so L3 is 9 beats.
 
+## Step 3 - what was done
+- Scripts 11-25 in BEAT_SCRIPTS (levels 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25), lengths set with `node tools/beat-len.js --write` (e.g. L24 18850 px, L25 20300 px). `node tools/test-beats.js`: 1883 checks pass for levels 1-25 (grammar a-g, placed mix, fit, first hazard, determinism, one-beat replacement).
+- Engine changes: a beat with a well gets calm lead-in hops (one per 200 px of slack, max 2) and the well is looked for beside any hop from the beat's start anchor; if the first spot fails it retries with `off` +20 / +40 / +60 (weaker pull, same K). Sh3 and Fg3 are 4 hops (5 did not fit a cell).
+- Test: a gate of width 0 is the wall of a switch / portal, not a laser gate (it is not counted as 'gate' in the placed mix).
+- Authoring rule learned: a cell holds about 1106 px of worst-case moves, so a rotor pair (S2 / S3 1039 px) or mine pair (Mi2 / Mi3 920-990) only fits with a well (0 px) and never with another hazard; two-hazard beats are rating 1-2 compact pairs (L1+M2, G1+Sw2, F2+L1, B2+L1 ...).
+- Level 15 and 25 keep their boss well / boss switch (old WELL_PLAN / SWITCH_PLAN boss logic in the BOSS cell). Level 20 and 30 have no boss-gate pocket logic of their own (plan.boss false): the BOSS cell is plain hops + the gate.
+
 ## Known red tests during steps 1-5 (expected, not a regression)
 After the mix table: `node tools/test-order.js` (heavy intro 11 must be alone: it now has the laser at low density, as the brief says), `test-portals.js` (31 has glass), `test-remix.js` (44 has fragile + boost),
 `test-switches.js` (switch level list now includes 30 and 49), `test-wells.js` (level 15 well count with the old generator). They encode the previous mix and are rewritten in steps 5-6 (test-order.js is extended by the new
@@ -197,5 +205,6 @@ The `static` job of verify.yml therefore stays red until step 6; the `byte-ident
 ## Open items
 1. Every push deploys the half-built game (see Decisions).
 2. levelTask goal types change with the new mixes (see "Shard goals" above): step 4.
+3a. Shard lines (risk / reward gem arcs next to a hazard inside beats) are NOT built yet: today a beat only has the gems the old builders add (one per hazard, a trail in FIN, one in each gap). To do in step 4 or 5 (`beatShards`), together with scaling the shard goal.
 3. Recommended next idea if the human playtest says long levels hurt retries: a checkpoint / save-point inside a level (a game change, NOT part of this task).
 4. REVOKE THE TOKEN (classic PAT) when the work is done.

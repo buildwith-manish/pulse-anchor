@@ -90,7 +90,7 @@ for (const n of have) {
   ok(S.B >= (n <= 2 ? 900 : 1150) && S.B <= 1750, tag + 'cell height ' + Math.round(S.B) + ' px out of range (set len in the table from the beat count)');
   /* placed types are inside the mix, boss levels keep the old boss gate */
   const placed = new Set();
-  for (const b of S.barriers) placed.add(b.kind === 'gate' ? 'gate' : b.kind);
+  for (const b of S.barriers) if (!(b.kind === 'gate' && b.gap === 0)) placed.add(b.kind);          // a gate of width 0 is the wall of a switch / portal, not a laser gate
   for (const a of S.anchors) if (a[2] !== 'std') placed.add(a[2]);
   if (S.zones.length) placed.add('wind'); if (S.wells.length) placed.add('well'); if (S.portals.length) placed.add('portal'); if (S.switches.length) placed.add('switch');
   for (const t of placed) ok(mix(n).includes(t), tag + 'places ' + t + ' which is not in the mix ' + mix(n).join('+'));

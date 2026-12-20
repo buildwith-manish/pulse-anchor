@@ -27,7 +27,22 @@ const BEAT_SCRIPTS = {
   7: 'R, F1, R, S1*, S1, F1+S1, S2, F2, S2, FIN',
   8: 'R, G1, R, B1*, R, B1, L1, G1+B2, L2, B2+L1, FIN',
   9: 'R, M1, R, W1*, R, W1, L1, M2, W2+L1, L1+M2, FIN',
-  10: 'R, M1, R, L1, S1, R, W1, L1+M2, S2, W2+M1, L3, S3, BOSS'
+  10: 'R, M1, R, L1, S1, R, W1, L1+M2, S2, W2+M1, L3, S3, BOSS',
+  11: 'R, L1, R, Wl1*, R, Wl1, L1, Wl2, L1+Wl2, FIN',
+  12: 'R, M1, R, Wl1, M1, R, Wl2, M2, R, M2+Wl2, Wl3, R, FIN',
+  13: 'R, B1, R, S1, Wl1, R, S1+Wl1, B1+Wl2, R, S2+Wl2, B2+S1, Wl3, FIN',
+  14: 'R, F1, R, G1, Wl1, R, F1+Wl1, G1+Wl2, R, F2+Wl2, G2+Wl1, Wl3, FIN',
+  15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S2+Wl2, R, L2, Wl3, BOSS',
+  16: 'R, F1, R, Mi1*, R, Mi2, F2, F1+Mi1, FIN',
+  17: 'R, B1, R, Mi1, W1, R, B1+W1, Mi2, R, Mi1+W2, B2+Mi1, W3, FIN',
+  18: 'R, L1, R, Mi1, Wl1, R, L1+Wl1, Mi2, R, L2+Wl2, Mi2+Wl2, Wl3, FIN',
+  19: 'R, S1, R, Mi1, Wl1, R, S2+Wl2, Mi1+Wl3, R, S3+Wl2, Mi2+Wl3, FIN',
+  20: 'R, L1, R, M1, Mi1, Wl1, R, M2+Wl1, L2+Wl2, R, Mi2+Wl2, Mi3, Wl3, BOSS',
+  21: 'R, G1, R, Sw1*, R, Sw1, Sw2, G1+Sw2, G2, FIN',
+  22: 'R, L1, R, Sw1, L1, R, L1+Sw1, Sw2, L2, R, L1+Sw2, Sw3, R, FIN',
+  23: 'R, F1, R, S1, Sw1, R, F1+Sw1, S2, R, F2, Sw3, F1+S1, FIN',
+  24: 'R, B1, R, M1, Sw1, R, B1+Sw1, M1+Sw1, R, M2, B2+M1, Sw3, FIN',
+  25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw2, S2, R, L2, Sw3, BOSS'
 };
 const BEAT_MECH = { G: 'glass', L: 'gate', F: 'fragile', M: 'moving', S: 'spinner', B: 'boost', W: 'wind', Ga: 'wind', Wl: 'well', Mi: 'mine', Sw: 'switch', P: 'portal', Sh: 'shrink', Fg: 'fog' };
 const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])$/;
@@ -59,8 +74,8 @@ const BEAT_UNITS = {
   B:  [[BH(110, 'boost'), BH(-90)], [BH(110, 'boost'), BH(-130)], [BH(110, 'boost'), BH(-130), BH(110, 'boost'), BH(-90)]],
   W:  [[['gust', 110]], [['gust', 120], ['gust', -90]], [['gust', 140], ['gust', -120], ['gust', 110]]],
   Mi: [[['mine', 100]], [['mine', 100], BH(-100), ['mine', -110]], [['mine', 120], ['mine', -100], ['mine', 110]]],
-  Sh: [[BH(120), BH(-90), BH(110)], [BH(120), BH(-100), BH(110), BH(-90)], [BH(130), BH(-110), BH(100), BH(-120), BH(110)]],
-  Fg: [[BH(100), BH(-90), BH(110)], [BH(140), BH(-90), BH(140), BH(-90)], [BH(160), BH(-120), BH(100), BH(160), BH(-120)]],
+  Sh: [[BH(120), BH(-90), BH(110)], [BH(120), BH(-100), BH(110), BH(-90)], [BH(130), BH(-110), BH(100), BH(-120)]],
+  Fg: [[BH(100), BH(-90), BH(110)], [BH(140), BH(-90), BH(140), BH(-90)], [BH(160), BH(-120), BH(100), BH(160)]],
   Wl: [[BH(110), BH(-90), BH(110)], [BH(110), BH(-90), BH(110)], [BH(120), BH(-100), BH(110), BH(-90)]],
   Sw: [[['sw']], [['sw'], BH(90)], [['sw'], BH(90)]],
   P:  [[['portal']], [['portal'], BH(90)], [['portal'], BH(90)]]
@@ -129,9 +144,9 @@ function beatBuild(b) {
   }
   while (beatCost(us) > budget && parts.length > 1) { meta.miss.push(parts.pop().m); us = beatUnits(parts, false); meta.note = 'part dropped'; }
   meta.cost = beatCost(us); meta.budget = budget; meta.parts = parts.map(p => p.m + p.r);
-  const slack = budget - meta.cost, lead = b.kind === 'beat' ? clamp(Math.floor(slack / 300), 0, 2) : 0;
+  const hasWell = parts.some(p => p.m === 'Wl'), slack = budget - meta.cost, lead = b.kind === 'beat' ? clamp(Math.floor(slack / (hasWell ? 200 : 300)), 0, 2) : 0;
+  const i0 = anchors.length - 1;                                                       // the anchor the beat starts from: a well may sit beside any hop from here on
   for (let k = 0; k < lead; k++) { const x = pickX(lastGenX), y = genY - (170 + gr() * 70); addAnchor(x, y, 'std'); genY = y; lastGenX = x; }
-  const i0 = anchors.length - 1;
   for (const u of us) {
     const p = u.p, first = !!(b.first && p);
     const row = beatRow(u.r, first, p && p.m === 'Sh' ? [0.2, 0.3, 0.4][u.r - 1] : 0);
@@ -146,7 +161,9 @@ function beatBuild(b) {
   for (const p of parts) if (p.m === 'Wl') {                                          // the well sits beside one hop of this beat
     const base = WELL_PLAN[cfg.n] || { n: 1 }, f = b.first ? 0.9 : [0.85, 1, 1.12][p.r - 1];
     const plan = { n: 1, K: Math.round((base.K || CFG.WELL_K) * f), off: (base.off || 95) + (b.first ? 10 : [8, 0, -6][p.r - 1]) };
-    if (!tryWell(plan, i0, anchors.length - 1, false)) meta.miss.push('Wl');
+    let placedW = false;                                                              // a crowded beat may need a weaker spot: retry with the well a little further from the path
+    for (const extra of [0, 20, 40, 60]) if (!placedW) placedW = tryWell(Object.assign({}, plan, { off: plan.off + extra }), i0, anchors.length - 1, false);
+    if (!placedW) meta.miss.push('Wl');
   }
   const rem = beatPad(gapTop, b.kind === 'R' ? 0.55 : 0.3);
   /* the gap: two plain anchors, the second at the top of the cell (x from the gap seed, so the next beat always starts in the same place) */
