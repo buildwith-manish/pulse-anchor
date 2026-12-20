@@ -349,11 +349,35 @@ function laserStripe(x0, y0, x1, y1, th, a) {                       // dark dash
   }
   ctx.setLineDash(DASH_NONE); ctx.lineDashOffset = 0; ctx.lineCap = lc; ctx.globalAlpha = 1;
 }
-function hazardCap(x, y, r, a) {                                    // warning triangle with an exclamation mark
-  if (a <= 0.02) return;
-  ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.fillStyle = LASER_BODY; ctx.strokeStyle = '#fff'; ctx.lineWidth = hcHaz() ? 3 : 2;
-  ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.95, y + r * 0.65); ctx.lineTo(x - r * 0.95, y + r * 0.65); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.fillRect(x - 1, y - r * 0.35, 2, r * 0.55); ctx.fillRect(x - 1, y + r * 0.36, 2, 2);
+
+/* Laser emitter (replaces the old small warning triangle): a faceted housing whose lens points along the beam, a charge ring that fills while the laser warms up
+   (amber), a lens that goes white-hot when live, and two chevrons that flow along the beam away from the emitter (the SHAPE says "danger this way",
+   colour is only a second cue). dx, dy = unit vector from the emitter into its beam. k = warm-up progress 0..1 (defaults from the beam brightness). */
+function laserEmitter(x, y, r, dx, dy, look, la, k) {
+  if (la <= 0.02) return;
+  const warn = look.warn > 0, live = la >= 1, rim = warn ? WARN_AMBER : LASER_RED, rm = prefersReducedMotion;
+  if (k === undefined) k = warn ? clamp((la - 0.2) / 0.55, 0, 1) : 1;
+  ctx.globalCompositeOperation = 'source-over'; ctx.lineJoin = 'round';
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx)); ctx.globalAlpha = Math.max(la, 0.4);
+  ctx.fillStyle = LASER_BODY; ctx.strokeStyle = rim; ctx.lineWidth = hcHaz() ? 3.5 : 2.5;
+  ctx.beginPath(); ctx.moveTo(r * 1.15, 0); ctx.lineTo(r * 0.35, -r); ctx.lineTo(-r * 0.95, -r * 0.8); ctx.lineTo(-r * 0.95, r * 0.8); ctx.lineTo(r * 0.35, r); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-r * 0.7, -r * 0.42); ctx.lineTo(-r * 0.3, -r * 0.42); ctx.moveTo(-r * 0.7, r * 0.42); ctx.lineTo(-r * 0.3, r * 0.42); ctx.stroke();   // vents
+  ctx.fillStyle = live ? '#fff' : warn ? WARN_AMBER : '#5a1626'; ctx.beginPath(); ctx.arc(r * 0.25, 0, r * 0.4, 0, TAU); ctx.fill();                                              // lens
+  if (live) { ctx.strokeStyle = LASER_RED; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r * 0.25, 0, r * 0.62, 0, TAU); ctx.stroke(); }
+  ctx.restore();
+  if (warn) {                                                                                                                                                                       // charge ring
+    ctx.globalAlpha = 0.95; ctx.strokeStyle = WARN_AMBER; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.08, k)); ctx.stroke(); ctx.lineCap = 'butt';
+  }
+  const nx = -dy, ny = dx;
+  for (let i = 0; i < 2; i++) {                                                                                                                                                     // flowing chevrons
+    const d = r + 12 + i * 9, f = rm ? 1 : (((time * 2.2 - i * 0.35) % 1) + 1) % 1, al = live ? 0.95 : warn ? 0.3 + 0.7 * f : 0.3, cx = x + dx * d, cy = y + dy * d;
+    ctx.globalAlpha = al * Math.max(la, 0.5);
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.strokeStyle = pass ? (warn ? WARN_AMBER : '#fff') : LASER_BODY; ctx.lineWidth = pass ? 2.2 : 4.6;
+      ctx.beginPath(); ctx.moveTo(cx - dx * 3 + nx * 5, cy - dy * 3 + ny * 5); ctx.lineTo(cx + dx * 3, cy + dy * 3); ctx.lineTo(cx - dx * 3 - nx * 5, cy - dy * 3 - ny * 5); ctx.stroke();
+    }
+  }
   ctx.lineJoin = 'miter'; ctx.globalAlpha = 1;
 }
 
@@ -415,10 +439,8 @@ function drawGate(g) {
   glow(LASER_GLOW, pl, y, 34, la); glow(LASER_GLOW, pr, y, 34, la);
   if (look.warn > 0) { glow(WARN_AMBER, L, y, 52, look.warn); glow(WARN_AMBER, R, y, 52, look.warn); }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = LASER_BODY; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2.5;
-  for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(k ? pr : pl, y, 8, 0, TAU); ctx.fill(); ctx.stroke(); }
   const rail = g.gid !== undefined && g.gap === 0;
-  hazardCap(pl + (rail ? 26 : -26), y, 7, la); hazardCap(pr + (rail ? -26 : 26), y, 7, la);      // warning end-caps
+  laserEmitter(pl, y, 11, rail ? 1 : -1, 0, look, la); laserEmitter(pr, y, 11, rail ? -1 : 1, 0, look, la);      // emitters with charge ring and flowing chevrons
   if (la >= 1 && Math.random() < 0.3) { const sx = Math.random() < 0.5 ? L : R; ctx.fillStyle = '#fff'; ctx.fillRect(sx + rand(-14, 14), y + rand(-10, 10), 2, 2); }
 }
 
@@ -454,14 +476,7 @@ function drawBoss(top, bot) {
     ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
     glow(main, L, y, 40, dim); glow(main, R, y, 40, dim);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    hazardCap(L - 28, y, 8, dim); hazardCap(R + 28, y, 8, dim);      // warning end-caps
-    /* emitter pods at the gap edges */
-    ctx.fillStyle = LASER_BODY; ctx.strokeStyle = core; ctx.lineWidth = 2.5;
-    for (let k = 0; k < 2; k++) {
-      const x = k ? R : L;
-      ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, TAU); ctx.fill(); ctx.fillStyle = LASER_BODY;
-    }
+    laserEmitter(L, y, 12, -1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined); laserEmitter(R, y, 12, 1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined);      // emitters at the gap edges
   }
   /* emitter spine connecting the two beam lines at the gap (rotating energy ring) */
   ctx.globalCompositeOperation = 'source-over';
@@ -499,7 +514,7 @@ function drawSpinner(b) {
   ctx.globalAlpha = 0.14 + 0.5 * look.warn; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_SWEEP);   // faint sweep circle
   ctx.beginPath(); ctx.arc(b.cx, b.cy, b.len, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  hazardCap(x1, y1, 8, la); hazardCap(x2, y2, 8, la);      // warning end-caps
+  { const ux = Math.cos(b.ang), uy = Math.sin(b.ang); laserEmitter(x1, y1, 9, ux, uy, look, la); laserEmitter(x2, y2, 9, -ux, -uy, look, la); }      // blade-tip emitters (the beam runs from each tip to the hub)
   ctx.fillStyle = LASER_BODY; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(b.cx, b.cy, 9, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = LASER_RED; ctx.beginPath(); ctx.arc(b.cx, b.cy, 3.5, 0, TAU); ctx.fill();

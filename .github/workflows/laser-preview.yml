@@ -1,0 +1,37 @@
+name: Laser preview
+on:
+  workflow_dispatch:
+    inputs:
+      before_ref:
+        description: commit to compare against (the look before the redesign)
+        type: string
+        default: 'HEAD~1'
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev imagemagick
+      - run: npm i canvas --prefix /tmp/nc
+      - run: |
+          git worktree add /tmp/before "${{ inputs.before_ref }}"
+          mkdir -p docs/laser-preview
+          node tools/laser-preview.js --root /tmp/before --out docs/laser-preview --label before
+          node tools/laser-preview.js --root . --out docs/laser-preview --label after
+          cd docs/laser-preview
+          for s in gate rotor boss; do
+            for w in before after; do montage $w-$s-asleep.png $w-$s-warming.png $w-$s-live.png -tile 3x1 -geometry +4+4 -background '#111' $w-$s.png.tmp && mv $w-$s.png.tmp sheet-$w-$s.png; done
+            convert sheet-before-$s.png sheet-after-$s.png -append compare-$s.png
+          done
+          ls -l
+      - run: |
+          git config user.name "level-beats agent"; git config user.email "agent@users.noreply.github.com"
+          git add docs/laser-preview && git commit -m "Laser preview: before / after stills [skip ci]" && git pull -q --rebase origin main && git push origin main
