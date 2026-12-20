@@ -348,6 +348,15 @@ function closeAllOverlays(except) {
 }
 
 /* ---------- Level map ---------- */
+/* Level beats task, step 5: a short hint of the level's sector mix on the level panel (e.g. "GLASS + LASER"), below the existing "NEW:" line (unchanged).
+   One all-caps tag per mechanic in the row, in the same fixed order every level uses it (matches docs/levels.md); wind and gale share one tag. */
+const MIX_HINT_NAME = { glass: 'GLASS', gate: 'LASER', fragile: 'FRAGILE', moving: 'MOVING', spinner: 'ROTOR', boost: 'BOOST', wind: 'WIND', gale: 'WIND', well: 'WELL', mine: 'MINES', switch: 'SWITCH', portal: 'PORTAL', shrink: 'SHRINK', fog: 'FOG' };
+const MIX_HINT_ORDER = ['glass', 'gate', 'fragile', 'moving', 'spinner', 'boost', 'wind', 'gale', 'well', 'mine', 'switch', 'portal', 'shrink', 'fog'];
+function mixHint(n) {
+  const row = levelRow(n), seen = new Set(), out = [];
+  for (const k of MIX_HINT_ORDER) if (row[k] > 0) { const name = MIX_HINT_NAME[k]; if (!seen.has(name)) { seen.add(name); out.push(name); } }
+  return out.join(' + ');
+}
 const stageDesc = i => {
   const c = levelConfig(i);
   if (c.bonus) return BONUS_TIME + ' seconds \u00B7 no hazards \u00B7 2x shards \u00B7 survive to win back a life';
@@ -357,6 +366,7 @@ const stageDesc = i => {
   if (c.task) s += '<br><span style="color:' + (save.goals[i] ? '#9dffb0' : '#ffe27a') + '">' + rich('{target} GOAL ' + (save.goals[i] ? '{check} ' : '') + c.task.text + (save.goals[i] ? '' : ' \u00B7 +' + CFG.GOAL_SHARDS + ' {shard}')) + '</span>';
   if (c.boss) s += '<br><span style="color:#ff9aac">' + rich('{alert} BOSS GATE before the finish line') + '</span>';
   if (news.length) s += '<br>NEW: ' + news.join(', ');
+  if (!c.bonus) { const hint = mixHint(c.n); if (hint) s += '<br><span style="opacity:.7;letter-spacing:.03em">' + hint + '</span>'; }
   return s;
 };
 function selectStage(i) {
