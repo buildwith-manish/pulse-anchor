@@ -24,9 +24,9 @@ G(`(() => {
   };
 })()`);
 
-const TWIST = { 41: 'shrink', 42: 'shrink', 43: 'fog', 44: 'fog', 45: 'shrink', 46: 'gale', 47: 'gale', 49: 'shrink', 50: 'fog' };      // 48 has no twist (portal + gate); 50 = fog + portal + switch
+const TWIST = { 41: 'shrink', 42: 'shrink', 43: 'fog', 44: 'fog', 45: 'shrink', 46: 'gale', 47: 'gale', 50: 'fog' };      // 48 and 49 have no twist; 50 = laser + switch + portal + fog (level-beats mix table)
 const OLD_MECH = ['glass', 'fragile', 'moving', 'gate', 'boost', 'spinner', 'mine', 'well', 'portal', 'switch'];      // wind is the twist itself on gale levels
-const WANT_OLD = { 41: [], 42: ['gate', 'mine'], 43: [], 44: ['boost'], 45: ['glass', 'spinner'], 46: [], 47: ['moving'], 48: ['gate', 'portal'], 49: ['boost'], 50: ['gate', 'portal', 'switch'] };      // Level order task
+const WANT_OLD = { 41: [], 42: ['gate', 'mine'], 43: [], 44: ['fragile', 'boost'], 45: ['glass', 'gate', 'spinner'], 46: [], 47: ['moving'], 48: ['fragile', 'gate', 'portal'], 49: ['spinner', 'well', 'switch'], 50: ['gate', 'portal', 'switch'] };      // Level beats mix table
 const INTRO = { 41: 'shrink', 43: 'fog', 46: 'gale' };
 const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === n) return i; return -1; };
 
@@ -36,7 +36,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
   assert.strictEqual(G('LEVEL_TABLE.length'), 50, 'the table has 50 rows');
   assert.strictEqual(JSON.stringify(G('LEVEL_COLS.slice(-3)')), JSON.stringify(['shrink', 'fog', 'gale']), 'the twist columns are the last three columns');
   assert.ok(G('LEVEL_TABLE.slice(0, 40).every(r => !(r.shrink > 0) && !(r.fog > 0) && !(r.gale > 0))'), 'a twist before level 41');
-  assert.ok(G('LEVEL_TABLE.every(r => r.len <= 15000)'), 'level longer than the cap');
+  assert.ok(G('LEVEL_TABLE.every(r => r.len <= 22000)'), 'level longer than the cap (level-beats: up to 21750 px = 105 s)');
   assert.ok(G('CFG.FOG_MIN >= CFG.MAX_TETHER + 60'), 'FOG_MIN must clear the grab reach by 60 px');
   assert.strictEqual(G('CFG.GALE_K'), 2, 'doubled wind is a factor 2');
   assert.strictEqual(G('CFG.ASCENT2_FROM'), 41);
@@ -64,7 +64,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
     assert.ok((twist ? 1 : 0) + older.length <= (n % 5 === 0 ? 4 : 3), tag + ': ' + ((twist ? 1 : 0) + older.length) + ' mechanics (Level order task: at most 3 types, 4 on a boss)');
     if (twist === 'gale') { assert.ok(row.wind > 0, tag + ': a gale level without gusts'); assert.strictEqual(row.gale, G('CFG.GALE_K'), tag + ': gale must be the doubled factor'); }
     else assert.strictEqual(row.wind, 0, tag + ': wind on a level without the doubled-wind twist');
-    assert.strictEqual(row.well, 0, tag + ': a well');
+    assert.strictEqual(row.well > 0, n === 49, tag + ': a well (only level 49 has one in Ascent 2)');
     if (row.portal + row.switch === 0) assert.strictEqual(G('wells.length + portals.length + switches.length'), 0, tag + ': wells, portals or switches in the layout');      // 48, 50 have portals (50 a switch): tools/test-portals.js and test-switches.js check them
     /* doubled wind */
     if (twist === 'gale') {
@@ -95,13 +95,13 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
       assert.ok(!c.boss && n % 5 !== 0, tag + ': a twist introduced on a boss');
       const prev = JSON.parse(G(`JSON.stringify([levelConfig(${i - 1}).bonus, levelConfig(${i - 1}).boss])`));
       assert.ok(prev[0] || prev[1], tag + ': the stage before is neither a bonus round nor a boss');
-      assert.ok(row.len <= 11500 && row.tight <= 0.2 && older.length === 0, tag + ': the intro is not short, easy and alone');
+      assert.ok(row.len <= 15000 && row.tight <= 0.2 && older.length === 0, tag + ': the intro is not short, easy and alone');
       assert.ok(G('twistIntro.includes(' + JSON.stringify(INTRO[n]) + ')'), tag + ': twistIntro');
-      if (INTRO[n] === 'shrink') assert.ok(G('featAlt.shrink') !== undefined && G('featAlt.shrink') < 600, tag + ': the shrink banner does not show at the start');
+      if (INTRO[n] === 'shrink') assert.ok(G('featAlt.shrink') !== undefined && G('featAlt.shrink') < G('cfg.goal') * 0.45, tag + ': the shrink banner is not at the first meeting (beat 4)');
       if (INTRO[n] === 'fog') assert.strictEqual(G('featAlt.fog'), 365, tag + ': the fog banner shows at once');
       if (INTRO[n] === 'gale') assert.ok(G('featAlt.gale') !== undefined, tag + ': no banner position for the first doubled zone');
     } else assert.deepStrictEqual(intro, [], tag + ': introduces ' + intro);
-    if (c.boss) assert.ok(older.length <= (n === 50 ? 3 : 2) && twist !== undefined && !INTRO[n], tag + ': boss');
+    if (c.boss) assert.ok(older.length <= 3 && twist !== undefined && !INTRO[n], tag + ': boss');
   }
   assert.strictEqual(Object.keys(found).length, 10, 'levels 41-50 all found');
   /* the daily challenge and Free mode never get a twist */
@@ -167,8 +167,9 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
   assert.strictEqual(e.skLater, 0, 'it grows back after a release');
   assert.strictEqual(e.crackRelatch, 0, 'latching again starts a new count');
   /* teaching anchors: genTeach makes shrinking anchors on the intro level (two safe ones, then the real thing) */
-  G(`startRun(${stageOf(41)})`);
-  assert.ok(G('anchors.slice(2, 4).every(a => a.type === "shrink")'), 'the two practice anchors on level 41 are shrinking ones');
+  G(`startRun(${stageOf(41)}); generate(-cfg.goal-400)`);   // beat engine: no practice anchors; the first meeting Sh1* (beat 4) has exactly one shrinking anchor and nothing shrinks before it
+  assert.ok(G('anchors.filter(a => a.type === "shrink" && a.y > beatMeta[3].cellStart - beatSt.B).length === 1'), 'the first meeting of level 41 must hold exactly one shrinking anchor');
+  assert.ok(G('anchors.every(a => a.type !== "shrink" || a.y < beatMeta[3].cellStart)'), 'a shrinking anchor before the first meeting on level 41');
   assert.ok(G('anchors[0].type === "std" && anchors[1].type === "std"'), 'the first two anchors are plain');
   console.log('OK: shrinking anchor: vanishes after exactly its fuse (step ' + r.goneAt + ' of 120), the ball is let go, no death; amber anchor unchanged; a release in time keeps it, it grows back, latch restarts the count; never grabbed once dead');
 }

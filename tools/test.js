@@ -3,7 +3,7 @@
 const assert = require('assert'), G = require('./harness').load();
 const snap = i => G(`startRun(${i}); generate(-cfg.goal-400); JSON.stringify([anchors.map(a=>[a.x,a.y,a.type]), barriers, gems, zones])`);
 for (let i = 0; i < G('TOTAL_STAGES'); i++) assert.strictEqual(snap(i), snap(i), 'stage ' + i + ' layout changes between runs');
-assert.ok(G('LEVEL_TABLE.every(r => r.len <= 15000)'), 'level longer than the cap');
+assert.ok(G('LEVEL_TABLE.every(r => r.len <= 22000)'), 'level longer than the cap (level-beats: lengths up to 21750 px)');
 console.log('OK: layouts fixed, length cap respected');
 require('./test-pause');            // pause -> resume -> hold (touch, mouse, Space)
 require('./test-replay');           // replay level: same layout, best stars kept, goal and shards paid once

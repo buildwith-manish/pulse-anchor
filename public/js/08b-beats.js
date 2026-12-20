@@ -187,7 +187,7 @@ function beatBuild(b) {
   for (let k = 0; k < lead; k++) { const x = pickX(lastGenX), y = genY - (170 + gr() * 70); addAnchor(x, y, 'std'); genY = y; lastGenX = x; }
   for (const u of us) {
     const p = u.p, first = !!(b.first && p);
-    const row = beatRow(u.r, first, p && p.m === 'Sh' ? [0.2, 0.3, 0.4][u.r - 1] : 0);
+    const row = beatRow(u.r, first, 0);
     if (u.mv[0] === 'sw') {
       const base = SWITCH_PLAN[cfg.n] || { n: 1 };
       if (!trySwitch({ n: 1, dur: (base.dur || CFG.SWITCH_T) * (first ? 1.2 : [1.15, 1, 0.85][u.r - 1]) })) { meta.miss.push('Sw'); const x = pickX(lastGenX), y = genY - 200; addAnchor(x, y, 'std'); genY = y; lastGenX = x; }
@@ -204,6 +204,22 @@ function beatBuild(b) {
     if (!placedW) meta.miss.push('Wl');
   }
   const rem = beatPad(gapTop, b.kind === 'R' ? 0.55 : 0.3);
+  for (const p of parts) if (p.m === 'Sh') {                                          // shrink: EXACTLY `rating` shrinking anchors in this beat (no dice), never two in a row, never with a hazard 330 px above
+    const cand = [];
+    for (let k = i0 + 1; k < anchors.length; k++) {
+      const a = anchors[k];
+      if (a.type !== 'std' || -a.y < 300 || (anchors[k - 1] && anchors[k - 1].type === 'shrink')) continue;
+      if (barriers.some(bb => { const by = bb.kind === 'gate' || bb.kind === 'glass' ? bb.y : bb.cy; return a.y - by > 0 && a.y - by < 330; })) continue;
+      cand.push(k);
+    }
+    for (let t = cand.length - 1; t > 0; t--) { const j = Math.floor(twistRng() * (t + 1)); [cand[t], cand[j]] = [cand[j], cand[t]]; }
+    const pick = [];                                                                  // greedy in the shuffled order; if that cannot reach `rating`, every second anchor in height order
+    for (const k of cand) if (pick.length < p.r && !pick.some(q => Math.abs(q - k) < 2)) pick.push(k);
+    if (pick.length < p.r) for (const par of [0, 1]) { const alt = cand.slice().sort((u, v) => u - v).filter(k => k % 2 === par); if (alt.length >= p.r) { pick.length = 0; pick.push(...alt.slice(0, p.r)); break; } }
+    let made = 0;
+    for (const k of pick) { const a = anchors[k]; a.type = 'shrink'; a.fuse = shrinkFuse(); a.sk = 0; made++; if (featAlt.shrink === undefined) featAlt.shrink = -a.y; }
+    if (made < p.r) meta.miss.push('Sh');
+  }
   /* the gap: two plain anchors, the second at the top of the cell (x from the gap seed, so the next beat always starts in the same place) */
   const gk = mulberry32(hashStr('pulse-anchor:gap:' + cfg.n + ':' + i)), xEnd = 185 + gk() * 110, keep = genRng;
   genRng = gk;

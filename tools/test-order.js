@@ -62,25 +62,30 @@ ok(types(1).length === 0, 'level 1 has no mechanic');
 
 /* ---------- c. pool windows: see block i (they are checked against what is PLACED, not against the table) ---------- */
 
-/* ---------- d. intros ---------- */
-for (const n of HEAVY) {
-  ok(types(n).length === 1, 'heavy intro ' + n + ' must be alone, has ' + types(n).join('+'));
-  ok(row(n).len <= 11500, 'heavy intro ' + n + ': len ' + row(n).len + ' > 11500');
-  ok(!isBoss(n), 'heavy intro ' + n + ' is a boss level');
-}
-ok(row(11).len === 11000 && row(11).tight === .15 && row(11).v0 === 40 && row(11).v1 === 89, 'level 11 numbers (len 11000, tight .15, v0 40, v1 89)');
-ok(row(16).len === 11000 && row(16).tight === .15, 'level 16 numbers (len 11000, tight .15)');
-for (const [n, mine] of Object.entries(LIGHT)) {
-  const t = types(n);
-  ok(t.includes(mine), 'light intro ' + n + ' lacks its new type ' + mine);
-  ok(t.length <= 2, 'light intro ' + n + ': new type + at most one older type, has ' + t.join('+'));
-  for (const k of t) if (k !== mine) ok(row(n)[k] <= .15 && INTRO[k] < n, 'light intro ' + n + ': the older type ' + k + ' must be taught already and low density');
-}
+/* ---------- d. the sector mix table (Level beats task; it replaces the Level order mix) ---------- */
+const MIX = {
+  1: '', 2: 'glass', 3: 'glass gate', 4: 'fragile gate', 5: 'fragile glass gate', 6: 'gate moving', 7: 'fragile spinner', 8: 'boost glass gate', 9: 'gate moving wind', 10: 'gate moving spinner wind',
+  11: 'gate well', 12: 'moving well', 13: 'boost spinner well', 14: 'fragile glass well', 15: 'gate moving spinner well', 16: 'fragile mine', 17: 'boost mine wind', 18: 'gate mine well', 19: 'mine spinner well', 20: 'gate moving mine well',
+  21: 'glass switch', 22: 'gate switch', 23: 'fragile spinner switch', 24: 'boost moving switch', 25: 'glass gate spinner switch', 26: 'moving spinner wind', 27: 'gate moving well', 28: 'fragile mine wind', 29: 'boost gate switch', 30: 'gate moving spinner switch',
+  31: 'glass portal', 32: 'gate portal', 33: 'fragile spinner portal', 34: 'boost moving portal', 35: 'glass gate spinner portal', 36: 'fragile mine well', 37: 'boost switch well', 38: 'fragile spinner wind', 39: 'glass switch portal', 40: 'gate moving switch portal',
+  41: 'shrink', 42: 'gate mine shrink', 43: 'fog', 44: 'boost fragile fog', 45: 'glass gate spinner shrink', 46: 'wind', 47: 'moving wind', 48: 'fragile gate portal', 49: 'spinner switch well', 50: 'gate switch portal fog' };
+const same = (a, b) => a.slice().sort().join() === b.slice().sort().join();
+for (let n = 1; n <= N; n++) ok(same(types(n), MIX[n].split(' ').filter(Boolean)), 'level ' + n + ': mix is ' + types(n).join('+') + ', the table says ' + (MIX[n] || 'none'));
+{ const seen = {}; for (let n = 1; n <= N; n++) { const k = types(n).sort().join(); ok(!seen[k], 'level ' + n + ' repeats the mix of level ' + seen[k] + ' (' + k + ')'); seen[k] = n; } }
+for (const n of HEAVY) ok(types(n).length === (n === 11 || n === 16 || n === 21 || n === 31 ? 2 : 1), 'heavy intro ' + n + ': new thing alone, or with ONE low-density partner on 11 / 16 / 21 / 31, has ' + types(n).join('+'));
+for (const [n, k] of [[11, 'gate'], [16, 'fragile'], [21, 'glass'], [31, 'glass']]) ok(row(n)[k] > 0 && row(n)[k] <= .06, 'level ' + n + ': ' + k + ' at LOW density (<= .06), has ' + row(n)[k]);
 for (const n of [3, 4, 6, 7]) ok(row(n).tight <= .14, 'light intro ' + n + ': tight ' + row(n).tight + ' > .14');
-ok(row(10).tight <= .3 && row(10).v0 === 46 && row(10).v1 === 106, 'level 10: tight <= .30 (listed .30, tuned in step 6), v0 46, v1 106');
-ok(Math.abs(row(27).v0 - 56) <= 6 && Math.abs(row(27).v1 - 128) <= 6 && row(27).tight <= .70, 'level 27: v0 56 / v1 128 (the listed numbers) within 6, tight <= .70 (finish 2/5 took v0 54, v1 122 for room under the spike rule)');
-ok(Math.abs(row(7).v0 - 42) <= 6 && Math.abs(row(7).v1 - 94) <= 6, 'level 7: v0 / v1 within 6 of the level order numbers (42 / 94; finish 2/5 took 40 / 88)');
-ok(row(26).v1 === 124 && row(26).tight <= .54, 'level 26 keeps the old base numbers (v1 124, tight <= .54; tuned in step 6)');
+/* return windows: light mechanics return within 7 levels, wind within 10, heavy ones within 12 (consecutive appearances) */
+{
+  const LIGHT_T = ['glass', 'gate', 'fragile', 'moving', 'spinner', 'boost'];
+  for (const k of TYPES) {
+    const at = range(1, N).filter(n => has(n, k)), win = LIGHT_T.includes(k) ? 7 : k === 'wind' ? 10 : 12;
+    for (let i = 1; i < at.length; i++) ok(at[i] - at[i - 1] <= win, k + ': level ' + at[i] + ' is ' + (at[i] - at[i - 1]) + ' levels after level ' + at[i - 1] + ' (window ' + win + ')');
+  }
+}
+/* sector story: sector bosses contain their own mechanic */
+for (const [n, k] of [[20, 'well'], [30, 'switch'], [40, 'portal'], [45, 'shrink']]) ok(has(n, k), 'sector boss ' + n + ' must contain ' + k);
+ok(types(50).length === 4, 'the final boss has 4 types');
 
 /* ---------- e. tight, level 50 ---------- */
 for (let n = 1; n < N; n++) ok(row(n).tight <= .70, 'level ' + n + ': tight ' + row(n).tight + ' > .70');
@@ -90,7 +95,6 @@ ok(row(50).v0 === 64 && row(50).v1 === 146, 'level 50: v0 64, v1 146');
 ok(row(50).fog === 420 && range(1, N).every(n => row(n).fog <= 420), 'level 50 fog 420 is the widest');
 ok(types(50).join() === 'gate,portal,switch,fog', 'level 50 = gate + portal + switch + fog (4 types, the boss cap; kept on purpose: gate .05), has ' + types(50).join('+'));
 ok(row(50).wind === 0 && row(50).gale === 0, 'level 50: no wind');
-ok(row(50).len === 15000, 'level 50 is a full-length level');
 
 /* ---------- f. plans ---------- */
 const WELL = J('WELL_PLAN'), PORTAL = J('PORTAL_PLAN'), SWITCH = J('SWITCH_PLAN'), SHRINK = J('SHRINK_PLAN'), EASE = J('GATE_EASE');
@@ -100,11 +104,10 @@ ok(keys(WELL) === withCol('well'), 'WELL_PLAN levels ' + keys(WELL) + ' != well 
 ok(keys(PORTAL) === withCol('portal'), 'PORTAL_PLAN levels ' + keys(PORTAL) + ' != portal levels ' + withCol('portal'));
 ok(keys(SWITCH) === withCol('switch'), 'SWITCH_PLAN levels ' + keys(SWITCH) + ' != switch levels ' + withCol('switch'));
 ok(keys(SHRINK) === withCol('shrink'), 'SHRINK_PLAN levels ' + keys(SHRINK) + ' != shrink levels ' + withCol('shrink'));
-ok(keys(WELL) === '11,12,14,15,18,19,24,27,36,37', 'WELL_PLAN = 11 12 14 15 18 19 24 27 36 37, has ' + keys(WELL));
+ok(keys(WELL) === '11,12,13,14,15,18,19,20,27,36,37,49', 'WELL_PLAN = 11-15 18 19 20 27 36 37 49, has ' + keys(WELL));
 ok(keys(PORTAL) === '31,32,33,34,35,39,40,48,50', 'PORTAL_PLAN = 31-35 39 40 48 50, has ' + keys(PORTAL));
-ok(keys(SWITCH) === '21,22,23,24,25,29,37,39,40,50', 'SWITCH_PLAN = 21-25 29 37 39 40 50, has ' + keys(SWITCH));
-for (const [n, K, off] of [[11, 800, 100], [12, 1000, 95], [14, 1600, 75], [18, 1400, 90], [19, 1800, 80], [24, 1200, 95], [27, 1300, 95]])
-  ok(WELL[n].K === K && WELL[n].off === off, 'WELL_PLAN ' + n + ': K ' + K + ', off ' + off + ' (has ' + WELL[n].K + ', ' + WELL[n].off + ')');
+ok(keys(SWITCH) === '21,22,23,24,25,29,30,37,39,40,49,50', 'SWITCH_PLAN = 21-25 29 30 37 39 40 49 50, has ' + keys(SWITCH));
+for (const n of Object.keys(WELL)) ok(WELL[n].K > 0 && WELL[n].off > 0, 'WELL_PLAN ' + n + ' needs K and off');
 ok(WELL[19].n === 2 && WELL[36].n === 2 && WELL[15].boss === true, 'wells: 19 and 36 have n 2, 15 is the boss well');
 ok(PORTAL[31].wall === true && PORTAL[34].n === 2 && PORTAL[34].minAlt === 900 && PORTAL[35].boss === true, 'portals: 31 wall, 34 n 2 / minAlt 900, 35 boss');
 const S = { 21: [4.5, 2], 22: [4.2, 2], 23: [4.0, 2], 24: [3.8, 1], 25: [3.8, 0], 29: [3.5, 2], 37: [3.5, 2], 39: [3.25, 2], 40: [3.0, 2], 50: [2.75, 3] };
@@ -120,8 +123,8 @@ for (const n of range(1, N)) if (!isBoss(n)) for (const plan of [WELL, PORTAL, S
 
 /* ---------- h. daily, bonus and Free layouts byte-identical to BASE_SHA ---------- */
 {
-  const f = fs.readFileSync(path.join(ROOT, 'docs/progress/level-order.md'), 'utf8'), m = f.match(/BASE_SHA\W+([0-9a-f]{7,40})/i);
-  ok(m, 'no BASE_SHA line in docs/progress/level-order.md');
+  const f = fs.readFileSync(path.join(ROOT, 'docs/progress/level-beats.md'), 'utf8'), m = f.match(/BASE_SHA\W+([0-9a-f]{7,40})/i);
+  ok(m, 'no BASE_SHA line in docs/progress/level-beats.md');
   const git = (...a) => spawnSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
   if (git('cat-file', '-e', m[1] + '^{commit}').status !== 0) {
     if (process.env.REQUIRE_BASE) assert.fail('BASE_SHA ' + m[1] + ' is not in this clone (fetch-depth 0 needed)');

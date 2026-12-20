@@ -31,6 +31,15 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 - 4/8: pushed to main as d0865a8
 - 7/8 first loop: verify run 50628422852 (runs=30, commit d0865a8): result below; no tuning commit yet
 
+## Session 2 (log)
+- New clone, gh 2.63.2 in ~/bin, token again only in ~/.config/gh/hosts.yml (mode 600) + a credential helper (~/bin/git-cred); not in the repo. REVOKE IT at the end.
+- The sector mix table of this session's brief was compared with LEVEL_TABLE: it is identical to the table applied in session 1 (see "Step 1 - mix table applied"); the same table is now the data MIX in tools/test-order.js, which asserts every level's type set,
+  no repeated mix, the return windows (light 7 / wind 10 / heavy 12), sector bosses (20 well, 30 switch, 40 portal, 45 shrink, 50 four types). Nothing else changed in the table.
+- Loop 2 (commit 2d83bb8, run 50634842290) is recorded below under "Verify loop 2" (it was not written down in session 1).
+- Engine fix: shrink beats were dice (chance per hop, Sh1 often had no shrinking anchor): now EXACTLY `rating` shrinking anchors per Sh beat, never adjacent, none with a hazard 330 px above (08b-beats.js).
+- The four old tests (test-wells / test-portals / test-switches / test-remix) and test-order now encode the beat-engine mix and counts (one well / portal pair / switch per Wl / P / Sw beat, +1 boss portal / switch from the old boss approach);
+  tools/test.js length cap 22000. `node tools/test.js` and every tools/test-*.js are green locally, so the `static` job should be green.
+
 ## Preconditions checked (session 1)
 - docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
   `LEVELS_MOVED = false` in tools/layouts.js, tools/layouts.json refreshed by commit 7bb6bc1, later verify runs (50607172095 etc.) green. => precondition met.

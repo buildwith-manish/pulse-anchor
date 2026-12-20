@@ -44,7 +44,7 @@ const noGravFlight = (list, ang) => { G(`__arena(${JSON.stringify(list)}, false)
     if (G(`levelConfig(${i}).n`) > 40) continue;                          // levels 1-40 + their bonus rounds are the old content
     G(`startRun(${i}); for (let k = 0; k < 6; k++) generate(-cfg.goal-400)`);          // generate() builds at most 40 sections per call; the game calls it every frame
     const c = JSON.parse(G('JSON.stringify({ n: cfg.n, bonus: !!cfg.bonus, boss: !!cfg.boss, goal: cfg.goal })'));
-    const has = c.bonus ? 0 : G('levelRow(cfg.n).well') > 0 ? G('(WELL_PLAN[cfg.n] || { n: 1 }).n') : 0;
+    const has = c.bonus ? 0 : G('levelRow(cfg.n).well') > 0 ? G('parseBeats(BEAT_SCRIPTS[cfg.n]).reduce((s, b) => s + b.parts.filter(p => p.m === "Wl").length, 0)') : 0;   // beat levels: one well per Wl beat (the BOSS cell has no well of its own)
     assert.strictEqual(G('wells.length'), has, (c.bonus ? 'bonus stage ' : 'level ') + (c.bonus ? i : c.n) + ': expected ' + has + ' well(s), got ' + G('wells.length'));
     if (!has) { assert.strictEqual(G('featAlt.well'), undefined, 'banner on a level without wells'); continue; }
     planned.push(c.n);
@@ -56,12 +56,12 @@ const noGravFlight = (list, ang) => { G(`__arena(${JSON.stringify(list)}, false)
       for (const [ax, ay, amp] of an) assert.ok(Math.hypot(Math.max(0, Math.abs(q.x - ax) - amp), ay - q.y) >= 115, 'level ' + c.n + ': well too close to an anchor');
       for (const o of w) if (o !== q) assert.ok(Math.hypot(o.x - q.x, o.y - q.y) >= 500, 'level ' + c.n + ': two wells too close together');
     }
-    if (c.boss) { const by = G('boss.y'); assert.ok(w[0].y > by + 380 && w[0].y < by + 2300, 'level ' + c.n + ': boss well not just before the gate pocket (' + (w[0].y - by) + ' px below the gate)'); }
+    if (c.boss && !G('BEAT_SCRIPTS[cfg.n]')) { const by = G('boss.y'); assert.ok(w[0].y > by + 380 && w[0].y < by + 2300, 'level ' + c.n + ': boss well not just before the gate pocket (' + (w[0].y - by) + ' px below the gate)'); }
   }
   assert.strictEqual(G('introducedAt(11).join()'), 'well', 'level 11 introduces wells');
   assert.strictEqual(G('LEVEL_TABLE.findIndex(r => r.well > 0)'), 10, 'the first row with a well is level 11');
   assert.ok(G('LEVEL_TABLE.every(r => !(r.well > 0 && r.wind > 0))'), 'a well row has wind');
-  assert.ok(G('LEVEL_TABLE.every((r, i) => !(r.well > 0 && (i + 1) % CFG.BOSS_EVERY === 0 && i + 1 !== 15))'), 'only boss 15 has a well');
+  assert.ok(G('LEVEL_TABLE.every((r, i) => !(r.well > 0 && (i + 1) % CFG.BOSS_EVERY === 0 && i + 1 !== 15 && i + 1 !== 20))'), 'only bosses 15 and 20 have a well');
   G(`localDateKey = () => '2025-01-15'; startRun(-1); generate(-cfg.goal-400)`);
   assert.strictEqual(G('wells.length'), 0, 'the daily challenge has a well');
   /* free-flight step: identical numbers with wells = [] and with a well whose reach cannot touch the ball */

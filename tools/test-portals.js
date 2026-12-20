@@ -54,7 +54,7 @@ G(`(() => {
   for (let i = 0; i < G('TOTAL_STAGES'); i++) {
     G(`startRun(${i}); for (let k = 0; k < 6; k++) generate(-cfg.goal-400)`);
     const c = JSON.parse(G('JSON.stringify({ n: cfg.n, bonus: !!cfg.bonus, boss: !!cfg.boss })'));
-    const has = c.bonus ? 0 : G('levelRow(cfg.n).portal') > 0 ? G('(PORTAL_PLAN[cfg.n] || { n: 1 }).n') : 0;
+    const has = c.bonus ? 0 : G('levelRow(cfg.n).portal') > 0 ? G('parseBeats(BEAT_SCRIPTS[cfg.n]).reduce((s, b) => s + b.parts.filter(p => p.m === "P").length, 0)') + (c.boss && G('(PORTAL_PLAN[cfg.n] || {}).boss') ? 1 : 0) : 0;   // beat levels: one pair per P beat (+ the boss portal of the old boss approach)
     const tag = (c.bonus ? 'bonus stage ' + i : 'level ' + c.n);
     assert.strictEqual(G('portals.length'), has, tag + ': expected ' + has + ' portal pair(s), got ' + G('portals.length'));
     if (G('featAlt.portal') !== undefined) banner.push(c.n);
@@ -76,11 +76,9 @@ G(`(() => {
     }
     if (c.n === 31) {                                                                          // the intro: alone, with a full-width wall between the rings
       const bs = JSON.parse(G('JSON.stringify(barriers)'));
-      assert.strictEqual(bs.length, 1, 'level 31: only the laser wall');
-      assert.strictEqual(bs[0].kind, 'gate'); assert.strictEqual(bs[0].gap, 0); assert.strictEqual(bs[0].amp, 0);
       const q = ps[0], hi = Math.min(q.a.y, q.b.y), lo = Math.max(q.a.y, q.b.y);
-      assert.ok(bs[0].y > hi && bs[0].y < lo, 'level 31: the wall is not between the rings');
-      assert.ok(an.every(a => a[3] === 'std'), 'level 31: only plain anchors');
+      const wall = bs.find(b => b.kind === 'gate' && b.gap === 0 && b.y > hi && b.y < lo);      // beat levels: glass (low density) may be in the level; the first meeting keeps its full-width wall between the rings
+      assert.ok(wall, 'level 31: the first portal has no wall between the rings'); assert.strictEqual(wall.amp, 0);
     }
   }
   assert.deepStrictEqual(planned, [31, 32, 33, 34, 35, 39, 40, 48, 50], 'portal levels: ' + planned);   // Level order task: portal intro 31, block 31-35, then 39, 40 (boss), 48, 50 (final boss)
