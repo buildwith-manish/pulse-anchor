@@ -19,7 +19,7 @@ Rules: push to main after every step (`git pull --rebase origin main`, `git push
 | 2/5 Level order leftovers | done | see git log ("Finish 2/5") | public/js/08a-levels.js, tools/test-order.js, public/js/11b-shop-econ.js, public/js/02b-items.js (comment), docs/progress/level-order.md, docs/progress/finish.md |
 | 3/5 Shop cards like the reference | done | see git log ("Finish 3/5") | src/style.css, public/js/11a-shop.js, public/js/11c-shop-minis.js, docs/progress/finish.md |
 | 4/5 Shop tests | done | see git log ("Finish 4/5") | tools/test-shop.js, tools/shop-browser.js (new), tools/verify.js, .github/workflows/verify.yml, docs/progress/finish.md |
-| 5/5 Verify and finish | in progress | see git log ("Finish 5/5") | public/js/03-save.js, docs/progress/finish.md |
+| 5/5 Verify and finish | done | see git log ("Finish 5/5"), tag finish-done | public/js/03-save.js, docs/progress/level-order.md, docs/progress/finish.md |
 
 ## Step 1 - Deploy
 - Latest "Deploy game" run on main: 50603580993 (commit 4a2d764), conclusion success. The deploy jobs "Deploy game" runs on every push to main; the workflow needs no change.
@@ -64,8 +64,15 @@ Assumptions / decisions of step 3:
 ## Step 5 - Verify and finish (log, newest last)
 - Run 1 (first CI run of step 4's tests; shop run 50606284094, all run 50606286521, base_sha 7bb6bc1): shop-browser job GREEN (390x844 and 1280x800), byte-identity job GREEN (every level except 7 / 27, daily, bonus, Free identical to 7bb6bc1), bot-shards and bot-clear-rates GREEN, test-order GREEN (pool windows and caps on PLACED levels: no exceptions, nothing listed-but-not-placed). ONE failure: tools/test-shop.js section 8, `bd_starter: two presses charged 0, expected one price (250)`.
   Cause = a REAL shop bug, not a test bug: the bundle `bd_starter` has `unlock: 'bundle'` and `shopCanBuy` (03-save.js) answered `bundle-only` for it, so the Starter pack could never be bought ("ONLY IN A BUNDLE" button, disabled). Fix: `shopCanBuy` returns bundle-only only when `it.slot !== 'bundle'`. Shop code only: no level, RNG, physics or hitbox is touched.
+- Fix commit e5bade0 (the Starter pack). Re-runs on e5bade0, all GREEN:
+  - task=shop: https://github.com/buildwith-manish/pulse-anchor/actions/runs/50606905166 (shop unit tests + shop in a browser at 390x844 and 1280x800; artifact `shop-screenshots`, stage masked). No page error, no canvas larger than the viewport, no card canvas with zero size / position:fixed.
+  - task=all, base_sha 7bb6bc1 (= LEVEL_ORDER_FINAL): https://github.com/buildwith-manish/pulse-anchor/actions/runs/50606907396 - 13 test scripts pass (incl. test-shop, test-order), byte-identity "every level outside the allowed list is byte-identical" and "No level differs at all" (levels, daily, bonus and Free; L7 / L27 differ only in Void speed, which the layout hash does not read), 40 of 40 bot shards, shop browser job. Bot clear rates L7 / L27 base -> HEAD: strong 100 -> 100, medium 100 -> 100 / 95 -> 97, weak 65 -> 65 / 42 -> 42.
+  - task=level-order (extra, cheap, to measure the L7 / L27 margin): https://github.com/buildwith-manish/pulse-anchor/actions/runs/50607172095 - All PASS RULES hold; L7 = 13 points (was 14), L27 = 12 points (was 14), limit 15. No change of `tight` was needed.
+  - Deploy game on e5bade0: run 50606900272, success.
+- Live URL check: `http://payranked.me/pulse-anchor/` (and `https://buildwith-manish.github.io/pulse-anchor/`, which 301s to it) answers 404 with an empty body. Same cause as step 1 (the account user site has the custom domain payranked.me; Cloudflare, not GitHub Pages, answers). NOT fixable in the workflow, so the live game could NOT be loaded from the public URL. What was verified instead: the Deploy game run is green, and the shop-browser job builds the same bundle and loads the real game in Chromium without a page error.
+- Tag `finish-done` set on the final commit.
 
-## Known issues to check in step 5
+## Known issues (found while writing step 5, kept for the record)
 - Nothing of step 2-4 has been run. Expect small fixes: stub gaps of the node harness in the new test-shop sections (glowSprite, shopDoBuy of a bundle), selectors in tools/shop-browser.js, the Playwright install step.
 - `skDrawFx` gives every effect at least one particle after the budget is used up, so one frame can draw 150 + 5 particles (6 confetti deaths = 151). The test accepts cap + live effects - 1. Cosmetic, left as is on purpose.
 - `shopBuy(id, price)` accepts any price from 0 to the list price (the UI passes `shopPriceOf`). Not exploitable from the UI; not changed, no test asserts a minimum.
@@ -73,7 +80,12 @@ Assumptions / decisions of step 3:
 
 ## Assumptions
 - Token: the owner pasted a classic PAT (scopes repo + workflow) in the chat. It was only given to commands through the GH_TOKEN environment variable of the shell, git uses `gh auth git-credential` (no token in any URL, file or commit). REVOKE IT when the task is done.
+- Step 5 session: same again - token only as an inline GH_TOKEN of single commands (it is in the chat transcript, which is why it must be revoked), git used `gh auth git-credential` via `-c credential.helper`, nothing stored in a file or git config.
+- The Starter pack bug (bundle never buyable) was a main bug present since the shop was built; fixed because the double-buy test, as briefed, buys the bundle. The fix is one condition in `shopCanBuy`.
 - `gh` was not installed: the release binary lives in /tmp/ghbin (outside the repo). The sandbox was not a git repo, so the repo was cloned to `pa/` next to the scaffold.
 
 ## Human must still check
-(filled in step 5)
+1. LIVE URL: fix the 404 (DNS / Cloudflare of payranked.me must serve /pulse-anchor/ from GitHub Pages, or remove the custom domain from the buildwith-manish.github.io repo). Then open the URL once on a phone.
+2. Everything in "Human must look at" of docs/progress/level-order.md: fog (43, 44, 50) and wind / gale (9, 10, 17, 26, 46, 47) on a real screen; boss pockets 15 (well), 35 (portal pair), 25 / 40 / 50 (switch); level 50 as a whole (4th type); feel of levels 3, 7, 11, 16, 21, 31.
+3. The shop on a real phone: the screenshots in the artifact `shop-screenshots` (run 50606905166) are Chromium without GPU; check card animation smoothness, the spinning legendary border on the selected card, the Starter pack purchase (it could not be bought before this task's fix) and LOW quality (glow off).
+4. Revoke the PAT that was pasted into the chat (see Assumptions).

@@ -228,7 +228,7 @@ Verify run 3 (50596458344, on 38a9d51): ALL PASS RULES held at 60 runs (bot rate
 - Verify run 50603006819 (runs=60, commit 56e4d10): static, byte-identity, windows 1-50, render, all 50 bot jobs green; "All PASS RULES hold" (docs/progress/level-order-results.md, committed by CI). Nothing was flagged, so the workflow's own 300-run re-run had nothing to do.
 - 300-run confirmation (sweep run 50603202691, `what=bots runs=300`, ALL 50 levels, not only the near-edge ones; same bot, seeds 100000+, commit 56e4d10): `tools/level-rules.js` `evaluate()` on the 300-run rates: **no failure**.
   Margins to the PASS RULES (points / %): boss band 35-85 %: L40 78 -> 77 % (8 under 85), L10 76 %, L50 42 % (7 over 35), L30 60 % / L35 60 % are the lowest bosses after L50; levels 1-9 >= 90 %: lowest L3 97 %; non-boss >= 50 %: lowest L42 93 %;
-  15-point spike rule: L7 and L27 have 1 point left (the tightest rules in the table: L7 14 pts vs L8 0, L27 14 vs L28 0; both are deterministic, the same bot seeds every run); heavy intros >= 10 easier: L43 8 spare, L41 10 spare;
+  15-point spike rule: after the Void-speed change of "Finish line" step 2 L7 has 13 points (vs L8 0) and L27 12 (vs L28 1), run 50607172095, so 2 and 3 points are left (before: 14 and 14; the bot seeds are the same every run); heavy intros >= 10 easier: L43 8 spare, L41 10 spare;
   after a boss: L26 8 pts vs L24 0, L36 9 vs L34 0 (both harder, rule is about being easier); L50 lowest 80 ms rate: 42 % vs L30 / L35 60 % (18 points of room).
 
 ### Final bot table (300 runs per level, 30 / 80 / 250 ms, deaths per run at 80 ms, difficulty points)
@@ -292,7 +292,7 @@ Verify run 3 (50596458344, on 38a9d51): ALL PASS RULES held at 60 runs (bot rate
 - Gate at 11190 m on L50 (window 133 ms) is gone: gate chance .06-.12 gave the same layout, so the fix was gate .05 + switch .14 (all 4 gates now >= 150 ms).
 
 ## Open items (nothing blocks the task; these are for the owner)
-1. L7 and L27 sat 1 point under the 15-point spike limit; "Finish line" step 2 lowered their Void speed (L7 v0 40 / v1 88, L27 v0 54 / v1 122) for margin. Any later change to the chances / tight of L7, L8, L27 or L28 needs a re-check with verify.yml.
+1. L7 and L27 sat 1 point under the 15-point spike limit; "Finish line" step 2 lowered their Void speed (L7 v0 40 / v1 88, L27 v0 54 / v1 122) for margin; measured in step 5: L7 13 points, L27 12 points (margin 2 and 3). Any later change to the chances / tight of L7, L8, L27 or L28 needs a re-check with verify.yml.
 2. L8 gate, L12 glass and L38 spinner were listed in the table but never placed. "Finish line" step 2 set those columns to 0, so the table says what plays (see `docs/progress/finish.md`). GATE_EASE[8] stays for the daily challenge.
 3. The human list is above ("Human must look at").
 4. REVOKE THE TOKEN (classic PAT, scopes repo + workflow) when the work is done.
