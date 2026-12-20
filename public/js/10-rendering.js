@@ -1086,7 +1086,11 @@ function render() {
   // screen-space overlays
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const od = state === 'playing' && (P.od > 0 || (P.anchor && P.charge >= OD_T));
-  /* Overdrive no longer tints the whole screen: the gold stays on the ball, its trail and the rings. */
+  if (od && Q.profile.glow) {
+    ctx.globalAlpha = 0.22 + 0.06 * Math.sin(time * 14);
+    ctx.fillStyle = rad('od', VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75, OD_STOPS); ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = 1;
+  }
   if (state === 'playing') {
     const danger = clamp(1 - (voidY - P.y) / 380, 0, 1);
     if (danger > 0) {
