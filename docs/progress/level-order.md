@@ -17,7 +17,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 | 2/6 rows 1-20 + plans + GATE_EASE | done (2 commits: rows 1-10, rows 11-20) | 2294ad2 (1-10), see Push log (11-20) | see Push log |
 | 3/6 rows 21-40 + plans | done (2 commits: rows 21-30, rows 31-40) | 5321b35 (21-30), see Push log (31-40) | see Push log |
 | 4/6 rows 41-50 + plans, final boss | done | see Push log | see Push log |
-| 5/6 texts, tests and tools updated to the new order | not done | | |
+| 5/6 texts, tests and tools updated to the new order | done | see Push log | see Push log |
 | 6/6 test-order.js, verify loop until green | not done | | |
 
 ## Push log
@@ -27,7 +27,8 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 - 2/6 part 2 (rows 11-20, WELL_PLAN <= 20, GATE_EASE 13/17 deleted): pushed to main as 2ec618d
 - 3/6 part 1 (rows 21-30 + SWITCH_PLAN 21-29, WELL_PLAN 24 / 27, PORTAL_PLAN old entries removed): pushed to main as 5321b35
 - 3/6 part 2 (rows 31-40 + portal block 31-35, plan clean-up): pushed to main as 8ca5b6e
-- 4/6 (rows 41-50, PORTAL_PLAN 48 / 50, SWITCH_PLAN 50): see the next line (filled in right after the push)
+- 4/6 (rows 41-50, PORTAL_PLAN 48 / 50, SWITCH_PLAN 50): pushed to main as 6037d52
+- 5/6 (texts, README, test-remix / test-portals / test-switches updated): see the next line (filled in right after the push)
 
 ## Step 1 - what was done
 Files touched:
@@ -143,6 +144,19 @@ Unchanged old rows: 41 (shrink intro), 43 (fog intro, 420), 44 (fog 380 + boost,
   no fog / portal / switch). If the render PNGs show the fog unreadable with rings and switches, the brief says: replace fog by moving on level 50 (`moving` .12, fog 0) and note it here.
 - Fog + boss gate + portal rings: the fog draw order (render only) puts hazards, the Void and the finish line above the fog; portal rings and switches are drawn with the other pickups, check the PNGs of the `levels` render scene.
 - Types: every row <= 3 (50: switch, portal, fog); no wind / gale with well / portal anywhere.
+
+## Step 5 - what was done (player-facing texts, audit items)
+- `public/js/01-config.js` FEATURES (the NEW banners; the level map's "NEW:" line is the same text through `introducedAt()`, so banner, map line and table agree by construction):
+  GLASS WALLS (2), LASER GATES (3), LASER FAN (7, was ROTATING LASERS), GRAVITY WELL (11, was WELLS), MINES (16, was DRIFTING MINES), SWITCHES (21), PORTALS (31), SHRINKING ANCHORS (41), FOG (43),
+  GALE (46, was DOUBLE WIND). The old detail text moved into the banner's sub line (glass / gate / spinner / mine got one). `MINE_R` comment: level 16+.
+- Themes: by position (level number), not by mechanic: nothing to change. "ASCENT 2" label stays on 41+.
+- Shop hints, gem rewards, achievements, level stats, stars, goals: audited, nothing keyed to a level number (see the audit above): no code change. `SHOP_ECON.tier` ("first well / portal / switch clear")
+  follows the table rows, so it now pays on 11 / 31 / 21.
+- Tests updated best-effort (NOT run): `tools/test-remix.js` (41-50 schedule: twists 41 shrink, 42 shrink, 43 fog, 44 fog, 45 shrink, 46-47 gale, 48 none, 49 shrink, 50 fog; older mechanics per level;
+  types <= 3, boss 4; GALE banner text), `tools/test-portals.js` (intro 31, portal levels 31-35, 39, 40, 48, 50), `tools/test-switches.js` (intro 21, switch levels 21-25, 29, 37, 39, 40, 50, last timer 2.75,
+  type caps), `tools/test.js` (comment). `tools/test-wells.js` needs no change (well intro 11, boss 15 is the only well boss, no wind with wells all still hold). The `> 40` skips in portals / switches were
+  removed (levels 48 and 50 now have portals / a switch). README: level order paragraph, GATE_EASE levels, mines level.
+- Not changed on purpose: tools/baseline-5b904f2, tools/gap-search.js, perf tools, browser-check.js, tools/layouts.json (see Known issues).
 
 ## Known issues to check in the final step
 - CLAUDE.md says "never more than two mechanics per level (final boss 40: up to three)". The task text allows 3 types (boss 4). The task text wins here; CLAUDE.md was not edited.

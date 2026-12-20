@@ -28,13 +28,14 @@ For local testing of the revive flow, open the game with `?debug=1`: the old 3 s
 ## Hazards worth knowing
 
 - **Laser warning.** A laser (gate or rotor) sleeps dim and harmless until you are within `CFG.LASER_ARM_DIST` (800 px), then glows amber for `CFG.LASER_WARN_T` (0.8 s) before it turns dangerous. Practice lasers and the boss gate are unchanged.
-- **Drifting mines** (levels 21+, `mine` column in the level table). A spiked orb sliding across a hop. It kills on touch; Overdrive destroys it (+400).
-- **Ascent 2** (levels 41-50). One twist per level plus at most one older mechanic (never two older ones, never wells or portals with wind). Each twist is introduced with a NEW banner on an ease-off level (41, 43, 46), never on a boss:
+- **Level order.** Mechanics are introduced in a fixed order and then mix with the older ones (`LEVEL_TABLE` in `public/js/08a-levels.js`; the NEW banner and the level map text follow the table through `introducedAt()`): glass 2, laser gates 3, amber 4, sliding 6, laser fan 7, boost 8, wind 9, gravity well 11, mines 16, switches 21, portals 31, shrinking anchors 41, fog 43, gale 46. At most 3 mechanics per level (boss levels 4); the final boss 50 is switch + portal + fog. Plan: `docs/progress/level-order.md`. The daily challenge keeps its own frozen rows (`DAILY_TABLE`), so its layouts never depend on the level table.
+- **Drifting mines** (level 16+, `mine` column in the level table). A spiked orb sliding across a hop. It kills on touch; Overdrive destroys it (+400).
+- **Ascent 2** (levels 41-50). One twist per level (not on 48 and 50) plus at most one or two older mechanics, never wells or portals with wind. Each twist is introduced with a NEW banner on an ease-off level (41, 43, 46), never on a boss:
   - **Shrinking anchors** (`shrink` column, `SHRINK_PLAN`): a pink anchor that melts while you hold it and has vanished when its fuse (about 2 s) is up; you are let go. Letting go in time and latching again starts a new count.
   - **Fog** (`fog` column = radius in px, at least 320): you only see a circle around the ball. Anchors and shards fade out beyond it; lasers, rotors, glass, mines, the boss gate, the Void and the finish line are drawn on top of the fog and are never hidden.
   - **Doubled wind** (`gale` column = 2): wind zones push twice as hard (`z.k = 2`), marked "x2". No wells or portals on those levels.
   Plan, decisions and test results: `docs/progress/remix.md`.
-- `GATE_EASE` in `08a-levels.js` widens laser gates near the start of a chosen level (used for level 10).
+- `GATE_EASE` in `08a-levels.js` widens laser gates near the start of a chosen level (used for levels 3, 8 and 10).
 
 ## Free mode
 

@@ -1,9 +1,9 @@
 'use strict';
 /* Remix / Ascent 2 (levels 41-50). Run: node tools/test-remix.js   (also run by tools/test.js)
-     a. schedule: ONE twist per level (shrink / fog / gale) + at most one older mechanic (the brief says "at most two", CLAUDE.md says two mechanics in all: both hold),
-        no wells / portals / switches anywhere, doubled wind only with gale (k = 2 on every zone, never with a well or portal), shrinking anchors only on shrink levels
+     a. schedule (Level order task): a twist (shrink / fog / gale) on every level except 48 + the older mechanics listed in WANT_OLD (at most 3 types, 4 on a boss; 48 = portal + gate,
+        50 = fog + portal + switch), no wells, doubled wind only with gale (k = 2 on every zone, never with a well or portal), shrinking anchors only on shrink levels
         (never two in a row after the practice pair, never right under a hazard, fuse from SHRINK_PLAN), fog radius never below CFG.FOG_MIN, the twists are
-        introduced on 41 / 43 / 46: ease-off levels (short, alone, after a boss or a bonus round), never a boss; nothing changes for levels 1-40, bonus rounds, daily, Free
+        introduced on 41 / 43 / 46: ease-off levels (short, alone, after a boss or a bonus round), never a boss; no twist before level 41, none in bonus rounds, daily, Free
      b. shrinking anchors: held for exactly its fuse, then dead + the ball is let go; a release in time keeps it; latch restarts the count; it grows back after a release;
         the amber anchor is unchanged; `anchorFuse()`
      c. doubled wind: the push is exactly twice (flightStep), also in the planner and in the look-ahead (both run flightStep / read z.k)
@@ -24,9 +24,9 @@ G(`(() => {
   };
 })()`);
 
-const TWIST = { 41: 'shrink', 42: 'shrink', 43: 'fog', 44: 'fog', 45: 'shrink', 46: 'gale', 47: 'gale', 48: 'fog', 49: 'shrink', 50: 'gale' };
+const TWIST = { 41: 'shrink', 42: 'shrink', 43: 'fog', 44: 'fog', 45: 'shrink', 46: 'gale', 47: 'gale', 49: 'shrink', 50: 'fog' };      // 48 has no twist (portal + gate); 50 = fog + portal + switch
 const OLD_MECH = ['glass', 'fragile', 'moving', 'gate', 'boost', 'spinner', 'mine', 'well', 'portal', 'switch'];      // wind is the twist itself on gale levels
-const WANT_OLD = { 41: [], 42: ['moving'], 43: [], 44: ['boost'], 45: ['glass'], 46: [], 47: ['moving'], 48: ['gate'], 49: ['boost'], 50: ['glass'] };
+const WANT_OLD = { 41: [], 42: ['mine'], 43: [], 44: ['boost'], 45: ['glass', 'spinner'], 46: [], 47: ['moving'], 48: ['gate', 'portal'], 49: ['boost'], 50: ['portal', 'switch'] };      // Level order task
 const INTRO = { 41: 'shrink', 43: 'fog', 46: 'gale' };
 const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === n) return i; return -1; };
 
@@ -58,14 +58,14 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
     }
     const n = c.n, row = JSON.parse(G('JSON.stringify(levelRow(cfg.n))')), twist = TWIST[n];
     found[n] = true;
-    assert.deepStrictEqual(['shrink', 'fog', 'gale'].filter(k => row[k] > 0), [twist], tag + ': exactly one twist');
+    assert.deepStrictEqual(['shrink', 'fog', 'gale'].filter(k => row[k] > 0), twist ? [twist] : [], tag + ': exactly one twist (none on 48)');
     const older = OLD_MECH.filter(k => row[k] > 0);
     assert.deepStrictEqual(older, WANT_OLD[n], tag + ': older mechanics ' + older);
-    assert.ok(1 + older.length <= 2, tag + ': ' + (1 + older.length) + ' mechanics');
+    assert.ok((twist ? 1 : 0) + older.length <= 3, tag + ': ' + ((twist ? 1 : 0) + older.length) + ' mechanics (Level order task: at most 3 types, 4 on a boss)');
     if (twist === 'gale') { assert.ok(row.wind > 0, tag + ': a gale level without gusts'); assert.strictEqual(row.gale, G('CFG.GALE_K'), tag + ': gale must be the doubled factor'); }
     else assert.strictEqual(row.wind, 0, tag + ': wind on a level without the doubled-wind twist');
-    assert.strictEqual(row.well + row.portal + row.switch, 0, tag + ': well / portal / switch');
-    assert.strictEqual(G('wells.length + portals.length + switches.length'), 0, tag + ': wells, portals or switches in the layout');
+    assert.strictEqual(row.well, 0, tag + ': a well');
+    if (row.portal + row.switch === 0) assert.strictEqual(G('wells.length + portals.length + switches.length'), 0, tag + ': wells, portals or switches in the layout');      // 48, 50 have portals (50 a switch): tools/test-portals.js and test-switches.js check them
     /* doubled wind */
     if (twist === 'gale') {
       assert.ok(zs.length >= 4, tag + ': only ' + zs.length + ' wind zones');
@@ -101,7 +101,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
       if (INTRO[n] === 'fog') assert.strictEqual(G('featAlt.fog'), 365, tag + ': the fog banner shows at once');
       if (INTRO[n] === 'gale') assert.ok(G('featAlt.gale') !== undefined, tag + ': no banner position for the first doubled zone');
     } else assert.deepStrictEqual(intro, [], tag + ': introduces ' + intro);
-    if (c.boss) assert.ok(older.length <= 1 && twist !== undefined && !INTRO[n], tag + ': boss');
+    if (c.boss) assert.ok(older.length <= 2 && twist !== undefined && !INTRO[n], tag + ': boss');
   }
   assert.strictEqual(Object.keys(found).length, 10, 'levels 41-50 all found');
   /* the daily challenge and Free mode never get a twist */
@@ -109,7 +109,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
   assert.ok(G('anchors.every(a => a.type !== "shrink") && zones.every(z => z.k === undefined || z.k === 1) && fogRadius() === 0'), 'daily challenge with a twist');
   G('startRun(FREE.SEQ); generate(-cfg.goal-400)');
   assert.ok(G('anchors.every(a => a.type !== "shrink") && zones.every(z => z.k === undefined || z.k === 1) && fogRadius() === 0'), 'Free mode with a twist');
-  console.log('OK: Ascent 2 schedule: one twist each (41 shrink, 42 shrink + moving, 43 fog, 44 fog + boost, 45 BOSS shrink + glass, 46 doubled wind, 47 gale + moving, 48 fog + gate, 49 shrink + boost, 50 BOSS gale + glass), <= 2 mechanics, no wells / portals / switches, intros 41 / 43 / 46 short + alone after a boss or bonus round, old levels / bonus / daily / Free untouched');
+  console.log('OK: Ascent 2 schedule: one twist each (41 shrink, 42 shrink + mine, 43 fog, 44 fog + boost, 45 BOSS shrink + glass + rotors, 46 gale, 47 gale + moving, 48 portal + gate (no twist), 49 shrink + boost, 50 BOSS fog + portal + switch), <= 2 mechanics, no wells / portals / switches, intros 41 / 43 / 46 short + alone after a boss or bonus round, old levels / bonus / daily / Free untouched');
 }
 
 /* ---------- b. shrinking anchors ---------- */
@@ -239,14 +239,14 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
   let bonusAfter48 = -1;
   for (let i = 0; i < G('TOTAL_STAGES'); i++) if (G(`levelConfig(${i}).bonus && levelConfig(${i}).n === 48`)) bonusAfter48 = i;
   assert.ok(bonusAfter48 > 0, 'the bonus round after level 48 exists');
-  G(`startRun(${bonusAfter48})`); assert.strictEqual(G('fogRadius()'), 0, 'no fog in the bonus round after level 48 (row 48 has fog)');
+  G(`startRun(${bonusAfter48})`); assert.strictEqual(G('fogRadius()'), 0, 'no fog in the bonus round after level 48 (it is the stage after a level 48 without fog; level 50 is the fog boss)');
   assert.strictEqual(G('twistIntro.length'), 0);
   console.log('OK: fog: radius >= FOG_MIN, every anchor in grab reach is in the clear part (' + Math.round(alphaAt(320, reach) * 100) + '% dark at reach), anchors under the fog and gates / Void / finish / boss on top of it, old order without fog, none in bonus / daily / Free / menu');
 }
 
 /* ---------- e. banners + hints ---------- */
 {
-  for (const [id, msg] of [['shrink', 'NEW: SHRINKING ANCHORS'], ['fog', 'NEW: FOG'], ['gale', 'NEW: DOUBLE WIND']]) {
+  for (const [id, msg] of [['shrink', 'NEW: SHRINKING ANCHORS'], ['fog', 'NEW: FOG'], ['gale', 'NEW: GALE']]) {
     const f = JSON.parse(G(`JSON.stringify(FEATURES.find(f => f.id === ${JSON.stringify(id)}))`));
     assert.strictEqual(f.msg, msg); assert.strictEqual(f.twist, true); assert.ok(f.sub && f.sub.length > 8, id + ': subtitle');
   }

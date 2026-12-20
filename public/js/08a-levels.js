@@ -68,7 +68,7 @@ const LEVEL_TABLE = [
   [11500, 200, .15, 49, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 420, 0], // 43  after bonus: INTRO fog - alone, short, the widest circle (420 px)
   [15000, 208, .50, 57, 128, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 380, 0], // 44  fog + boost anchors
   [15000, 212, .6, 59, 134, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, .3, 0, 0], // 45  BOSS: shrink + glass + rotors (fuse 2.0 s) + the boss gate
-  [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .30, 0, 0, 0, 0, 0, 0, 0, 2], // 46  after boss + bonus: INTRO doubled wind - alone, short, easy gusts
+  [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .30, 0, 0, 0, 0, 0, 0, 0, 2], // 46  after boss + bonus: INTRO gale (doubled wind) - alone, short, easy gusts
   [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
   [15000, 212, .55, 59, 132, 0, 0, 0, .12, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  portal + laser gates
   [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)

@@ -1,8 +1,8 @@
 'use strict';
 /* Switches. Run: node tools/test-switches.js   (also run by tools/test.js)
      a. schedule: switches on the planned levels only (count = SWITCH_PLAN), none in bonus rounds; every switch sits on the orbit of a plain anchor,
-        its gate is a full-width wall above that anchor with a catch anchor behind it, no wind, never more than two mechanics (40: three),
-        the intro level (31) is alone with the first switch on the FIRST anchor's orbit, the NEW banner belongs to level 31 only, the timer
+        its gate is a full-width wall above that anchor with a catch anchor behind it, no wind, never more than three types (boss four),
+        the intro level (21) is alone with the first switch on the FIRST anchor's orbit, the NEW banner belongs to level 21 only, the timer
         shortens from 4.5 s to 3.0 s across the tier
      b. timing: while the timer runs the gate cannot hurt; it kills the ball again exactly when the timer ends (game time: the timer moves
         by exactly the dt passed to step(), so slow motion stretches it and a pause, which never calls step(), freezes it); touching again refreshes it
@@ -32,7 +32,6 @@ G(`(() => {
   const planned = [], banner = [], timers = [];
   const MECH = ['glass', 'fragile', 'moving', 'gate', 'boost', 'wind', 'spinner', 'mine', 'well', 'portal'];
   for (let i = 0; i < G('TOTAL_STAGES'); i++) {
-    if (G(`levelConfig(${i}).n`) > 40) continue;
     G(`startRun(${i}); for (let k = 0; k < 6; k++) generate(-cfg.goal-400)`);
     const c = JSON.parse(G('JSON.stringify({ n: cfg.n, bonus: !!cfg.bonus, boss: !!cfg.boss })'));
     const tag = c.bonus ? 'bonus stage ' + i : 'level ' + c.n;
@@ -45,7 +44,7 @@ G(`(() => {
     planned.push(c.n); timers.push(plan.dur);
     assert.strictEqual(row.wind, 0, tag + ': a switch level with wind'); assert.strictEqual(G('zones.length'), 0, tag + ': wind zones next to a switch');
     const mech = MECH.filter(k => row[k] > 0).length + 1;
-    assert.ok(mech <= (c.n === 40 ? 3 : 2), tag + ': ' + mech + ' mechanics');
+    assert.ok(mech <= (c.boss ? 4 : 3), tag + ': ' + mech + ' types (Level order task: 3, boss 4)');
     const sw = JSON.parse(G('JSON.stringify(switches)')), an = JSON.parse(G('JSON.stringify(anchors.map(a => [a.baseX, a.y, a.amp, a.type]))')), bs = JSON.parse(G('JSON.stringify(barriers)'));
     const by = c.boss ? G('boss.y') : 0;
     let walls = 0, bossSw = 0;
@@ -73,24 +72,24 @@ G(`(() => {
     }
     assert.strictEqual(bossSw, plan.boss ? 1 : 0, tag + ': boss switch count');
     assert.strictEqual(walls, (plan.first ? 1 : 0) + (plan.n || 0), tag + ': wall count');
-    if (c.n === 31) {                                                           // the intro: alone, the first switch on the FIRST anchor's orbit
-      assert.strictEqual(bs.length, walls, 'level 31: only the switch walls');
-      assert.ok(an.every(a => a[3] === 'std' && a[2] === 0), 'level 31: only plain anchors');
-      assert.strictEqual(G('wells.length + portals.length'), 0, 'level 31: alone');
+    if (c.n === 21) {                                                           // the intro: alone, the first switch on the FIRST anchor's orbit
+      assert.strictEqual(bs.length, walls, 'level 21: only the switch walls');
+      assert.ok(an.every(a => a[3] === 'std' && a[2] === 0), 'level 21: only plain anchors');
+      assert.strictEqual(G('wells.length + portals.length'), 0, 'level 21: alone');
       const a0 = G('anchors[0]'), s0 = sw[0];
-      assert.ok(Math.abs(Math.hypot(a0.x - s0.x, a0.y - s0.y) - 110) < 1.5, 'level 31: the first switch is not on the first anchor\'s orbit');
-      assert.ok(bs.some(b => b.y < a0.y - 150 && b.y > a0.y - 250), 'level 31: no wall just above the first anchor');
-      assert.strictEqual(plan.dur, 4.5, 'level 31: long timer');
+      assert.ok(Math.abs(Math.hypot(a0.x - s0.x, a0.y - s0.y) - 110) < 1.5, 'level 21: the first switch is not on the first anchor\'s orbit');
+      assert.ok(bs.some(b => b.y < a0.y - 150 && b.y > a0.y - 250), 'level 21: no wall just above the first anchor');
+      assert.strictEqual(plan.dur, 4.5, 'level 21: long timer');
     }
   }
-  assert.deepStrictEqual(planned, [31, 34, 35, 37, 39, 40], 'switch levels: ' + planned);
-  assert.deepStrictEqual(banner, [31], 'the NEW banner belongs to level 31 only: ' + banner);
-  assert.strictEqual(JSON.stringify(G('introducedAt(31)')), JSON.stringify(['switch']), 'level 31 introduces switches (and nothing else)');
-  assert.strictEqual(timers[0], 4.5, 'timer starts at 4.5 s'); assert.strictEqual(timers[timers.length - 1], 3.0, 'timer ends at 3.0 s');
+  assert.deepStrictEqual(planned, [21, 22, 23, 24, 25, 29, 37, 39, 40, 50], 'switch levels: ' + planned);      // Level order task
+  assert.deepStrictEqual(banner, [21], 'the NEW banner belongs to level 21 only: ' + banner);
+  assert.strictEqual(JSON.stringify(G('introducedAt(21)')), JSON.stringify(['switch']), 'level 21 introduces switches (and nothing else)');
+  assert.strictEqual(timers[0], 4.5, 'timer starts at 4.5 s'); assert.strictEqual(timers[timers.length - 1], 2.75, 'timer ends at 2.75 s (final boss; level 40 keeps 3.0)');
   for (let k = 1; k < timers.length; k++) assert.ok(timers[k] <= timers[k - 1], 'the timer must only get shorter: ' + timers);
-  assert.ok(G('LEVEL_TABLE.slice(0, 30).every(r => !(r.switch > 0))'), 'a switch before level 31');
+  assert.ok(G('LEVEL_TABLE.slice(0, 20).every(r => !(r.switch > 0))'), 'a switch before level 21');
   assert.ok(G('LEVEL_COLS[LEVEL_COLS.length - 4] === "switch"'), 'the switch column comes right before the three Ascent 2 twist columns (shrink, fog, gale; added by the remix task)');
-  console.log('OK: switches on levels ' + planned.join(', ') + ' only; on a plain anchor\'s orbit, wall + catch anchor, no wind, <= 2 mechanics (40: 3), intro alone, banner on 31 only, timers ' + timers.join(' > '));
+  console.log('OK: switches on levels ' + planned.join(', ') + ' only; on a plain anchor\'s orbit, wall + catch anchor, no wind, <= 3 types (boss 4), intro alone, banner on 21 only, timers ' + timers.join(' > '));
 }
 
 /* ---------- b. timing ---------- */
@@ -161,10 +160,10 @@ G(`(() => {
   assert.deepStrictEqual(r.a, [0, 0], 'relocate() must reset every timer');
   assert.strictEqual(r.dead, 'dead'); assert.deepStrictEqual(r.b, [0, 0, 'playing'], 'die() + respawn() must reset every timer');
   assert.strictEqual(G('(startRun(0), switches.length)'), 0, 'a new level starts without switches');
-  let st31 = -1;
-  for (let i = 0; i < G('TOTAL_STAGES') && st31 < 0; i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === 31) st31 = i;
-  assert.ok(st31 > 0, 'stage of level 31 found');
-  G(`startRun(${st31})`); assert.ok(G('switches.length') >= 1 && G('switches.every(s => s.timer === 0)'), 'level 31 starts with its switches off (gates red)');
+  let st21 = -1;
+  for (let i = 0; i < G('TOTAL_STAGES') && st21 < 0; i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === 21) st21 = i;
+  assert.ok(st21 > 0, 'stage of level 21 found');
+  G(`startRun(${st21})`); assert.ok(G('switches.length') >= 1 && G('switches.every(s => s.timer === 0)'), 'level 21 starts with its switches off (gates red)');
   G('startRun(0)');
   console.log('OK: every timer is 0 after a respawn and on a new level');
 }

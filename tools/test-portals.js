@@ -2,7 +2,7 @@
 /* Portals. Run: node tools/test-portals.js   (also run by tools/test.js)
      a. schedule: portals on the planned levels only (count = PORTAL_PLAN), none in bonus rounds; every exit has a catch anchor within grab
         reach, every entry has an anchor to come from, the exit is on screen from that anchor, no wind, the intro level is alone with a
-        full-width laser wall between the rings, the NEW banner belongs to level 21 only
+        full-width laser wall between the rings, the NEW banner belongs to level 31 only
      b. speed and direction are kept: a ball through a ring has, at every step, exactly the velocity of the same ball in a world
         without portals; it leaves on the centre of the other ring; the cooldown is set
      c. no bounce loop: slow and resting balls jump once, never back
@@ -52,7 +52,6 @@ G(`(() => {
   assert.strictEqual(G('portals.length'), 0, 'startRun leaves portals empty');
   const planned = [], banner = [];
   for (let i = 0; i < G('TOTAL_STAGES'); i++) {
-    if (G(`levelConfig(${i}).n`) > 40) continue;
     G(`startRun(${i}); for (let k = 0; k < 6; k++) generate(-cfg.goal-400)`);
     const c = JSON.parse(G('JSON.stringify({ n: cfg.n, bonus: !!cfg.bonus, boss: !!cfg.boss })'));
     const has = c.bonus ? 0 : G('levelRow(cfg.n).portal') > 0 ? G('(PORTAL_PLAN[cfg.n] || { n: 1 }).n') : 0;
@@ -75,19 +74,19 @@ G(`(() => {
       for (const w of ws) for (const r of [q.a, q.b]) assert.ok(Math.hypot(w.x - r.x, w.y - r.y) >= w.R, tag + ': a ring inside a well\'s pull');
       if (c.boss) assert.ok(ex.y > by + 400 && en.y > by + 400, tag + ': a ring too close to the boss gate');
     }
-    if (c.n === 21) {                                                                          // the intro: alone, with a full-width wall between the rings
+    if (c.n === 31) {                                                                          // the intro: alone, with a full-width wall between the rings
       const bs = JSON.parse(G('JSON.stringify(barriers)'));
-      assert.strictEqual(bs.length, 1, 'level 21: only the laser wall');
+      assert.strictEqual(bs.length, 1, 'level 31: only the laser wall');
       assert.strictEqual(bs[0].kind, 'gate'); assert.strictEqual(bs[0].gap, 0); assert.strictEqual(bs[0].amp, 0);
       const q = ps[0], hi = Math.min(q.a.y, q.b.y), lo = Math.max(q.a.y, q.b.y);
-      assert.ok(bs[0].y > hi && bs[0].y < lo, 'level 21: the wall is not between the rings');
-      assert.ok(an.every(a => a[3] === 'std'), 'level 21: only plain anchors');
+      assert.ok(bs[0].y > hi && bs[0].y < lo, 'level 31: the wall is not between the rings');
+      assert.ok(an.every(a => a[3] === 'std'), 'level 31: only plain anchors');
     }
   }
-  assert.deepStrictEqual(planned, [21, 24, 25, 27, 29, 33, 39, 40], 'portal levels: ' + planned);   // 37 gave its portal to a switch + well, 40 (final boss) got one
-  assert.deepStrictEqual(banner, [21], 'the NEW banner belongs to level 21 only: ' + banner);
-  assert.strictEqual(JSON.stringify(G('introducedAt(21)')), JSON.stringify(['portal']), 'level 21 introduces portals (and nothing else)');
-  console.log('OK: portals on levels ' + planned.join(', ') + ' only; catch anchors, visible exits, no wind, intro alone with a wall, banner on 21 only');
+  assert.deepStrictEqual(planned, [31, 32, 33, 34, 35, 39, 40, 48, 50], 'portal levels: ' + planned);   // Level order task: portal intro 31, block 31-35, then 39, 40 (boss), 48, 50 (final boss)
+  assert.deepStrictEqual(banner, [31], 'the NEW banner belongs to level 31 only: ' + banner);
+  assert.strictEqual(JSON.stringify(G('introducedAt(31)')), JSON.stringify(['portal']), 'level 31 introduces portals (and nothing else)');
+  console.log('OK: portals on levels ' + planned.join(', ') + ' only; catch anchors, visible exits, no wind, intro alone with a wall, banner on 31 only');
 }
 
 /* ---------- b. speed and direction kept ---------- */

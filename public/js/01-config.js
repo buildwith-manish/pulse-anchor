@@ -128,7 +128,7 @@ const CFG = {
   BOOST_SAFE: 350,        // a green anchor with a hazard within this many px above it becomes a normal anchor (its strength is unchanged)
   BOOST_LAUNCH: 1.22,      // and add this much launch speed
   SPIN_LEN: 66,            // half length of a rotating laser
-  MINE_R: 15,              // drifting mine radius (levels 21+)
+  MINE_R: 15,              // drifting mine radius (level 16+)
   LASER_ARM_DIST: 800,     // a laser wakes up (starts its warning) when the player is this close, vertically
   LASER_WARN_T: 0.8,       // warning glow before a laser turns dangerous (s); it cannot hurt during this time
   DAILY_CH_FIRST: 15,      // shards the first time you reach the finish of the daily challenge each day
@@ -141,23 +141,24 @@ const CFG = {
   DAILY_GAP_MS: 36 * 3600 * 1000   // gaps longer than this reset the streak
 };
 
-/* "new mechanic" messages (which level introduces each one comes from the level table) */
+/* "new mechanic" messages (which level introduces each one comes from the level table: introducedAt() in 08a-levels.js).
+   Level order task: glass 2, gate 3, fragile 4, moving 6, spinner 7 (laser fan), boost 8, wind 9, well 11, mine 16, switch 21, portal 31, shrink 41, fog 43, gale 46. */
 const FEATURES = [
   { id: 'fragile', msg: 'NEW: AMBER ANCHORS EXPLODE' },
-  { id: 'glass',   t: 1.3, msg: 'NEW: GLASS WALLS - USE OVERDRIVE' },
+  { id: 'glass',   t: 1.3, msg: 'NEW: GLASS WALLS', sub: 'Release above 75% charge: Overdrive smashes them' },
   { id: 'moving',  t: 2.2, msg: 'NEW: PURPLE SLIDING ANCHORS' },
-  { id: 'gate',    t: 3.2, msg: 'NEW: RED LASER GATES' },
+  { id: 'gate',    t: 3.2, msg: 'NEW: LASER GATES', sub: 'Red lasers never break: thread the gap' },
   { id: 'boost',   t: 5.3, msg: 'NEW: GREEN BOOST ANCHORS' },
   { id: 'wind',    t: 8.3, msg: 'NEW: WIND ZONES PUSH YOU SIDEWAYS' },
-  { id: 'spinner', msg: 'NEW: ROTATING LASERS' },
-  { id: 'mine',    msg: 'NEW: DRIFTING MINES - OVERDRIVE DESTROYS THEM' },
-  { id: 'well',    msg: 'NEW: GRAVITY WELLS', sub: 'Fly past, never touch the core' },
+  { id: 'spinner', msg: 'NEW: LASER FAN', sub: 'A rotating red laser: swing past it between the blades' },
+  { id: 'mine',    msg: 'NEW: MINES', sub: 'Drifting mines: Overdrive destroys them' },
+  { id: 'well',    msg: 'NEW: GRAVITY WELL', sub: 'Fly past, never touch the core' },
   { id: 'portal',  msg: 'NEW: PORTALS', sub: 'Enter one ring, leave the other' },
   { id: 'switch',  msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' },
   /* Ascent 2 twists (twist: true = the banner says NEW TWIST). Each is introduced on an ease-off level, never a boss; the level comes from the table (introducedAt). */
   { id: 'shrink',  twist: true, msg: 'NEW: SHRINKING ANCHORS', sub: 'Pink anchors melt away while you hold them' },
   { id: 'fog',     twist: true, msg: 'NEW: FOG', sub: 'You only see a circle around you' },
-  { id: 'gale',    twist: true, msg: 'NEW: DOUBLE WIND', sub: 'Zones marked x2 push twice as hard' }
+  { id: 'gale',    twist: true, msg: 'NEW: GALE', sub: 'Zones marked x2 push twice as hard' }
 ];
 
 /* skins: unlock by shard cost OR total-star requirement (whichever the player meets) */
