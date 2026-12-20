@@ -1,4 +1,4 @@
-# Level order: bot results (run 50643577895, commit b60cd56)
+# Level order: bot results (run 50644749089, commit e997607)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run at 80 ms, difficulty points (tools/difficulty.js botScore: 100 - weighted clear rate).
 Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-run. I = intro (light `l`, heavy `H`), B = boss.
@@ -13,78 +13,79 @@ Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-r
 | 6 | l | 100 | 100 | 100 | 0.02 | 0 | 41 | 14.4 | 60 |  |
 | 7 | l | 100 | 97 | 57 | 0.52 | 14 | 41 | 28.4 | 60 |  |
 | 8 | l | 100 | 100 | 93 | 0.13 | 2 | 39 | 15.7 | 60 |  |
-| 9 | l | 100 | 100 | 100 | 0.04 | 0 | 37 | 13 | 300* | pre-boss |
-| 10 | B | 49 | 31 | 26 | 2.38 | 66 | 46 | 82.1 | 300* | boss, final(partner of 50), block-rise(partner of 15), block-rate(partner of 15), pre-boss(partner of 9) |
+| 9 | l | 100 | 100 | 100 | 0.03 | 0 | 37 | 13 | 60 | pre-boss |
+| 10 | B | 44 | 39 | 19 | 2.24 | 66 | 46 | 82.1 | 300* | final(partner of 50), block-rise(partner of 15), block-rate(partner of 15), pre-boss(partner of 9) |
 | 11 | H | 100 | 100 | 98 | 0.47 | 1 | 37 | 14 | 60 |  |
-| 12 | - | 100 | 100 | 100 | 0.08 | 0 | 47 | 16.5 | 60 |  |
-| 13 | - | 92 | 82 | 77 | 0.98 | 17 | 47 | 33.5 | 60 |  |
-| 14 | - | 100 | 100 | 83 | 0.02 | 5 | 47 | 21.5 | 60 |  |
-| 15 | B | 55 | 62 | 13 | 2.13 | 54 | 49 | 71.2 | 300* | block-rise, block-rate, block-rate(partner of 20) |
+| 12 | - | 100 | 100 | 95 | 0 | 2 | 50 | 19.5 | 60 |  |
+| 13 | - | 88 | 90 | 63 | 0.58 | 19 | 52 | 37.2 | 60 |  |
+| 14 | - | 100 | 100 | 72 | 0.03 | 8 | 53 | 26.6 | 60 |  |
+| 15 | B | 55 | 62 | 13 | 2.13 | 54 | 49 | 71.2 | 300* | block-rise, block-rate |
 | 16 | H | 100 | 100 | 100 | 0 | 0 | 38 | 13.3 | 60 |  |
-| 17 | - | 100 | 100 | 100 | 0 | 0 | 48 | 16.8 | 60 |  |
-| 18 | - | 52 | 93 | 62 | 1.07 | 27 | 42 | 41.7 | 60 |  |
-| 19 | - | 87 | 93 | 35 | 0.65 | 26 | 44 | 41.4 | 60 |  |
-| 20 | B | 52 | 67 | 12 | 1.77 | 53 | 56 | 72.6 | 300* | block-rate, block-rise(partner of 25) |
+| 17 | - | 100 | 100 | 100 | 0 | 0 | 53 | 18.5 | 60 |  |
+| 18 | - | 52 | 88 | 50 | 0.92 | 32 | 48 | 48.8 | 60 |  |
+| 19 | - | 88 | 93 | 47 | 0.7 | 22 | 56 | 41.6 | 60 |  |
+| 20 | B | 50 | 65 | 12 | 1.87 | 55 | 56 | 74.6 | 60 | block-rise(partner of 25) |
 | 21 | H | 100 | 100 | 100 | 0.03 | 0 | 42 | 14.7 | 60 |  |
-| 22 | - | 98 | 95 | 58 | 0.67 | 15 | 46 | 31.1 | 60 |  |
-| 23 | - | 100 | 98 | 62 | 0.52 | 12 | 46 | 28.1 | 60 |  |
+| 22 | - | 100 | 90 | 30 | 0.87 | 26 | 51 | 43.8 | 60 |  |
+| 23 | - | 100 | 98 | 45 | 0.57 | 17 | 52 | 35.2 | 60 |  |
 | 24 | - | 100 | 100 | 93 | 0.1 | 2 | 50 | 19.5 | 60 | pre-boss |
-| 25 | B | 79 | 46 | 33 | 2.04 | 50 | 50 | 67.5 | 300* | final(partner of 50), block-rise, pre-boss(partner of 24) |
-| 26 | - | 100 | 95 | 58 | 0.55 | 15 | 46 | 31.1 | 60 |  |
-| 27 | - | 98 | 87 | 73 | 1.55 | 14 | 43 | 29.1 | 60 |  |
-| 28 | - | 100 | 100 | 100 | 0 | 0 | 45 | 15.7 | 60 |  |
+| 25 | B | 79 | 46 | 33 | 2.04 | 50 | 50 | 67.5 | 300* | final(partner of 50), block-rise, block-rate(partner of 30), pre-boss(partner of 24) |
+| 26 | - | 100 | 97 | 58 | 0.72 | 14 | 51 | 31.9 | 60 |  |
+| 27 | - | 98 | 93 | 61 | 1.22 | 15 | 54 | 33.9 | 300* |  |
+| 28 | - | 100 | 100 | 99 | 0 | 0 | 51 | 17.8 | 300* |  |
 | 29 | - | 98 | 88 | 25 | 1.22 | 28 | 54 | 46.9 | 60 |  |
-| 30 | B | 41 | 50 | 26 | 1.88 | 59 | 54 | 77.9 | 300* | final(partner of 50), block-rise(partner of 35), block-rate(partner of 35), sector-rise(partner of 40) |
+| 30 | B | 37 | 58 | 20 | 1.6 | 59 | 54 | 77.9 | 60 | block-rate, block-rise(partner of 35), block-rate(partner of 35), sector-rise(partner of 40) |
 | 31 | H | 100 | 100 | 100 | 0 | 0 | 35 | 12.3 | 60 |  |
-| 32 | - | 100 | 100 | 70 | 0.25 | 9 | 50 | 26.5 | 60 |  |
-| 33 | - | 100 | 98 | 67 | 0.42 | 11 | 44 | 26.4 | 60 |  |
-| 34 | - | 100 | 100 | 100 | 0 | 0 | 51 | 17.8 | 60 | pre-boss |
-| 35 | B | 55 | 58 | 18 | 1.76 | 55 | 52 | 73.2 | 300* | block-rise, block-rate, block-rise(partner of 40), pre-boss(partner of 34) |
-| 36 | - | 100 | 100 | 92 | 0 | 2 | 44 | 17.4 | 60 |  |
-| 37 | - | 100 | 100 | 88 | 0.53 | 4 | 47 | 20.5 | 60 |  |
-| 38 | - | 100 | 100 | 82 | 0.68 | 5 | 50 | 22.5 | 60 |  |
-| 39 | - | 100 | 100 | 93 | 0.07 | 2 | 55 | 21.3 | 60 |  |
-| 40 | B | 50 | 41 | 32 | 2.27 | 59 | 52 | 77.2 | 300* | final(partner of 50), block-rise, block-rise(partner of 45), block-rate(partner of 45), sector-rise |
+| 32 | - | 98 | 83 | 46 | 1.26 | 24 | 55 | 43.3 | 300* |  |
+| 33 | - | 99 | 98 | 63 | 0.53 | 12 | 47 | 28.5 | 300* |  |
+| 34 | - | 100 | 100 | 98 | 0 | 1 | 57 | 21 | 60 | pre-boss |
+| 35 | B | 70 | 58 | 22 | 1.63 | 50 | 52 | 68.2 | 60 | block-rise, block-rate, block-rise(partner of 40), pre-boss(partner of 34) |
+| 36 | - | 100 | 100 | 85 | 0 | 5 | 47 | 21.5 | 60 |  |
+| 37 | - | 100 | 100 | 85 | 0.08 | 5 | 55 | 24.3 | 60 |  |
+| 38 | - | 100 | 97 | 68 | 0.6 | 11 | 55 | 30.3 | 60 |  |
+| 39 | - | 100 | 100 | 97 | 0.15 | 1 | 61 | 22.3 | 60 | pre-boss |
+| 40 | B | 50 | 41 | 32 | 2.27 | 59 | 52 | 77.2 | 300* | final(partner of 50), block-rise, block-rise(partner of 45), block-rate(partner of 45), pre-boss(partner of 39), sector-rise |
 | 41 | H | 100 | 100 | 100 | 0.03 | 0 | 32 | 11.2 | 60 |  |
-| 42 | - | 98 | 95 | 57 | 0.23 | 16 | 46 | 32.1 | 60 |  |
+| 42 | - | 100 | 90 | 40 | 0.92 | 23 | 51 | 40.8 | 60 |  |
 | 43 | H | 100 | 100 | 100 | 0 | 0 | 32 | 11.2 | 60 |  |
-| 44 | - | 100 | 100 | 100 | 0 | 0 | 49 | 17.2 | 60 |  |
-| 45 | B | 21 | 54 | 38 | 1.86 | 59 | 49 | 76.2 | 300* | block-rise, block-rate |
+| 44 | - | 100 | 100 | 100 | 0 | 0 | 60 | 21 | 60 |  |
+| 45 | B | 21 | 54 | 38 | 1.86 | 59 | 49 | 76.2 | 300* | final(partner of 50), block-rise, block-rate |
 | 46 | H | 100 | 100 | 100 | 0 | 0 | 32 | 11.2 | 60 |  |
-| 47 | - | 100 | 100 | 97 | 0.03 | 1 | 49 | 18.2 | 60 |  |
-| 48 | - | 100 | 93 | 70 | 0.73 | 12 | 52 | 30.2 | 60 |  |
-| 49 | - | 90 | 92 | 45 | 0.7 | 23 | 48 | 39.8 | 60 |  |
+| 47 | - | 100 | 100 | 100 | 0.02 | 0 | 55 | 19.3 | 60 |  |
+| 48 | - | 100 | 83 | 35 | 1.02 | 27 | 57 | 47 | 60 |  |
+| 49 | - | 97 | 93 | 32 | 0.7 | 24 | 51 | 41.8 | 60 |  |
 | 50 | B | 78 | 55 | 6 | 2.07 | 54 | 65 | 76.8 | 300* | final |
 
 ## PASS RULES
 
-- **FAIL** boss 10: 31% at 80 ms, must be 35-85%
-- **FAIL** level 50 (55%) is not the lowest 80 ms rate: 10 (31%), 25 (46%), 30 (50%), 40 (41%), 45 (54%) are as low or lower
-- **FAIL** rule a: block 11-15 averages D 31.3, only 0.6 above the block before (30.7), needs 3
-- **FAIL** rule e: block 11-15 averages 88.8% at 80 ms, not below the block before (85.6%)
-- **FAIL** rule e: block 16-20 averages 90.6% at 80 ms, not below the block before (88.8%)
-- **FAIL** rule a: block 21-25 averages D 32.2, only -5 above the block before (37.2), needs 3
-- **FAIL** rule a: block 31-35 averages D 31.2, only -8.9 above the block before (40.1), needs 3
-- **FAIL** rule e: block 31-35 averages 91.2% at 80 ms, not below the block before (84%)
-- **FAIL** rule a: block 36-40 averages D 31.8, only 0.5 above the block before (31.2), needs 3
-- **FAIL** rule a: block 41-45 averages D 29.6, only -2.2 above the block before (31.8), needs 3
-- **FAIL** rule e: block 41-45 averages 89.8% at 80 ms, not below the block before (88.2%)
+- **FAIL** level 50 (55%) is not the lowest 80 ms rate: 10 (39%), 25 (46%), 40 (41%), 45 (54%) are as low or lower
+- **FAIL** rule a: block 11-15 averages D 33.7, only 3 above the block before (30.7), needs 3
+- **FAIL** rule e: block 11-15 averages 90.4% at 80 ms, not below the block before (87.2%)
+- **FAIL** rule a: block 21-25 averages D 36.1, only -3.2 above the block before (39.4), needs 3
+- **FAIL** rule e: block 26-30 averages 87.2% at 80 ms, not below the block before (86.8%)
+- **FAIL** rule a: block 31-35 averages D 34.7, only -7 above the block before (41.7), needs 3
+- **FAIL** rule e: block 31-35 averages 87.8% at 80 ms, not below the block before (87.2%)
+- **FAIL** rule a: block 36-40 averages D 35.1, only 0.5 above the block before (34.7), needs 3
+- **FAIL** rule a: block 41-45 averages D 32.1, only -3 above the block before (35.1), needs 3
+- **FAIL** rule e: block 41-45 averages 88.8% at 80 ms, not below the block before (87.6%)
 - **FAIL** rule d: level 9 (D 13) is 6.5 easier than the other non-boss levels of its block (19.5), max 2
-- **FAIL** rule d: level 24 (D 19.5) is 5.1 easier than the other non-boss levels of its block (24.6), max 2
-- **FAIL** rule d: level 34 (D 17.8) is 3.9 easier than the other non-boss levels of its block (21.7), max 2
-- **FAIL** rule f: sector 4 averages D 31.5, not above sector 3 (36.2)
+- **FAIL** rule d: level 24 (D 19.5) is 11.7 easier than the other non-boss levels of its block (31.2), max 2
+- **FAIL** rule d: level 34 (D 21) is 7 easier than the other non-boss levels of its block (28), max 2
+- **FAIL** rule d: level 39 (D 22.3) is 3.1 easier than the other non-boss levels of its block (25.4), max 2
+- **FAIL** rule f: sector 4 averages D 34.9, not above sector 3 (38.9)
 
 ## Top death spots at 80 ms (bosses and flagged levels)
 
 - level 5: boss at 80% x61, laser at 70% x35, void at 70% x3
-- level 9: laser at 80% x12
-- level 10: boss at 90% x361, rotor at 30% x197, rotor at 80% x50
+- level 9: laser at 80% x2
+- level 10: boss at 90% x490, rotor at 80% x51, rotor at 60% x45
 - level 15: boss at 90% x505, well at 30% x73, rotor at 60% x29
-- level 20: boss at 90% x381, laser at 50% x61, void at 50% x34
+- level 20: boss at 90% x83, laser at 50% x12, void at 50% x7
 - level 24: void at 90% x4, void at 60% x1, laser at 60% x1
 - level 25: laser at 70% x287, boss at 90% x177, rotor at 30% x76
-- level 30: boss at 90% x379, laser at 70% x100, rotor at 30% x41
-- level 35: boss at 90% x368, laser at 50% x96, rotor at 30% x23
+- level 30: boss at 90% x60, laser at 70% x14, rotor at 30% x9
+- level 35: boss at 90% x72, laser at 50% x19, rotor at 60% x2
+- level 39: laser at 50% x7, void at 30% x2
 - level 40: boss at 90% x563, void at 40% x72, laser at 50% x25
 - level 45: boss at 90% x352, laser at 60% x157, rotor at 60% x33
 - level 50: laser at 60% x297, boss at 90% x110, laser at 70% x89
