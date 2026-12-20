@@ -11,7 +11,7 @@
      well     chance per section of a gravity well (0 = none; WELL_PLAN below has the count and strength).
      portal   chance per section of a portal pair (0 = none; PORTAL_PLAN below).
      switch   chance per section of a switch + gate section (0 = none; SWITCH_PLAN below has the count, the timer and the special cases).
-     Ascent 2 (levels 41-50): ONE twist per level + at most one older mechanic (never wells / portals with wind).
+     Ascent 2 (levels 41-50): ONE twist per level + at most one older mechanic (never wells / portals with wind); the final boss (50) is switch + portal + fog at low density.
      shrink   chance per plain hop that the anchor is a shrinking one (pink: it melts while the ball holds it; SHRINK_PLAN below has the time). 0 = none
      fog      radius in px of the visible circle around the ball (never below CFG.FOG_MIN = 320). 0 = clear
      gale     wind multiplier on every gust zone of the level (2 = doubled wind; the 'wind' column still says how many gusts). 0 = normal. Last column.
@@ -61,18 +61,18 @@ const LEVEL_TABLE = [
   [15000, 208, .62, 59, 132, 0, .12, 0, .13, 0, 0, .13, 0, 0, 0, 0, 0, 0, 0], // 38  rotors + laser gates + amber anchors
   [15000, 210, .68, 60, 136, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, .12, 0, 0, 0], // 39  switch + portal
   [15000, 214, .7, 62, 141, 0, 0, .12, 0, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  BOSS: switch (also opens the boss gate) + portal + sliding anchors, low density, no wind
-  // ---- Ascent 2 (41-50): one twist per level + at most one older mechanic; no wells / portals with wind; bonus rounds after 42, 45, 48
+  // ---- Ascent 2 (41-50): one twist per level + at most one older mechanic (50: three at low density); no wells / portals with wind; bonus rounds after 42, 45, 48
   //  len    gap  tight v0   v1  glass fragl moving gate boost wind spin mine well portal switch shrink fog gale
   [11000, 200, .15, 48, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .35, 0, 0], // 41  after final boss: INTRO shrinking anchors - alone, short, long fuse (2.6 s)
-  [15000, 208, .50, 56, 124, 0, 0, .20, 0, 0, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 42  shrink + moving anchors
+  [15000, 208, .5, 56, 124, 0, 0, 0, 0, 0, 0, 0, .14, 0, 0, 0, .3, 0, 0], // 42  shrink + mines
   [11500, 200, .15, 49, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 420, 0], // 43  after bonus: INTRO fog - alone, short, the widest circle (420 px)
   [15000, 208, .50, 57, 128, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 380, 0], // 44  fog + boost anchors
-  [15000, 212, .60, 59, 134, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 45  BOSS: shrink + glass (fuse 2.0 s) + the boss gate
+  [15000, 212, .6, 59, 134, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, .3, 0, 0], // 45  BOSS: shrink + glass + rotors (fuse 2.0 s) + the boss gate
   [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .30, 0, 0, 0, 0, 0, 0, 0, 2], // 46  after boss + bonus: INTRO doubled wind - alone, short, easy gusts
   [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
-  [15000, 212, .55, 59, 132, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0, 0, 0, 340, 0], // 48  fog + laser gates (the gates stay visible in the fog)
+  [15000, 212, .55, 59, 132, 0, 0, 0, .12, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  portal + laser gates
   [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)
-  [15000, 214, .45, 60, 138, .12, 0, 0, 0, 0, .24, 0, 0, 0, 0, 0, 0, 0, 2]  // 50  BOSS (Ascent 2 finale): doubled wind + glass + the boss gate
+  [15000, 214, .75, 64, 146, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, .1, 0, 420, 0] // 50  FINAL BOSS: switch (also opens the boss gate) + portal + fog (420 px), low density, the hardest level; the only tight .75
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
@@ -129,7 +129,9 @@ const PORTAL_PLAN = {
   34: { n: 2, minAlt: 900 },                 // test: two pairs, no wall, the rings are simply the way up (with sliding anchors around)
   35: { n: 1, boss: true },                  // boss twist: side-by-side pair in the approach to the boss gate
   39: { n: 1 },                              // switch + portal (SWITCH_PLAN 39)
-  40: { n: 1 }                               // final boss: switch + portal + moving anchors
+  40: { n: 1 },                              // boss: switch + portal + moving anchors
+  48: { n: 1 },                              // portal + laser gates
+  50: { n: 1 }                               // final boss: switch + portal + fog
 };
 
 /* Switches. The table's 'switch' column (last column, 0 = none; step 5 adds it) is the chance per section; this is the rest of the plan for those levels
@@ -148,7 +150,8 @@ const SWITCH_PLAN = {
   29: { n: 2, dur: 3.5 },                    // switch + boost anchors
   37: { n: 2, dur: 3.5 },                    // switch + one well
   39: { n: 2, dur: 3.25 },                   // switch + one portal pair
-  40: { n: 1, boss: true, dur: 3.0 }         // final boss: one ordinary switch + the boss-gate switch, shortest timer
+  40: { n: 1, boss: true, dur: 3.0 },        // boss: one ordinary switch + the boss-gate switch
+  50: { n: 1, boss: true, dur: 2.75 }        // final boss: one ordinary switch + the boss-gate switch, the shortest timer of the game
 };
 
 /* Shrinking anchors (Ascent 2). The table's 'shrink' column is the chance per plain hop; this is the rest of the plan.

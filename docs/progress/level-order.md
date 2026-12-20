@@ -16,7 +16,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 | 1/6 audit, daily freeze, tooling | done | f3d81e1 | pushed to main as f3d81e1 |
 | 2/6 rows 1-20 + plans + GATE_EASE | done (2 commits: rows 1-10, rows 11-20) | 2294ad2 (1-10), see Push log (11-20) | see Push log |
 | 3/6 rows 21-40 + plans | done (2 commits: rows 21-30, rows 31-40) | 5321b35 (21-30), see Push log (31-40) | see Push log |
-| 4/6 rows 41-50 + plans, final boss | not done | | |
+| 4/6 rows 41-50 + plans, final boss | done | see Push log | see Push log |
 | 5/6 texts, tests and tools updated to the new order | not done | | |
 | 6/6 test-order.js, verify loop until green | not done | | |
 
@@ -26,7 +26,8 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 - 2/6 part 1 (rows 1-10, GATE_EASE 3): pushed to main as 2294ad2
 - 2/6 part 2 (rows 11-20, WELL_PLAN <= 20, GATE_EASE 13/17 deleted): pushed to main as 2ec618d
 - 3/6 part 1 (rows 21-30 + SWITCH_PLAN 21-29, WELL_PLAN 24 / 27, PORTAL_PLAN old entries removed): pushed to main as 5321b35
-- 3/6 part 2 (rows 31-40 + portal block 31-35, plan clean-up): see the next line (filled in right after the push)
+- 3/6 part 2 (rows 31-40 + portal block 31-35, plan clean-up): pushed to main as 8ca5b6e
+- 4/6 (rows 41-50, PORTAL_PLAN 48 / 50, SWITCH_PLAN 50): see the next line (filled in right after the push)
 
 ## Step 1 - what was done
 Files touched:
@@ -131,6 +132,17 @@ Base columns = old row of the same number unless listed; mechanic chances: old v
 - PORTAL_PLAN now = 31 (wall, minAlt 500: the old 21 entry), 32, 33, 34 (n 2, minAlt 900: the old 24 entry), 35 (boss: the old 25 entry), 39, 40 (48 and 50 come in step 4).
 - SWITCH_PLAN now = 21 (first, n 2, 4.5), 22 (n 2, 4.2), 23 (n 2, 4.0), 24 (n 1, 3.8), 25 (boss, n 0, 3.8), 29 (n 2, 3.5), 37 (n 2, 3.5), 39 (n 2, 3.25), 40 (boss, n 1, 3.0); the old 31 / 34 / 35 deleted (50 comes in step 4).
 - Types: every non-boss level <= 3 types, bosses <= 4 (30 has four). No wind with a well / portal (wind only on 9, 10, 17, 26).
+
+## Step 4 - what was done (rows 41-50, `public/js/08a-levels.js`)
+Unchanged old rows: 41 (shrink intro), 43 (fog intro, 420), 44 (fog 380 + boost, "keep the old tuned row"), 46 (gale intro), 47 (gale + moving), 49 (shrink + boost).
+- 42: shrink .30 + mine .14 (was shrink + moving; SHRINK_PLAN 42 t 2.3 still matches) | 45 B: shrink .30 + glass .14 + spinner .12 (spinner chance = old spinner chance; SHRINK_PLAN 45 t 2.0 still matches) |
+  48: portal .12 + gate .12 (old gate chance; fog removed; PORTAL_PLAN 48 { n: 1 }) | 49: SHRINK_PLAN 49 t 1.9 still matches.
+- 50 FINAL BOSS: len 15000, gap 214 (old row 50), tight .75 (the only one above .70), v0 64, v1 146, portal .10 + switch .10 + fog 420, no wind / gale. PORTAL_PLAN 50 { n: 1 },
+  SWITCH_PLAN 50 { n: 1, boss: true, dur: 2.75 } (level 40 keeps 3.0). The densities (.10 / .10) are slightly above level 40's (.08 / .08) and the level has the fastest Void, the
+  tightest numbers, the shortest switch timer and fog on top of both: "highest hazard load" is read as that combination, not as the biggest sum of chances (levels 20 / 30 have more chance mass but
+  no fog / portal / switch). If the render PNGs show the fog unreadable with rings and switches, the brief says: replace fog by moving on level 50 (`moving` .12, fog 0) and note it here.
+- Fog + boss gate + portal rings: the fog draw order (render only) puts hazards, the Void and the finish line above the fog; portal rings and switches are drawn with the other pickups, check the PNGs of the `levels` render scene.
+- Types: every row <= 3 (50: switch, portal, fog); no wind / gale with well / portal anywhere.
 
 ## Known issues to check in the final step
 - CLAUDE.md says "never more than two mechanics per level (final boss 40: up to three)". The task text allows 3 types (boss 4). The task text wins here; CLAUDE.md was not edited.
