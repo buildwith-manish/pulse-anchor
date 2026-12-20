@@ -1,4 +1,4 @@
-# Level order: bot results (run 50596811292, commit 996f278)
+# Level order: bot results (run 50603006819, commit 56e4d10)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run at 80 ms, difficulty points (tools/difficulty.js botScore: 100 - weighted clear rate).
 Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-run. I = intro (light `l`, heavy `H`), B = boss.
@@ -54,7 +54,7 @@ Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-r
 | 47 | - | 100 | 100 | 98 | 0 | 1 | 60 |  |
 | 48 | - | 100 | 98 | 73 | 0.9 | 9 | 60 |  |
 | 49 | - | 100 | 100 | 100 | 0.03 | 0 | 60 |  |
-| 50 | B | 60 | 48 | 10 | 2.03 | 60 | 60 |  |
+| 50 | B | 33 | 45 | 15 | 2.18 | 67 | 60 |  |
 
 ## PASS RULES
 
@@ -71,4 +71,4 @@ Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-r
 - level 35: laser at 10% x33, boss at 80% x29, boss at 90% x18
 - level 40: boss at 80% x46, boss at 90% x21, void at 60% x1
 - level 45: boss at 80% x56, rotor at 50% x26, rotor at 10% x14
-- level 50: laser at 80% x37, laser at 40% x19, laser at 70% x17
+- level 50: laser at 80% x42, boss at 80% x33, laser at 50% x29
