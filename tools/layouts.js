@@ -24,7 +24,7 @@ function hashes() {
 /* "Level order" task: levels 1-50 are re-ordered ON PURPOSE, so the committed 'level N' hashes (old order) are not compared any more;
    bonus rounds and daily layouts still must match the snapshot. Set to false and run `--write` once the task is finished
    (the "Refresh layout snapshot" workflow does that) to pin the new order. */
-const LEVELS_MOVED = true;
+const LEVELS_MOVED = false;
 function check() {
   const now = hashes(), was = JSON.parse(fs.readFileSync(FILE, 'utf8')), keys = Object.keys(was).filter(k => !(LEVELS_MOVED && k.startsWith('level ')));
   const bad = keys.filter(k => was[k] !== now[k]);

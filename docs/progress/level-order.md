@@ -18,7 +18,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 | 3/6 rows 21-40 + plans | done (2 commits: rows 21-30, rows 31-40) | 5321b35 (21-30), see Push log (31-40) | see Push log |
 | 4/6 rows 41-50 + plans, final boss | done | 6037d52 | pushed to main as 6037d52 |
 | 5/6 texts, tests and tools updated to the new order | done | 306aeec | pushed to main as 306aeec |
-| 6/6 test-order.js, verify loop until green | IN PROGRESS: bots all green, 3 tooling / test items open (see "Open items") | 996f278 | pushed to main as 996f278 |
+| 6/6 test-order.js, verify loop until green, 300-run confirmation, layout hashes | done (session 4): verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit | 95252e6 / 56e4d10 / (hash commit by CI) | pushed to main as 6fd5e18, 95252e6, 56e4d10 |
 
 ## Push log
 (one line per push: step, sha)
@@ -29,6 +29,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 - 3/6 part 2 (rows 31-40 + portal block 31-35, plan clean-up): pushed to main as 8ca5b6e
 - 4/6 (rows 41-50, PORTAL_PLAN 48 / 50, SWITCH_PLAN 50): pushed to main as 6037d52
 - 5/6 (texts, README, test-remix / test-portals / test-switches updated): pushed to main as 306aeec
+- 6/6 session 4: test-anchor 3600 px: pushed to main as 3332531 | test-order level 50 (4 types): pushed to main as 6fd5e18 | L50 gate .05 / switch .14: pushed to main as 95252e6 | placed-mechanic checks: pushed to main as 56e4d10 | final progress + LEVELS_MOVED false + workflow message: see below | layout hashes: the last commit on main, made by the "Refresh layout snapshot" workflow ("Level order 6/6: refresh tools/layouts.json ...")
 
 ## Step 1 - what was done
 Files touched:
@@ -226,16 +227,82 @@ Verify run 3 (50596458344, on 38a9d51): ALL PASS RULES held at 60 runs (bot rate
   Not tuned: they are not intro levels, every bot rule holds on them, and any chance change moves the whole level layout (plateaus).
   Placed counts per level (gl fr mv ga bo wi sp mi we po sw sh) are printed by the same test (see CI log of `static`).
 
-## Open items (resume here in the next session; everything else of step 6 is done)
-1. `tools/test-anchor.js` still throws `TypeError: Cannot read properties of undefined (reading 'x')` (anchors[ax] undefined inside __trial). It is NOT the stage choice (it fails on level 13 = stage 16, and on level 6 = stage 6).
-   It passed before this task, so a table / row-3 / row-16 change breaks one of its blocks (the first two blocks print OK, the failing one is after "anchor rule"). Find the block (log: `gh run view <id> --log-failed`), probably a block with a hard-coded
-   stage (`startRun(2)` at line 88 = level 3, now a laser-gate intro with GATE_EASE; or `startRun(20)` leftovers: grep). Fix the TEST (guard `if (!anchors[ax]) return [-1, -1, 'skip']` or pick a stage that still has what it needs), not the game.
-2. `tools/test-order.js`: "level 50 = portal + switch + fog, has gate+portal+switch+fog" - L50 has a 4th type (gate .08, deviation listed above; the boss cap is 4). Update that assertion to gate + portal + switch + fog.
-3. windows 41-50: `gate @11190 size 141 median 133ms worst 67ms <-- tight` is still reported. Open `out/windows-41-50.txt` of the run (artifact) to see which level it is: if it is L50 (the gate .08 added in loop 2; the plateau .07-.12 gave 48 % for
-   every value), try gate .07 / .09 / .12 with `sweep.yml` (what=bots,windows) and take one whose windows are ok; if it is L42 try .09 / .11 / .13 (all 19-12 points). Then re-run verify (runs=60), then the flagged 300-run confirmation of the levels
-   within 8 points of a limit: boss 5 (68 %), 15 (62 %), 30 (62 %), 35 (70 %), 50 (48 %, must stay lowest and >= 35 %).
-4. After it is green: write the final bot table (CI writes docs/progress/level-order-results.md) and the human list here: fog and wind on a real screen, boss pockets (15 well, 35 portal pair, 25 / 40 / 50 switch), level 50 fog + portal + switch
-   (render PNGs of the `levels` scene: if the fog is unreadable, replace fog on 50 by moving and note it), real-device feel. Then set LEVELS_MOVED = false in tools/layouts.js and refresh tools/layouts.json (workflow "Refresh layout snapshot").
-5. Not part of this task: the `Deploy game` workflow fails because GitHub Pages is not enabled on the repo (configure-pages: Not Found).
-6. REVOKE THE TOKEN the owner pasted (classic, scopes repo + workflow) when the task is done.
+- Verify run 50603006819 (runs=60, commit 56e4d10): static, byte-identity, windows 1-50, render, all 50 bot jobs green; "All PASS RULES hold" (docs/progress/level-order-results.md, committed by CI). Nothing was flagged, so the workflow's own 300-run re-run had nothing to do.
+- 300-run confirmation (sweep run 50603202691, `what=bots runs=300`, ALL 50 levels, not only the near-edge ones; same bot, seeds 100000+, commit 56e4d10): `tools/level-rules.js` `evaluate()` on the 300-run rates: **no failure**.
+  Margins to the PASS RULES (points / %): boss band 35-85 %: L40 78 -> 77 % (8 under 85), L10 76 %, L50 42 % (7 over 35), L30 60 % / L35 60 % are the lowest bosses after L50; levels 1-9 >= 90 %: lowest L3 97 %; non-boss >= 50 %: lowest L42 93 %;
+  15-point spike rule: L7 and L27 have 1 point left (the tightest rules in the table: L7 14 pts vs L8 0, L27 14 vs L28 0; both are deterministic, the same bot seeds every run); heavy intros >= 10 easier: L43 8 spare, L41 10 spare;
+  after a boss: L26 8 pts vs L24 0, L36 9 vs L34 0 (both harder, rule is about being easier); L50 lowest 80 ms rate: 42 % vs L30 / L35 60 % (18 points of room).
 
+### Final bot table (300 runs per level, 30 / 80 / 250 ms, deaths per run at 80 ms, difficulty points)
+| Level | Strong | Medium | Weak | Deaths/run | Points |
+|---|---|---|---|---|---|
+| 1 | 100 | 100 | 100 | 0 | 0 |
+| 2 | 100 | 100 | 100 | 0 | 0 |
+| 3 | 100 | 97 | 83 | 0.21 | 6 |
+| 4 | 100 | 100 | 100 | 0 | 0 |
+| 5 | 99 | 69 | 65 | 1.27 | 25 |
+| 6 | 100 | 100 | 100 | 0 | 0 |
+| 7 | 100 | 100 | 55 | 0 | 14 |
+| 8 | 100 | 100 | 100 | 0.02 | 0 |
+| 9 | 100 | 100 | 100 | 0.03 | 0 |
+| 10 | 84 | 76 | 26 | 1.54 | 37 |
+| 11 | 100 | 100 | 100 | 0.01 | 0 |
+| 12 | 100 | 100 | 100 | 0.04 | 0 |
+| 13 | 99 | 99 | 80 | 0.52 | 7 |
+| 14 | 100 | 100 | 95 | 0.12 | 2 |
+| 15 | 70 | 69 | 15 | 1.81 | 47 |
+| 16 | 100 | 100 | 100 | 0 | 0 |
+| 17 | 100 | 100 | 100 | 0 | 0 |
+| 18 | 98 | 99 | 99 | 0.04 | 1 |
+| 19 | 100 | 99 | 83 | 0.15 | 6 |
+| 20 | 85 | 72 | 24 | 1.76 | 39 |
+| 21 | 100 | 100 | 100 | 0 | 0 |
+| 22 | 100 | 97 | 85 | 0.32 | 6 |
+| 23 | 100 | 100 | 100 | 0.02 | 0 |
+| 24 | 100 | 100 | 100 | 0 | 0 |
+| 25 | 69 | 72 | 81 | 1.4 | 26 |
+| 26 | 100 | 100 | 75 | 0.19 | 8 |
+| 27 | 100 | 99 | 55 | 0.36 | 14 |
+| 28 | 100 | 100 | 100 | 0.01 | 0 |
+| 29 | 100 | 100 | 99 | 0.01 | 0 |
+| 30 | 85 | 60 | 13 | 1.96 | 48 |
+| 31 | 100 | 100 | 98 | 0 | 1 |
+| 32 | 100 | 98 | 80 | 0.36 | 7 |
+| 33 | 100 | 100 | 100 | 0 | 0 |
+| 34 | 100 | 100 | 100 | 0 | 0 |
+| 35 | 57 | 60 | 9 | 1.78 | 56 |
+| 36 | 100 | 100 | 69 | 0.14 | 9 |
+| 37 | 100 | 100 | 97 | 0.01 | 1 |
+| 38 | 100 | 99 | 91 | 0.16 | 3 |
+| 39 | 100 | 100 | 100 | 0 | 0 |
+| 40 | 80 | 77 | 84 | 1.1 | 20 |
+| 41 | 100 | 100 | 100 | 0 | 0 |
+| 42 | 100 | 93 | 49 | 0.75 | 18 |
+| 43 | 100 | 100 | 100 | 0.02 | 0 |
+| 44 | 100 | 100 | 100 | 0 | 0 |
+| 45 | 69 | 67 | 61 | 1.74 | 34 |
+| 46 | 100 | 100 | 100 | 0 | 0 |
+| 47 | 100 | 100 | 99 | 0 | 0 |
+| 48 | 99 | 98 | 74 | 0.86 | 9 |
+| 49 | 100 | 100 | 100 | 0.03 | 0 |
+| 50 | 39 | 42 | 10 | 2.13 | 68 |
+
+## Deviations (all accepted, all inside "step 6 may change chances / tight / plan numbers / v0 v1")
+- L5 gate chance 0 (boss: glass + fragile only) | L8 gate .06 (the column is > 0, no gate is placed) | L42 shrink + mine + gate .12 | L40 switch n 2 and moving .16 | L50 has a 4th type: gate .05 (was .08) with switch .14 (was .12), SWITCH_PLAN[50].n 3, PORTAL_PLAN[50].n 2
+  (test-order now asserts exactly gate + portal + switch + fog on L50, boss cap 4).
+- Listed in the table, NOT placed (found by the new placement check in test-order.js): L8 gate .06, L12 glass .13, L38 spinner .08 (L5 is no longer one: its gate chance is 0). Not tuned: not intro levels, bot rules hold, chances are plateaus.
+- Gate at 11190 m on L50 (window 133 ms) is gone: gate chance .06-.12 gave the same layout, so the fix was gate .05 + switch .14 (all 4 gates now >= 150 ms).
+
+## Open items (nothing blocks the task; these are for the owner)
+1. `Deploy game` fails because GitHub Pages is not enabled (configure-pages: Not Found). Not part of this task, untouched.
+2. L7 and L27 sit 1 point under the 15-point spike limit (deterministic, green in CI). Any later change to the chances / tight of L7, L8, L27 or L28 needs a re-check with verify.yml.
+3. L12 glass and L38 spinner are in the table but not placed (see Deviations); L8 gate too. Harmless; list them if the level-map text should name placed mechanics only.
+4. Human checklist (nothing of this can be judged by a bot):
+   - fog (43, 44, 50) and wind / gale (9, 10, 17, 26, 46, 47) on a real screen: readable, no flicker, anchors in grab reach visible;
+   - boss pockets: 15 well, 35 portal pair, 25 / 40 / 50 switch (the boss gate really opens, the pocket is reachable);
+   - level 50 with fog + portals + switches + gates together: readable? (If the fog is unreadable: replace fog on 50 by moving, brief says so. Render PNGs: artifact `render` of the verify run.)
+   - real-device feel of levels 3 (laser gates), 7 (laser fan), 11 (well), 16 (mines), 21 (switch), 31 (portal): the intro is gentle, the first new object is understood without text.
+5. REVOKE THE TOKEN (classic PAT, scopes repo + workflow) now. It lived only in /tmp/.ghtok of the sandbox and was never written to the repo.
+
+## Layout hashes
+`LEVELS_MOVED = false` in tools/layouts.js (levels are compared again) and tools/layouts.json is rewritten by the "Refresh layout snapshot" workflow, whose commit message now reads "Level order 6/6: refresh tools/layouts.json". That CI commit is the last commit of the task.
