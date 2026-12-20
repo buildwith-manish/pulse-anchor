@@ -111,6 +111,29 @@ function revealClear(o) {
     if (!Anim.on()) { st.classList.add('got'); return; }
     Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); if (state === 'clear') Snd.shard(1 + k * 2); } }, 450 + k * 300);
   });
+  if (isFinalClear()) finalClearUI();
+}
+/* ---------- Level 50 cleared: no level 51, finish screen once ---------- */
+const isFinalClear = () => seq === TOTAL_STAGES - 1 && !cfg.daily && !cfg.free && !cfg.bonus;
+function finalClearUI() {
+  $('btnNext').classList.add('hide'); $('btnReplay').classList.add('primary');      // nothing after the last level: Replay is the main action
+  $('lcNext').textContent = 'Final level cleared';
+  if (save.finishedGame) return;                                                    // seen once: normal result screen from now on
+  save.finishedGame = true; persist();
+  const all = LEVEL_TABLE.length;
+  $('fnTitle').textContent = 'ALL ' + all + ' LEVELS CLEARED';
+  $('fnStarsTxt').textContent = totalStars() + ' / ' + all * 3;
+  const pc = save.peakCombo || 1;
+  $('fnBestBox').classList.toggle('hide', !(pc > 1));
+  $('fnBest').textContent = 'x' + pc;
+  $('fnStars').innerHTML = [0, 1, 2].map(() => '<span class="lcStar">' + ico('star') + '</span>').join('');
+  $('levelclear').classList.add('hide'); $('finish').classList.remove('hide');
+  [...document.querySelectorAll('#fnStars .lcStar')].forEach((st, k) => {
+    if (!Anim.on()) { st.classList.add('got'); return; }                            // reduced motion: static
+    Anim.later(byTimer => { st.classList.add('got'); if (byTimer) st.classList.add('pop'); }, 300 + k * 300);
+  });
+  if (Anim.on()) Anim.later(byTimer => { if (byTimer && state === 'clear') Snd.starEarn(); }, 1300);   // one celebration sound
+  else Snd.starEarn();
 }
 
 /* ---------- Toasts & achievement toasts ---------- */
@@ -185,7 +208,8 @@ function refreshMenu() {
   refreshDailyBtn();
   $('menuLevel').textContent = save.bestLevel || 1;
   const cur = levelConfig(save.unlocked || 0);
-  $('btnPlay').innerHTML = ico('play') + (cur.bonus ? 'PLAY BONUS ROUND' : 'PLAY LEVEL ' + cur.n);
+  const allDone = (save.unlocked || 0) >= TOTAL_STAGES;           // level 50 cleared: there is no level 51
+  $('btnPlay').innerHTML = ico('play') + (allDone ? 'LEVEL MAP' : cur.bonus ? 'PLAY BONUS ROUND' : 'PLAY LEVEL ' + cur.n);
   $('menuShards').textContent = save.shards;
   $('menuStars').textContent = totalStars();
   /* progress under Play: levels cleared out of all levels (bonus rounds are not counted) */
@@ -317,7 +341,7 @@ async function copyStats() {
 
 /* ---------- Overlay helper ---------- */
 function closeAllOverlays(except) {
-  ['menu', 'map', 'gameover', 'levelclear', 'pause', 'settings', 'achievements', 'daily', 'levelstats'].forEach(id => { if (!except || except.indexOf(id) < 0) $(id).classList.add('hide'); });
+  ['menu', 'map', 'gameover', 'levelclear', 'pause', 'settings', 'achievements', 'daily', 'levelstats', 'finish'].forEach(id => { if (!except || except.indexOf(id) < 0) $(id).classList.add('hide'); });
 }
 
 /* ---------- Level map ---------- */

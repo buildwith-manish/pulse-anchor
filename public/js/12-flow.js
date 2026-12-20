@@ -53,7 +53,7 @@ const isReturning = () => !!(save.tutDone || save.best > 0 || (save.unlocked || 
 function startRun(i, forceTut) {
   Snd.init(); Anim.skip();
   Portal.cancelAd();
-  ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'achievements', 'daily', 'levelstats'].forEach(id => $(id).classList.add('hide'));
+  ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'achievements', 'daily', 'levelstats', 'finish'].forEach(id => $(id).classList.add('hide'));
   el.hud.classList.remove('hide');
   score = 0; peakMult = 1; runShards = 0; banked = 0; revived = false; lives = i === FREE.SEQ ? 1 : MAX_LIVES; seq = i;
   save.newBest = false;
@@ -67,6 +67,7 @@ function startRun(i, forceTut) {
 function nextStage() {
   if (state !== 'clear') return;
   if (cfg.daily) { replayLevel(); return; }         // daily challenge: play the same layout again
+  if (seq >= TOTAL_STAGES - 1) { bankRun(); openMap(); return; }   // after level 50 there is nothing next
   seq++; startLevel();
 }
 /* Replay level: the same level again, same layout (every layout comes from the level number or the date, so nothing has to be remembered).
@@ -306,7 +307,7 @@ document.addEventListener('pointerdown', e => {
 /* guard: only act when the button's overlay is actually on screen (kills rapid double-taps) */
 const onScreen = id => !$(id).classList.contains('hide');
 
-$('btnPlay').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) startRun(save.unlocked || 0); });
+$('btnPlay').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) { if ((save.unlocked || 0) >= TOTAL_STAGES) openMap(); else startRun(save.unlocked || 0); } });
 $('btnFree').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) startRun(FREE.SEQ); });
 $('btnLevels').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu')) openMap(); });
 $('btnRetry').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) startRun(seq); });
@@ -324,6 +325,8 @@ $('btnMapPlay').addEventListener('click', e => {
 $('btnQuit').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('pause')) { Snd.setMusicPaused(false); bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
 $('btnNext').addEventListener('click', e => { e.currentTarget.blur(); nextStage(); });
 $('btnReplay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) replayLevel(); });
+$('btnFnMap').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('finish')) { bankRun(); openMap(); } });
+$('btnFnMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('finish')) { bankRun(); toMenu(); } });
 $('btnLcMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) { bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
 $('btnDailyCh').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu') && dailyUnlocked()) startRun(-1); });
 $('btnResume').addEventListener('click', e => { e.currentTarget.blur(); setPause(false); });
