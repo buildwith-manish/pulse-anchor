@@ -38,7 +38,7 @@ const idx = (list, a) => list.indexOf(a);
 }
 {
   /* the game's own findAnchor(): repeated calls on a live level give one answer and leave the game untouched */
-  G('save.tutDone = true; TUT.stop(false); startRun(2); generate(-3000); state = "playing"; P.x = anchors[3].x + 40; P.y = anchors[3].y + 130; P.vx = 120; P.vy = -280; P.anchor = null');
+  G('save.tutDone = true; TUT.stop(false); startRun(2); generate(-3600); state = "playing"; P.x = anchors[3].x + 40; P.y = anchors[3].y + 130; P.vx = 120; P.vy = -280; P.anchor = null');
   const snap = () => G('JSON.stringify([P.x, P.y, P.vx, P.vy, anchors.map(a => [a.x, a.y, a.dead, a.latched]), lastAnchor && lastAnchor.x, lastAnchorT, time])');
   const s0 = snap(), first = G('anchors.indexOf(findAnchor())');
   assert.ok(first >= 0, 'findAnchor found nothing on a live level');
@@ -85,7 +85,7 @@ const at = (b, dist, deg, extra) => A(b.x + dist * Math.cos(deg * Math.PI / 180)
 G(`(() => {
   for (const k in Snd) if (typeof Snd[k] === 'function') Snd[k] = () => {};
   Snd.sus = {}; burst = ringFx = pop = () => {}; Haptic.buzz = () => {};
-  save.tutDone = true; TUT.stop(false); startRun(2); generate(-3000); state = 'playing';
+  save.tutDone = true; TUT.stop(false); startRun(2); generate(-3600); state = 'playing';
   globalThis.__trial = (ax, dx, dy, vx, vy, dt, dt2) => {          // dt2: the length of the next frame's step if it is not the same          // ball at anchor #ax + (dx, dy); returns [ring index, grabbed index]
     state = 'playing'; barriers = []; boss = null; awaitPress = false; hitStop = 0; held = false;
     const a = anchors[ax]; P.x = a.x + dx; P.y = a.y + dy; P.vx = vx; P.vy = vy; P.anchor = null; P.target = null; P.boosted = false; P.bestY = P.y;
@@ -166,7 +166,7 @@ const trial = (...a) => G('__trial(' + a.join(',') + ')');
 }
 {
   /* d. the ring is only drawn while flying in play */
-  G('startRun(2); generate(-3000); state = "playing"; barriers = []; boss = null; P.anchor = null; P.target = anchors[0]');
+  G('startRun(2); generate(-3600); state = "playing"; barriers = []; boss = null; P.anchor = null; P.target = anchors[0]');
   assert.strictEqual(G('ringTarget() === anchors[0]'), true, 'ring should show while flying in play');
   for (const st of ['paused', 'dead', 'finish', 'menu', 'map', 'clear']) { G(`state = "${st}"`); assert.strictEqual(G('ringTarget()'), null, 'no ring in state ' + st); }
   G('state = "playing"; P.anchor = anchors[0]'); assert.strictEqual(G('ringTarget()'), null, 'no ring while attached');
