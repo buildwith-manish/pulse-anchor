@@ -83,4 +83,4 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 ## Step 18: owner decisions (Skins screen, gems card, icon colours)
 - Removed the old Skins screen and its menu button (the menu dock has 4 buttons). The SKINS data and save.skin stay, so every old save still loads and an equipped skin still colours the default ball and trail. Shards are still earned in levels; they now have no spending screen (a merge with gems is still undecided).
 - Removed the "You have N of PRICE gems. How to earn more" card under an unaffordable item. The button still says NEED N MORE GEMS.
-- Reverted Step 17 (the single pink gem icon): ICONS.gem and ICONS.shard, the in-run pick-up (drawGem) and the --gem colour are back to their earlier look. The owner does not want the new gem icon.
+- Step 17 stays: the owner chose option A, the pink faceted gem, for the whole game. Commit c3743f4 reverted it by mistake; it is restored (02a-icons.js, 10-rendering.js and the pink --gem rules in style.css are exactly as in 81d2ddd).
