@@ -200,7 +200,7 @@ function frame(ts) {
   if (!(dt > 0)) { dt = 0.016; dtMs = 16; } dt = Math.min(dt, 0.05); dtMs = Math.min(dtMs, 250);
 
   qualityMeasure(dtMs);           // auto-detects slow devices once, then never again
-  Q.glow += ((save.quality === 'low' ? 0.7 : 1) - Q.glow) * Math.min(1, dt * 2.5);   // smooth glow fade on quality change
+  Q.glow += ((Q.isLow() ? 0.7 : 1) - Q.glow) * Math.min(1, dt * 2.5);   // smooth glow fade on quality change
   Debug.tick(dtMs);               // no-op unless ?debug=1
 
   if (state === 'playing') {
@@ -409,7 +409,7 @@ function segWire(id, apply) {
 segWire('setSound', v => { save.sound = v === 'on'; applyAudioToggles(); });
 segWire('setMusic', v => { save.music = v === 'on'; applyAudioToggles(); });
 segWire('setVibe', v => { save.vibrate = v === 'on'; if (save.vibrate) Haptic.buzz('star'); });
-segWire('setQual', v => { save.quality = v === 'low' ? 'low' : 'high'; resize(); });
+segWire('setQual', v => { save.quality = v === 'low' ? 'low' : 'high'; Q._auto = false; Q._checked = true; resize(); });   // an explicit choice wins over the automatic one, which then stays off
 /* reset progress: two-step confirmation */
 $('btnReset').addEventListener('click', e => {
   const b = $('btnReset'); e.currentTarget.blur();

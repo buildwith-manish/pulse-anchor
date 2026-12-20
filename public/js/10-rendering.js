@@ -131,7 +131,10 @@ function drawBackground(s, speed) {
     const z = 0.08 + i * 0.05, bx = VW * (0.2 + 0.3 * i * (neb === 1 ? 1.4 : 1));
     const by = (((i * 0.37 * VH - camY * z * baseScale) % span) + span) % span - VH * 0.2, r = Math.max(VW, VH) * 0.45;
     ctx.setTransform(dpr, 0, 0, dpr, bx * dpr, by * dpr);          // gradient is built at the origin, the blob is moved
-    ctx.fillStyle = nebulaGradient(i, hue + 40 * i, r, Q.profile.glow ? 0.11 : 0.07); ctx.fillRect(-r, -r, r * 2, r * 2);
+    /* only the part of the blob that is on the screen is filled: outside the screen nothing would show (same picture, fewer pixels) */
+    const nx0 = Math.max(-r, -bx), nx1 = Math.min(r, VW - bx), ny0 = Math.max(-r, -by), ny1 = Math.min(r, VH - by);
+    if (nx1 <= nx0 || ny1 <= ny0) continue;
+    ctx.fillStyle = nebulaGradient(i, hue + 40 * i, r, Q.profile.glow ? 0.11 : 0.07); ctx.fillRect(nx0, ny0, nx1 - nx0, ny1 - ny0);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawThemeMotif(th);                                      // one cheap, theme-specific background layer
@@ -785,8 +788,11 @@ function drawPlayer() {
 }
 
 function drawParts() {
+  const ps = baseScale * zoom, vt = camY, vb = camY + VH / ps, vl = W / 2 - VW / (2 * ps), vr = W / 2 + VW / (2 * ps);   // the visible world box
   for (let pi = 0; pi < partN; pi++) {
     const p = parts[pi], k = p.life / p.max;
+    const m = p.size * 2.5 + 6;                                                                                           // nothing outside the screen is drawn
+    if (p.y < vt - m || p.y > vb + m || p.x < vl - m || p.x > vr + m) continue;
     if (p.kind === 'shard') {
       const z = p.size; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, k * 1.6); ctx.fillStyle = p.color;
       ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.rot) * z, p.y + Math.sin(p.rot) * z);
