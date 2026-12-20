@@ -749,7 +749,8 @@ function step(dt) {
   if (cfg.bonus) { bonusLeft -= dt; if (bonusLeft <= 0) { bonusLeft = 0; levelComplete(); return; } }
   const alt = -P.bestY;
   const prog = cfg.bonus ? 0 : clamp(alt / cfg.goal, 0, 1);
-  voidY -= (cfg.bonus ? CFG.VOID_BONUS_SPEED : cfg.free ? freeVoid(alt) : levelRow(cfg.n).v0 + prog * (levelRow(cfg.n).v1 - levelRow(cfg.n).v0)) * dt;
+  const vrow = (cfg.bonus || cfg.free) ? null : rowFor(cfg);          // rowFor: the daily reads its frozen DAILY_TABLE, a level its table row
+  voidY -= (cfg.bonus ? CFG.VOID_BONUS_SPEED : cfg.free ? freeVoid(alt) : vrow.v0 + prog * (vrow.v1 - vrow.v0)) * dt;
   voidY = Math.min(voidY, P.bestY + CFG.VOID_GAP);
 
   /* moving anchors / gates */

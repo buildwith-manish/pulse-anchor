@@ -21,10 +21,15 @@ function hashes() {
   }
   return out;
 }
+/* "Level order" task: levels 1-50 are re-ordered ON PURPOSE, so the committed 'level N' hashes (old order) are not compared any more;
+   bonus rounds and daily layouts still must match the snapshot. Set to false and run `--write` once the task is finished
+   (the "Refresh layout snapshot" workflow does that) to pin the new order. */
+const LEVELS_MOVED = true;
 function check() {
-  const now = hashes(), was = JSON.parse(fs.readFileSync(FILE, 'utf8')), bad = Object.keys(was).filter(k => was[k] !== now[k]);
+  const now = hashes(), was = JSON.parse(fs.readFileSync(FILE, 'utf8')), keys = Object.keys(was).filter(k => !(LEVELS_MOVED && k.startsWith('level ')));
+  const bad = keys.filter(k => was[k] !== now[k]);
   if (bad.length) { console.error('LAYOUT CHANGED: ' + bad.join(', ')); process.exit(1); }
-  console.log('OK: ' + Object.keys(was).length + ' level / bonus / daily layouts identical to the snapshot');
+  console.log('OK: ' + keys.length + ' ' + (LEVELS_MOVED ? 'bonus / daily' : 'level / bonus / daily') + ' layouts identical to the snapshot' + (LEVELS_MOVED ? ' (levels skipped: Level order task)' : ''));
 }
 module.exports = { hashes, check };
 if (require.main === module) {

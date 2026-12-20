@@ -1,7 +1,9 @@
 'use strict';
 /* Headless render check (no browser): runs the game's real render() on a node-canvas and writes PNGs.
      npm i canvas --prefix /tmp/nc            (once; or set CANVAS_DIR to a folder that has node_modules/canvas)
-     node tools/render-check.js [--out /tmp/wells] [--scene wells]
+     node tools/render-check.js [--out /tmp/wells] [--scene wells|levels]
+   Scene "levels" (Level order task): levels 43, 44, 46 and 50 (fog, gale; 50 = fog + portal + switch) built by the real level generator; one frame at the start,
+   one higher up, and one beside the first portal / switch / gale zone of the level; PNGs in --out. It fails only on a render error or exception: a human looks at the PNGs.
    Scene "wells": one well and two anchors on every theme, in High quality, Low quality (no glow, no dust) and with
    prefers-reduced-motion (static swirl, no dust). Prints how many 2D calls each well costs and asserts the Low / reduced rules.
    Also writes one contact sheet per variant (all themes side by side). Only for looking at the result: it asserts nothing about pixels. */
@@ -30,6 +32,31 @@ function load(reduced) {
   vm.createContext(ctx); vm.runInContext(code + '\n;globalThis.G = src => eval(src);', ctx, { filename: 'game.js' });
   ctx.main = main; return ctx;
 }
+
+/* ---------- scene "levels" ---------- */
+async function levelsScene() {
+  const g = load(false), G = g.G;
+  G(`for (const k in Snd) if (typeof Snd[k] === 'function') Snd[k] = () => {}; Snd.sus = {}; save.tutDone = true; save.quality = 'high'; Haptic.buzz = () => {}`);
+  const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === n) return i; throw new Error('level ' + n + ' not found'); };
+  const shot = (n, name, x, y) => {
+    G(`state = 'playing'; P.x = ${x}; P.y = ${y}; P.vx = 0; P.vy = 0; P.anchor = null; P.target = null; camY = P.y - viewH() * 0.65; voidY = 5000; time = 3; zoom = 1; shake = 0; flash = 0; hitStop = 0; hazOn = false; Q.glow = 1; parts.length = 0; partN = 0; popN = 0`);
+    G('render()');
+    const f = path.join(OUT, `level-${n}-${name}.png`); fs.writeFileSync(f, g.main.toBuffer('image/png')); console.log('  ' + path.basename(f));
+  };
+  for (const n of [43, 44, 46, 50]) {
+    G(`startRun(${stageOf(n)}); TUT.stop(false); generate(-5200)`);
+    const info = JSON.parse(G(`JSON.stringify({ fog: fogRadius(), anchors: anchors.length, barriers: barriers.length, portals: portals.map(p => [p.a.x, p.a.y]), switches: switches.map(s => [s.x, s.y]),
+      gale: zones.filter(z => z.k > 1).map(z => [(z.y0 + z.y1) / 2]), wind: zones.length, boss: !!boss, x0: P.x, y0: P.y })`));
+    console.log(`level ${n}: fog ${info.fog}px, ${info.anchors} anchors, ${info.barriers} barriers, ${info.portals.length} portal pairs, ${info.switches.length} switches, ${info.wind} wind zones (${info.gale.length} doubled)`);
+    shot(n, 'start', info.x0, info.y0);
+    const hi = JSON.parse(G('JSON.stringify(anchors.filter(a => a.y < -3000).sort((a, b) => b.y - a.y)[0] || anchors[anchors.length - 1])'));
+    shot(n, 'high', hi.x, hi.y);
+    if (info.portals.length) shot(n, 'portal', info.portals[0][0], info.portals[0][1] + 150);
+    if (info.switches.length) shot(n, 'switch', info.switches[0][0], info.switches[0][1] + 40);
+    if (info.gale.length) shot(n, 'gale', 240, info.gale[0][0] + 120);
+  }
+}
+if (arg('scene', 'wells') === 'levels') { levelsScene().then(() => console.log('wrote PNGs to ' + OUT), e => { console.error(e); process.exit(1); }); return; }
 
 const VARIANTS = [['high', false, 'high'], ['low', false, 'low'], ['reduced', true, 'high']];   // [name, prefers-reduced-motion, quality]
 const sheets = {};

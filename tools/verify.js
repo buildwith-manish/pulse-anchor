@@ -5,6 +5,11 @@
      identity  --out DIR                  compare base vs HEAD (layouts + bot reports) and fail if a level outside the allowed list differs
      bots      --base-root DIR --out FILE [--runs N]   strong / medium / weak bot clear rates on the changed levels, base -> HEAD
      tests     --task T                   run the tools/test-* scripts of the task
+     plan      --dir D [--out F]          (level-order) read every bot-<n>.json under D, apply the PASS RULES (tools/level-rules.js), write the flagged levels (max 10) as a
+                                          matrix {"level":[..]} + count to F and to $GITHUB_OUTPUT
+     report    --dir D [--md FILE]        (level-order) merge bot-<n>.json with flagged-<n>.json (300 runs win), write the result table (markdown) to FILE and
+                                          $GITHUB_STEP_SUMMARY, set status=pass|fail in $GITHUB_OUTPUT; exits 0 (the workflow fails the run in its last step)
+     identity also takes --layouts-only (no bot reports; used by level-order: daily, bonus rounds and Free mode are compared by layout hash only)
    The allowed list is read from docs/progress/<task>.md. Put a line like
        Changed levels: 8, 17, 37-40, bonus, daily, free
    (or a "## Changed levels" heading with that list on the next line; "none" = nothing). Numbers are level numbers; "bonus", "daily"
@@ -13,7 +18,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const TASKS = ['wells', 'portals', 'switches'];       // what task=all unions
-const ALL_TASKS = [...TASKS, 'remix'];                 // every task that can be asked for by name
+const ALL_TASKS = [...TASKS, 'remix', 'level-order'];  // every task that can be asked for by name
+const TEST_FILE = { 'level-order': 'test-order.js' };  // the unit-test script of a task when it is not test-<task>.js
 const REACTS = [30, 80, 250], NAMES = { 30: 'strong', 80: 'medium', 250: 'weak' };
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const die = msg => { console.error('ERROR: ' + msg); process.exit(1); };
@@ -22,7 +28,7 @@ const sha1 = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16)
 
 function taskFiles(task) {
   if (task === 'all') return TASKS;
-  if (!ALL_TASKS.includes(task)) die('unknown task "' + task + '" (wells | portals | switches | remix | all)');
+  if (!ALL_TASKS.includes(task)) die('unknown task "' + task + '" (wells | portals | switches | remix | level-order | all)');
   return [task];
 }
 const PROGRESS_NAME = { wells: 'gravity-wells' };       // the wells task keeps its notes in docs/progress/gravity-wells.md
@@ -93,6 +99,12 @@ function layouts() {
     G(`localDateKey = () => ${JSON.stringify(d)}; startRun(-1); generate(-cfg.goal-400)`);
     res['daily ' + d] = sha1(snap());
   }
+  /* Free mode: its seed is random, so fix it (the override works on both trees); ~240 sections cover every phase up to 5000 m+ */
+  G('globalThis.__fcOrig = globalThis.__fcOrig || freeConfig; freeConfig = () => Object.assign(globalThis.__fcOrig(), { seed: globalThis.__freeSeed })');
+  for (const seed of [11, 2222]) {
+    G(`globalThis.__freeSeed = ${seed}; startRun(FREE.SEQ); for (let k = 0; k < 6; k++) generate(-60000)`);
+    res['free ' + seed] = sha1(snap());
+  }
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(res, null, 1) + '\n');
   console.log('wrote ' + Object.keys(res).length + ' layout hashes for ' + root + ' -> ' + out);
@@ -119,7 +131,8 @@ function identity() {
   const allowed = parseAllowed(task);
   const L = n => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
   const lb = L('layouts-base.json'), lh = L('layouts-head.json');
-  const bb = botLines(path.join(dir, 'bot-base')), bh = botLines(path.join(dir, 'bot-head'));
+  const layoutsOnly = process.argv.includes('--layouts-only');                     // level-order: no bot reports, daily / bonus / Free are compared by layout hash
+  const bb = layoutsOnly ? {} : botLines(path.join(dir, 'bot-base')), bh = layoutsOnly ? {} : botLines(path.join(dir, 'bot-head'));
   const rows = {};                               // label -> { layout, 30, 80, 250 }
   const row = label => rows[label] = rows[label] || {};
   for (const k of new Set([...Object.keys(lb), ...Object.keys(lh)])) if (lb[k] !== lh[k]) row(k).layout = lb[k] ? (lh[k] ? 'changed' : 'removed') : 'new';
@@ -134,13 +147,14 @@ function identity() {
     if ((m = label.match(/^level (\d+)$/))) return allowed.levels.has(Number(m[1]));
     if (label.startsWith('bonus')) return allowed.flags.has('bonus');
     if (label.startsWith('daily')) return allowed.flags.has('daily');
-    return label === 'free' && allowed.flags.has('free');
+    return label.startsWith('free') && allowed.flags.has('free');
   };
   const labels = Object.keys(rows).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const bad = labels.filter(l => !isAllowed(l));
   const nLevels = new Set([...Object.keys(lb), ...Object.keys(lh)]).size;
   let md = '### Byte-identity: base `' + process.env.BASE_SHA + '` vs HEAD\n\n';
-  md += 'Compared ' + nLevels + ' layouts (levels, bonus rounds, dailies) and every level at ' + REACTS.join(' / ') + ' ms + Free mode.\n\n';
+  md += layoutsOnly ? 'Compared ' + nLevels + ' layouts (levels, bonus rounds, dailies, Free mode seeds) by hash.\n\n'
+    : 'Compared ' + nLevels + ' layouts (levels, bonus rounds, dailies) and every level at ' + REACTS.join(' / ') + ' ms + Free mode.\n\n';
   md += 'Allowed to change: ' + (sorted(allowed.levels).join(', ') || '(no levels)') + (allowed.flags.size ? ' + ' + [...allowed.flags].join(', ') : '') + '\n\n';
   if (allowed.missing.length) md += '> WARNING: no allowed-change list found for ' + allowed.missing.join(', ') + '\n\n';
   if (!labels.length) md += 'No level differs at all.\n';
@@ -188,7 +202,7 @@ function bots() {
 /* ---------- tests ---------- */
 function tests() {
   const task = arg('--task', process.env.TASK || '');
-  const files = task === 'all' ? fs.readdirSync(__dirname).filter(f => /^test-.*\.js$/.test(f)).sort() : [taskFiles(task)[0] && 'test-' + task + '.js'];
+  const files = task === 'all' ? fs.readdirSync(__dirname).filter(f => /^test-.*\.js$/.test(f)).sort() : [taskFiles(task)[0] && (TEST_FILE[task] || 'test-' + task + '.js')];
   const rows = [];
   for (const f of files) {
     console.log('\n===== node tools/' + f + ' =====');
@@ -201,5 +215,50 @@ function tests() {
   if (failed.length) process.exit(1);
 }
 
+/* ---------- level-order: plan + report ---------- */
+function readBotJson(dir) {                          // { n: { bot, flagged } } from every bot-<n>.json / flagged-<n>.json found under dir
+  const found = {};
+  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else { const m = e.name.match(/^(bot|flagged)-(\d+)\.json$/); if (m) { try { (found[+m[2]] = found[+m[2]] || {})[m[1]] = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (err) { console.log('unreadable ' + f); } } } } };
+  if (fs.existsSync(dir)) walk(dir);
+  return found;
+}
+const merged = found => { const out = {}; for (const n of Object.keys(found)) out[n] = found[n].flagged || found[n].bot; return out; };     // the 300-run numbers replace the 60-run ones
+function plan() {
+  const dir = arg('--dir', 'out'), outF = arg('--out', 'plan.json'), R = require('./level-rules');
+  const found = readBotJson(dir), ev = R.evaluate(merged(found));
+  const flagged = ev.flagged.slice(0, 10);
+  const missing = ev.failures.filter(f => f.rule === 'data').map(f => f.level);
+  console.log('levels with bot data: ' + Object.keys(found).length + (missing.length ? '  (missing: ' + missing.join(', ') + ')' : ''));
+  for (const f of ev.failures) console.log((f.rule === 'data' ? 'MISSING ' : 'FAIL ') + f.msg);
+  console.log('flagged for the 300-run re-run (max 10): ' + (flagged.join(', ') || '(none)') + (ev.flagged.length > 10 ? '   not re-run now: ' + ev.flagged.slice(10).join(', ') : ''));
+  const matrix = { level: flagged };
+  fs.writeFileSync(outF, JSON.stringify({ matrix, failures: ev.failures, scores: ev.scores }, null, 1) + '\n');
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'matrix=' + JSON.stringify(matrix) + '\ncount=' + flagged.length + '\n');
+  summary('### Level order: plan\n\n' + (ev.failures.length ? ev.failures.map(f => '- ' + f.msg).join('\n') : 'No PASS RULE is broken by the first run.') + '\n\nRe-run with 300 runs: ' + (flagged.join(', ') || 'none') + '\n');
+}
+function report() {
+  const dir = arg('--dir', 'out'), mdFile = arg('--md', ''), R = require('./level-rules'), runId = process.env.GITHUB_RUN_ID || 'local';
+  const found = readBotJson(dir), data = merged(found), ev = R.evaluate(data);
+  const failBy = {}; for (const f of ev.failures) for (const n of [f.level, ...f.with]) (failBy[n] = failBy[n] || []).push(f.rule + (n === f.level ? '' : '(partner of ' + f.level + ')'));
+  let md = '# Level order: bot results (run ' + runId + ', commit ' + (process.env.GITHUB_SHA || 'local').slice(0, 7) + ')\n\n';
+  md += 'Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run at 80 ms, difficulty points (tools/difficulty.js botScore: 100 - weighted clear rate).\n';
+  md += 'Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-run. I = intro (light `l`, heavy `H`), B = boss.\n\n';
+  md += '| Level | Role | Strong % | Medium % | Weak % | Deaths/run | Points | Runs | Flags |\n|---|---|---|---|---|---|---|---|---|\n';
+  for (let n = 1; n <= 50; n++) {
+    const d = data[n], role = [R.HEAVY.includes(n) ? 'H' : R.LIGHT.includes(n) ? 'l' : '', R.isBoss(n) ? 'B' : ''].filter(Boolean).join('+') || '-';
+    if (!d) { md += `| ${n} | ${role} | - | - | - | - | - | 0 | **no data** |\n`; continue; }
+    md += `| ${n} | ${role} | ${d.rates[30]} | ${d.rates[80]} | ${d.rates[250]} | ${d.deaths ? d.deaths[80] : '-'} | ${ev.scores[n]} | ${d.runs}${found[n].flagged ? '*' : ''} | ${(failBy[n] || []).join(', ') || ''} |\n`;
+  }
+  const real = ev.failures;
+  md += '\n## PASS RULES\n\n' + (real.length ? real.map(f => '- **FAIL** ' + f.msg).join('\n') : '**All PASS RULES hold.**') + '\n';
+  const top = [];
+  for (const n of Object.keys(data).map(Number).sort((a, b) => a - b)) { const sp = data[n].spots && data[n].spots[80]; if (sp && sp.length && (failBy[n] || R.isBoss(n))) top.push(`- level ${n}: ${sp.slice(0, 3).map(x => x[0] + ' x' + x[1]).join(', ')}`); }
+  if (top.length) md += '\n## Top death spots at 80 ms (bosses and flagged levels)\n\n' + top.join('\n') + '\n';
+  if (mdFile) { fs.mkdirSync(path.dirname(path.resolve(mdFile)), { recursive: true }); fs.writeFileSync(mdFile, md); }
+  summary(md);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'status=' + (real.length ? 'fail' : 'pass') + '\n');
+  console.log(real.length ? 'FAIL: ' + real.length + ' PASS RULE(s) broken' : 'PASS: all PASS RULES hold');
+}
+
 const cmd = process.argv[2];
-({ resolve, layouts, identity, bots, tests }[cmd] || (() => die('usage: node tools/verify.js resolve|layouts|identity|bots|tests ...')))();
+({ resolve, layouts, identity, bots, tests, plan, report }[cmd] || (() => die('usage: node tools/verify.js resolve|layouts|identity|bots|tests|plan|report ...')))();

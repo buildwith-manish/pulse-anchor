@@ -76,9 +76,25 @@ const LEVEL_TABLE = [
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
-/* The daily challenge plays rows 4-11. Level 11 became the gravity-well intro, so the daily keeps level 11's old row (daily layouts must never change). */
-const DAILY_ROW_11 = { len: 13500, gap: 195, tight: .23, v0: 44, v1: 97, glass: .13, fragile: .16, moving: .14, gate: .11, boost: .16, wind: .15, spinner: 0, mine: 0, well: 0 };
-const rowFor = c => (c.daily && c.n === 11) ? DAILY_ROW_11 : levelRow(c.n);
+/* The daily challenge plays level feels 4-11 (dailyConfig: n = 4..11). Its layouts must NEVER change, so it does not read LEVEL_TABLE at all:
+   DAILY_TABLE is a frozen copy of the rows 4-11 as they were before the "Level order" task (commit ac1ba37; row 11 is the old pre-well row 11).
+   The daily's void speed (09-simulation.js) and its chunk picker (08b-chunks.js, via dailyIntro) read the same frozen data.
+   Bonus rounds and Free mode never read the table (bonus: safe anchors only; Free: freeRow()), so they need no copy. */
+const DAILY_TABLE = [
+//  len    gap  tight v0   v1  glass fragl moving gate boost wind spin mine well portal switch shrink fog gale
+  [  9500,  191,  .09,  40,   87,    0,    0,  .12,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 4
+  [ 10500,  194,  .21,  43,   96,  .12,  .15,  .14,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 5  (boss)
+  [ 11000,  192,  .05,  41,   91,    0,    0,    0,  .07,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 6
+  [ 11500,  193,  .18,  42,   94,  .12,  .15,  .13,  .10,  .16,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 7
+  [ 12000,  196,  .22,  44,   97,  .13,  .15,  .13,  .09,  .16,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 8
+  [ 12500,  198,  .32,  47,  104,    0,    0,    0,    0,    0,  .16,    0, 0, 0, 0, 0, 0, 0, 0], // 9
+  [ 13000,  196,  .15,  45,   99,  .13,   .1,  .14,  .08,  .16,  .15,    0, 0, 0, 0, 0, 0, 0, 0], // 10 (boss)
+  [ 13500,  195,  .23,  44,   97,  .13,  .16,  .14,  .11,  .16,  .15,    0, 0, 0, 0, 0, 0, 0, 0]  // 11 (the old pre-well row 11, was DAILY_ROW_11)
+].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
+/* the mechanics that were introduced at level n in the OLD table (the daily's chunk picker plays 'easy chunks' on them); frozen */
+const DAILY_INTRO = { 4: ['moving'], 6: ['gate'], 7: ['boost'], 9: ['wind'], 11: ['well'] };
+const rowFor = c => (c.daily && DAILY_TABLE[c.n - 4]) || levelRow(c.n);
+const introFor = c => c.daily ? (DAILY_INTRO[c.n] || []) : introducedAt(c.n);
 
 /* Gravity wells. The table's 'well' column is the chance per section; this is the rest of the plan for those levels
      n     how many wells the level gets (a section rolls the chance until n are placed; a late section forces the rest)

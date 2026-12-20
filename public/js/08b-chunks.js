@@ -66,7 +66,8 @@ function pickChunk(row, allowHazard) {
   }
   const u = gr(), hard = Math.max(0, row.tight - 0.25) * 0.8, med = 0.1 + row.tight * 0.6;
   let tier = u < hard ? 2 : u < hard + med ? 1 : 0;
-  if (introducedAt(cfg.n).includes(kind) || (kind === 'wind' && introducedAt(cfg.n).includes('gale'))) tier = 0;        // the level that introduces a hazard uses easy chunks (doubled wind: easy gusts)
+  const intro = introFor(cfg);                         // the daily keeps the intro levels of the old table (DAILY_INTRO), so its layouts never change
+  if (intro.includes(kind) || (kind === 'wind' && intro.includes('gale'))) tier = 0;        // the level that introduces a hazard uses easy chunks (doubled wind: easy gusts)
   const same = CHUNKS.filter(c => c.kind === kind);
   const fits = same.filter(c => c.tier === tier);          // variants take turns by height: same level, same layout
   return fits.length ? fits[Math.floor(Math.abs(genY) / 100) % fits.length] : same[same.length - 1];

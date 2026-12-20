@@ -1,0 +1,111 @@
+# Level order - progress
+
+BASE_SHA: ac1ba378bccb34c9f229582f644b20f9ee77384f
+(`git rev-parse HEAD` of origin/main before any change of this task: "Restore the pink faceted gem icon (owner's option A) ...")
+
+Changed levels: 1-50
+
+(daily, bonus and free are NOT in the list: their layouts must stay byte-identical to BASE_SHA. `tools/verify.js` reads the two lines above.)
+
+Full brief: `docs/progress/level-order-spec.md`. Verify: `gh workflow run verify.yml -f task=level-order -f runs=30` (first run), then `-f runs=60`.
+Start of every session: read this file, `gh run list --workflow verify.yml`, resume at the first step not marked done.
+
+## Steps
+| Step | Status | Commit | Pushed |
+|---|---|---|---|
+| 1/6 audit, daily freeze, tooling | done | see git log ("Level order 1/6") | pushed to main as (filled in by the commit after this one, see "Push log") |
+| 2/6 rows 1-20 + plans + GATE_EASE | not done | | |
+| 3/6 rows 21-40 + plans | not done | | |
+| 4/6 rows 41-50 + plans, final boss | not done | | |
+| 5/6 texts, tests and tools updated to the new order | not done | | |
+| 6/6 test-order.js, verify loop until green | not done | | |
+
+## Push log
+(one line per push: step, sha)
+
+## Step 1 - what was done
+Files touched:
+- `public/js/08a-levels.js`: `DAILY_TABLE` (frozen copy of the pre-task rows 4-11, incl. the old pre-well row 11, replaces `DAILY_ROW_11`), `DAILY_INTRO` (the intro levels of the OLD
+  table for n 4-11: moving 4, gate 6, boost 7, wind 9, well 11), `rowFor(c)` (daily -> DAILY_TABLE), `introFor(c)` (daily -> DAILY_INTRO, else `introducedAt`).
+- `public/js/08b-chunks.js`: `pickChunk` reads `introFor(cfg)` (without this the daily's "easy chunks on the intro level" would follow the NEW intro levels: daily n=7 would become a
+  spinner-intro level and its layout would change).
+- `public/js/09-simulation.js`: the Void speed reads `rowFor(cfg)` (the daily used `levelRow(cfg.n)`, i.e. the table row, which changes in steps 2-4). Levels: same row as before.
+- `tools/layouts.js`: `LEVELS_MOVED = true`: the committed `level N` hashes (old order) are skipped by `tools/test.js`; bonus and daily hashes are still compared.
+  Set it to false and refresh with `--write` (workflow "Refresh layout snapshot") when the task is done.
+- `tools/verify.js`: task `level-order` (ALL_TASKS, test file `test-order.js`), Free-mode layout hashes in `layouts` (`free 11`, `free 2222`: the Free seed is fixed by overriding
+  `freeConfig`), `identity --layouts-only`, new commands `plan` and `report`.
+- `tools/level-rules.js` (new): the PASS RULES as one pure function (uses `botScore` of tools/difficulty.js).
+- `tools/bot-level.js` (new): one level, 30/80/250 ms, `--runs N`, own seed range (run index + 100000), `bot-<level>.json` (or `--name flagged`). It reads `setup()` / `play()`
+  from tools/bot.js text, so the bot is exactly the same; tools/bot.js and tools/bot-shard.js are unchanged.
+- `tools/render-check.js`: scene `levels` (43, 44, 46, 50: start frame, a frame higher up, a frame beside the first portal / switch / gale zone; PNGs; fails only on an exception).
+- `.github/workflows/verify.yml`: `task` option `level-order`, input `runs`; jobs `lo-static`, `lo-byte-identity`, `lo-bots` (50, max-parallel 40, timeout 60), `lo-windows` (5 groups),
+  `lo-render`, `lo-plan`, `lo-flagged` (timeout 150), `lo-report` (only job with contents: write). The old jobs are skipped for level-order and unchanged otherwise
+  (bot-shards got `max-parallel: 40`; its 40 shards and the 120 min timeout are kept).
+- `docs/progress/level-order.md` (this file), `docs/progress/level-order-spec.md` (the brief).
+
+NOT run (step discipline): nothing of this was executed except `node --check` (syntax only) on the changed scripts. All of it is exercised for the first time by the step 6 run.
+
+## Step 1 - the audit (everything keyed to a level number or to the table)
+Game (`public/js`):
+- `08a-levels.js`: LEVEL_TABLE, `levelRow`, `rowFor`, DAILY_TABLE, WELL_PLAN, PORTAL_PLAN, SWITCH_PLAN, SHRINK_PLAN (keyed by n), GATE_EASE + `gateEase(n, alt)`, `introducedAt(n)`
+  (first row with the column > 0). Fog radius and gale multiplier are the table columns themselves (no plan).
+- `08-world.js`: `levelTask(n)` (per-level goal: skips glass / skim goals when the row has no glass / gate / spinner; goals are saved by stage index, so a changed goal type keeps the
+  old "done" flag), `dailyConfig` (n = 4 + hash % 8 = 4..11), `levelConfig` (n from seq; goal = row.len; theme = (n-1) % 6 = by position, not by mechanic; boss = n % BOSS_EVERY),
+  `wellPlan/portalPlan/switchPlan` (table column > 0 and plan entry, default { n: 1 }), `fogRadius`, `shrinkFuse` (SHRINK_PLAN[n].t), `genTeach(id)` + `teachQ` (12-flow: intro levels
+  get two safe teaching anchors for every new type except well/portal/switch/fog/gale), boss gate (`spawnBoss`, tier = floor(n/5), `inBossZone`, boss pockets: `wellBoss`,
+  `portalBoss`, `switchBoss` run for cfg.boss levels whose row has well / portal / switch), `genSegment` (reads `rowFor(cfg)`).
+- `08b-chunks.js`: `pickChunk` (tight -> easy / medium / hard mix; intro level -> easy chunks), gate width `max(125, 175 - tight*45) + gateEase + gateExtra`, gate amplitude (tight > .35),
+  spinner length / speed, mine amplitude / speed.
+- `09-simulation.js`: Void speed v0 -> v1 by progress (`rowFor`), hints: `switchHintOn`, `wellHintOn`, `portalHintOn` (intro level only, via `introducedAt`), NEW banners from `featAlt`.
+- `11-ui.js`: level map text `stageDesc` ("Theme: ... NEW: <FEATURES msg of introducedAt(n)>"), level stats screen (rows 1..LEVEL_TABLE.length, boss row marker), map progress text.
+- `01-config.js`: `FEATURES` (the NEW banner texts; `introducedAt` maps them to levels), `ASCENT2_FROM: 41` (the "ASCENT 2" label on levels 41+, in 11-ui / 12-flow; stays by position),
+  `BOSS_EVERY`, `LEVELS_PER_BONUS`, `TOTAL_STAGES: 66`, THEMES (by position), ACHIEVEMENTS (count based: cleared, stars, boss, glass smashed ... none keyed to a level number).
+- `11b-shop-econ.js`: gem reward "first well / portal / switch clear" = first cleared level whose ROW has that column > 0 (`SHOP_ECON.tier`, once per mechanic): follows the table, no level
+  number inside; the first portal level moves 21 -> 31 and the first switch level 31 -> 21 (a player who played the old order already has the tier flags).
+- Shop unlock conditions (`02b-items.js`, `03-save.js` shopProgress): counts only (cleared, noHit, stars, boss, dailyDone, firstTiers). No level number. Nothing to change.
+- Stars / goals / level stats: `save.stars[seq]`, `save.goals[seq]`, attempt log by level number n. seq and n do not move (bonus rounds stay count-based): no migration.
+- `12-flow.js`: `buildLevel` (teachQ, twistIntro, switchFirst), `startLevel` ("ASCENT 2 · " + theme, "· BOSS GATE").
+Who reads the table besides generation:
+- Bonus rounds: NO. Their generation (`genSegment` bonus branch) uses only the shared RNG and `pickX`; Void speed is `VOID_BONUS_SPEED`. Layout hashes are in the identity check anyway.
+- Free mode: NO. `freeRow(alt)` builds its own row; `freeConfig().n = 1`, so `gateEase(1, ...)` / `introducedAt(1)` read nothing. Free layout hashes added to the identity check.
+- Daily: YES, three places (generation row, Void speed, `introducedAt` in `pickChunk`), and `gateEase(n)` (n 8 and 10 keep their GATE_EASE values, so it needs no copy; do NOT change those two
+  entries). All three are frozen by DAILY_TABLE / DAILY_INTRO (see step 1 above). Well / portal / switch plans are never active for the daily (`cfg.daily` guard), fog / shrink / gale
+  neither (`twistOn()`).
+Tools and tests with hard-coded levels (updated in step 5, checked in step 6; none of them runs in build steps):
+- `tools/test.js` (`layouts.check()`: handled in step 1 by LEVELS_MOVED), `tools/layouts.json` (old level hashes, refreshed at the end).
+- `tools/test-wells.js` (well intro = 11, "first row with a well is level 11" stays true; "only boss 15 has a well" stays true; `n > 40 continue`: old content = levels <= 40 -
+  the scan needs to cover 1-50), `tools/test-portals.js` (`introducedAt(21)` = portal -> 31; `n > 40`), `tools/test-switches.js` (`introducedAt(31)` = switch -> 21, "no switch before
+  31" -> 21, intro stage lookup `st31`; `n > 40`), `tools/test-remix.js` (TWIST / WANT_OLD / INTRO maps for 41-50, "no wells / portals / switches anywhere", "at most one older mechanic",
+  "nothing changes for levels 1-40" - the new rows 42, 45, 48, 49, 50 and many levels < 41 break these), `tools/browser-check.js` (LEVEL_TABLE.length + 1), `tools/test-difficulty.js` (pure).
+- `tools/bot.js` (`--chunks` plays stage 17), `tools/gap-search.js` (edits LEVEL_TABLE rows), `tools/perf-check.js`, `tools/perf-micro.js` (level 36), `tools/shot-compare.js` (scene
+  list by stage), `tools/windows.js` (--level), `tools/planner.js` (reads z.k, no level), `tools/baseline-5b904f2/` (old bot reports), `tools/layouts.json`.
+- `.github/workflows/layouts-refresh.yml` (message text says "Switches 6/6"; use it at the end to pin the new level hashes).
+
+## How `tight` and GATE_EASE work (read in step 1)
+- `tight` (0..1): gate gap = max(125, 175 - tight*45) px (+ gateEase + gateExtra); gate sways (amp 32) when tight > .35; spinner half length = (66 + tight*14), speed = 1.0 + tight*0.8;
+  mine amplitude 52 + tight*34, speed 1.1 + tight*0.6; chunk tier mix: hard = max(0, tight-.25)*.8, medium = .1 + tight*.6. NOT read by wells, portals, switches, shrink, fog, gale, and
+  NOT by moving anchors (their amplitude / speed come from the shared RNG: the brief says tight drives moving-anchor amplitude, the code does not).
+- `GATE_EASE[n] = { until, extra }`: extra gate width in px, `extra * (1 - alt/until * 0.35)` below altitude `until`, applied to every gate move on that level. It IS an "easy gates" rule, so it is
+  applied to level 3 (the gate intro) in step 2.
+
+## Decisions
+- The sandbox was not a git repo (a bare Vite template), so the repo was cloned into `pulse-anchor/` next to it; "git fetch + reset --hard" was replaced by a fresh clone of origin/main
+  at ac1ba37 (the first commit of the task starts from there).
+- `gh` was not installed: the release binary was downloaded to ~/bin. The token the owner pasted is a classic token with scopes repo + workflow; `gh auth login` refuses it (needs read:org),
+  so it was put into gh's own config (~/.config/gh/hosts.yml, outside the repo) and git uses `gh auth git-credential`. It is in no repo file. REVOKE IT when the task is done.
+- Identity for level-order = layout hashes only (levels, bonus rounds, daily dates, Free mode with two fixed seeds). The 40 bot shards of the old identity run are not used for this task
+  (they would add ~100 jobs and only compare bot text of levels that are allowed to change). The old jobs stay for the other tasks.
+- `windows` has 5 jobs (the groups 1-10 ... 41-50 of the brief), not 6.
+- Level 5 is a boss: the boss rule (35-85%) applies to it, not the "levels 1-9 >= 90%" rule (which would contradict it). Level 50 "lowest" is strict: lower than every other non-intro level.
+- "Non-intro" in the level 50 rule = not in {2,3,4,6,7,8,9} and not in {11,16,21,31,41,43,46} (level 1 and all bosses count as non-intro).
+- PASS RULES use 80 ms for the clear rates; difficulty points = botScore (0.25 / 0.45 / 0.30 weights at 30 / 80 / 250 ms), no player stats.
+
+## Known issues to check in the final step
+- CLAUDE.md says "never more than two mechanics per level (final boss 40: up to three)". The task text allows 3 types (boss 4). The task text wins here; CLAUDE.md was not edited.
+- tools/test-wells / test-portals / test-switches / test-remix hard-code the old schedule (see audit). Step 5 updates them best-effort without running them; any failure in the `static` job
+  of step 6 is a test/tooling fix, not a game fix.
+- `tools/layouts.json` still holds the old level hashes (skipped via LEVELS_MOVED). Refresh + set LEVELS_MOVED = false at the very end (or leave it and say so).
+- First-time CI code: `layouts` free hashes, `bot-level.js` (function-source extraction from bot.js), the `plan` / `report` commands, the `levels` render scene and the new workflow jobs have
+  never run. Expect one or two tooling fix loops in step 6 before level tuning starts.
+- Flagged re-runs of 300 runs per level may need more than 150 minutes on a slow level; if one times out, raise `timeout-minutes` or split the delays.
+- The sandbox cannot run anything (by order). Everything above is unverified until the step 6 run.
