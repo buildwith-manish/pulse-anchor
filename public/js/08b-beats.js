@@ -140,7 +140,7 @@ function beatRow(r, first, shrink) {
   return Object.assign({}, base, {
     tight: first ? 0.02 : clamp(base.tight * E.tm[r - 1], 0.05, 0.8),
     glass: 0, fragile: 0, moving: 0, gate: 0, boost: 0, wind: 0, spinner: 0, mine: 0, shrink: shrink || 0,
-    gateExtra: first ? 55 : E.gate[r - 1], spinMul: first ? 0.75 : E.spin[r - 1], spinScale: first ? 1 : BEAT_SPIN_LEN[r - 1]
+    gateExtra: first ? 55 : E.gate[r - 1], spinMul: first ? 0.55 : E.spin[r - 1], spinScale: first ? 0.85 : BEAT_SPIN_LEN[r - 1]
   });
 }
 /* Shard lines (Open item 3a): the levels with a shard/gem goal (levelTask() in 08-world.js, TASK_ORDER[(n-1)%6] === 'shards', never falls back like glass does)
