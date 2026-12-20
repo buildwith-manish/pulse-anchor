@@ -53,6 +53,10 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 ## Step 13: anchor centred in the stage
 - Ball / bundle / rope views: the anchor sits at the exact middle of the stage (y0 + hS*0.5, x = W/2). The ball radius is capped by stage height and by the visible width (ball: min(0.26 hS, 0.7 hw); rope: min(0.38 hS, hw*0.95/0.91)) so the ball, rope and orbit ring stay inside the stage on phones (360x640, 390x844) and on a 1440x900 desktop window. Effects keeps its own layout (release and crash needs the laser below); trail has no anchor.
 
+## Step 14: game-size anchor everywhere
+- SHOP_CAM_Z is 1 for every tab (the game's own zoom, 08-world.js zoom = 1) and the ball tab's zoom pulse is gone, so the anchor, ball and rope are the same size on Ball, Bundles, Rope, Effects and Trail, as in play. Positions from step 13 are unchanged (anchor centred on Ball / Bundles / Rope).
+- Desktop side effect: at zoom 1 the game's own side walls (dashed lines at the world edges) are visible on every tab on wide windows, as they are in the game.
+
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).

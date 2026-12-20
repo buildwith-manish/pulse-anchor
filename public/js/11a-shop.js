@@ -19,7 +19,7 @@ function shopStageRect() {
 /* Per-tab camera. Show-only: its own tiny motion, never the game's step(). The camera is just zoom + a scripted ball path:
    ball / bundle: close-up (zoom 3, slow pulse), trail: figure-eight path, rope: wide close swing, effects: release + crash loop (zoom 1.6),
    themes: wide view with a small swing. prefers-reduced-motion: the scene is run once to a fixed moment and then shown as a still frame. */
-const SHOP_CAM_Z = { ball: 3, trail: 1.1, rope: 1.5, fx: 1.6, theme: 1 };
+const SHOP_CAM_Z = { ball: 1, trail: 1, rope: 1, fx: 1, theme: 1 };           // the game's own zoom (1) everywhere, so the anchor, ball and rope are the same size as in play
 const SHOP_STILL_T = { ball: 0.9, trail: 1.7, rope: 0.7, theme: 0.8 };       // fx runs until just after the crash instead
 const shopCamKey = () => shopTab === 'bundle' ? 'ball' : shopTab;               // bundles use the Ball close-up
 function shopDemoReset() {
@@ -41,7 +41,7 @@ function shopSwingTo(a, R, ang, w) {            // ball hangs on the anchor at a
 }
 function shopSceneStep(dt) {
   const k = SD.cam; SD.clock += dt; SD.t += dt;
-  zoom = SHOP_CAM_Z[k] * (k === 'ball' && !SD.still ? 1 + 0.03 * Math.sin(SD.clock * 2.2) : 1);   // slow pulse (ball close-up only, not in reduced motion)
+  zoom = SHOP_CAM_Z[k];                                 // no zoom pulse: same scale as the game
   const s = baseScale * zoom, y0 = SD.top / s, hS = SD.h / s, hw = VW / (2 * s), c = SD.clock;
   time += dt; camY = 0; boss = null;
   if (k === 'ball') {                                   // close-up: the ball hangs near the middle of the stage and sways a little
