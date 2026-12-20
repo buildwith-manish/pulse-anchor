@@ -785,3 +785,10 @@ body.sides::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:no
   -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(var(--lx,0px) - 12px),transparent var(--lx,0px),transparent calc(100% - var(--lx,0px)),#000 calc(100% - var(--lx,0px) + 12px),#000 100%);
   mask-image:linear-gradient(90deg,#000 0,#000 calc(var(--lx,0px) - 12px),transparent var(--lx,0px),transparent calc(100% - var(--lx,0px)),#000 calc(100% - var(--lx,0px) + 12px),#000 100%)}
 .sdHint{margin-top:18px;font-size:10px;letter-spacing:.14em;line-height:1.5;text-transform:uppercase;color:var(--acc);opacity:.8}
+/* game over and pause: two buttons side by side (each at least 48 px tall); .one = a single button spans the row */
+.btnPair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.btnPair.one{grid-template-columns:1fr}
+.btnPair .btn{margin:0;min-width:0;min-height:52px;padding:12px 6px;font-size:14px;letter-spacing:.05em;white-space:nowrap;box-sizing:border-box}
+.btnPair .btn .ic{margin:-3px 6px 0 0;width:18px;height:18px}
+#pause .btn.arm{background:#c8183f;border-color:#ffd0d8;color:#fff;box-shadow:none}
+#pause .btn.primary .ic{margin-right:8px}

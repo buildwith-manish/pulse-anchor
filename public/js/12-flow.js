@@ -36,7 +36,7 @@ function startLevel() {
   buildLevel(); updateSide();
   $('levelclear').classList.add('hide');
   state = 'playing'; Portal.gameplayStart(); Snd.levelStart();
-  $('btnQuit').textContent = cfg.free ? 'QUIT TO MENU' : 'QUIT TO LEVEL MAP';
+  { const noMap = !!(cfg.free || cfg.daily); $('btnQuit').classList.toggle('hide', noMap); $('pausePair2').classList.toggle('one', noMap); }
   if (cfg.free) {
     pop(W / 2, -300, 'FREE MODE', '#7ff0ff', 30, true); pop(W / 2, -262, 'ONE ENDLESS CLIMB', '#dff7ff', 13, true);
     hc.lives = hc.lbl = hc.lw = hc.goal = hc.gp = null; return;
@@ -117,7 +117,7 @@ function showGameOver() {
   $('goCause').classList.toggle('hide', !fr); $('goCause').textContent = DEATH_WHY[lastDeath] || 'CRASHED';
   $('goTHeight').classList.toggle('hide', !fr); $('goHeight').textContent = Math.max(0, Math.floor(-P.bestY / 10)).toLocaleString();
   $('goTLevel').classList.toggle('hide', fr);
-  $('btnMenu').textContent = fr ? 'MENU' : 'LEVEL MAP';
+  { const noMap = !!(fr || cfg.daily); $('btnMenu').classList.toggle('hide', noMap); $('goPair').classList.toggle('one', noMap); }    // Free and Daily have no level map: Home only
   $('reviveSub').textContent = fr ? 'Back at your last anchor \u00B7 once per run' : 'Back with 1 life \u00B7 once per run';
   Anim.count($('goShards'), runShards, 600, 350, v => String(Math.round(v)));
   $('goCombo').textContent = 'x' + peakMult;
@@ -136,9 +136,10 @@ function setPause(p) {
     /* a pause forgets every press WITHOUT launching the ball: it stays on its anchor, and nothing that was
        down when the game stopped (finger, mouse button, Space) can count as a press or release later */
     state = 'paused'; dropInput(); awaitPress = false; recordHeight(); Snd.stopHum(); Portal.gameplayStop(); $('pause').classList.remove('hide');
+    $('pauseLvl').textContent = cfg.free ? 'FREE MODE' : cfg.daily ? 'DAILY CHALLENGE' : cfg.bonus ? 'BONUS ROUND' : 'LEVEL ' + cfg.n; disarmLeave();
     Snd.setMusicPaused(true);
   } else if (!p && state === 'paused') {
-    state = 'playing'; dropInput(); $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now();
+    state = 'playing'; dropInput(); $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now(); disarmLeave();
     Snd.setMusicPaused(false);
     /* resumed on an anchor: keep the ball there and freeze the world until the player's next fresh press
        (see pressInput), so it never carries on without them. A ball in free flight just carries on. */
@@ -360,7 +361,24 @@ $('btnMapPlay').addEventListener('click', e => {
   b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk');
   setTimeout(() => b.classList.remove('shk'), 380);
 });
-$('btnQuit').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('pause')) { Snd.setMusicPaused(false); bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
+/* leaving a run from Pause takes two taps: the first arms the button ("TAP AGAIN"), the second goes. Resume is always one tap. */
+let leaveArm = null, leaveT = 0;
+function disarmLeave() {
+  clearTimeout(leaveT);
+  if (leaveArm) { leaveArm.btn.classList.remove('arm'); leaveArm.btn.innerHTML = leaveArm.html; leaveArm = null; }
+}
+function leaveRun(btn, go) {
+  btn.blur();
+  if (!onScreen('pause')) return;
+  if (leaveArm && leaveArm.btn === btn) { disarmLeave(); Snd.setMusicPaused(false); bankRun(); go(); return; }
+  disarmLeave();
+  leaveArm = { btn, html: btn.innerHTML }; btn.classList.add('arm'); btn.textContent = 'TAP AGAIN';
+  leaveT = setTimeout(disarmLeave, 3000);
+}
+$('btnQuit').addEventListener('click', e => leaveRun(e.currentTarget, () => openMap()));
+$('btnPHome').addEventListener('click', e => leaveRun(e.currentTarget, () => toMenu()));
+$('btnPReplay').addEventListener('click', e => leaveRun(e.currentTarget, () => startRun(seq)));
+$('btnHome').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('gameover')) { bankRun(); toMenu(); } });
 $('btnNext').addEventListener('click', e => { e.currentTarget.blur(); nextStage(); });
 $('btnReplay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) replayLevel(); });
 $('btnFnMap').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('finish')) { bankRun(); openMap(); } });

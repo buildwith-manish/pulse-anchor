@@ -33,6 +33,7 @@ const ICONS = {
   gem: 'M6 4h12l3.5 5L12 21 2.5 9z',
   infinity: 'M7.5 8a4 4 0 1 0 0 8c4.5 0 4.5-8 9-8a4 4 0 1 1 0 8c-4.5 0-4.5-8-9-8z',
   replay: 'M4 12a8 8 0 1 0 2.6-5.9M4 4.5v4.6h4.6',
+  home: 'M3.5 11.5L12 4l8.5 7.5M6 10v10h12V10M10 20v-5.5h4V20',
   eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'
 };
 /* these are drawn as solid shapes; everything else is an outline. Add class "ic-o" to draw a filled icon as an outline. */
