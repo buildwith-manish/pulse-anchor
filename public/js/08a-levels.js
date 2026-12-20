@@ -21,16 +21,16 @@
 const LEVEL_COLS = ['len', 'gap', 'tight', 'v0', 'v1', 'glass', 'fragile', 'moving', 'gate', 'boost', 'wind', 'spinner', 'mine', 'well', 'portal', 'switch', 'shrink', 'fog', 'gale'];
 const LEVEL_TABLE = [
 //  len    gap  tight v0   v1  glass fragl moving gate boost wind spin  mine well portal switch shrink fog gale
-  [  6500,  188,    0,  37,   81,    0,    0,    0,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 1
-  [  7500,  190,  .07,  39,   86,  .11,    0,    0,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 2
-  [  8500,  192,  .14,  41,   91,    0,  .14,    0,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 3
-  [  9500,  191,  .09,  40,   87,    0,    0,  .12,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 4  after bonus: ease off
-  [ 10500,  194,  .21,  43,   96,  .12,  .15,  .14,    0,    0,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS
-  [ 11000, 192, .05, 41, 91, 0, 0, 0, .07, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  after boss: ease off
-  [ 11500,  193,  .18,  42,   94,  .12,  .15,  .13,  .10,  .16,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 7
-  [ 12000,  196,  .22,  44,   97,  .13,  .15,  .13,  .09,  .16,    0,    0, 0, 0, 0, 0, 0, 0, 0], // 8
-  [ 12500,  198,  .32,  47,  104,    0,    0,    0,    0,    0,  .16,    0, 0, 0, 0, 0, 0, 0, 0], // 9
-  [ 13000, 196, .15, 45, 99, .13, .1, .14, .08, .16, .15, 0, 0, 0, 0, 0, 0, 0, 0], // 10  after bonus
+  [6500, 188, 0, 37, 81, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 1  none
+  [7500, 190, .07, 39, 86, .11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 2  INTRO glass walls
+  [8500, 192, .14, 41, 91, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 3  INTRO laser gates (GATE_EASE: wide early gates)
+  [9500, 191, .09, 40, 87, 0, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 4  INTRO amber anchors
+  [10500, 194, .21, 43, 96, .12, .15, 0, .08, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS: gate + glass + amber
+  [11000, 192, .05, 41, 91, 0, 0, .12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  INTRO sliding anchors
+  [11500, 193, .14, 42, 94, 0, 0, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, 0, 0], // 7  INTRO rotating lasers (the laser fan)
+  [12000, 196, .22, 44, 97, 0, 0, 0, .09, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  INTRO boost anchors + a few laser gates (GATE_EASE)
+  [12500, 198, .32, 47, 104, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0], // 9  INTRO wind zones
+  [13000, 196, .3, 46, 106, 0, 0, 0, .08, 0, .15, .1, 0, 0, 0, 0, 0, 0, 0], // 10  BOSS: rotors + laser gates + wind (GATE_EASE)
   [ 13500,  195,  .23,  44,   97,    0,    0,    0,    0,    0,    0,    0, 0, .12, 0, 0, 0, 0, 0], // 11  after boss: INTRO gravity wells - one weak well, nothing else
   [ 14000, 200, .18, 49, 109, 0, 0, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, 0, 0], // 12
   [ 14500, 197, .22, 46, 102, .13, .17, .15, .11, .15, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 13  after bonus
@@ -166,7 +166,7 @@ const SHRINK_PLAN = {
    Level 10: its first gates are static and 168 px wide, and they caused most of that level's deaths.
    Levels 8 and 13: the first gate caused most weak-player deaths.
    Level 17: weak players died in its first laser region (10% height); the row itself is the intended climb between 16 and 18, so only its early gates are widened, keeping the rest of the course intact. */
-const GATE_EASE = { 8: { until: 1500, extra: 40 }, 10: { until: 3000, extra: 64 }, 13: { until: 1200, extra: 40 }, 17: { until: 7500, extra: 72 } };
+const GATE_EASE = { 3: { until: 3000, extra: 48 }, 8: { until: 1500, extra: 40 }, 10: { until: 3000, extra: 64 }, 13: { until: 1200, extra: 40 }, 17: { until: 7500, extra: 72 } };
 const gateEase = (n, alt) => { const e = GATE_EASE[n]; return e && alt < e.until ? e.extra * (1 - alt / e.until * 0.35) : 0; };
 
 /* the mechanics that appear for the very first time in level n */
