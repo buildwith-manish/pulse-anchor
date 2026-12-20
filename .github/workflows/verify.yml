@@ -17,6 +17,12 @@ on:
         type: string
         required: false
         default: '60'
+      windows_only:
+        description: level-order / level-beats only - run only the safe-window job (for window fixes)
+        type: choice
+        required: false
+        default: 'no'
+        options: ['no', 'yes']
 permissions:
   contents: read
 env:
@@ -140,7 +146,7 @@ jobs:
   # ===================================================================================================================================
   lo-static:
     name: static
-    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
+    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -165,7 +171,7 @@ jobs:
           exit $fail
   lo-byte-identity:
     name: byte-identity
-    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
+    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -193,7 +199,7 @@ jobs:
           path: out/
   lo-bots:
     name: bots L${{ matrix.level }}
-    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
+    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -232,7 +238,13 @@ jobs:
           IFS=- read a b <<< "${{ matrix.group }}"
           mkdir -p out; : > out/windows-${{ matrix.group }}.txt
           for n in $(seq "$a" "$b"); do node tools/windows.js --level "$n" --min 150 | tee -a out/windows-${{ matrix.group }}.txt; done
-          if grep -q '<-- tight' out/windows-${{ matrix.group }}.txt; then echo "::error::a safe release window under 150 ms"; grep -B3 '<-- tight' out/windows-${{ matrix.group }}.txt || true; exit 1; fi
+          if grep -q '<-- tight' out/windows-${{ matrix.group }}.txt; then
+            echo "::error::a safe release window under 150 ms"
+            # the job log is not always readable from outside: put the findings into one short annotation as well
+            DET=$(awk '/^level /{lv=$2} /<-- tight/{gsub(/ +/," "); printf "L%s %s | ", lv, $0}' out/windows-${{ matrix.group }}.txt | cut -c1-6000)
+            echo "::error title=tight windows ${{ matrix.group }}::$DET"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -240,7 +252,7 @@ jobs:
           path: out/
   lo-render:
     name: render
-    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
+    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -262,7 +274,7 @@ jobs:
           path: out/render/
   lo-plan:
     name: plan
-    if: (inputs.task == 'level-order' || inputs.task == 'level-beats') && always()
+    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats') && always())
     needs: [lo-bots]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -288,7 +300,7 @@ jobs:
           path: out/plan.json
   lo-flagged:
     name: flagged L${{ matrix.level }}
-    if: (inputs.task == 'level-order' || inputs.task == 'level-beats') && always() && needs.lo-plan.result == 'success' && needs.lo-plan.outputs.count != '0' && needs.lo-plan.outputs.count != ''
+    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats') && always() && needs.lo-plan.result == 'success' && needs.lo-plan.outputs.count != '0' && needs.lo-plan.outputs.count != '')
     needs: [lo-plan]
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -309,7 +321,7 @@ jobs:
           path: out/flagged-${{ matrix.level }}.json
   lo-report:
     name: report
-    if: (inputs.task == 'level-order' || inputs.task == 'level-beats') && always()
+    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats') && always())
     needs: [lo-static, lo-byte-identity, lo-bots, lo-windows, lo-render, lo-plan, lo-flagged]
     runs-on: ubuntu-latest
     timeout-minutes: 15

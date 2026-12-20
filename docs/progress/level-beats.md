@@ -40,6 +40,13 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 - The four old tests (test-wells / test-portals / test-switches / test-remix) and test-order now encode the beat-engine mix and counts (one well / portal pair / switch per Wl / P / Sw beat, +1 boss portal / switch from the old boss approach);
   tools/test.js length cap 22000. `node tools/test.js` and every tools/test-*.js are green locally, so the `static` job should be green.
 
+## Session 3 (log)
+- Precondition re-checked: level-order done and green (step 6/6, hashes refreshed). The brief of this session repeats the sector mix table; it was compared with LEVEL_TABLE / MIX in tools/test-order.js and is IDENTICAL to the table applied in session 1 and asserted since session 2 (no table change; recorded here as asked).
+- New clone not needed (repo already at 78cf626); gh 2.63.2 in ~/bin; the pasted classic PAT is only in ~/.config/gh/hosts.yml (mode 600) + `gh auth git-credential`; in no repo file. REVOKE IT at the end.
+- Finding: in this sandbox the job LOGS cannot be downloaded (`gh run view --log-failed` and the logs API both fail: blob hosts are not reachable), but run / job lists, check-run annotations and pushes work. So the windows job now also writes its findings (level, laser, median window) into one `::error title=tight windows` annotation (read with `gh api repos/.../check-runs/<job id>/annotations`).
+  The bot results are read from docs/progress/level-beats-results.md (committed by CI), which needs no logs.
+- verify.yml: new input `windows_only` (yes = only the 5 windows jobs run, ~15 s) for window fixes, as the brief asks.
+
 ## Preconditions checked (session 1)
 - docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
   `LEVELS_MOVED = false` in tools/layouts.js, tools/layouts.json refreshed by commit 7bb6bc1, later verify runs (50607172095 etc.) green. => precondition met.
