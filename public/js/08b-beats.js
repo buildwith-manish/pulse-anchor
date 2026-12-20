@@ -130,16 +130,17 @@ const beatCost = us => us.reduce((s, u) => s + moveCost(u.mv), 0);
 /* the table row a move is built with: the level's own row (gap, tight, gale) with every chance zeroed (the SCRIPT decides what comes), tight scaled by the rating */
 /* ease table (loop 2 tuning): extra laser-gate width in px by rating, a tight multiplier by rating, and a rotor speed factor, by level range.
    Same knobs the old generator had (gate width = max(125, 175 - tight * 45) + gateExtra, rotor speed 1 + tight * .8 times spinMul). */
-const BEAT_EASE = n => n <= 9 ? { gate: [48, 32, 16], tm: [0.5, 0.85, 1.1], spin: [0.8, 0.9, 1] }
-                    : n <= 20 ? { gate: [40, 26, 12], tm: [0.5, 0.85, 1.1], spin: [0.8, 0.9, 1] }
-                    : n <= 35 ? { gate: [30, 18, 6], tm: [0.5, 0.85, 1.15], spin: [0.85, 0.93, 1] }
-                    : { gate: [24, 12, 2], tm: [0.55, 0.9, 1.2], spin: [0.88, 0.95, 1] };
+const BEAT_EASE = n => n <= 9 ? { gate: [48, 32, 16], tm: [0.5, 0.85, 1.1], spin: [0.78, 0.85, 0.9] }
+                    : n <= 20 ? { gate: [40, 26, 12], tm: [0.5, 0.85, 1.1], spin: [0.78, 0.85, 0.88] }
+                    : n <= 35 ? { gate: [30, 18, 6], tm: [0.5, 0.85, 1.15], spin: [0.82, 0.88, 0.9] }
+                    : { gate: [24, 12, 2], tm: [0.55, 0.9, 1.2], spin: [0.85, 0.9, 0.92] };
+const BEAT_SPIN_LEN = [1, 0.96, 0.92];                       // rotor blade length factor by rating (session 3: windows >= 150 ms need a shorter blade at rating 3)
 function beatRow(r, first, shrink) {
   const base = levelRow(cfg.n), E = BEAT_EASE(cfg.n);
   return Object.assign({}, base, {
     tight: first ? 0.02 : clamp(base.tight * E.tm[r - 1], 0.05, 0.8),
     glass: 0, fragile: 0, moving: 0, gate: 0, boost: 0, wind: 0, spinner: 0, mine: 0, shrink: shrink || 0,
-    gateExtra: first ? 55 : E.gate[r - 1], spinMul: first ? 0.75 : E.spin[r - 1]
+    gateExtra: first ? 55 : E.gate[r - 1], spinMul: first ? 0.75 : E.spin[r - 1], spinScale: first ? 1 : BEAT_SPIN_LEN[r - 1]
   });
 }
 const beatSeed = (i, id) => hashStr('pulse-anchor:beat:' + cfg.n + ':' + i + ':' + id);
