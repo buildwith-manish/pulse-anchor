@@ -14,8 +14,8 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 ## Steps
 | Step | Status | Commit | Pushed |
 |---|---|---|---|
-| 1/8 audit, mix table, plan tables, verify task | done (see "Step 1") | see Push log | see Push log |
-| 2/8 08b-beats.js: parser, sequencer, switch, beats G L F M S B W (+R, FIN), scripts 1-10 | todo | | |
+| 1/8 audit, mix table, plan tables, verify task | done (see "Step 1") | 0182e6c | pushed to main as 0182e6c |
+| 2/8 08b-beats.js: parser, sequencer, switch, beats G L F M S B W (+R, FIN), scripts 1-10 | done (the library also already has Wl Mi Sw P Sh Fg Ga, BOSS: step 3 only has to script and tune them) | see Push log | see Push log |
 | 3/8 beats Wl Mi Sw P Sh Fg Ga, pairs, BOSS, first meetings, shard lines, scripts 11-25 | todo | | |
 | 4/8 scripts 26-50, lengths from the time plan, goals / stars / rewards | todo | | |
 | 5/8 texts and stats, tools/level-strip.js, docs/levels.md | todo | | |
@@ -25,6 +25,8 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 
 ## Push log
 (one line per push: step, sha)
+- 1/8: pushed to main as 0182e6c. Verify run 50627038641 (runs=30): job `byte-identity` PASS (50 levels may differ; bonus rounds, 3 dailies, 2 Free seeds identical to BASE_SHA); `static` red as announced.
+- 2/8: see the commit "Level beats 2/8" (sha added in the next commit)
 
 ## Preconditions checked (session 1)
 - docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
@@ -161,6 +163,27 @@ levels 1-2 unchanged. New length = target x px/s (rounded to 50 px). Even the lo
 ## Difficulty rules for this task
 Old PASS RULES stay (tools/level-rules.js). New block / sector rules a-f of the brief come in step 7 as tools/level-rules-beats.js. Bots clear levels 1-15 at 100%, so the score alone cannot separate them:
 hazard-load score (defined here, implemented in step 7): load(n) = 100 * (sum of beat ratings x 60 / script seconds) / 24, plus finish speed (v1) / 10, capped at 100; the formula is written again with its numbers when it is coded.
+
+## Step 2 - what was done
+Files: `public/js/08b-beats.js` (new), `index.html` (script tag after 08-world.js), `public/js/08-world.js` (2 lines in genSegment), `public/js/12-flow.js` (3 small changes in buildLevel), `public/js/08a-levels.js` (len of levels 3-10),
+`tools/test-beats.js` (new), `tools/beat-len.js` (new), `tools/test-anchor.js` (its level-6 set-up generates 7000 px instead of 3000: the first moving anchor is now beat 4).
+- Switch: `beatsOn()` = not bonus, not daily, not Free, n 1-50 AND a script exists in BEAT_SCRIPTS. Levels without a script still use the old generator (so steps 3-4 can land level by level). genSegment: `if (beatsOn() && beatSt && !beatSt.legacy) { beatSegment(); return; }`
+  and, on beat levels, the (boss-only) chunk line takes CHUNKS[0]. buildLevel: no teachQ, no switchFirst, `beatInit()` before the first generate(). Daily / bonus / Free read none of this.
+- Geometry: the level is a grid of cells of height B = (goal - 380 - last cell) / (beats - 1); last cell FIN 1000 px, BOSS 2450 px (the start of the old boss approach: portalBoss / switchBoss / wellBoss then run unchanged, in plain hops).
+  `tools/beat-len.js --write` sets `len` so that B = 1456 px = 7 s at the measured 208 px/s (test: |B - 1456| <= 12 from level 3). A cell = 0-2 calm lead-in hops + the beat's moves + plain hops + TWO GAP ANCHORS (the second at the top of the cell,
+  its x from the gap seed hash(level, gapIndex)). So every beat starts at the same anchor whatever came before; the test replaces one beat and compares every other cell (relative to its cell start): identical.
+- Sub-seeds: beat i = hash(level, i, token) for genRng, wellRng, portalRng, switchRng, twistRng (all re-seeded per cell). Beats call `playMove` (hops, glass, gate, spin, mine, gust), `trySwitch`, `tryPortal`, `tryWell`: the existing builders, with a row object built by
+  `beatRow(rating, first)`: the level's own row with every chance zeroed (the script decides), `tight = row.tight x [0.6, 1, 1.35]` by rating (0.02 and wide gates / slow rotors for a first meeting: gateExtra 55, spinMul .75). Wells: K and off from WELL_PLAN scaled by rating
+  (x .85 / 1 / 1.12, off +8 / 0 / -6); switches: dur from SWITCH_PLAN x 1.15 / 1 / .85 (first meeting x 1.2); portals: wall only on a first meeting of a level whose plan has it, rise 330 at rating 3; shrink: row.shrink .2 / .3 / .4, fuse from SHRINK_PLAN.
+  The old section rolls are switched off (wellSt / portalSt / switchSt `.placed = 99`).
+- Fit: every move has a worst-case height (hop 259, glass 320, gate 305, spin 390, mine 330, sw 520, portal 600); a beat must fit B - 350 (about 1106 px). If a pair does not fit the engine drops the calm hop between the parts, then lowers the highest rating, then drops a part
+  and records it in `beatMeta[i].note / miss`; the test fails on any such note, so a script is always authored to fit. Consequence: pair beats are compact (two hazards of rating 1-2, e.g. G1+B2, F2+L1, L1+M2); heavy pairs (S2+anything) do not fit a 7 s cell.
+- Beat data for tools: `beatMeta` (per cell: tok, cell y range, index ranges into anchors / barriers / gems / zones / wells / portals / switches, cost, budget, miss, note) and `beatSt`.
+- Definitions the brief left open (used by the test): R beats are exempt from rule f (level 1 is R x 5 + FIN: nothing to repeat); rule f is "no THREE beats in a row with the same set" (= at most 2 consecutive); rating of FIN = 0, of BOSS = 1, of R = 0;
+  half = floor(N / 2) beats for rule d; "first third" = the first ceil(N / 3) beats; a rating-3 beat may be followed by BOSS (boss levels), otherwise by a beat of rating <= 1.
+- Scripts 1-10 (one line each in BEAT_SCRIPTS; see docs/levels.md in step 5 for the strips): all pass the grammar and the placement checks locally (634 checks, tools/test-beats.js): L1 R x5 + FIN | L2 G | L3 G L | L4 F L | L5 F G L (boss) | L6 L M | L7 F S | L8 B G L | L9 L M W | L10 L M S W (boss).
+  Lengths now: L3 13050, L4 13050, L5 14500, L6 13050, L7 14500, L8 15950, L9 15950, L10 20300 px (levels 1-2 unchanged). Level 10 at 98 s is under the 120 s boss cap.
+- The brief's example scripts have more beats than the time plan allows (L3 example 13 beats = 91 s, plan 9 beats = 61 s): the time plan (rule g) wins, so L3 is 9 beats.
 
 ## Known red tests during steps 1-5 (expected, not a regression)
 After the mix table: `node tools/test-order.js` (heavy intro 11 must be alone: it now has the laser at low density, as the brief says), `test-portals.js` (31 has glass), `test-remix.js` (44 has fragile + boost),

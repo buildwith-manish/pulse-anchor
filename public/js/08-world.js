@@ -446,6 +446,7 @@ function genSegment() {
     genY = y; lastGenX = x; return;
   }
   if (teachQ.length) { genTeach(teachQ.shift()); return; }
+  if (beatsOn() && beatSt && !beatSt.legacy) { beatSegment(); return; }     // levels 1-50 with a script (08b-beats.js): one beat cell per call. Daily, bonus and Free never get here
   const alt = -genY, row = cfg.free ? freeRow(alt) : rowFor(cfg), diff = row.tight, r = gr();
   segCount++;
   if (cfg.boss && row.portal > 0 && !portalSt.bossDone && inBossZone(genY - 520) && portalBoss()) return;   // the boss twist: the rings ARE this section
@@ -462,7 +463,7 @@ function genSegment() {
     genY = y; lastGenX = x; return;
   }
   /* everything else is built from hand-made chunks (see 08b-chunks.js) */
-  let chunk = forceChunk || (cfg.free ? pickFreeChunk(alt) : pickChunk(row, alt > CFG.HAZ_FIRST_ALT));
+  let chunk = forceChunk || (cfg.free ? pickFreeChunk(alt) : beatsOn() ? CHUNKS[0] : pickChunk(row, alt > CFG.HAZ_FIRST_ALT));     // beat levels: only the BOSS cell reaches this line, plain hops
   const top = genY - chunkHeight(chunk, row);
   const crowded = -top > cfg.goal - 500 || (boss && top < boss.y + 430 && genY > boss.y - 430);   // keep the finish and boss pockets clear
   if (crowded) { chunk = CHUNKS[0]; if (cfg.boss) wellBoss(); }

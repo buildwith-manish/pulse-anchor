@@ -15,15 +15,16 @@ function buildLevel() {
   lastAnchor = null; lastAnchorT = -9; zoom = 1; pendingClear = false;
   Object.assign(P, { x: W / 2, y: 0, vx: 0, vy: -480, anchor: null, charge: 0, od: 0, buffer: 0, bestY: 0, target: null, dir: 1, pinged: false }); trailClear();
   voidY = CFG.VOID_START;
-  teachQ = cfg.bonus || cfg.daily || cfg.free ? [] : introducedAt(cfg.n).filter(id => id !== 'well' && id !== 'portal' && id !== 'switch' && id !== 'fog' && id !== 'gale').flatMap(id => [id, id]);   // the intro well / portal / switch / fog / gale levels have their real thing and the banner, no teaching stretch (the shrink intro keeps one: two safe practice anchors)
+  teachQ = cfg.bonus || cfg.daily || cfg.free || beatsOn() ? [] : introducedAt(cfg.n).filter(id => id !== 'well' && id !== 'portal' && id !== 'switch' && id !== 'fog' && id !== 'gale').flatMap(id => [id, id]);   // the intro well / portal / switch / fog / gale levels have their real thing and the banner, no teaching stretch (the shrink intro keeps one: two safe practice anchors)
   addAnchor(W / 2 + 70, -170, 'std'); addAnchor(W / 2 - 70, -380, 'std');
   addGem(W / 2 - 10, -280);
   genY = -380; lastGenX = W / 2 - 70;
-  { const swp = switchPlan(); if (swp && swp.first) switchFirst(swp); }   // switch intro: the switch on the first anchor's orbit, the wall above it
+  { const swp = switchPlan(); if (swp && swp.first && !beatsOn()) switchFirst(swp); }   // switch intro: the switch on the first anchor's orbit, the wall above it
   twistIntro = twistOn() ? introducedAt(cfg.n).filter(id => id === 'shrink' || id === 'fog' || id === 'gale') : [];   // Ascent 2: which twist this level introduces (none on every other level)
   if (twistIntro.includes('fog')) featAlt.fog = 365;                                                                    // fog intro: the NEW banner shows at once
   camY = P.y - viewH() * 0.65;
   spawnBoss();                    // boss gate (if this is a boss level) lives in a safe pocket near the finish
+  beatInit();                     // levels 1-50 with a script: the beat grid (08b-beats.js); a no-op for daily, bonus, Free
   generate(camY - 700);
   bonusLeft = cfg.bonus ? cfg.time : 0;
   levelShards0 = runShards;
