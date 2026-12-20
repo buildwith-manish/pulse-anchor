@@ -130,7 +130,7 @@ const beatCost = us => us.reduce((s, u) => s + moveCost(u.mv), 0);
 /* the table row a move is built with: the level's own row (gap, tight, gale) with every chance zeroed (the SCRIPT decides what comes), tight scaled by the rating */
 /* ease table (loop 2 tuning): extra laser-gate width in px by rating, a tight multiplier by rating, and a rotor speed factor, by level range.
    Same knobs the old generator had (gate width = max(125, 175 - tight * 45) + gateExtra, rotor speed 1 + tight * .8 times spinMul). */
-const BEAT_EASE = n => n <= 9 ? { gate: [48, 32, 16], tm: [0.5, 0.85, 1.1], spin: [0.74, 0.74, 0.74] }
+const BEAT_EASE = n => n <= 9 ? { gate: [48, 32, 16], tm: [0.5, 0.85, 1.1], spin: [0.66, 0.62, 0.62] }
                     : n <= 20 ? { gate: [40, 26, 12], tm: [0.5, 0.85, 1.1], spin: [0.74, 0.74, 0.74] }
                     : n <= 35 ? { gate: [30, 18, 6], tm: [0.5, 0.85, 1.15], spin: [0.74, 0.74, 0.74] }
                     : { gate: [24, 12, 2], tm: [0.55, 0.9, 1.2], spin: [0.74, 0.74, 0.74] };
