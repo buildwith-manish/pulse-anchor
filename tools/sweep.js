@@ -17,7 +17,9 @@ if (what.includes('wells')) {
 if (what.includes('windows')) {
   const r = spawnSync('node', ['tools/windows.js', '--level', String(level), '--min', '150'], { cwd: root, encoding: 'utf8', env: process.env });
   const bad = (r.stdout || '').split('\n').filter(l => l.includes('<-- tight')).map(l => l.trim().replace(/\s+/g, ' '));
-  out.push('windows ' + (bad.length ? 'TIGHT: ' + bad.join(' | ') : 'ok'));
+  const cnt = ((r.stdout || '').match(/level \d+: (\d+) lasers/) || [])[1], kinds = {};
+  for (const l of (r.stdout || '').split('\n')) { const m = l.match(/^\s+(gate|spinner)\s/); if (m) kinds[m[1]] = (kinds[m[1]] || 0) + 1; }
+  out.push('windows ' + (bad.length ? 'TIGHT: ' + bad.join(' | ') : 'ok') + ' (' + cnt + ' lasers ' + JSON.stringify(kinds) + ')');
 }
 if (what.includes('bots')) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sweep-'));
