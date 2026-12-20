@@ -1,96 +1,74 @@
-# Level order: bot results (run 50591392918, commit 5631919)
+# Level order: bot results (run 50595886485, commit a24c588)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run at 80 ms, difficulty points (tools/difficulty.js botScore: 100 - weighted clear rate).
 Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-run. I = intro (light `l`, heavy `H`), B = boss.
 
 | Level | Role | Strong % | Medium % | Weak % | Deaths/run | Points | Runs | Flags |
 |---|---|---|---|---|---|---|---|---|
-| 1 | - | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 2 | l | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 3 | l | 100 | 100 | 80 | 0.07 | 6 | 30 |  |
-| 4 | l | 100 | 100 | 100 | 0.03 | 0 | 30 |  |
-| 5 | B | 47 | 57 | 13 | 1.8 | 59 | 30 | final(partner of 50) |
-| 6 | l | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 7 | l | 100 | 97 | 10 | 0.33 | 28 | 30 |  |
-| 8 | l | 100 | 83 | 26 | 1.34 | 30 | 300* | clear, spike |
-| 9 | l | 100 | 100 | 100 | 0.03 | 0 | 300* | spike(partner of 8) |
-| 10 | B | 65 | 36 | 3 | 2.43 | 67 | 300* | final(partner of 50) |
-| 11 | H | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 12 | - | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 13 | - | 100 | 100 | 80 | 0.4 | 6 | 30 |  |
-| 14 | - | 100 | 100 | 97 | 0.1 | 1 | 30 |  |
-| 15 | B | 70 | 57 | 10 | 1.73 | 54 | 30 | final(partner of 50) |
-| 16 | H | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 17 | - | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 18 | - | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 19 | - | 100 | 97 | 77 | 0.13 | 8 | 30 |  |
-| 20 | B | 67 | 40 | 13 | 2.13 | 61 | 30 | final(partner of 50) |
-| 21 | H | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 22 | - | 99 | 83 | 50 | 1.06 | 23 | 300* | spike |
-| 23 | - | 100 | 100 | 100 | 0.02 | 0 | 300* | spike(partner of 22) |
-| 24 | - | 100 | 100 | 100 | 0.03 | 0 | 30 |  |
-| 25 | B | 0 | 27 | 79 | 2.53 | 64 | 300* | boss |
-| 26 | - | 93 | 83 | 87 | 0.8 | 13 | 30 |  |
-| 27 | - | 97 | 63 | 0 | 1.8 | 47 | 30 | spike |
-| 28 | - | 100 | 100 | 97 | 0 | 1 | 30 | spike(partner of 27) |
-| 29 | - | 100 | 100 | 100 | 0.03 | 0 | 30 |  |
-| 30 | B | 36 | 23 | 5 | 2.57 | 79 | 300* | boss |
-| 31 | H | 100 | 100 | 97 | 0 | 1 | 30 |  |
-| 32 | - | 100 | 97 | 77 | 0.37 | 8 | 30 |  |
-| 33 | - | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 34 | - | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 35 | B | 58 | 28 | 17 | 2.52 | 68 | 300* | boss |
-| 36 | - | 97 | 77 | 30 | 1.57 | 32 | 30 | spike |
-| 37 | - | 100 | 100 | 97 | 0 | 1 | 30 | spike(partner of 36) |
-| 38 | - | 56 | 27 | 2 | 2.6 | 73 | 300* | clear, spike |
-| 39 | - | 100 | 100 | 100 | 0 | 0 | 30 | spike(partner of 38) |
-| 40 | B | 92 | 90 | 78 | 0.73 | 13 | 300* | boss |
-| 41 | H | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 42 | - | 100 | 100 | 100 | 0 | 0 | 30 | heavy(partner of 43) |
-| 43 | H | 100 | 100 | 100 | 0.03 | 0 | 30 | heavy |
-| 44 | - | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 45 | B | 73 | 73 | 67 | 1.77 | 29 | 30 |  |
-| 46 | H | 100 | 100 | 100 | 0 | 0 | 30 |  |
-| 47 | - | 100 | 100 | 97 | 0 | 1 | 30 |  |
-| 48 | - | 100 | 77 | 7 | 1.53 | 38 | 30 | spike |
-| 49 | - | 100 | 100 | 100 | 0 | 0 | 30 | spike(partner of 48) |
-| 50 | B | 73 | 83 | 80 | 0.93 | 20 | 30 | final |
+| 1 | - | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 2 | l | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 3 | l | 100 | 100 | 80 | 0.1 | 6 | 60 |  |
+| 4 | l | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
+| 5 | B | 67 | 82 | 72 | 1.05 | 25 | 60 |  |
+| 6 | l | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 7 | l | 100 | 100 | 57 | 0 | 13 | 60 |  |
+| 8 | l | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
+| 9 | l | 100 | 100 | 100 | 0.05 | 0 | 60 |  |
+| 10 | B | 85 | 70 | 27 | 1.57 | 39 | 60 |  |
+| 11 | H | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
+| 12 | - | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
+| 13 | - | 100 | 100 | 73 | 0.48 | 8 | 60 |  |
+| 14 | - | 100 | 100 | 92 | 0.12 | 2 | 60 |  |
+| 15 | B | 83 | 72 | 27 | 1.45 | 39 | 60 |  |
+| 16 | H | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 17 | - | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 18 | - | 100 | 100 | 98 | 0 | 1 | 60 |  |
+| 19 | - | 100 | 97 | 78 | 0.18 | 8 | 60 |  |
+| 20 | B | 85 | 73 | 35 | 1.75 | 35 | 60 |  |
+| 21 | H | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 22 | - | 100 | 98 | 78 | 0.32 | 8 | 60 |  |
+| 23 | - | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
+| 24 | - | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
+| 25 | B | 58 | 75 | 67 | 1.32 | 32 | 60 |  |
+| 26 | - | 100 | 100 | 78 | 0.18 | 7 | 60 |  |
+| 27 | - | 100 | 100 | 60 | 0.3 | 12 | 60 |  |
+| 28 | - | 100 | 100 | 98 | 0.02 | 1 | 60 |  |
+| 29 | - | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
+| 30 | B | 77 | 58 | 10 | 2.05 | 52 | 60 |  |
+| 31 | H | 100 | 100 | 98 | 0 | 1 | 60 |  |
+| 32 | - | 100 | 98 | 73 | 0.37 | 9 | 60 |  |
+| 33 | - | 100 | 100 | 98 | 0 | 1 | 60 |  |
+| 34 | - | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 35 | B | 82 | 72 | 58 | 1.3 | 30 | 60 |  |
+| 36 | - | 100 | 100 | 68 | 0.23 | 10 | 60 |  |
+| 37 | - | 100 | 100 | 95 | 0.02 | 2 | 60 |  |
+| 38 | - | 100 | 100 | 88 | 0.12 | 4 | 60 |  |
+| 39 | - | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 40 | B | 77 | 78 | 75 | 1.13 | 23 | 60 |  |
+| 41 | H | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 42 | - | 98 | 95 | 47 | 0.67 | 19 | 60 |  |
+| 43 | H | 100 | 100 | 100 | 0.02 | 0 | 60 |  |
+| 44 | - | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 45 | B | 73 | 75 | 65 | 1.75 | 29 | 60 |  |
+| 46 | H | 100 | 100 | 100 | 0 | 0 | 60 |  |
+| 47 | - | 100 | 100 | 98 | 0 | 1 | 60 |  |
+| 48 | - | 100 | 98 | 73 | 0.9 | 9 | 60 |  |
+| 49 | - | 100 | 100 | 100 | 0.03 | 0 | 60 |  |
+| 50 | B | 23 | 55 | 63 | 1.58 | 51 | 60 |  |
 
 ## PASS RULES
 
-- **FAIL** level 8: 83% at 80 ms, levels 1-9 need >= 90%
-- **FAIL** boss 25: 27% at 80 ms, must be 35-85%
-- **FAIL** boss 30: 23% at 80 ms, must be 35-85%
-- **FAIL** boss 35: 28% at 80 ms, must be 35-85%
-- **FAIL** level 38: 27% at 80 ms, needs >= 50%
-- **FAIL** boss 40: 90% at 80 ms, must be 35-85%
-- **FAIL** level 8 is 30 points harder than level 9 (max 15)
-- **FAIL** level 22 is 23 points harder than level 23 (max 15)
-- **FAIL** level 27 is 46 points harder than level 28 (max 15)
-- **FAIL** level 36 is 31 points harder than level 37 (max 15)
-- **FAIL** level 38 is 73 points harder than level 39 (max 15)
-- **FAIL** level 48 is 38 points harder than level 49 (max 15)
-- **FAIL** heavy intro 43 is only 0 points easier than level 42 (needs 10)
-- **FAIL** level 50 (83%) is not the lowest 80 ms rate: 5 (57%), 10 (36%), 15 (57%), 20 (40%), 22 (83%), 25 (27%), 26 (83%), 27 (63%), 30 (23%), 35 (28%), 36 (77%), 38 (27%), 45 (73%), 48 (77%) are as low or lower
+**All PASS RULES hold.**
 
 ## Top death spots at 80 ms (bosses and flagged levels)
 
-- level 5: laser at 60% x21, laser at 30% x17, boss at 80% x11
-- level 8: laser at 30% x173, laser at 40% x89, laser at 60% x76
-- level 9: void at 60% x8, void at 80% x1
-- level 10: boss at 80% x278, laser at 70% x176, laser at 10% x65
-- level 15: boss at 80% x23, laser at 60% x11, boss at 90% x7
-- level 20: boss at 80% x38, laser at 50% x10, boss at 90% x4
-- level 22: laser at 40% x238, laser at 60% x58, void at 60% x18
-- level 23: void at 10% x2, void at 50% x2, void at 60% x1
-- level 25: boss at 80% x696, boss at 90% x60, void at 60% x2
-- level 27: laser at 0% x16, laser at 10% x15, laser at 40% x13
-- level 30: boss at 80% x323, rotor at 0% x170, rotor at 10% x107
-- level 35: boss at 80% x279, laser at 20% x263, laser at 40% x117
-- level 36: laser at 60% x27, laser at 70% x11, laser at 0% x5
-- level 38: rotor at 20% x290, laser at 80% x167, rotor at 50% x116
-- level 40: boss at 80% x172, boss at 90% x44, void at 30% x3
-- level 43: void at 60% x1
-- level 45: boss at 80% x28, rotor at 50% x14, rotor at 10% x8
-- level 48: laser at 30% x26, laser at 80% x16, laser at 40% x3
-- level 50: boss at 80% x27, boss at 90% x1
+- level 5: boss at 80% x63
+- level 10: boss at 80% x58, laser at 50% x16, laser at 20% x9
+- level 15: boss at 80% x38, boss at 90% x25, void at 50% x13
+- level 20: boss at 80% x60, laser at 40% x16, laser at 30% x11
+- level 25: boss at 80% x53, boss at 90% x26
+- level 30: rotor at 10% x36, boss at 80% x34, rotor at 0% x23
+- level 35: boss at 80% x39, boss at 90% x33, laser at 60% x4
+- level 40: boss at 80% x46, boss at 90% x21, void at 60% x1
+- level 45: boss at 80% x56, rotor at 50% x26, rotor at 10% x14
+- level 50: boss at 80% x88, boss at 90% x7
