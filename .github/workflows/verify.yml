@@ -6,14 +6,14 @@ on:
         description: Task to verify (shop = the shop unit tests + the shop in a real browser; all = every tools/test-*.js + byte-identity against base_sha with the list of docs/progress/finish.md)
         type: choice
         required: true
-        options: [wells, portals, switches, remix, level-order, shop, all]
+        options: [wells, portals, switches, remix, level-order, level-beats, shop, all]
       base_sha:
         description: Commit before the task started (empty = BASE_SHA from docs/progress/<task>.md)
         type: string
         required: false
         default: ''
       runs:
-        description: level-order only - bot runs per level and delay (first run 30, later runs 60; flagged levels always re-run with 300)
+        description: level-order / level-beats only - bot runs per level and delay (first run 30, later runs 60; flagged levels always re-run with 300)
         type: string
         required: false
         default: '60'
@@ -24,7 +24,7 @@ env:
   BASE_INPUT: ${{ inputs.base_sha }}
 jobs:
   layouts:
-    if: inputs.task != 'level-order' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -48,7 +48,7 @@ jobs:
           name: layouts
           path: out/
   bot-shards:
-    if: inputs.task != 'level-order' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -74,7 +74,7 @@ jobs:
           name: bots-${{ matrix.shard }}
           path: out/shard/
   byte-identity:
-    if: inputs.task != 'level-order' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
     needs: [layouts, bot-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -101,7 +101,7 @@ jobs:
           name: byte-identity
           path: out/
   unit-tests:
-    if: inputs.task != 'level-order' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -112,7 +112,7 @@ jobs:
       - name: Run the tools/test-* scripts for the task
         run: node tools/verify.js tests
   bot-clear-rates:
-    if: inputs.task != 'level-order' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -140,7 +140,7 @@ jobs:
   # ===================================================================================================================================
   lo-static:
     name: static
-    if: inputs.task == 'level-order'
+    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -165,7 +165,7 @@ jobs:
           exit $fail
   lo-byte-identity:
     name: byte-identity
-    if: inputs.task == 'level-order'
+    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -193,7 +193,7 @@ jobs:
           path: out/
   lo-bots:
     name: bots L${{ matrix.level }}
-    if: inputs.task == 'level-order'
+    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -214,7 +214,7 @@ jobs:
           path: out/bot-${{ matrix.level }}.json
   lo-windows:
     name: windows ${{ matrix.group }}
-    if: inputs.task == 'level-order'
+    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -240,7 +240,7 @@ jobs:
           path: out/
   lo-render:
     name: render
-    if: inputs.task == 'level-order'
+    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -262,7 +262,7 @@ jobs:
           path: out/render/
   lo-plan:
     name: plan
-    if: inputs.task == 'level-order' && always()
+    if: (inputs.task == 'level-order' || inputs.task == 'level-beats') && always()
     needs: [lo-bots]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -288,7 +288,7 @@ jobs:
           path: out/plan.json
   lo-flagged:
     name: flagged L${{ matrix.level }}
-    if: inputs.task == 'level-order' && always() && needs.lo-plan.result == 'success' && needs.lo-plan.outputs.count != '0' && needs.lo-plan.outputs.count != ''
+    if: (inputs.task == 'level-order' || inputs.task == 'level-beats') && always() && needs.lo-plan.result == 'success' && needs.lo-plan.outputs.count != '0' && needs.lo-plan.outputs.count != ''
     needs: [lo-plan]
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -309,7 +309,7 @@ jobs:
           path: out/flagged-${{ matrix.level }}.json
   lo-report:
     name: report
-    if: inputs.task == 'level-order' && always()
+    if: (inputs.task == 'level-order' || inputs.task == 'level-beats') && always()
     needs: [lo-static, lo-byte-identity, lo-bots, lo-windows, lo-render, lo-plan, lo-flagged]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -335,20 +335,20 @@ jobs:
           merge-multiple: true
       - name: Table (bots + 300-run re-runs), PASS RULES
         id: report
-        run: node tools/verify.js report --dir out --md docs/progress/level-order-results.md
+        run: node tools/verify.js report --dir out --md docs/progress/${{ inputs.task }}-results.md
       - name: Commit the results file to main (only that file)
-        if: always() && hashFiles('docs/progress/level-order-results.md') != ''
+        if: always() && hashFiles(format('docs/progress/{0}-results.md', inputs.task)) != ''
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add docs/progress/level-order-results.md
+          git add docs/progress/${{ inputs.task }}-results.md
           if git diff --cached --quiet; then echo "results unchanged"; else
-            git commit -m "Level order CI: results ${{ github.run_id }} [skip ci]"
+            git commit -m "${{ inputs.task }} CI: results ${{ github.run_id }} [skip ci]"
             for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
           fi
       - name: Fail the run if a PASS RULE is broken
         if: steps.report.outputs.status == 'fail'
-        run: echo "::error::PASS RULES broken, see the table in the job summary / docs/progress/level-order-results.md"; exit 1
+        run: echo "::error::PASS RULES broken, see the table in the job summary / docs/progress/${{ inputs.task }}-results.md"; exit 1
 
   # ===================================================================================================================================
   # task=shop ("Finish line" 4/5): the shop unit tests (node, no browser) and the real shop in Chromium. task=all runs the browser job too.

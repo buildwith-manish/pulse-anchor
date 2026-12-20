@@ -21,58 +21,58 @@
 const LEVEL_COLS = ['len', 'gap', 'tight', 'v0', 'v1', 'glass', 'fragile', 'moving', 'gate', 'boost', 'wind', 'spinner', 'mine', 'well', 'portal', 'switch', 'shrink', 'fog', 'gale'];
 const LEVEL_TABLE = [
 //  len    gap  tight v0   v1  glass fragl moving gate boost wind spin  mine well portal switch shrink fog gale
-  [6500, 188, 0, 37, 81, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 1  none
-  [7500, 190, .07, 39, 86, .11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 2  INTRO glass walls
-  [8500, 192, .14, 41, 91, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 3  INTRO laser gates (GATE_EASE: wide early gates)
-  [9500, 191, .09, 40, 87, 0, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 4  INTRO amber anchors
-  [10500, 194, .21, 43, 96, .12, .1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  BOSS: gate + glass + amber  [step 6 tuned]
-  [11000, 192, .05, 41, 91, 0, 0, .12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  INTRO sliding anchors
-  [11500, 193, .14, 40, 88, 0, 0, 0, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0], // 7  INTRO rotating lasers (the laser fan)  [step 6 tuned: spinner]  [finish 2/5: v0 42 -> 40, v1 94 -> 88 = more room under the 15-point spike rule (L7 sat at 14 points, limit 15); the Void speed is not read by level generation]
-  [12000, 196, .22, 44, 97, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  INTRO boost anchors  [finish 2/5: gate .06 -> 0: the level never placed a gate (any chance >= .064 places 2 and fails the >= 90 % rule). GATE_EASE[8] stays: the daily challenge (n 8) still has gates]
-  [12500, 198, .32, 47, 104, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0], // 9  INTRO wind zones
-  [13000, 196, .24, 46, 106, 0, 0, 0, .06, 0, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 10  BOSS: rotors + laser gates + wind (GATE_EASE)  [step 6 tuned: spinner, gate, tight]
-  [11000, 195, .15, 40, 89, 0, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0], // 11  INTRO gravity wells: one weak well, nothing else, short
-  [14000, 200, .18, 49, 109, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  well  [finish 2/5: glass .13 -> 0: no glass wall was ever placed here]
-  [14500, 197, .22, 46, 102, 0, .17, .15, 0, 0, 0, .08, 0, 0, 0, 0, 0, 0, 0], // 13  rotors + sliding + amber
-  [15000, 200, .7, 49, 110, 0, 0, .22, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 14  well + sliding anchors (tight capped at .70; the well is softened in WELL_PLAN)
-  [15000, 203, .48, 52, 115, .12, 0, 0, .04, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 15  BOSS: well beside the last section before the gate + laser gates + glass  [step 6 tuned]
-  [11000, 199, .15, 48, 99, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0], // 16  INTRO drifting mines: alone, short, easy
-  [15000, 203, .62, 52, 116, 0, 0, 0, 0, 0, .15, 0, .14, 0, 0, 0, 0, 0, 0], // 17  mines + wind
-  [15000, 205, .56, 54, 121, 0, 0, 0, 0, 0, 0, 0, .14, .1, 0, 0, 0, 0, 0], // 18  mines + well
-  [15000, 202, .7, 51, 114, 0, 0, 0, 0, .15, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 19  two wells + boost anchors (tight capped at .70; wells softened in WELL_PLAN)
-  [15000, 207, .6, 56, 125, 0, 0, .19, .1, 0, 0, 0, .1, 0, 0, 0, 0, 0, 0], // 20  BOSS: mines + laser gates + sliding anchors (no old data for this mix: retune in step 6)  [step 6 tuned: gate, mine, tight]
-  [10500, 196, .15, 44, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 21  INTRO switches: short, easy, alone (switch on the first anchor orbit, laser wall above it, longest timer)
-  [15000, 205, .55, 54, 120, 0, 0, 0, .06, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 22  switch + laser gates  [step 6 tuned: gate]
-  [15000, 208, .45, 57, 128, 0, 0, .19, 0, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 23  switch + sliding anchors
-  [15000, 210, .66, 59, 133, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 24  switch + well
-  [15000, 207, .4, 56, 125, .14, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 25  BOSS: the switch (before the approach pocket) opens the boss gate + glass  [step 6 tuned: tight]
-  [15000, 206, .5, 55, 124, 0, 0, 0, 0, 0, .15, .12, 0, 0, 0, 0, 0, 0, 0], // 26  after boss: rotors + wind (old row 26 base numbers)  [step 6 tuned: tight]
-  [15000, 214, .6, 54, 122, 0, 0, 0, .06, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 27  well + laser gates (old row had v1 141: a spike; listed v0 56, v1 128, tight capped at .70)  [step 6 tuned: tight, gate]  [finish 2/5: v0 56 -> 54, v1 128 -> 122 = more room under the 15-point spike rule (L27 sat at 14 points, limit 15); the Void speed is not read by level generation]
-  [15000, 204, .35, 54, 120, 0, .18, 0, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0], // 28  mines + amber anchors
-  [15000, 208, .5, 55, 124, 0, 0, 0, 0, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 29  two switches + boost anchors
-  [15000, 207, .5, 57, 128, 0, 0, .18, .14, 0, 0, .12, .1, 0, 0, 0, 0, 0, 0], // 30  BOSS: laser gates + sliding anchors + rotors + mines (4 types)  [step 6 tuned: tight]
-  [11000, 198, .15, 46, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, .7, 0, 0, 0, 0], // 31  INTRO portals: one pair, alone, short, easy, a laser wall between the rings
-  [15000, 208, .62, 59, 132, 0, 0, 0, .05, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 32  portal + laser gates (old gate chance .05 kept)
-  [15000, 210, .62, 60, 134, .45, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0], // 33  portal + glass (the old row 33)
-  [15000, 208, .45, 54, 122, 0, 0, .22, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 34  two portal pairs + sliding anchors
-  [15000, 210, .5, 59, 134, 0, 0, 0, .16, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 35  BOSS: side-by-side portal pair in the approach to the boss gate + laser gates  [step 6 tuned]
-  [15000, 214, .55, 59, 134, 0, 0, 0, .07, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 36  after boss: two wells + laser gates (tight capped at .70)  [step 6 tuned: gate, tight]
-  [15000, 210, .62, 59, 131, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 37  switch + one well
-  [15000, 208, .5, 59, 132, 0, .12, 0, .13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 38  laser gates + amber anchors  [finish 2/5: spinner .08 -> 0: no rotor was ever placed here]
-  [15000, 210, .68, 60, 136, 0, 0, 0, 0, 0, 0, 0, 0, 0, .12, .12, 0, 0, 0], // 39  switch + portal
-  [15000, 214, .65, 62, 141, 0, 0, .16, 0, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  BOSS: switch (also opens the boss gate) + portal + sliding anchors, low density, no wind  [step 6 tuned: moving, tight]
+  [6500, 188, 0, 37, 81, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 1  FOUNDATIONS | slot 1 - | none  [level-beats 1/8: mix table; mechanic columns only]
+  [7500, 190, .07, 39, 86, .11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 2  FOUNDATIONS | slot 2 I | G  [level-beats 1/8: mix table; mechanic columns only]
+  [8500, 192, .14, 41, 91, .12, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 3  FOUNDATIONS | slot 3 I | G L  [level-beats 1/8: mix table; mechanic columns only]
+  [9500, 191, .09, 40, 87, 0, .14, 0, .10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 4  FOUNDATIONS | slot 4 I | F L  [level-beats 1/8: mix table; mechanic columns only]
+  [10500, 194, .21, 43, 96, .12, .1, 0, .10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 5  FOUNDATIONS | slot 5 MB | F G L  [level-beats 1/8: mix table; mechanic columns only]
+  [11000, 192, .05, 41, 91, 0, 0, .12, .06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 6  FOUNDATIONS | slot 6 I, easier | L M  [level-beats 1/8: mix table; mechanic columns only]
+  [11500, 193, .14, 40, 88, 0, .14, 0, 0, 0, 0, .09, 0, 0, 0, 0, 0, 0, 0], // 7  FOUNDATIONS | slot 7 I | F S  [level-beats 1/8: mix table; mechanic columns only]
+  [12000, 196, .22, 44, 97, .12, 0, 0, .10, .16, 0, 0, 0, 0, 0, 0, 0, 0, 0], // 8  FOUNDATIONS | slot 8 I | B G L  [level-beats 1/8: mix table; mechanic columns only]
+  [12500, 198, .32, 47, 104, 0, 0, .16, .10, 0, .16, 0, 0, 0, 0, 0, 0, 0, 0], // 9  FOUNDATIONS | slot 9 I | L M W  [level-beats 1/8: mix table; mechanic columns only]
+  [13000, 196, .24, 46, 106, 0, 0, .16, .06, 0, .15, .08, 0, 0, 0, 0, 0, 0, 0], // 10  FOUNDATIONS | slot 10 SB | L M S W  [level-beats 1/8: mix table; mechanic columns only]
+  [11000, 195, .15, 40, 89, 0, 0, 0, .05, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0], // 11  GRAVITY | slot 1 I | L Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [14000, 200, .18, 49, 109, 0, 0, .16, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 12  GRAVITY | slot 2 Ln | M Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [14500, 197, .22, 46, 102, 0, 0, 0, 0, .15, 0, .08, 0, .10, 0, 0, 0, 0, 0], // 13  GRAVITY | slot 3 Pr | B S Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 200, .7, 49, 110, .12, .14, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 14  GRAVITY | slot 4 Pr | F G Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 203, .48, 52, 115, 0, 0, .16, .04, 0, 0, .10, 0, .1, 0, 0, 0, 0, 0], // 15  GRAVITY | slot 5 MB | L M S Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [11000, 199, .15, 48, 99, 0, .06, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, 0, 0], // 16  GRAVITY | slot 6 BR + mine intro | F Mi  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 203, .62, 52, 116, 0, 0, 0, 0, .15, .15, 0, .14, 0, 0, 0, 0, 0, 0], // 17  GRAVITY | slot 7 CB | B Mi W  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 205, .56, 54, 121, 0, 0, 0, .10, 0, 0, 0, .14, .1, 0, 0, 0, 0, 0], // 18  GRAVITY | slot 8 CB | L Mi Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 202, .7, 51, 114, 0, 0, 0, 0, 0, 0, .10, .16, .1, 0, 0, 0, 0, 0], // 19  GRAVITY | slot 9 PS | S Mi Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 207, .6, 56, 125, 0, 0, .19, .1, 0, 0, 0, .1, .10, 0, 0, 0, 0, 0], // 20  GRAVITY | slot 10 SB | L M Mi Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [10500, 196, .15, 44, 96, .06, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, 0, 0, 0], // 21  CONTROL | slot 1 I | G Sw  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 205, .55, 54, 120, 0, 0, 0, .06, 0, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 22  CONTROL | slot 2 Ln | L Sw  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 208, .45, 57, 128, 0, .14, 0, 0, 0, 0, .10, 0, 0, 0, .12, 0, 0, 0], // 23  CONTROL | slot 3 Pr | F S Sw  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 210, .66, 59, 133, 0, 0, .16, 0, .15, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 24  CONTROL | slot 4 Pr | B M Sw  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 207, .4, 56, 125, .14, 0, 0, .10, 0, 0, .10, 0, 0, 0, .1, 0, 0, 0], // 25  CONTROL | slot 5 MB | G L S Sw  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 206, .5, 55, 124, 0, 0, .16, 0, 0, .15, .12, 0, 0, 0, 0, 0, 0, 0], // 26  CONTROL | slot 6 BR | M S W  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 214, .6, 54, 122, 0, 0, .16, .06, 0, 0, 0, 0, .1, 0, 0, 0, 0, 0], // 27  CONTROL | slot 7 CB | L M Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 204, .35, 54, 120, 0, .18, 0, 0, 0, .15, 0, .16, 0, 0, 0, 0, 0, 0], // 28  CONTROL | slot 8 CB | F Mi W  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 208, .5, 55, 124, 0, 0, 0, .10, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0], // 29  CONTROL | slot 9 PS | B L Sw  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 207, .5, 57, 128, 0, 0, .18, .14, 0, 0, .12, 0, 0, 0, .12, 0, 0, 0], // 30  CONTROL | slot 10 SB | L M S Sw  [level-beats 1/8: mix table; mechanic columns only]
+  [11000, 198, .15, 46, 102, .06, 0, 0, 0, 0, 0, 0, 0, 0, .7, 0, 0, 0, 0], // 31  WARP | slot 1 I | G P  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 208, .62, 59, 132, 0, 0, 0, .05, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 32  WARP | slot 2 Ln | L P  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 210, .62, 60, 134, 0, .14, 0, 0, 0, 0, .10, 0, 0, .1, 0, 0, 0, 0], // 33  WARP | slot 3 Pr | F S P  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 208, .45, 54, 122, 0, 0, .22, 0, .15, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 34  WARP | slot 4 Pr | B M P  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 210, .5, 59, 134, .12, 0, 0, .16, 0, 0, .10, 0, 0, .12, 0, 0, 0, 0], // 35  WARP | slot 5 MB | G L S P  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 214, .55, 59, 134, 0, .14, 0, 0, 0, 0, 0, .16, .1, 0, 0, 0, 0, 0], // 36  WARP | slot 6 BR | F Mi Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 210, .62, 59, 131, 0, 0, 0, 0, .15, 0, 0, 0, .1, 0, .12, 0, 0, 0], // 37  WARP | slot 7 CB | B Sw Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 208, .5, 59, 132, 0, .12, 0, 0, 0, .15, .10, 0, 0, 0, 0, 0, 0, 0], // 38  WARP | slot 8 CB | F S W  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 210, .68, 60, 136, .12, 0, 0, 0, 0, 0, 0, 0, 0, .12, .12, 0, 0, 0], // 39  WARP | slot 9 PS | G Sw P  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 214, .65, 62, 141, 0, 0, .16, .10, 0, 0, 0, 0, 0, .08, .08, 0, 0, 0], // 40  WARP | slot 10 SB | L M Sw P  [level-beats 1/8: mix table; mechanic columns only]
   // ---- Ascent 2 (41-50): one twist per level + at most one older mechanic (50: three at low density); no wells / portals with wind; bonus rounds after 42, 45, 48
   //  len    gap  tight v0   v1  glass fragl moving gate boost wind spin mine well portal switch shrink fog gale
-  [11000, 200, .15, 48, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .35, 0, 0], // 41  after final boss: INTRO shrinking anchors - alone, short, long fuse (2.6 s)
-  [15000, 208, .6, 56, 124, 0, 0, 0, .12, 0, 0, 0, .14, 0, 0, 0, .3, 0, 0], // 42  shrink + mines  [step 6 tuned: gate, tight]
-  [11500, 200, .15, 49, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 420, 0], // 43  after bonus: INTRO fog - alone, short, the widest circle (420 px)
-  [15000, 208, .50, 57, 128, 0, 0, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 380, 0], // 44  fog + boost anchors
-  [15000, 212, .6, 59, 134, .14, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0, .3, 0, 0], // 45  BOSS: shrink + glass + rotors (fuse 2.0 s) + the boss gate
-  [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .30, 0, 0, 0, 0, 0, 0, 0, 2], // 46  after boss + bonus: INTRO gale (doubled wind) - alone, short, easy gusts
-  [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  doubled wind + moving anchors
-  [15000, 212, .45, 59, 128, 0, 0, 0, .07, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  portal + laser gates  [step 6 tuned: gate, tight, v1]
-  [13000, 204, .35, 54, 120, 0, 0, 0, 0, .16, 0, 0, 0, 0, 0, 0, .30, 0, 0], // 49  after bonus: ease off - shrink + boost anchors (fuse 1.9 s)
-  [15000, 214, .75, 64, 146, 0, 0, 0, .05, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  FINAL BOSS (KEPT ON PURPOSE: a 4th type, gate .05 - boss cap 4; see docs/progress/level-order.md "Human must look at"): switch (also opens the boss gate) + portal + fog (420 px) + a few gates (4th type, boss cap), low density, the hardest level; the only tight .75  [step 6 tuned: gate .05 / switch .14 keep every gate window >= 150 ms]
+  [11000, 200, .15, 48, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .35, 0, 0], // 41  MASTERY | slot 1 I, alone | Sh  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 208, .6, 56, 124, 0, 0, 0, .12, 0, 0, 0, .14, 0, 0, 0, .3, 0, 0], // 42  MASTERY | slot 2 Ln | L Mi Sh  [level-beats 1/8: mix table; mechanic columns only]
+  [11500, 200, .15, 49, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 420, 0], // 43  MASTERY | slot 3 I, alone | Fg  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 208, .50, 57, 128, 0, .14, 0, 0, .18, 0, 0, 0, 0, 0, 0, 0, 380, 0], // 44  MASTERY | slot 4 Pr | B F Fg  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 212, .6, 59, 134, .14, 0, 0, .10, 0, 0, .12, 0, 0, 0, 0, .3, 0, 0], // 45  MASTERY | slot 5 MB | G L S Sh  [level-beats 1/8: mix table; mechanic columns only]
+  [11500, 200, .20, 49, 108, 0, 0, 0, 0, 0, .30, 0, 0, 0, 0, 0, 0, 0, 2], // 46  MASTERY | slot 6 I, alone | W gale (gale)  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 208, .40, 58, 130, 0, 0, .18, 0, 0, .26, 0, 0, 0, 0, 0, 0, 0, 2], // 47  MASTERY | slot 7 CB | M W (gale)  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 212, .45, 59, 128, 0, .14, 0, .07, 0, 0, 0, 0, 0, .12, 0, 0, 0, 0], // 48  MASTERY | slot 8 CB | F L P  [level-beats 1/8: mix table; mechanic columns only]
+  [13000, 204, .35, 54, 120, 0, 0, 0, 0, 0, 0, .10, 0, .10, 0, .12, 0, 0, 0], // 49  MASTERY | slot 9 PS | S Sw Wl  [level-beats 1/8: mix table; mechanic columns only]
+  [15000, 214, .75, 64, 146, 0, 0, 0, .05, 0, 0, 0, 0, 0, .1, .14, 0, 420, 0] // 50  MASTERY | slot 10 FINAL BOSS | L Sw P Fg  [level-beats 1/8: mix table; mechanic columns only]
 ].map(r => Object.fromEntries(LEVEL_COLS.map((k, i) => [k, r[i]])));
 const levelRow = n => LEVEL_TABLE[Math.min(n, LEVEL_TABLE.length) - 1];
 
@@ -105,14 +105,16 @@ const introFor = c => c.daily ? (DAILY_INTRO[c.n] || []) : introducedAt(c.n);
 const WELL_PLAN = {
   11: { n: 1, K: 800,  off: 100 },
   12: { n: 1, K: 1000, off: 95 },
+  13: { n: 1, K: 1000, off: 95 },            // level-beats: like 12 (pair level: new thing + partner)
   14: { n: 1, K: 1600, off: 75 },
   15: { n: 1, K: 1100, off: 95, boss: true },
   18: { n: 1, K: 1400, off: 90 },
   19: { n: 2, K: 1800, off: 80 },
-  24: { n: 1, K: 1200, off: 95 },
+  20: { n: 1, K: 1400, off: 90 },            // level-beats: sector boss, like 18
   27: { n: 1, K: 1300, off: 95 },
   36: { n: 2, K: 1400, off: 90 },
-  37: { n: 1, K: 1400, off: 90 }
+  37: { n: 1, K: 1400, off: 90 },
+  49: { n: 1, K: 1400, off: 90 }             // level-beats: like 37
 };
 
 /* Portals. The table's 'portal' column is the chance per section; this is the rest of the plan for those levels (filled in step 5)
@@ -148,7 +150,9 @@ const SWITCH_PLAN = {
   24: { n: 1, dur: 3.8 },                    // switch + one well
   25: { n: 0, boss: true, dur: 3.8 },        // boss: only the switch before the approach pocket; it opens the boss gate
   29: { n: 2, dur: 3.5 },                    // switch + boost anchors
+  30: { n: 2, dur: 3.5 },                    // level-beats: sector boss, like 29 (no boss-gate switch)
   37: { n: 2, dur: 3.5 },                    // switch + one well
+  49: { n: 2, dur: 3.5 },                    // level-beats: like 37
   39: { n: 2, dur: 3.25 },                   // switch + one portal pair
   40: { n: 2, boss: true, dur: 3.0 },        // boss: two ordinary switches + the boss-gate switch (step 6: was n 1, 90% clear)
   50: { n: 3, boss: true, dur: 2.75 }        // final boss: ordinary switches + the boss-gate switch, the shortest timer of the game (step 6: n 1 -> 3)
@@ -160,8 +164,7 @@ const SWITCH_PLAN = {
 const SHRINK_PLAN = {
   41: { t: 2.6 },       // intro: alone, the longest fuse
   42: { t: 2.3 },       // + mines
-  45: { t: 2.0 },       // boss: + glass
-  49: { t: 1.9 }        // ease-off level: + boost anchors
+  45: { t: 2.0 }        // boss: + glass + rotors + laser gates (level 49 has no shrink any more: level-beats)
 };
 
 /* Wider laser gates near the start of a level (px added to the gap, fading to nothing by 'until').

@@ -1,0 +1,178 @@
+# Level beats - progress
+
+BASE_SHA: ad56579ebb6babd778172d764945cb790cf3f70f
+(`git rev-parse HEAD` of origin/main before any change of this task: "Accessibility: reduced-motion setting ...")
+
+Changed levels: 1-50
+
+(daily, bonus and free are NOT in the list: their layouts must stay byte-identical to BASE_SHA. `tools/verify.js` reads the two lines above.)
+
+Verify: `gh workflow run verify.yml -f task=level-beats -f runs=30` (first run), then `-f runs=60`, 300 for flagged levels.
+Start of every session: read this file, `gh run list --workflow verify.yml`, resume at the first step not marked done.
+Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase origin main`, `git push origin main`, no force-push.
+
+## Steps
+| Step | Status | Commit | Pushed |
+|---|---|---|---|
+| 1/8 audit, mix table, plan tables, verify task | done (see "Step 1") | see Push log | see Push log |
+| 2/8 08b-beats.js: parser, sequencer, switch, beats G L F M S B W (+R, FIN), scripts 1-10 | todo | | |
+| 3/8 beats Wl Mi Sw P Sh Fg Ga, pairs, BOSS, first meetings, shard lines, scripts 11-25 | todo | | |
+| 4/8 scripts 26-50, lengths from the time plan, goals / stars / rewards | todo | | |
+| 5/8 texts and stats, tools/level-strip.js, docs/levels.md | todo | | |
+| 6/8 tools/test-beats.js (+ test-order.js) | todo | | |
+| 7/8 verify loops, 300-run confirmation, layout hashes | todo | | |
+| 8/8 human playtest sheet | todo | | |
+
+## Push log
+(one line per push: step, sha)
+
+## Preconditions checked (session 1)
+- docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
+  `LEVELS_MOVED = false` in tools/layouts.js, tools/layouts.json refreshed by commit 7bb6bc1, later verify runs (50607172095 etc.) green. => precondition met.
+- docs/progress/level-beats.md did not exist. No "sector mix table" from an earlier session to replace.
+
+## Decisions (session 1)
+- Sandbox: the repo was cloned into `pulse-anchor/` next to the sandbox's Vite template (ignored). `gh` was missing: release binary 2.108.0 in ~/bin.
+- The pasted token is a classic PAT without `read:org`, so `gh auth login --with-token` refuses it. As in the Level order task it is stored ONLY in gh's own config
+  (~/.config/gh/hosts.yml, outside the repo, mode 600) and git uses a credential helper that reads that file. It is in no repo file, commit, log or workflow. REVOKE IT when the task is done.
+- Every push to main triggers "Deploy game" (workflow left untouched, as ordered). So until step 4 is pushed the live game is in a half-built state (new mix table on the old generator).
+  The Level order task had the same property. Pause or accept; steps 1-4 should be pushed close together.
+- `tools/layouts.js` `LEVELS_MOVED = true` for the duration of the task (levels 1-50 are rebuilt on purpose; `tools/test.js` skips the `level N` hashes). Step 7 sets it back to false and refreshes the hashes.
+- verify.yml: the `lo-*` jobs (static, byte-identity, bots, windows, render, plan, flagged, report) now run for `level-order` AND `level-beats`; the results file and the commit message are named after the task
+  (`docs/progress/level-beats-results.md`). The old jobs are skipped for both. tools/verify.js: task `level-beats` (ALL_TASKS, TEST_FILE test-beats.js). PASS RULES of `plan` / `report` are still the old
+  tools/level-rules.js: the new rules a-f and the hazard-load score come in step 7 (new file tools/level-rules-beats.js, chosen by the task).
+- Bot job timeouts (bots 60 min, flagged 150 min): the whole level-order run (50 levels x 3 delays x 60 runs) took 1 m 41 s, so even 300 runs on 1.3x longer levels is far inside the limits. No change needed.
+
+## Step 1 - mix table applied (replaces any earlier mix table)
+`public/js/08a-levels.js` LEVEL_TABLE: only the mechanic columns changed (glass fragile moving gate boost wind spinner mine well portal switch shrink fog gale). len, gap, tight, v0, v1 are untouched.
+A mechanic that was already in the old row keeps its old chance; a new one gets a default (glass .12, fragile .14, moving .16, gate .10, boost .15, wind .15, spinner .10, mine .16, well .10, portal .12,
+switch .12, shrink .3, fog 420, gale 2); "low density" levels: 6 gate .06, 11 gate .05, 16 fragile .06, 21 glass .06, 31 glass .06. The chances only matter for the OLD generator (state during steps 1-3);
+the beat engine reads them as "is this mechanic in the mix" and uses its own ratings.
+Checked with a data-only script (no game run): the 14 intro levels are exactly glass 2, gate 3, fragile 4, moving 6, spinner 7, boost 8, wind 9, well 11, mine 16, switch 21, portal 31, shrink 41, fog 43, gale 46;
+no type set appears twice; mines on 16 17 18 19 20 28 36 42 (mine .16 = level 28's number for new ones, 16 keeps .12).
+Plan tables: WELL_PLAN +13 (like 12), +20 (like 18), +49 (like 37), -24 => 11 12 13 14 15 18 19 20 27 36 37 49. SWITCH_PLAN +30 (n 2, dur 3.5), +49 (n 2, dur 3.5) => 21 22 23 24 25 29 30 37 39 40 49 50.
+PORTAL_PLAN unchanged (31-35, 39, 40, 48, 50). SHRINK_PLAN -49 => 41 42 45. Fog (43 44 50) and gale (46 47) are table columns, no plan.
+Level 30 has a switch plan but no `boss: true` (no boss-gate switch); 25 and 40 and 50 keep their boss switch.
+
+## Step 1 - how the generator works today (what the beat engine plugs into)
+Sections and chunks (`08-world.js` genSegment, `08b-chunks.js`):
+- `generate(topY)` calls `genSegment()` until the world is built `topY` high (at most 40 per call, up to goal + 350); the world is built while the player climbs, from one seeded RNG `genRng`
+  (`mulberry32(hashStr('pulse-anchor:level:' + n))`, buildLevel in 12-flow.js). Hazard builders for wells / portals / switches / shrink use their OWN seeded RNGs (wellRng, portalRng, switchRng, twistRng): they never touch `gr()`.
+- One section = one CHUNK from `CHUNKS` (kind: plain glass gate spinner fragile moving boost wind mine; tier easy / medium / hard; a chunk is a list of moves `[move, dx, anchorType?]`, move = hop glass gate spin gust mine).
+  `pickChunk(row, allowHazard)` rolls the table chances (gate, glass, spinner first, then fragile / moving / wind / boost / mine), then the tier from `row.tight` (hard = max(0, tight-.25)*.8, medium = .1 + tight*.6;
+  the intro level of a mechanic always plays tier easy), then the variant by height. `playMove(move, row)` builds one move: it takes `row.gap` (hop height = gap + 0..45), `row.tight` (gate gap = max(125, 175 - tight*45) + gateEase + gateExtra,
+  gate sway amp 32 when tight > .35; spinner half length SPIN_LEN + tight*14 and speed 1 + tight*.8 (row.spinScale / spinMul scale them); mine amplitude 52 + tight*34, speed 1.1 + tight*.6), `row.fragile / moving / boost` (anchor type rolls),
+  `row.gale` (z.k of gust zones) and places gems with `addGem`. Move heights: glass 320, gate 305, spin 390, mine 330. Everything draws random numbers from `gr()` in a fixed order, so a section depends on all sections before it.
+  => Calling `playMove` per beat is possible with the parameters `row` (a plain object: gap, tight, chances, spinScale, spinMul, gateExtra) and the state genY / lastGenX / genRng. A beat can pass a sub-seeded `genRng` (swap `genRng`, like the
+  portal / switch builders do) so replacing one beat never changes another. `pickChunk` itself is chance-driven (dice), so beats must build their moves directly (`playMove` with chosen moves) instead of rolling.
+- Breather sections: after a section `mode` is 'normal' | 'sprint' | 'gemrun' (random after 14 sections; forced 'gemrun' in the boss pocket and in the last 650 px): plain anchors and gem trails only (`addAnchor`, `addGem`).
+- Wells: `wellSection` (after a normal section, chance `row.well`, `alt` 700 .. goal - 1100, own RNG, `tryWell` puts the well BESIDE a hop of the section; plan: n, K, off, boss); `wellBoss()` for boss levels (beside the last hop
+  before the boss pocket). Portals: `portalSection` / `portalBoss` (one section: entry ring, exit ring 280 px higher, catch anchor; plan: n, wall, boss, rise, minAlt). Switches: `switchSection` / `switchBoss` / `switchFirst`
+  (one section: anchor + switch on its orbit + full-width laser wall 185 px above + catch anchor 300 px higher; plan: n, first, boss, dur, minAlt). Shrink: `twistAnchorType` (some plain hop anchors become pink, chance `row.shrink`, fuse
+  `SHRINK_PLAN[n].t`). Fog: render only (`fogRadius()`), radius = row.fog (>= CFG.FOG_MIN 320). Gale: `z.k = row.gale` on every gust zone.
+- `genTeach(id)` (08-world.js): for the INTRO level of fragile, moving, boost, glass, spinner, gate, mine, wind, shrink (not well / portal / switch / fog / gale) `teachQ` = [id, id] (set in buildLevel from `introducedAt(n)`): the first two sections
+  of the level are two safe teaching anchors that cannot kill (glass wall / rotor / gate / mine drawn in a harmless place: gate gap 180, rotor len SPIN_LEN, mine amp 46, anchor pairs of the amber / moving / boost / shrink type), plus a gem.
+  Called before the first normal section, so the first real hazard is after them. The beat engine's "first meeting" beat replaces this for levels 1-50 (own teaching beat: alone, rating 1, widest window, preceded by an R beat).
+- Boss pockets and the first hazard: `spawnBoss()` puts the gate line at y = -(goal - BOSS_OFFSET 1500) and removes barriers within 330 px of it; `inBossZone(y)` = |y - boss.y| < 430 px; `genSegment` makes only plain anchors and gem trails in the
+  pocket (`mode = 'gemrun'`) and in the last 650 px (`alt > goal - 650`); chunks that would reach the pocket or the last 500 px are replaced by one plain hop (`crowded`). Boss tier = floor(n / 5) (amplitude, frequency, gap).
+  Boss pockets for well / portal / switch are `wellBoss`, `portalBoss`, `switchBoss` (only when the row has the column and the plan has `boss: true`). The first hazard: `CFG.HAZ_FIRST_ALT = 450` (gates / glass / any hazard chunk only above 450 world px
+  = 45 m) via `pickChunk(row, alt > HAZ_FIRST_ALT)`; wells from 700 px, switches / portals from `plan.minAlt` (default 600). The brief asks for >= 8% of the level length: 8% of 6500 px = 520, of 19500 = 1560 px, so the beat engine has its own rule.
+- Gems: `addGem` everywhere (chunks add one per hazard: glass above the wall, rotor beside the spinner, mine beside its sweep, gate in the gap, gusts 65% in the hop); there is NO shard-line placement beyond these gems today (no risk / reward line):
+  step 3 adds `shardLine` (a gem arc close to a hazard) inside beats.
+
+Time, length, goals, stars, texts (everything keyed to length or time):
+- Length: `LEVEL_TABLE[n].len` (world px) = `cfg.goal`. Read by: the finish check (09-simulation.js:827 `-P.bestY >= cfg.goal`), progress / Void speed (`prog = alt / goal`, v0 -> v1, 09-simulation.js:751), the HUD level bar (11-ui.js:32, 09:971),
+  the finish line drawing (10-rendering.js:306), boss gate position (goal - 1500), the pocket / crowded rules in genSegment, wellSection (`alt > goal - 1100`), switchSection (`goal - 1700`), the level start banner "REACH N m" (12-flow.js:44, goal / 10),
+  the stats screen "sdGoal" (11-ui.js:69), the level map text (11-ui.js:354, below), debug helpers (05-debug.js). Nothing else.
+- "about N sec" (11-ui.js stageDesc): `secs = goal / CFG.EST_PXS (130)`; < 90 s -> rounded to 10 s, else rounded to half minutes. MEASURED speed is about 208 px/s (see the time table), so today's text overstates the time by about 60%
+  (15000 px: text "2 min", bots need 72 s). Step 5 re-keys EST_PXS (or the formula) to the measured speed and checks that new lengths show the right text.
+- "Reach N m": goal / 10 (start banner, map text, stats screen): follows `len` automatically.
+- Shard goals (`levelTask(n)` in 08-world.js, goal cycle combo / shards / glass / od / void / skim by `(n-1) % 6`): combo target min(8, 3 + floor((n-1)/3)); shards target min(30, 8 + 2n) (does NOT scale with length: step 4 scales it with len / old len);
+  glass target min(5, 3 + k), needs `row.glass` (falls back to combo when the row has no glass: with the new table levels 3 8 14 21 31 35 39 45 get a glass goal: step 4 must check the beats place >= target glass walls);
+  od target min(10, 4 + n/2); void 2-3; skim 2-4 (needs gate / spinner / boss). Goals are saved per stage index (`save.goals[seq]`, a 'done' flag): a changed goal TYPE keeps the old flag (no migration).
+  Reward: `CFG.GOAL_SHARDS` 8 (flat, first completion), `GOAL_PTS`.
+- Stars: lives based only (`levelComplete` in 09-simulation.js: 1 / 2 stars = lives left, 3 stars = no life lost and no laser hit). No par times, no time thresholds, no length dependence. Nothing to re-key.
+- Gem rewards in the shop economy (11b-shop-econ.js): first well / portal / switch clear, by table column > 0, no level number; the new table keeps first well 11, first switch 21, first portal 31. Achievements: count based.
+- Level stats screen: per level attempts / best (by level number n, rows 1..LEVEL_TABLE.length); unaffected.
+- Hard-coded numbers elsewhere: `CFG.EST_PXS` (above), `ASCENT2_FROM 41` (label by position), `TOTAL_STAGES 66`, THEMES by position, `GATE_EASE` {3, 8, 10} (daily uses 8 and 10: do not delete), 05-debug.js helpers.
+
+Daily, Free and bonus use the OLD generator path (read from the code, proved by CI):
+- Bonus: `genSegment` starts with `if (cfg.bonus)`: plain anchors and shards, shared RNG, no table. Daily: `rowFor(cfg)` returns `DAILY_TABLE[n - 4]` (a frozen copy), `introFor(cfg)` returns `DAILY_INTRO`,
+  well / portal / switch plans are null (`cfg.daily` guard), twist builders are off (`twistOn()`), the Void speed reads `rowFor`. Free: `cfg.free`, `freeRow(alt)`, `pickFreeChunk`, no table.
+- The new beat path will be entered ONLY when `!cfg.bonus && !cfg.daily && !cfg.free && cfg.n in 1..50` (checked in step 2 with one predicate `beatsOn()`); step 1 changed no code of those paths.
+- Proof: verify.yml job `byte-identity` hashes 50 levels + bonus rounds + 3 dailies + 2 Free seeds at BASE_SHA and HEAD; only levels 1-50 may differ (see the run in the Push log).
+
+## Time plan (measured; step 4 uses it)
+"Current time" = the bot's `time` at 80 ms (seconds per run) from verify run 50607172095 (60 runs per level); the speed is len / time. Target = 1.3 x current time, never below now, caps 100 s (normal), 120 s (boss), 135 s (level 50);
+levels 1-2 unchanged. New length = target x px/s (rounded to 50 px). Even the longest target (94 s) is under the caps, so the caps do not bind with today's speeds.
+| Level | len (px) | bot time @80 ms (s) | px/s | x1.3 (s) | cap (s) | target (s) |
+|---|---|---|---|---|---|---|
+| 1 | 6500 | 31 | 210 | 40 | 100 | 31 |
+| 2 | 7500 | 35 | 214 | 46 | 100 | 35 |
+| 3 | 8500 | 47 | 181 | 61 | 100 | 61 |
+| 4 | 9500 | 48 | 198 | 62 | 100 | 62 |
+| 5 | 10500 | 50 | 210 | 65 | 120 | 65 |
+| 6 | 11000 | 51 | 216 | 66 | 100 | 66 |
+| 7 | 11500 | 54 | 213 | 70 | 100 | 70 |
+| 8 | 12000 | 58 | 207 | 75 | 100 | 75 |
+| 9 | 12500 | 60 | 208 | 78 | 100 | 78 |
+| 10 | 13000 | 68 | 191 | 88 | 120 | 88 |
+| 11 | 11000 | 53 | 208 | 69 | 100 | 69 |
+| 12 | 14000 | 68 | 206 | 88 | 100 | 88 |
+| 13 | 14500 | 72 | 201 | 94 | 100 | 94 |
+| 14 | 15000 | 72 | 208 | 94 | 100 | 94 |
+| 15 | 15000 | 74 | 203 | 96 | 120 | 96 |
+| 16 | 11000 | 51 | 216 | 66 | 100 | 66 |
+| 17 | 15000 | 69 | 217 | 90 | 100 | 90 |
+| 18 | 15000 | 68 | 221 | 88 | 100 | 88 |
+| 19 | 15000 | 67 | 224 | 87 | 100 | 87 |
+| 20 | 15000 | 73 | 205 | 95 | 120 | 95 |
+| 21 | 10500 | 53 | 198 | 69 | 100 | 69 |
+| 22 | 15000 | 74 | 203 | 96 | 100 | 96 |
+| 23 | 15000 | 71 | 211 | 92 | 100 | 92 |
+| 24 | 15000 | 71 | 211 | 92 | 100 | 92 |
+| 25 | 15000 | 71 | 211 | 92 | 120 | 92 |
+| 26 | 15000 | 74 | 203 | 96 | 100 | 96 |
+| 27 | 15000 | 73 | 205 | 95 | 100 | 95 |
+| 28 | 15000 | 66 | 227 | 86 | 100 | 86 |
+| 29 | 15000 | 68 | 221 | 88 | 100 | 88 |
+| 30 | 15000 | 68 | 221 | 88 | 120 | 88 |
+| 31 | 11000 | 53 | 208 | 69 | 100 | 69 |
+| 32 | 15000 | 72 | 208 | 94 | 100 | 94 |
+| 33 | 15000 | 65 | 231 | 85 | 100 | 85 |
+| 34 | 15000 | 70 | 214 | 91 | 100 | 91 |
+| 35 | 15000 | 75 | 200 | 98 | 120 | 98 |
+| 36 | 15000 | 71 | 211 | 92 | 100 | 92 |
+| 37 | 15000 | 69 | 217 | 90 | 100 | 90 |
+| 38 | 15000 | 71 | 211 | 92 | 100 | 92 |
+| 39 | 15000 | 71 | 211 | 92 | 100 | 92 |
+| 40 | 15000 | 72 | 208 | 94 | 120 | 94 |
+| 41 | 11000 | 53 | 208 | 69 | 100 | 69 |
+| 42 | 15000 | 75 | 200 | 98 | 100 | 98 |
+| 43 | 11500 | 56 | 205 | 73 | 100 | 73 |
+| 44 | 15000 | 69 | 217 | 90 | 100 | 90 |
+| 45 | 15000 | 72 | 208 | 94 | 120 | 94 |
+| 46 | 11500 | 53 | 217 | 69 | 100 | 69 |
+| 47 | 15000 | 69 | 217 | 90 | 100 | 90 |
+| 48 | 15000 | 73 | 205 | 95 | 100 | 95 |
+| 49 | 13000 | 63 | 206 | 82 | 100 | 82 |
+| 50 | 15000 | 72 | 208 | 94 | 135 | 94 |
+
+## Difficulty rules for this task
+Old PASS RULES stay (tools/level-rules.js). New block / sector rules a-f of the brief come in step 7 as tools/level-rules-beats.js. Bots clear levels 1-15 at 100%, so the score alone cannot separate them:
+hazard-load score (defined here, implemented in step 7): load(n) = 100 * (sum of beat ratings x 60 / script seconds) / 24, plus finish speed (v1) / 10, capped at 100; the formula is written again with its numbers when it is coded.
+
+## Known red tests during steps 1-5 (expected, not a regression)
+After the mix table: `node tools/test-order.js` (heavy intro 11 must be alone: it now has the laser at low density, as the brief says), `test-portals.js` (31 has glass), `test-remix.js` (44 has fragile + boost),
+`test-switches.js` (switch level list now includes 30 and 49), `test-wells.js` (level 15 well count with the old generator). They encode the previous mix and are rewritten in steps 5-6 (test-order.js is extended by the new
+mix table and rules, the other four get the new level lists); the beat engine places wells / portals / switches itself. The other unit tests (anchor, boost, difficulty, free, pause, replay, shop, stats) pass.
+The `static` job of verify.yml therefore stays red until step 6; the `byte-identity` job is the one that counts for step 1.
+
+## Deviations
+(none yet)
+
+## Open items
+1. Every push deploys the half-built game (see Decisions).
+2. levelTask goal types change with the new mixes (see "Shard goals" above): step 4.
+3. Recommended next idea if the human playtest says long levels hurt retries: a checkpoint / save-point inside a level (a game change, NOT part of this task).
+4. REVOKE THE TOKEN (classic PAT) when the work is done.

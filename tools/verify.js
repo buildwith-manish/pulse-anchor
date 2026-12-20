@@ -5,9 +5,9 @@
      identity  --out DIR                  compare base vs HEAD (layouts + bot reports) and fail if a level outside the allowed list differs
      bots      --base-root DIR --out FILE [--runs N]   strong / medium / weak bot clear rates on the changed levels, base -> HEAD
      tests     --task T                   run the tools/test-* scripts of the task
-     plan      --dir D [--out F]          (level-order) read every bot-<n>.json under D, apply the PASS RULES (tools/level-rules.js), write the flagged levels (max 10) as a
+     plan      --dir D [--out F]          (level-order / level-beats) read every bot-<n>.json under D, apply the PASS RULES (tools/level-rules.js), write the flagged levels (max 10) as a
                                           matrix {"level":[..]} + count to F and to $GITHUB_OUTPUT
-     report    --dir D [--md FILE]        (level-order) merge bot-<n>.json with flagged-<n>.json (300 runs win), write the result table (markdown) to FILE and
+     report    --dir D [--md FILE]        (level-order / level-beats) merge bot-<n>.json with flagged-<n>.json (300 runs win), write the result table (markdown) to FILE and
                                           $GITHUB_STEP_SUMMARY, set status=pass|fail in $GITHUB_OUTPUT; exits 0 (the workflow fails the run in its last step)
      identity also takes --layouts-only (no bot reports; used by level-order: daily, bonus rounds and Free mode are compared by layout hash only)
    The allowed list is read from docs/progress/<task>.md. Put a line like
@@ -18,8 +18,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const TASKS = ['finish'];                              // what task=all reads: ONLY docs/progress/finish.md ("Finish line": changed levels 7, 27 against the level-order final commit). It used to be the union of wells, portals and switches (their lists are old level numbers and would let levels change that must not)
-const ALL_TASKS = [...TASKS, 'wells', 'portals', 'switches', 'remix', 'level-order', 'shop'];  // every task that can be asked for by name ('shop': unit tests only, no levels)
-const TEST_FILE = { 'level-order': 'test-order.js' };  // the unit-test script of a task when it is not test-<task>.js
+const ALL_TASKS = [...TASKS, 'wells', 'portals', 'switches', 'remix', 'level-order', 'level-beats', 'shop'];  // every task that can be asked for by name ('shop': unit tests only, no levels)
+const TEST_FILE = { 'level-order': 'test-order.js', 'level-beats': 'test-beats.js' };  // the unit-test script of a task when it is not test-<task>.js
 const REACTS = [30, 80, 250], NAMES = { 30: 'strong', 80: 'medium', 250: 'weak' };
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const die = msg => { console.error('ERROR: ' + msg); process.exit(1); };
@@ -28,7 +28,7 @@ const sha1 = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16)
 
 function taskFiles(task) {
   if (task === 'all') return TASKS;
-  if (!ALL_TASKS.includes(task)) die('unknown task "' + task + '" (finish | wells | portals | switches | remix | level-order | shop | all)');
+  if (!ALL_TASKS.includes(task)) die('unknown task "' + task + '" (finish | wells | portals | switches | remix | level-order | level-beats | shop | all)');
   return [task];
 }
 const PROGRESS_NAME = { wells: 'gravity-wells' };       // the wells task keeps its notes in docs/progress/gravity-wells.md
