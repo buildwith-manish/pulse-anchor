@@ -7,6 +7,7 @@
      --min 150                             flag lasers whose window is under this many ms (default 150)
    A person's release timing wobbles by about +-60 ms, so windows under ~120 ms feel like luck, not skill. */
 const G = require('./harness').load();
+require('./lo-eval')(G);          // sweeps only: LO_EVAL overrides table numbers (no effect without the variable)
 G(require('./planner'));
 
 function setup() {

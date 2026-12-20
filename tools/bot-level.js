@@ -21,6 +21,7 @@ if (child) {
   if (a < 0 || b < a) { console.error('tools/bot.js changed shape: cannot find setup() / play()'); process.exit(2); }
   const defs = new Function(src.slice(a, b) + '\nreturn { setup, play };')();
   const G = require('./harness').load();
+  require('./lo-eval')(G);          // sweeps only: LO_EVAL overrides table numbers (no effect without the variable)
   G(require('./planner'));
   G('(' + defs.setup + ')')();
   const play = G('(' + defs.play + ')');

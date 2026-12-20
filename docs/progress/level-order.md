@@ -176,3 +176,9 @@ and through `gh auth git-credential`. REVOKE IT when the task is done.)
   and sets REQUIRE_BASE=1 so it cannot be skipped). Written without running it (rule: nothing runs in the sandbox).
 - `.github/workflows/verify.yml` lo-static: fetch-depth 0, test-order.js is mandatory (the old "if the file exists" guard is gone).
 - Comment fix in SHRINK_PLAN 42 (mines, not sliding anchors).
+- Run 1 (50591392918, runs=30, on 5631919): tooling all worked first time (byte-identity PASS, render PASS, bots / plan / flagged / report ran). Failures: static (test-wells: level 15 has no well - the boss well
+  needs a plain hop in the last section before the gate and the new gate + glass chunks block every hop), windows (L7 spinner@1230, L26 spinner@1904, L27 gate@1424, L38 spinners @3788 / @4178: median < 150 ms),
+  PASS RULES (8, 25, 30, 35, 38, 40, 43 vs 42, 50 not lowest, spikes 8/22/27/36/38/48). Results: docs/progress/level-order-results.md (committed by CI).
+- Tooling added for tuning (not game changes): `tools/lo-eval.js` (LO_EVAL snippet overrides table / plan numbers inside the sandbox; used by windows.js and bot-level.js, no effect without the variable),
+  `tools/sweep.js` (one level + one variant: bots / windows / wells in one SWEEP line), `.github/workflows/sweep.yml` (matrix of variants, runs only tools). The static job now runs every tools/test-*.js
+  separately and reports all failures at once.

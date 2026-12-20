@@ -1,0 +1,36 @@
+name: Sweep
+# Tuning sweeps for the "Level order" task (tooling only). `jobs` is a JSON array: [{"l":25,"label":"dur45","e":"SWITCH_PLAN[25].dur = 4.5"}, ...]
+# e = a snippet run inside the game sandbox (tools/lo-eval.js: L(n, {col: value}) sets table columns, the *_PLAN tables can be edited). Results: lines starting with SWEEP in each job log.
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'JSON array of {l, label, e}'
+        required: true
+      runs:
+        description: bot runs per delay
+        default: '60'
+      what:
+        description: bots,windows,wells
+        default: 'bots,windows,wells'
+permissions:
+  contents: read
+jobs:
+  sweep:
+    name: L${{ matrix.l }} ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        include: ${{ fromJson(inputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sweep
+        env:
+          LO_EVAL: ${{ matrix.e }}
+        run: node tools/sweep.js --level "${{ matrix.l }}" --label "${{ matrix.label }}" --runs "${{ inputs.runs }}" --what "${{ inputs.what }}"

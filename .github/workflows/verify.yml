@@ -152,12 +152,17 @@ jobs:
           node-version: 22
       - name: Syntax check of public/js
         run: for f in public/js/*.js; do node --check "$f"; done
-      - name: tools/test.js
-        run: node tools/test.js
-      - name: tools/test-order.js
-        run: node tools/test-order.js
-        env:
-          REQUIRE_BASE: "1"
+      - name: Every unit test script (all failures are reported, not only the first)
+        run: |
+          fail=0
+          for f in tools/test-*.js; do
+            echo "===== node $f"
+            if [ "$f" = tools/test-order.js ]; then REQUIRE_BASE=1 node "$f" || { echo "::error::$f failed"; fail=1; }
+            else node "$f" || { echo "::error::$f failed"; fail=1; }; fi
+          done
+          echo "===== node tools/layouts.js"
+          node tools/layouts.js || { echo "::error::layouts failed"; fail=1; }
+          exit $fail
   lo-byte-identity:
     name: byte-identity
     if: inputs.task == 'level-order'
