@@ -1,4 +1,4 @@
-# Level beats: bot results (run 50655745937, commit 99d8a00)
+# Level beats: bot results (run 50656216120, commit b32d4ee)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run and clear time at 80 ms, Score = tools/difficulty.js botScore (100 - weighted clear rate), Load = hazard load of the script, D = Score + 0.35 x Load.
 Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 shards, own seed ranges). Sector = 1-10 ... 41-50; block = 1-5 ... 46-50.
@@ -54,7 +54,7 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 | 47 | 5 | normal | 100 | 100 | 100 | 0.02 | 86 | 0 | 55 | 19.3 | 60 |  |
 | 48 | 5 | normal | 100 | 83 | 35 | 1.02 | 88 | 27 | 57 | 47 | 60 |  |
 | 49 | 5 | pressure | 97 | 93 | 32 | 0.7 | 88 | 24 | 51 | 41.8 | 60 |  |
-| 50 | 5 | boss | 60 | 50 | 7 | 2.05 | 96 | 60 | 67 | 83.5 | 300* | final |
+| 50 | 5 | boss | 64 | 48 | 10 | 2.06 | 95 | 59 | 67 | 82.5 | 300* | final |
 
 ## Block and sector averages (D and 80 ms clear rate)
 
@@ -69,16 +69,16 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 | Block 7 | 31-35 | 35.7 | -5.6 | 87.2 | 82 |
 | Block 8 | 36-40 | 34.1 | -1.5 | 88 | 91 |
 | Block 9 | 41-45 | 30.5 | -3.7 | 90.4 | 82.6 |
-| Block 10 | 46-50 | 40.6 | +10.1 | 85.2 | 84.6 |
+| Block 10 | 46-50 | 40.4 | +9.9 | 84.8 | 84.4 |
 | Sector 1 | 1-10 | 23.3 | - | 92.3 | 64.6 |
 | Sector 2 | 11-20 | 36.8 | +13.5 | 89.4 | 86 |
 | Sector 3 | 21-30 | 36.4 | -0.4 | 89.9 | 93.7 |
 | Sector 4 | 31-40 | 34.9 | -1.5 | 87.6 | 86.5 |
-| Sector 5 | 41-50 | 35.5 | +0.6 | 87.8 | 83.6 |
+| Sector 5 | 41-50 | 35.4 | +0.5 | 87.6 | 83.5 |
 
 ## PASS RULES
 
-- **FAIL** level 50 (50%) is not the lowest 80 ms rate: 10 (43%), 40 (43%) are as low or lower
+- **FAIL** level 50 (48%) is not the lowest 80 ms rate: 10 (43%), 40 (43%) are as low or lower
 - **FAIL** rule e: block 11-15 averages 89.2% at 80 ms, not below the block before (88.2%)
 - **FAIL** rule e: block 16-20 averages 89.6% at 80 ms, not below the block before (89.2%)
 - **FAIL** rule a: block 21-25 averages D 31.6, only -7.7 above the block before (39.3), needs 3
@@ -110,4 +110,4 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 - level 39: laser at 50% x7, void at 30% x2
 - level 40: boss at 90% x117, void at 40% x14, laser at 50% x5
 - level 45: boss at 90% x82, rotor at 60% x8
-- level 50: laser at 60% x234, boss at 90% x193, laser at 70% x78
+- level 50: laser at 60% x234, boss at 90% x198, laser at 70% x78
