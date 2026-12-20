@@ -353,7 +353,7 @@ function laserStripe(x0, y0, x1, y1, th, a) {                       // dark dash
 /* Laser emitter (replaces the old small warning triangle): a faceted housing whose lens points along the beam, a charge ring that fills while the laser warms up
    (amber), a lens that goes white-hot when live, and two chevrons that flow along the beam away from the emitter (the SHAPE says "danger this way",
    colour is only a second cue). dx, dy = unit vector from the emitter into its beam. k = warm-up progress 0..1 (defaults from the beam brightness). */
-function laserEmitter(x, y, r, dx, dy, look, la, k) {
+function laserEmitter(x, y, r, dx, dy, look, la, k, noChev) {
   if (la <= 0.02) return;
   const warn = look.warn > 0, live = la >= 1, rim = warn ? WARN_AMBER : LASER_RED, rm = prefersReducedMotion;
   if (k === undefined) k = warn ? clamp((la - 0.2) / 0.55, 0, 1) : 1;
@@ -370,12 +370,12 @@ function laserEmitter(x, y, r, dx, dy, look, la, k) {
     ctx.beginPath(); ctx.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.08, k)); ctx.stroke(); ctx.lineCap = 'butt';
   }
   const nx = -dy, ny = dx;
-  for (let i = 0; i < 2; i++) {                                                                                                                                                     // flowing chevrons
-    const d = r + 12 + i * 9, f = rm ? 1 : (((time * 2.2 - i * 0.35) % 1) + 1) % 1, al = live ? 0.95 : warn ? 0.3 + 0.7 * f : 0.3, cx = x + dx * d, cy = y + dy * d;
+  for (let i = 0; i < (noChev ? 0 : 2); i++) {                                                                                                                                       // flowing chevrons
+    const d = r + 13 + i * 10, f = rm ? 1 : (((time * 2.2 - i * 0.35) % 1) + 1) % 1, al = live ? 0.95 : warn ? 0.3 + 0.7 * f : 0.3, cx = x + dx * d, cy = y + dy * d;
     ctx.globalAlpha = al * Math.max(la, 0.5);
     for (let pass = 0; pass < 2; pass++) {
       ctx.strokeStyle = pass ? (warn ? WARN_AMBER : '#fff') : LASER_BODY; ctx.lineWidth = pass ? 2.2 : 4.6;
-      ctx.beginPath(); ctx.moveTo(cx - dx * 3 + nx * 5, cy - dy * 3 + ny * 5); ctx.lineTo(cx + dx * 3, cy + dy * 3); ctx.lineTo(cx - dx * 3 - nx * 5, cy - dy * 3 - ny * 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - dx * 4 + nx * 7, cy - dy * 4 + ny * 7); ctx.lineTo(cx + dx * 4, cy + dy * 4); ctx.lineTo(cx - dx * 4 - nx * 7, cy - dy * 4 - ny * 7); ctx.stroke();
     }
   }
   ctx.lineJoin = 'miter'; ctx.globalAlpha = 1;
@@ -425,7 +425,7 @@ function drawGate(g) {
   ctx.globalCompositeOperation = 'lighter';
   for (let k = 0; k < 2; k++) {
     const s0 = k ? R : -3000, w = (k ? W + 3000 : L) - s0;
-    if (look.warn > 0) { ctx.globalAlpha = 0.4 * look.warn; ctx.fillStyle = WARN_AMBER; ctx.fillRect(s0, y - 22, w, 44); }
+    if (look.warn > 0) { const gr = ctx.createLinearGradient(0, y - 26, 0, y + 26); gr.addColorStop(0, 'rgba(255,179,71,0)'); gr.addColorStop(0.5, 'rgba(255,179,71,1)'); gr.addColorStop(1, 'rgba(255,179,71,0)'); ctx.globalAlpha = 0.55 * look.warn; ctx.fillStyle = gr; ctx.fillRect(s0, y - 26, w, 52); }      // soft amber telegraph band
     ctx.globalAlpha = 0.33 * fl * la; ctx.fillStyle = LASER_GLOW; ctx.fillRect(s0, y - 10, w, 20);
     ctx.globalAlpha = fl * la; ctx.fillStyle = LASER_RED; ctx.fillRect(s0, y - 3.5, w, 7);
     ctx.globalAlpha = la; ctx.fillStyle = '#fff'; ctx.fillRect(s0, y - 1.2, w, 2.4);   // white-hot core
@@ -440,7 +440,7 @@ function drawGate(g) {
   if (look.warn > 0) { glow(WARN_AMBER, L, y, 52, look.warn); glow(WARN_AMBER, R, y, 52, look.warn); }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const rail = g.gid !== undefined && g.gap === 0;
-  laserEmitter(pl, y, 11, rail ? 1 : -1, 0, look, la); laserEmitter(pr, y, 11, rail ? -1 : 1, 0, look, la);      // emitters with charge ring and flowing chevrons
+  laserEmitter(pl, y, 14, rail ? 1 : -1, 0, look, la); laserEmitter(pr, y, 14, rail ? -1 : 1, 0, look, la);      // emitters with charge ring and flowing chevrons
   if (la >= 1 && Math.random() < 0.3) { const sx = Math.random() < 0.5 ? L : R; ctx.fillStyle = '#fff'; ctx.fillRect(sx + rand(-14, 14), y + rand(-10, 10), 2, 2); }
 }
 
@@ -476,7 +476,7 @@ function drawBoss(top, bot) {
     ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over';
     glow(main, L, y, 40, dim); glow(main, R, y, 40, dim);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    laserEmitter(L, y, 12, -1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined); laserEmitter(R, y, 12, 1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined);      // emitters at the gap edges
+    laserEmitter(L, y, 15, -1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined); laserEmitter(R, y, 15, 1, 0, { warn: warnB ? 1 : 0 }, dim, warnB ? 1 : undefined);      // emitters at the gap edges
   }
   /* emitter spine connecting the two beam lines at the gap (rotating energy ring) */
   ctx.globalCompositeOperation = 'source-over';
@@ -514,7 +514,7 @@ function drawSpinner(b) {
   ctx.globalAlpha = 0.14 + 0.5 * look.warn; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_SWEEP);   // faint sweep circle
   ctx.beginPath(); ctx.arc(b.cx, b.cy, b.len, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  { const ux = Math.cos(b.ang), uy = Math.sin(b.ang); laserEmitter(x1, y1, 9, ux, uy, look, la); laserEmitter(x2, y2, 9, -ux, -uy, look, la); }      // blade-tip emitters (the beam runs from each tip to the hub)
+  { const ux = Math.cos(b.ang), uy = Math.sin(b.ang), er = clamp(b.len * 0.16, 4, 9), nc = b.len < 60; laserEmitter(x1, y1, er, ux, uy, look, la, undefined, nc); laserEmitter(x2, y2, er, -ux, -uy, look, la, undefined, nc); }      // blade-tip emitters (the beam runs from each tip to the hub)
   ctx.fillStyle = LASER_BODY; ctx.strokeStyle = look.warn > 0 ? WARN_AMBER : LASER_RED; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(b.cx, b.cy, 9, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = LASER_RED; ctx.beginPath(); ctx.arc(b.cx, b.cy, 3.5, 0, TAU); ctx.fill();
