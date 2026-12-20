@@ -223,36 +223,54 @@ function drawRails(top, bot, left, right) {
   }
 }
 
-/* The Void (the rising danger): a molten front. Layers, back to front: heat haze above the line, a dark body that deepens with depth, a back wave, the front wave,
-   a three-pass hot rim (wide red glow, red core, pale hot edge) and rising embers (High quality only). It glows brighter and pulses as the player gets close
-   (danger 0..1, the same measure as the red screen edge). Reduced motion: the waves and embers stand still. */
+/* The Void (the rising danger): a molten front. Layers, back to front: heat haze above the line (full strength in the lane, softer on the desktop side areas),
+   a light shaft over the lane, a body that cools from molten red at the surface to near black, a back wave, the front wave (one gradient from white-hot rim to deep red,
+   so there is no seam), two faint molten veins, a three-pass hot rim and rising embers (High quality only). It glows brighter and pulses as the player gets close
+   (danger 0..1, the same measure as the red screen edge). Reduced motion: the waves and embers stand still. Gradients are cached by lin() and slide with translate(). */
 const VOID_HAZE = [0, 'rgba(255,40,80,0)', 0.55, 'rgba(190,20,60,0.20)', 1, 'rgba(255,70,100,0.46)'];
+const VOID_SHAFT = [0, 'rgba(255,90,120,0)', 1, 'rgba(255,90,120,0.17)'];
 const VOID_BODY = [0, 'rgba(128,8,38,0.96)', 0.22, 'rgba(78,4,28,0.97)', 0.6, 'rgba(34,0,16,0.99)', 1, 'rgba(12,0,8,1)'];
+const VOID_FRONT = [0, 'rgba(255,104,84,0.97)', 0.07, 'rgba(226,44,66,0.97)', 0.3, 'rgba(150,12,48,0.97)', 0.7, 'rgba(96,6,34,0.97)', 1, 'rgba(82,4,29,0.97)'];
 function drawVoid(top, bot, left, right) {
   const rm = prefersReducedMotion, t = rm ? 0 : time, w = right - left, hi = Q.profile.glow;
   const danger = state === 'playing' ? clamp(1 - (voidY - P.y) / 380, 0, 1) : 0, pulse = 1 + (rm ? 0 : danger * 0.25 * Math.sin(time * 7));
   const wave = (x, ph, a1, a2) => Math.sin(x * 0.03 + t * 2 + ph) * a1 + Math.sin(x * 0.011 - t * 1.4 + ph) * a2;
+  const ha = Math.min(1, (0.75 + 0.5 * danger) * pulse), x0 = Math.max(left, 0), x1 = Math.min(right, W);
   ctx.translate(0, voidY);
-  ctx.globalAlpha = Math.min(1, (0.75 + 0.5 * danger) * pulse); ctx.fillStyle = lin('voidHaze', 0, -240, 0, 0, VOID_HAZE); ctx.fillRect(left, -240, w, 240); ctx.globalAlpha = 1;      // heat haze
-  ctx.fillStyle = lin('voidBody', 0, 0, 0, 560, VOID_BODY); ctx.fillRect(left, 30, w, Math.max(0, bot - voidY) + 400);                                                                // body
-  ctx.beginPath(); ctx.moveTo(left, 70);                                                                                                                                              // back wave
+  ctx.fillStyle = lin('voidHaze', 0, -240, 0, 0, VOID_HAZE);                                                                                   // heat haze: lane full, sides softer
+  ctx.globalAlpha = ha; if (x1 > x0) ctx.fillRect(x0, -240, x1 - x0, 258);
+  ctx.globalAlpha = ha * 0.4; if (x0 > left) ctx.fillRect(left, -240, x0 - left, 258); if (right > x1) ctx.fillRect(x1, -240, right - x1, 258);
+  ctx.globalAlpha = 1;
+  if (hi && x1 > x0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.7 + 0.6 * danger) * (rm ? 1 : pulse); ctx.fillStyle = lin('voidShaft', 0, -300, 0, 0, VOID_SHAFT); ctx.fillRect(x0, -300, x1 - x0, 318); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }   // light shaft over the lane
+  ctx.fillStyle = lin('voidBody', 0, 0, 0, 560, VOID_BODY); ctx.fillRect(left, 30, w, Math.max(0, bot - voidY) + 400);                         // body
+  ctx.beginPath(); ctx.moveTo(left, 70);                                                                                                       // back wave
   for (let x = left; x <= right + 14; x += 14) ctx.lineTo(x, 9 + wave(x, 1.7, 4, 7));
-  ctx.lineTo(right + 14, 70); ctx.closePath(); ctx.fillStyle = 'rgba(70,2,26,0.7)'; ctx.fill();
-  ctx.beginPath(); ctx.moveTo(left, 80);                                                                                                                                              // front wave (fill + rim path)
+  ctx.lineTo(right + 14, 70); ctx.closePath(); ctx.fillStyle = 'rgba(62,3,28,0.72)'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(left, 112);                                                                                                      // front wave (fill + rim path)
   for (let x = left; x <= right + 14; x += 12) ctx.lineTo(x, wave(x, 0, 5, 6));
   ctx.save(); ctx.globalCompositeOperation = hi ? 'lighter' : 'source-over';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = 'rgba(255,40,80,' + (0.16 * pulse) + ')'; ctx.lineWidth = 16; ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,60,90,' + Math.min(1, 0.5 * pulse) + ')'; ctx.lineWidth = 5; ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,170,185,' + Math.min(1, 0.55 + 0.35 * danger) + ')'; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,66,84,' + Math.min(1, 0.5 * pulse) + ')'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,214,204,' + Math.min(1, 0.55 + 0.35 * danger) + ')'; ctx.lineWidth = 1.8; ctx.stroke();
   ctx.restore();
-  ctx.lineTo(right + 14, 80); ctx.closePath(); ctx.fillStyle = 'rgba(104,4,34,0.9)'; ctx.fill();
-  ctx.fillStyle = 'rgba(255,60,90,0.07)'; for (const y of [78, 150, 250]) ctx.fillRect(left, y, w, 1.5);                                                                              // depth bands
-  if (hi && !rm) {                                                                                                                                                                    // rising embers
+  ctx.lineTo(right + 14, 112); ctx.closePath(); ctx.fillStyle = lin('voidFront', 0, -8, 0, 112, VOID_FRONT); ctx.fill();                      // one gradient, white-hot at the rim to the body colour
+  ctx.save(); ctx.beginPath(); ctx.rect(left, 0, w, 120); ctx.clip();
+  ctx.fillStyle = 'rgba(255,60,90,0.07)'; for (const y of [78, 150, 250]) ctx.fillRect(left, y, w, 1.5);                                       // depth bands
+  if (hi) {                                                                                                                                    // two faint molten veins under the surface
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+    for (let v = 0; v < 2; v++) {
+      ctx.beginPath(); for (let x = left; x <= right + 14; x += 14) { const y = 17 + v * 19 + wave(x, 2.4 + v * 1.9, 2.5, 5); x === left ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      ctx.strokeStyle = 'rgba(255,' + (96 - v * 24) + ',' + (84 - v * 20) + ',' + (0.2 - v * 0.07) * pulse + ')'; ctx.stroke();
+    }
+  }
+  ctx.restore();
+  if (hi && !rm) {                                                                                                                             // rising embers, mostly over the lane
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 16; i++) {
-      const p = ((t * (0.18 + (i % 4) * 0.04) + i * 0.137) % 1), x = left + (((i * 0.6180339) % 1) * w) + Math.sin(t * 1.3 + i) * 9, y = 6 - p * (150 + (i % 3) * 40);
-      ctx.globalAlpha = (1 - p) * 0.85; ctx.fillStyle = i % 3 ? '#ff7a8c' : '#ffc2cb'; ctx.fillRect(x, y, 1.6 + (i % 3) * 0.7, 1.6 + (i % 3) * 0.7);
+      const p = ((t * (0.18 + (i % 4) * 0.04) + i * 0.137) % 1), f = (i * 0.6180339) % 1, x = (i % 4 ? 0 + f * W : left + f * w) + Math.sin(t * 1.3 + i) * 9, y = 6 - p * (150 + (i % 3) * 40), s = 1.6 + (i % 3) * 0.7;
+      ctx.fillStyle = '#ff5a78'; ctx.globalAlpha = (1 - p) * 0.2; ctx.beginPath(); ctx.arc(x, y, s * 2.2, 0, TAU); ctx.fill();                 // soft round halo
+      ctx.fillStyle = i % 3 ? '#ff8a94' : '#ffd6cc'; ctx.globalAlpha = (1 - p) * 0.9; ctx.beginPath(); ctx.arc(x, y, s * 0.7, 0, TAU); ctx.fill();
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
