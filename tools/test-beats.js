@@ -133,5 +133,37 @@ for (const n of have.filter(shardLevel)) {
   ok(risky >= 0 && safe >= 0, tag + 'shard-line accounting is negative (safe ' + safe + ', risky ' + risky + ')');
 }
 
+/* ---------- C. sector story, slot roles, return windows, no repeated mix (docs/progress/level-beats.md, step 6) ---------- */
+{
+  const R = require('./level-rules-beats'), sets = n => [...new Set(parse(n).flatMap(b => b.set))].sort(), load = n => R.load(n);
+  const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+  /* no repeated mix: the set of mechanics PLACED by a script is different on every level */
+  { const seen = {}; for (const n of have) { const k = sets(n).join('+'); ok(!seen[k], 'L' + n + ' repeats the placed mix of level ' + seen[k] + ' (' + (k || 'none') + ')'); seen[k] = n; } }
+  /* sector story: every boss contains its sector's / block's mechanic (script, not only the table) */
+  for (const [n, k] of [[10, 'spinner'], [15, 'well'], [20, 'well'], [25, 'switch'], [30, 'switch'], [35, 'portal'], [40, 'portal'], [45, 'shrink']]) if (have.includes(n)) ok(sets(n).includes(k), 'boss ' + n + ' must contain its mechanic ' + k + ' in the script, has ' + sets(n).join('+'));
+  if (have.includes(10)) ok(sets(10).length >= 3, 'boss 10 combines at least 3 mechanics');
+  if (have.includes(50)) ok(sets(50).length === 4, 'the final boss places 4 types, has ' + sets(50).join('+'));
+  /* slot roles. Breather (6 16 26 36, the level after a sector's mid / closing boss): at most one rating-3 beat and a hazard load not above the next three levels' + 2.
+     Pressure (9 19 29 39 49, the level before a boss): load not below the other non-boss levels of its block by more than 2 D points (= 2 / 0.35 load points, rule d).
+     The boss gate is not part of the script load, so "breather easier than the boss before it" is the D rule c of the CI report, not a script rule. */
+  for (const n of [6, 16, 26, 36]) if (have.includes(n) && have.includes(n + 3)) {
+    const L = parse(n), r3 = L.filter(b => b.rating === 3).length, next = avg([n + 1, n + 2, n + 3].map(load));
+    ok(r3 <= 1, 'breather ' + n + ' has ' + r3 + ' rating-3 beats (max 1)');
+    ok(load(n) <= next + 2, 'breather ' + n + ' (load ' + load(n) + ') is harder than the next three levels (' + next.toFixed(1) + ' + 2)');
+    ok(!isBoss(n) && isBoss(n - 1), 'breather ' + n + ' follows a boss');
+  }
+  for (const n of [9, 19, 29, 39, 49]) if (have.includes(n)) {
+    const blockStart = n - ((n - 1) % 5), others = [0, 1, 2, 3, 4].map(i => blockStart + i).filter(m => m !== n && !isBoss(m)), base = avg(others.map(load));
+    ok(load(n) >= base - 2 / 0.35, 'pressure level ' + n + ' (load ' + load(n) + ') is easier than the other non-boss levels of its block (' + base.toFixed(1) + ') by more than 2 D points');
+    ok(isBoss(n + 1), 'pressure level ' + n + ' is the level before a boss');
+  }
+  /* return windows: a light mechanic comes back within 7 levels, wind within 10, a heavy one within 12 (consecutive levels that PLACE it) */
+  const LIGHT_T = ['glass', 'gate', 'fragile', 'moving', 'spinner', 'boost'];
+  for (const k of ['glass', 'gate', 'fragile', 'moving', 'spinner', 'boost', 'wind', 'mine', 'well', 'switch', 'portal', 'shrink', 'fog']) {
+    const at = have.filter(n => sets(n).includes(k)), win = LIGHT_T.includes(k) ? 7 : k === 'wind' ? 10 : 12;
+    for (let i = 1; i < at.length; i++) ok(at[i] - at[i - 1] <= win, k + ': level ' + at[i] + ' is ' + (at[i] - at[i - 1]) + ' levels after level ' + at[i - 1] + ' (window ' + win + ')');
+  }
+}
+
 if (fails.length) { console.error(fails.length + ' FAILED:\n- ' + fails.join('\n- ')); process.exit(1); }
-console.log('OK: test-beats.js (' + checks + ' checks): grammar a-g, placed mix, fit, first hazard 8%, determinism, one-beat replacement, shard-goal reachability (' + have.length + ' levels)');
+console.log('OK: test-beats.js (' + checks + ' checks): grammar a-g, placed mix, fit, first hazard 8%, determinism, one-beat replacement, shard-goal reachability, sector story / roles / return windows / no repeated mix (' + have.length + ' levels)');
