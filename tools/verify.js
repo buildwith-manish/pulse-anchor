@@ -13,12 +13,12 @@
    The allowed list is read from docs/progress/<task>.md. Put a line like
        Changed levels: 8, 17, 37-40, bonus, daily, free
    (or a "## Changed levels" heading with that list on the next line; "none" = nothing). Numbers are level numbers; "bonus", "daily"
-   and "free" allow bonus rounds / daily layouts / Free mode. task=all uses the union of wells, portals and switches.
+   and "free" allow bonus rounds / daily layouts / Free mode. task=all reads the list of docs/progress/finish.md only ("Finish line").
    BASE_SHA is read from the same file ("BASE_SHA: <sha>") when no base_sha input is given. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const TASKS = ['wells', 'portals', 'switches'];       // what task=all unions
-const ALL_TASKS = [...TASKS, 'remix', 'level-order'];  // every task that can be asked for by name
+const TASKS = ['finish'];                              // what task=all reads: ONLY docs/progress/finish.md ("Finish line": changed levels 7, 27 against the level-order final commit). It used to be the union of wells, portals and switches (their lists are old level numbers and would let levels change that must not)
+const ALL_TASKS = [...TASKS, 'wells', 'portals', 'switches', 'remix', 'level-order', 'shop'];  // every task that can be asked for by name ('shop': unit tests only, no levels)
 const TEST_FILE = { 'level-order': 'test-order.js' };  // the unit-test script of a task when it is not test-<task>.js
 const REACTS = [30, 80, 250], NAMES = { 30: 'strong', 80: 'medium', 250: 'weak' };
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
@@ -28,7 +28,7 @@ const sha1 = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16)
 
 function taskFiles(task) {
   if (task === 'all') return TASKS;
-  if (!ALL_TASKS.includes(task)) die('unknown task "' + task + '" (wells | portals | switches | remix | level-order | all)');
+  if (!ALL_TASKS.includes(task)) die('unknown task "' + task + '" (finish | wells | portals | switches | remix | level-order | shop | all)');
   return [task];
 }
 const PROGRESS_NAME = { wells: 'gravity-wells' };       // the wells task keeps its notes in docs/progress/gravity-wells.md

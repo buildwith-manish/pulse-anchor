@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: Task to verify
+        description: Task to verify (shop = the shop unit tests + the shop in a real browser; all = every tools/test-*.js + byte-identity against base_sha with the list of docs/progress/finish.md)
         type: choice
         required: true
-        options: [wells, portals, switches, remix, level-order, all]
+        options: [wells, portals, switches, remix, level-order, shop, all]
       base_sha:
         description: Commit before the task started (empty = BASE_SHA from docs/progress/<task>.md)
         type: string
@@ -24,7 +24,7 @@ env:
   BASE_INPUT: ${{ inputs.base_sha }}
 jobs:
   layouts:
-    if: inputs.task != 'level-order'
+    if: inputs.task != 'level-order' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -48,7 +48,7 @@ jobs:
           name: layouts
           path: out/
   bot-shards:
-    if: inputs.task != 'level-order'
+    if: inputs.task != 'level-order' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -74,7 +74,7 @@ jobs:
           name: bots-${{ matrix.shard }}
           path: out/shard/
   byte-identity:
-    if: inputs.task != 'level-order'
+    if: inputs.task != 'level-order' && inputs.task != 'shop'
     needs: [layouts, bot-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -101,7 +101,7 @@ jobs:
           name: byte-identity
           path: out/
   unit-tests:
-    if: inputs.task != 'level-order'
+    if: inputs.task != 'level-order' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -112,7 +112,7 @@ jobs:
       - name: Run the tools/test-* scripts for the task
         run: node tools/verify.js tests
   bot-clear-rates:
-    if: inputs.task != 'level-order'
+    if: inputs.task != 'level-order' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -349,3 +349,47 @@ jobs:
       - name: Fail the run if a PASS RULE is broken
         if: steps.report.outputs.status == 'fail'
         run: echo "::error::PASS RULES broken, see the table in the job summary / docs/progress/level-order-results.md"; exit 1
+
+  # ===================================================================================================================================
+  # task=shop ("Finish line" 4/5): the shop unit tests (node, no browser) and the real shop in Chromium. task=all runs the browser job too.
+  # ===================================================================================================================================
+  shop-unit:
+    name: shop unit tests
+    if: inputs.task == 'shop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: node tools/test-shop.js
+        run: node tools/verify.js tests --task shop
+  shop-browser:
+    name: shop in a browser (390x844, 1280x800)
+    if: inputs.task == 'shop' || inputs.task == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Playwright + Chromium (not a project dependency)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve the build and open the real shop
+        run: |
+          npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          mkdir -p out/shop
+          SHOTS=out/shop node tools/shop-browser.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shop-screenshots
+          path: out/shop/
