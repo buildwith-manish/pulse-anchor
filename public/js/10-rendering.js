@@ -342,19 +342,60 @@ const ringTarget = () => (state === 'playing' && !P.anchor) ? P.target : null;
 const targetRingStyle = (t, reduced) => ({ alpha: 0.4, width: 1.5, dash: DASH_TARGET, offset: reduced ? 0 : -t * 30 });   // dash array is shared (setLineDash copies it)
 
 const FINISH_STOPS = [0, 'rgba(255,226,122,0)', 1, 'rgba(255,226,122,0.38)'];
+const FINISH_BEAM = [0, 'rgba(255,226,122,0)', 1, 'rgba(255,226,122,0.22)'], FINISH_SHADE = [0, 'rgba(0,0,12,0.5)', 1, 'rgba(0,0,12,0)'];
+/* What the finish gate announces. The next stage is read from levelConfig(seq + 1): "NEXT UP / LEVEL 12 / SOLAR DRIFT", a BOSS or BONUS chip when it is one, and on the last level
+   "FINAL LEVEL / FINISH". Built once per stage, so the draw loop builds no strings. Display only: nothing here changes the stage or the run. */
+let _finInfo = null;
+function finishInfo() {
+  if (_finInfo && _finInfo.seq === seq) return _finInfo;
+  const nx = seq >= 0 && seq + 1 < TOTAL_STAGES ? levelConfig(seq + 1) : null;
+  return _finInfo = {
+    seq, top: nx ? 'NEXT UP' : cfg.daily ? 'DAILY CHALLENGE' : 'FINAL LEVEL', big: nx ? (nx.bonus ? 'BONUS ROUND' : 'LEVEL ' + nx.n) : 'FINISH',
+    sub: nx ? (nx.bonus ? '2X SHARDS' : nx.theme.name) : cfg.daily ? '' : 'ALL ' + LEVEL_TABLE.length + ' LEVELS', tag: nx && nx.boss ? 'BOSS' : '', col: nx ? nx.theme.accent : '#ffe27a'
+  };
+}
+function plate(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function drawFinish(top, bot, left, right) {
   if (cfg.bonus || cfg.free || state === 'menu' || state === 'map') return;
   const y = -cfg.goal;
   if (y < top - 260 || y > bot + 60) return;
-  const L = left - 20, R = right + 20, sz = 16;
-  ctx.translate(0, y); ctx.fillStyle = lin('finish', 0, -240, 0, 0, FINISH_STOPS); ctx.fillRect(L, -240, R - L, 240); ctx.translate(0, -y);
+  const L = left - 20, R = right + 20, sz = 16, rm = prefersReducedMotion, t = rm ? 0 : time, hi = Q.profile.glow, cx = W / 2, info = finishInfo();
+  ctx.translate(0, y); ctx.fillStyle = lin('finish', 0, -240, 0, 0, FINISH_STOPS); ctx.fillRect(L, -240, R - L, 240);                      // warm light above the line
+  if (hi) {                                                                                                                            // five soft light beams rising from the line
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = lin('finishBeam', 0, -230, 0, 0, FINISH_BEAM);
+    for (const [dx, bw] of [[-170, 26], [-92, 16], [0, 34], [92, 16], [170, 26]]) ctx.fillRect(cx + dx - bw / 2, -230, bw, 230);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.fillStyle = lin('finishShade', 0, sz + 2, 0, sz + 46, FINISH_SHADE); ctx.fillRect(L, sz + 2, R - L, 44);                          // the line sits on a soft shadow
+  ctx.translate(0, -y);
   for (let r = 0; r < 2; r++) for (let x = L, i = 0; x < R; x += sz, i++) {
     ctx.fillStyle = (i + r) % 2 ? '#ffffff' : '#141c3e'; ctx.fillRect(x, y - sz + r * sz, sz, sz);
   }
   ctx.fillStyle = 'rgba(255,226,122,0.95)'; ctx.fillRect(L, y - sz - 2, R - L, 3); ctx.fillRect(L, y + sz - 1, R - L, 3);
-  ctx.textAlign = 'center'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.font = '900 30px Orbitron, system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,20,0.85)';
-  ctx.strokeText('FINISH', W / 2, y - 50); ctx.fillStyle = '#ffe27a'; ctx.fillText('FINISH', W / 2, y - 50);
+  if (hi) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,226,122,0.16)'; ctx.fillRect(L, y - sz - 9, R - L, 7); ctx.fillRect(L, y + sz + 2, R - L, 7); ctx.globalCompositeOperation = 'source-over'; }
+  ctx.fillStyle = '#fff6c8';                                                                                                          // twinkles on the line (steady under reduced motion)
+  for (let i = 0; i < 10; i++) {
+    const sx = L + ((i * 0.6180339) % 1) * (R - L), sy = y + ((i * 37) % 9) - 4;
+    ctx.globalAlpha = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3 + i * 1.7)); ctx.fillRect(sx - 1, sy - 3, 2, 6); ctx.fillRect(sx - 3, sy - 1, 6, 2);
+  }
+  ctx.globalAlpha = 1;
+  const pw = 290, ph = 84, px = cx - pw / 2, py = y - 44 - ph;                                                                         // the announcement plate
+  plate(px, py, pw, ph, 12); ctx.fillStyle = 'rgba(6,8,26,0.8)'; ctx.fill(); ctx.strokeStyle = info.col; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.9; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.fillStyle = info.col; ctx.globalAlpha = 0.9; ctx.fillRect(px + 14, py, 36, 2.5); ctx.fillRect(px + pw - 50, py + ph - 2.5, 36, 2.5); ctx.globalAlpha = 1;      // accent corner bars
+  ctx.textAlign = 'center'; ctx.globalCompositeOperation = 'source-over';
+  ctx.font = '700 10px Orbitron, system-ui'; ctx.fillStyle = info.col; ctx.globalAlpha = 0.85; ctx.fillText(info.top, cx, py + 19); ctx.globalAlpha = 1;
+  ctx.font = '900 ' + (info.big.length > 9 ? 25 : 34) + 'px Orbitron, system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,20,0.85)';
+  ctx.strokeText(info.big, cx, py + 56); ctx.fillStyle = '#ffffff'; ctx.fillText(info.big, cx, py + 56);
+  if (info.sub) { ctx.font = '700 11px Orbitron, system-ui'; ctx.fillStyle = info.col; ctx.globalAlpha = 0.9; ctx.fillText(info.sub, cx, py + 75); ctx.globalAlpha = 1; }
+  if (info.tag) {                                                                                                                      // BOSS chip
+    const bw = 46, cxp = px + pw - bw - 10;
+    plate(cxp, py + 9, bw, 19, 6); ctx.fillStyle = '#ff3b5c'; ctx.fill();
+    ctx.font = '900 10px Orbitron, system-ui'; ctx.fillStyle = '#ffffff'; ctx.fillText(info.tag, cxp + bw / 2, py + 22);
+  }
+  const bob = Math.sin(t * 3) * 2;                                                                                                     // three chevrons point down at the line
+  ctx.strokeStyle = info.col; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const cy = y - 40 + i * 7 + bob; ctx.globalAlpha = 0.95 - i * 0.3; ctx.beginPath(); ctx.moveTo(cx - 8, cy); ctx.lineTo(cx, cy + 6); ctx.lineTo(cx + 8, cy); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt';
 }
 function drawGlass(b) {
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; ctx.fillStyle = 'rgba(110,190,255,0.16)'; ctx.globalAlpha = 1;
