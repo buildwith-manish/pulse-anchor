@@ -1,4 +1,4 @@
-# Level order: bot results (run 50603006819, commit 56e4d10)
+# Level order: bot results (run 50607172095, commit e5bade0)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run at 80 ms, difficulty points (tools/difficulty.js botScore: 100 - weighted clear rate).
 Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-run. I = intro (light `l`, heavy `H`), B = boss.
