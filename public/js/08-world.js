@@ -500,7 +500,7 @@ function spawnBoss() {
     y: -(cfg.goal - CFG.BOSS_OFFSET),                          // world y of the gate line
     cx: W / 2 + 80, gap: CFG.BOSS_GAP_MAX,
     amp: Math.min(150, CFG.BOSS_AMP + (tier - 1) * CFG.BOSS_AMP_STEP),
-    freq: CFG.BOSS_FREQ + (tier - 1) * CFG.BOSS_FREQ_STEP + (cfg.n === 50 ? 0.3 : 0),          // level-beats: the final boss is the hardest gate (rule: level 50 has the lowest clear rate)
+    freq: CFG.BOSS_FREQ + (tier - 1) * CFG.BOSS_FREQ_STEP + (cfg.n === 50 ? 0.5 : 0),          // level-beats: the final boss is the hardest gate (rule: level 50 has the lowest clear rate)
     gapMin: CFG.BOSS_GAP_MIN + (cfg.n === 50 ? 6 : tier - 1) * CFG.BOSS_GAP_STEP, gapMax: CFG.BOSS_GAP_MAX + (cfg.n === 50 ? 6 : tier - 1) * CFG.BOSS_GAP_STEP,
     tier, active: false, passed: false, cool: 0, hitT: 0, banner: 0
   };
