@@ -6,7 +6,7 @@
    ====================================================================== */
 const ICONS = {
   gear: 'M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
-  shard: 'M6 4h12l3.5 5L12 21 2.5 9z',                  // shard and gem are ONE icon: the pink faceted gem (silhouette here, facet lines in ICON_FACETS)
+  shard: 'M12 2.8l7 9.2-7 9.2-7-9.2z',
   star: 'M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z',
   pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
   play: 'M7.5 4.8v14.4a.6.6 0 0 0 .9.5l11-7.2a.6.6 0 0 0 0-1L8.4 4.3a.6.6 0 0 0-.9.5z',
@@ -30,14 +30,13 @@ const ICONS = {
   shield: 'M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z',
   flame: 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.2 1.8 2.5C10.5 8.5 11 5.5 12 3z',
   burst: 'M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8',
-  gem: 'M6 4h12l3.5 5L12 21 2.5 9z',
+  gem: 'M6 4h12l3.5 5L12 21 2.5 9zM2.5 9h19M9 4L7 9l5 12 5-12-2-5',
   infinity: 'M7.5 8a4 4 0 1 0 0 8c4.5 0 4.5-8 9-8a4 4 0 1 1 0 8c-4.5 0-4.5-8-9-8z',
   replay: 'M4 12a8 8 0 1 0 2.6-5.9M4 4.5v4.6h4.6',
   eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'
 };
 /* these are drawn as solid shapes; everything else is an outline. Add class "ic-o" to draw a filled icon as an outline. */
-const ICON_FACETS = { shard: 'M2.5 9h19M9 4L7 9l5 12 5-12-2-5', gem: 'M2.5 9h19M9 4L7 9l5 12 5-12-2-5' };       // light facet lines drawn over the silhouette
-const ICON_FILLED = { gem: 1, shard: 1, star: 1, play: 1, pause: 1, heart: 1, spark: 1 };
+const ICON_FILLED = { shard: 1, star: 1, play: 1, pause: 1, heart: 1, spark: 1 };
 
 /* markup for one icon: ico('star') or ico('star', 'sm') */
 function ico(name, cls) {
@@ -57,9 +56,7 @@ function drawIcon(c, name, cx, cy, size, color, halo, haloPx) {
   if (halo) { c.strokeStyle = halo; c.lineWidth = (px + 2 * (haloPx || 2)) / k; c.stroke(p); if (f) c.fill(p); }
   c.strokeStyle = color; c.lineWidth = px / k;
   if (f) { c.fillStyle = color; c.fill(p); }
-  c.stroke(p);
-  if (ICON_FACETS[name]) { const q = _p2d[name + '#f'] || (_p2d[name + '#f'] = new Path2D(ICON_FACETS[name])); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = Math.max(1, px * 0.7) / k; c.stroke(q); }
-  c.restore();
+  c.stroke(p); c.restore();
 }
 /* text with {icon} tokens: the caller sets font, lineWidth (outline), strokeStyle (outline colour) and textAlign first */
 const _richSplit = t => t.split(/(\{[a-z-]+\})/).filter(Boolean).map(s => s[0] === '{' && ICONS[s.slice(1, -1)] ? { ic: s.slice(1, -1) } : { t: s });
@@ -81,7 +78,7 @@ function drawRich(c, text, x, y, size, color) {
 
 (function injectSprite() {
   let s = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>';
-  for (const k in ICONS) s += '<symbol id="i-' + k + '" viewBox="0 0 24 24"><path d="' + ICONS[k] + '"' + (ICON_FACETS[k] ? ' fill="currentColor" stroke="currentColor" stroke-width="1.2"' : '') + '/>' + (ICON_FACETS[k] ? '<path d="' + ICON_FACETS[k] + '" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1"/>' : '') + '</symbol>';
+  for (const k in ICONS) s += '<symbol id="i-' + k + '" viewBox="0 0 24 24"><path d="' + ICONS[k] + '"/></symbol>';
   s += '</defs></svg>';
   if (document.body && document.body.insertAdjacentHTML) document.body.insertAdjacentHTML('afterbegin', s);
 })();

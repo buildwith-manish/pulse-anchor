@@ -223,7 +223,6 @@ function shopRenderFoot() {                // the bottom bar: name, rarity, one 
     if (c.reason === 'gems') {                                          // stays tappable so the message (and how to earn) can be heard / seen
       label = 'NEED ' + (price - save.shop.gems) + ' MORE GEMS'; btn.setAttribute('aria-disabled', 'true'); cls += ' dim meter';
       btn.style.setProperty('--fill', Math.max(4, Math.round(save.shop.gems / price * 100)) + '%');          // how close you are, as a fill behind the label
-      html += '<details class="need"><summary>You have ' + save.shop.gems + ' of ' + price + ' gems. How to earn more</summary>' + SHOP_EARN_TEXT + '</details>';
     } else { buyPrice = price; label = it.slot === 'bundle' ? 'BUY BUNDLE' : 'BUY & EQUIP'; aria = (it.slot === 'bundle' ? 'Buy bundle ' : 'Buy and equip ') + it.name + ' for ' + price + ' gems'; }
   }
   info.innerHTML = html;

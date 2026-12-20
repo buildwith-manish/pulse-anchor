@@ -79,3 +79,8 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 ## Step 5 verify
 - First verify run (50524337961) was cancelled to rerun faster. verify.yml now splits the byte-identity bot run into 40 parallel shard jobs (tools/bot-shard.js: levels x delays x base/HEAD spread over shards 6-39, the six Free-mode units on shards 0-5) plus a layouts job; a final byte-identity job downloads the shard artifacts, merges them into the same lvl-*.txt / free.txt files and runs verify.js identity unchanged. Result not yet read; byte-identity, unit-tests (includes tools/test-shop.js) and bot-clear-rates still to check. No game code is in the diff.
 - Still to do by eye on a real phone: the Known issues listed above (swipe vs hold, counter position at 360x640, pill alignment, toast position).
+
+## Step 18: owner decisions (Skins screen, gems card, icon colours)
+- Removed the old Skins screen and its menu button (the menu dock has 4 buttons). The SKINS data and save.skin stay, so every old save still loads and an equipped skin still colours the default ball and trail. Shards are still earned in levels; they now have no spending screen (a merge with gems is still undecided).
+- Removed the "You have N of PRICE gems. How to earn more" card under an unaffordable item. The button still says NEED N MORE GEMS.
+- Reverted Step 17 (the single pink gem icon): ICONS.gem and ICONS.shard, the in-run pick-up (drawGem) and the --gem colour are back to their earlier look. The owner does not want the new gem icon.

@@ -170,33 +170,6 @@ function chipsHTML(shards, stars) {
 
 /* ---------- Skins UI (shards OR total stars unlock a skin) ---------- */
 function skinUnlocked(sk) { return save.owned.includes(sk.id) || (sk.stars > 0 && totalStars() >= sk.stars); }
-let skinSel = null;
-function renderSkins() {
-  const box = $('skinList'), ts = totalStars(); box.innerHTML = '';
-  $('skinTot').innerHTML = chipsHTML(save.shards, ts);
-  const sel = SKINS.find(k => k.id === (skinSel || save.skin)) || SKINS[0];
-  SKINS.forEach(sk => {
-    const b = document.createElement('button');
-    b.className = 'skin ' + sk.rarity + (sk === sel ? ' sel' : '');
-    b.innerHTML = '<span class="sw" style="background:linear-gradient(90deg,transparent,' + sk.c1 + ',' + sk.c2 + ')"></span>' +
-      '<span class="nm">' + sk.name + '<em>' + (save.skin === sk.id ? ico('check', 'in') + ' EQUIPPED' : sk.rarity.toUpperCase()) + '</em></span>';
-    b.addEventListener('click', () => { Snd.init(); skinSel = sk.id; renderSkins(); });
-    box.appendChild(b);
-  });
-  const owned = save.owned.includes(sel.id), viaStars = !owned && sel.stars > 0 && ts >= sel.stars, act = $('btnSkinBuy');
-  act.innerHTML = save.skin === sel.id ? 'EQUIPPED' : owned || viaStars ? 'EQUIP' : rich('UNLOCK  {shard} ' + sel.cost + '  (or {star} ' + sel.stars + ')');
-  act.disabled = save.skin === sel.id;
-  act.onclick = () => {
-    if (!owned && !viaStars) {
-      if (save.shards < sel.cost) { toast('Need {shard} ' + (sel.cost - save.shards) + ' more shards or {star} ' + (sel.stars - ts) + ' more stars'); return; }
-      save.shards -= sel.cost;
-    }
-    if (!owned) { save.owned.push(sel.id); Snd.revive(); }
-    save.skin = sel.id; persist(); refreshMenu(); renderSkins();
-  };
-}
-function openSkins() { if (!$('skins').classList.contains('hide')) return; Snd.init(); skinSel = null; renderSkins(); $('skins').classList.remove('hide'); $('skins').querySelector('.scrBody').scrollTop = 0; }
-function closeSkins() { $('skins').classList.add('hide'); refreshMenu(); }
 /* ---------- Daily challenge button ---------- */
 const dailyUnlocked = () => (save.unlocked || 0) >= 1 || save.best > 0;
 function refreshDailyBtn() {
@@ -221,7 +194,6 @@ function refreshMenu() {
   $('menuProgPct').textContent = pct + '%';
   $('menuProgFill').style.width = pct + '%';
   $('menuProg').setAttribute('aria-label', done + ' of ' + all + ' levels cleared');
-  if (!$('skins').classList.contains('hide')) renderSkins();
 }
 function setMuteIcon() { el.mute.innerHTML = Snd.muted ? ico('mute') + 'SOUND OFF' : ico('sound') + 'SOUND ON'; }
 
@@ -345,7 +317,7 @@ async function copyStats() {
 
 /* ---------- Overlay helper ---------- */
 function closeAllOverlays(except) {
-  ['menu', 'map', 'gameover', 'levelclear', 'pause', 'settings', 'skins', 'achievements', 'daily', 'levelstats'].forEach(id => { if (!except || except.indexOf(id) < 0) $(id).classList.add('hide'); });
+  ['menu', 'map', 'gameover', 'levelclear', 'pause', 'settings', 'achievements', 'daily', 'levelstats'].forEach(id => { if (!except || except.indexOf(id) < 0) $(id).classList.add('hide'); });
 }
 
 /* ---------- Level map ---------- */

@@ -119,7 +119,7 @@ function shopAct() {                                            // the one botto
   if (st.kind !== 'price') return;
   const price = shopPriceOf(it), c = shopCanBuy(it.id, price);
   if (!c.ok) {
-    if (c.reason === 'gems') { Snd.deny(); Haptic.buzz('warn'); const gc = $('shopGems').parentNode; gc.classList.remove('shake'); void gc.offsetWidth; gc.classList.add('shake'); setTimeout(() => gc.classList.remove('shake'), 500); shopSay(shopNeedMsg(it)); const n = document.querySelector('#shopInfo .need'); if (n) { n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); } }
+    if (c.reason === 'gems') { Snd.deny(); Haptic.buzz('warn'); const gc = $('shopGems').parentNode; gc.classList.remove('shake'); void gc.offsetWidth; gc.classList.add('shake'); setTimeout(() => gc.classList.remove('shake'), 500); shopSay(shopNeedMsg(it)); }
     return;
   }
   if (price >= SHOP_ECON.confirmAt) shopSheetOpen(it, price); else shopDoBuy(it, price);

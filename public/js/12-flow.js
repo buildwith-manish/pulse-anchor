@@ -53,7 +53,7 @@ const isReturning = () => !!(save.tutDone || save.best > 0 || (save.unlocked || 
 function startRun(i, forceTut) {
   Snd.init(); Anim.skip();
   Portal.cancelAd();
-  ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'skins', 'achievements', 'daily', 'levelstats'].forEach(id => $(id).classList.add('hide'));
+  ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'achievements', 'daily', 'levelstats'].forEach(id => $(id).classList.add('hide'));
   el.hud.classList.remove('hide');
   score = 0; peakMult = 1; runShards = 0; banked = 0; revived = false; lives = i === FREE.SEQ ? 1 : MAX_LIVES; seq = i;
   save.newBest = false;
@@ -257,7 +257,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 
 function anyModalOpen() {
-  return ['settings', 'skins', 'achievements', 'daily', 'adOverlay'].some(id => !$(id).classList.contains('hide'));
+  return ['settings', 'achievements', 'daily', 'adOverlay'].some(id => !$(id).classList.contains('hide'));
 }
 window.addEventListener('keydown', e => {
   if (e.code === 'Space') {
@@ -268,7 +268,6 @@ window.addEventListener('keydown', e => {
     if (!$('daily').classList.contains('hide')) { closeDaily(); return; }
     if (!$('settings').classList.contains('hide')) { closeSettings(); return; }
     if (!$('shop').classList.contains('hide')) { closeShop(); return; }
-    if (!$('skins').classList.contains('hide')) { closeSkins(); return; }
     if (!$('achievements').classList.contains('hide')) { closeAchievements(); return; }
     if (state === 'playing') { if (pressInput()) spaceDown = true; }
     else if (state === 'menu') openMap();
@@ -332,8 +331,6 @@ $('btnRevive').addEventListener('click', e => {
 
 /* --- settings & menus --- */
 $('btnGear').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openSettings(); });
-$('btnSkins').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openSkins(); });
-$('btnSkinsClose').addEventListener('click', e => { e.currentTarget.blur(); closeSkins(); });
 $('btnAch').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('menu')) openAchievements(); });
 $('btnSetClose').addEventListener('click', e => { e.currentTarget.blur(); closeSettings(); });
 $('btnAchClose').addEventListener('click', e => { e.currentTarget.blur(); closeAchievements(); });
