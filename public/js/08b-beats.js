@@ -143,6 +143,25 @@ function beatRow(r, first, shrink) {
     gateExtra: first ? 55 : E.gate[r - 1], spinMul: first ? 0.75 : E.spin[r - 1], spinScale: first ? 1 : BEAT_SPIN_LEN[r - 1]
   });
 }
+/* Shard lines (Open item 3a): the levels with a shard/gem goal (levelTask() in 08-world.js, TASK_ORDER[(n-1)%6] === 'shards', never falls back like glass does)
+   get ONE extra "risky" gem beside every hazard-producing move inside a beat (glass / gate / spinner / mine / a hazard anchor / a wind zone), positioned close to the
+   danger (gate: near the laser edge, not the gap centre; spinner: near the blade tip; mine: near its sweep extreme; glass: near its edge; a fragile / moving / boost
+   anchor or a gust zone: right beside it). The gem the chunk builder already places (08b-chunks.js playMove) stays exactly where it was: that one is the SAFE gem,
+   on the flight path every player already takes. The risky gem is additional and optional. beatMeta[i].shard counts the risky gems of that beat (read by the test
+   and by beatShardsFor): "reachable" = (total gems - risky) + floor(risky / 2) must be >= the level's shard target (tools/test-beats.js). */
+const shardsOn = () => (cfg.n - 1) % 6 === 1;
+function beatShardGem(nb0, na0, nz0, side) {
+  if (barriers.length > nb0) {
+    const b = barriers[barriers.length - 1];
+    if (b.kind === 'glass') { addGem(b.x + (side ? b.w - 14 : 14), b.y + 8); return true; }
+    if (b.kind === 'gate') { addGem(b.cx + (side ? 1 : -1) * (b.gap / 2 - 16), b.y); return true; }
+    if (b.kind === 'spinner') { addGem(b.cx + (side ? 1 : -1) * (b.len - 16), b.cy); return true; }
+    if (b.kind === 'mine') { addGem(b.baseCx + (side ? 1 : -1) * (b.amp * 0.65), b.cy); return true; }
+  }
+  if (zones.length > nz0) { const z = zones[zones.length - 1]; addGem(lastGenX + (side ? 1 : -1) * 55, (z.y0 + z.y1) / 2); return true; }
+  if (anchors.length > na0) { const a = anchors[anchors.length - 1]; if (a.type !== 'std') { addGem(a.x + (side ? 18 : -18), a.y - 14); return true; } }
+  return false;
+}
 const beatSeed = (i, id) => hashStr('pulse-anchor:beat:' + cfg.n + ':' + i + ':' + id);
 function beatSeeds(i, id) {                                 // every random stream of the builders restarts from this beat's own seed
   genRng = mulberry32(beatSeed(i, id)); wellRng = mulberry32(beatSeed(i, id + ':w')); portalRng = mulberry32(beatSeed(i, id + ':p'));
@@ -173,7 +192,7 @@ function beatBuild(b) {
   const S = beatSt, i = S.i - 1, cellStart = beatCellStart(i), cellTop = cellStart - S.B, gapTop = cellTop + BEAT_GAP;
   beatSeeds(i, b.tok);
   const meta = { i, tok: b.tok, kind: b.kind, cellStart, cellTop, y0: genY, na0: anchors.length, nb0: barriers.length, ng0: gems.length, nz0: zones.length,
-                 nw0: wells.length, np0: portals.length, ns0: switches.length, miss: [], note: '' };
+                 nw0: wells.length, np0: portals.length, ns0: switches.length, miss: [], note: '', shard: 0 };
   const parts = b.parts.map(p => Object.assign({}, p));
   let us = beatUnits(parts, true);
   const budget = cellStart - gapTop - BEAT_MINHOP;                                   // height the moves may use
@@ -195,7 +214,11 @@ function beatBuild(b) {
     } else if (u.mv[0] === 'portal') {
       const base = PORTAL_PLAN[cfg.n] || { n: 1 };
       if (!tryPortal({ n: 1, wall: !!(first && base.wall), rise: u.r === 3 ? 330 : (base.rise || 280), minAlt: 0 })) { meta.miss.push('P'); const x = pickX(lastGenX), y = genY - 200; addAnchor(x, y, 'std'); genY = y; lastGenX = x; }
-    } else playMove(u.mv, row);
+    } else {
+      const nb0 = barriers.length, na0 = anchors.length, nz0 = zones.length;
+      playMove(u.mv, row);
+      if (shardsOn() && p && (u.mv[0] !== 'hop' || (u.mv[2] && u.mv[2] !== 'std')) && beatShardGem(nb0, na0, nz0, !!(meta.shard % 2))) meta.shard = (meta.shard || 0) + 1;
+    }
   }
   for (const p of parts) if (p.m === 'Wl') {                                          // the well sits beside one hop of this beat
     const base = WELL_PLAN[cfg.n] || { n: 1 }, f = b.first ? 0.85 : [0.75, 0.92, 1.05][p.r - 1];

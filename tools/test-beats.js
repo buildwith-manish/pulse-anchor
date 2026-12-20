@@ -123,5 +123,15 @@ for (const n of have.filter(n => !isBoss(n) && n % 3 === 0 || n === 7).slice(0, 
   ok(diffOther === 0, 'L' + n + ': replacing beat ' + (k + 1) + ' changed ' + diffOther + ' other cell(s)');
   ok(cellOf(base, k) !== cellOf(alt, k), 'L' + n + ': replacing beat ' + (k + 1) + ' changed nothing');
 }
+/* ---------- shard-goal reachability (Open item 3a: shard lines) ---------- */
+const shardLevel = n => (n - 1) % 6 === 1;             // levelTask()'s 'shards' goal (08-world.js TASK_ORDER), never falls back
+for (const n of have.filter(shardLevel)) {
+  const S = levels[n], tag = 'L' + n + ': ', target = J('levelTask(' + n + ').target');
+  const risky = S.meta.reduce((s, m) => s + (m.shard || 0), 0), safe = S.gems.length - risky;
+  const reach = safe + Math.floor(risky / 2);
+  ok(reach >= target, tag + 'shard goal ' + target + ' not reachable (safe ' + safe + ' + half of ' + risky + ' risky gem(s) = ' + reach + ')');
+  ok(risky >= 0 && safe >= 0, tag + 'shard-line accounting is negative (safe ' + safe + ', risky ' + risky + ')');
+}
+
 if (fails.length) { console.error(fails.length + ' FAILED:\n- ' + fails.join('\n- ')); process.exit(1); }
-console.log('OK: test-beats.js (' + checks + ' checks): grammar a-g, placed mix, fit, first hazard 8%, determinism, one-beat replacement (' + have.length + ' levels)');
+console.log('OK: test-beats.js (' + checks + ' checks): grammar a-g, placed mix, fit, first hazard 8%, determinism, one-beat replacement, shard-goal reachability (' + have.length + ' levels)');
