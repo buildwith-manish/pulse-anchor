@@ -698,10 +698,8 @@ function drawWellHint() {
 }
 function drawWell(w) {
   const x = w.x, y = w.y, t = time, kk = w.K / 1400, hi = Q.profile.glow, sc = w.core / CFG.WELL_CORE;
-  // reach
+  // (the dotted reach circle around the well is no longer drawn)
   ctx.globalCompositeOperation = 'source-over';
-  ctx.setLineDash(DASH_WELL); ctx.lineDashOffset = prefersReducedMotion ? 0 : -t * 12; ctx.strokeStyle = WELL_REACH; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(x, y, w.R, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE); ctx.lineDashOffset = 0;
   // glow (High only) + inward dust (High only, never with reduced motion)
   if (hi) {
     ctx.globalCompositeOperation = 'lighter';
