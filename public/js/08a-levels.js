@@ -159,7 +159,7 @@ const SWITCH_PLAN = {
    Twist RNG: twistRng (own seeded RNG), never the shared generation one. Fog and doubled wind need no plan: the 'fog' column is the radius, the 'gale' column the multiplier. */
 const SHRINK_PLAN = {
   41: { t: 2.6 },       // intro: alone, the longest fuse
-  42: { t: 2.3 },       // + sliding anchors
+  42: { t: 2.3 },       // + mines
   45: { t: 2.0 },       // boss: + glass
   49: { t: 1.9 }        // ease-off level: + boost anchors
 };

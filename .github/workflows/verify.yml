@@ -145,6 +145,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -153,7 +155,9 @@ jobs:
       - name: tools/test.js
         run: node tools/test.js
       - name: tools/test-order.js
-        run: if [ -f tools/test-order.js ]; then node tools/test-order.js; else echo "tools/test-order.js does not exist yet (step 6 creates it)"; fi
+        run: node tools/test-order.js
+        env:
+          REQUIRE_BASE: "1"
   lo-byte-identity:
     name: byte-identity
     if: inputs.task == 'level-order'

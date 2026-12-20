@@ -16,9 +16,9 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 | 1/6 audit, daily freeze, tooling | done | f3d81e1 | pushed to main as f3d81e1 |
 | 2/6 rows 1-20 + plans + GATE_EASE | done (2 commits: rows 1-10, rows 11-20) | 2294ad2 (1-10), see Push log (11-20) | see Push log |
 | 3/6 rows 21-40 + plans | done (2 commits: rows 21-30, rows 31-40) | 5321b35 (21-30), see Push log (31-40) | see Push log |
-| 4/6 rows 41-50 + plans, final boss | done | see Push log | see Push log |
-| 5/6 texts, tests and tools updated to the new order | done | see Push log | see Push log |
-| 6/6 test-order.js, verify loop until green | not done | | |
+| 4/6 rows 41-50 + plans, final boss | done | 6037d52 | pushed to main as 6037d52 |
+| 5/6 texts, tests and tools updated to the new order | done | 306aeec | pushed to main as 306aeec |
+| 6/6 test-order.js, verify loop until green | in progress (test-order.js written; verify loop running) | see Step 6 log | |
 
 ## Push log
 (one line per push: step, sha)
@@ -28,7 +28,7 @@ Start of every session: read this file, `gh run list --workflow verify.yml`, res
 - 3/6 part 1 (rows 21-30 + SWITCH_PLAN 21-29, WELL_PLAN 24 / 27, PORTAL_PLAN old entries removed): pushed to main as 5321b35
 - 3/6 part 2 (rows 31-40 + portal block 31-35, plan clean-up): pushed to main as 8ca5b6e
 - 4/6 (rows 41-50, PORTAL_PLAN 48 / 50, SWITCH_PLAN 50): pushed to main as 6037d52
-- 5/6 (texts, README, test-remix / test-portals / test-switches updated): see the next line (filled in right after the push)
+- 5/6 (texts, README, test-remix / test-portals / test-switches updated): pushed to main as 306aeec
 
 ## Step 1 - what was done
 Files touched:
@@ -167,3 +167,12 @@ Unchanged old rows: 41 (shrink intro), 43 (fog intro, 420), 44 (fog 380 + boost,
   never run. Expect one or two tooling fix loops in step 6 before level tuning starts.
 - Flagged re-runs of 300 runs per level may need more than 150 minutes on a slow level; if one times out, raise `timeout-minutes` or split the delays.
 - The sandbox cannot run anything (by order). Everything above is unverified until the step 6 run.
+
+## Step 6 - log
+Session 2 (the sandbox was a bare template again: the repo was cloned to /tmp/pulse-anchor, gh 2.108 downloaded to ~/bin; the token the owner pasted lives only in ~/.ghenv outside the repo, used as GH_TOKEN
+and through `gh auth git-credential`. REVOKE IT when the task is done.)
+- `tools/test-order.js` (new): intro order, type caps, wind / gale vs well / portal, pool windows, heavy / light intros, tight cap and level 50 maxima, plans vs table columns and the listed plan numbers,
+  structure (boss every 5th, 66 stages, bonus count based, DAILY_TABLE frozen), daily / bonus / Free layouts vs BASE_SHA (git archive + `verify.js layouts`; the workflow checks out with fetch-depth 0
+  and sets REQUIRE_BASE=1 so it cannot be skipped). Written without running it (rule: nothing runs in the sandbox).
+- `.github/workflows/verify.yml` lo-static: fetch-depth 0, test-order.js is mandatory (the old "if the file exists" guard is gone).
+- Comment fix in SHRINK_PLAN 42 (mines, not sliding anchors).
