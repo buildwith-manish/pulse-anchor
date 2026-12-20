@@ -1,0 +1,23 @@
+name: tmp-sweep
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: first-meeting rotor of level 7 (dx, spin factor, blade factor) -> window
+        run: |
+          cp public/js/08b-beats.js /tmp/orig.js
+          for dx in 80 110 145 180 220; do for mul in 0.3 0.45 0.55 0.75; do for sc in 0.5 0.7 1; do
+            cp /tmp/orig.js public/js/08b-beats.js
+            sed -i "s/Math.sign(u.mv\[1\]) \* 145/Math.sign(u.mv[1]) * $dx/; s/spinMul: first ? 0.55 :/spinMul: first ? $mul :/; s/spinScale: first ? 0.7 :/spinScale: first ? $sc :/" public/js/08b-beats.js
+            r=$(node tools/windows.js --level 7 --first 0 | grep "first meeting")
+            echo "dx $dx mul $mul scale $sc :: $r"
+          done; done; done
