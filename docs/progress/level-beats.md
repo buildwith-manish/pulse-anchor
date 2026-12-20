@@ -16,10 +16,10 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 |---|---|---|---|
 | 1/8 audit, mix table, plan tables, verify task | done (see "Step 1") | 0182e6c | pushed to main as 0182e6c |
 | 2/8 08b-beats.js: parser, sequencer, switch, beats G L F M S B W (+R, FIN), scripts 1-10 | done (the library also already has Wl Mi Sw P Sh Fg Ga, BOSS: step 3 only has to script and tune them) | see Push log | see Push log |
-| 3/8 beats Wl Mi Sw P Sh Fg Ga, pairs, BOSS, first meetings, shard lines, scripts 11-25 | done except shard lines (see Open items 5) | see Push log | see Push log |
-| 4/8 scripts 26-50, lengths from the time plan, goals / stars / rewards | todo | | |
-| 5/8 texts and stats, tools/level-strip.js, docs/levels.md | todo | | |
-| 6/8 tools/test-beats.js (+ test-order.js) | todo | | |
+| 3/8 beats Wl Mi Sw P Sh Fg Ga, pairs, BOSS, first meetings, shard lines, scripts 11-25 | done except shard lines (Open items 3a) | 5435738 | pushed to main as 5435738 |
+| 4/8 scripts 26-50, lengths from the time plan, goals / stars / rewards | done (stars / rewards need no change, see Step 1 list) | see Push log | see Push log |
+| 5/8 texts and stats, tools/level-strip.js, docs/levels.md | partly: EST_PXS and goal scaling done in step 4; level-strip.js, docs/levels.md, mix hint line, tests of old tasks TODO | | |
+| 6/8 tools/test-beats.js (+ test-order.js) | partly: tools/test-beats.js has grammar a-g, placed mix, fit, 8% rule, determinism, one-beat replacement for all 50 levels (3926 checks). TODO: mix-table role checks (sector story, h), type caps, return windows, no repeated mix, min safe windows, byte-identity of daily / bonus / Free, update of test-order / test-wells / test-portals / test-switches / test-remix | | |
 | 7/8 verify loops, 300-run confirmation, layout hashes | todo | | |
 | 8/8 human playtest sheet | todo | | |
 
@@ -27,7 +27,8 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 (one line per push: step, sha)
 - 1/8: pushed to main as 0182e6c. Verify run 50627038641 (runs=30): job `byte-identity` PASS (50 levels may differ; bonus rounds, 3 dailies, 2 Free seeds identical to BASE_SHA); `static` red as announced.
 - 2/8: pushed to main as 1df0f78
-- 3/8: see the commit "Level beats 3/8" (sha added in the next commit)
+- 3/8: pushed to main as 5435738
+- 4/8: see the commit "Level beats 4/8" (sha added in the next commit)
 
 ## Preconditions checked (session 1)
 - docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
@@ -193,6 +194,16 @@ Files: `public/js/08b-beats.js` (new), `index.html` (script tag after 08-world.j
 - Authoring rule learned: a cell holds about 1106 px of worst-case moves, so a rotor pair (S2 / S3 1039 px) or mine pair (Mi2 / Mi3 920-990) only fits with a well (0 px) and never with another hazard; two-hazard beats are rating 1-2 compact pairs (L1+M2, G1+Sw2, F2+L1, B2+L1 ...).
 - Level 15 and 25 keep their boss well / boss switch (old WELL_PLAN / SWITCH_PLAN boss logic in the BOSS cell). Level 20 and 30 have no boss-gate pocket logic of their own (plan.boss false): the BOSS cell is plain hops + the gate.
 
+## Step 4 - what was done
+- Scripts 26-50 added; with 1-25 that is all 50 levels on the beat engine. `node tools/beat-len.js --write` set `len` of levels 3-50 from the beat counts of the time plan (beats = round(1.3 x measured time / 7 s)); the engine's cell height is 1456 px everywhere (7 s).
+  Lengths are 13050 .. 20300 px = 63 .. 98 s (caps 100 / 120 / 135 s are not reached); levels 1 and 2 keep 6500 / 7500 px. `TARGET_N` in tools/test-beats.js is the time plan (rule g); `node tools/test-beats.js`: 3926 checks pass for 50 levels.
+- Mixes: pair beats are compact because a cell holds about 1106 px of worst-case moves (heavy pairs like S2+L2 or F1+P1 do not fit; the test fails on any adaptation). Fog beats and well beats add no hops of their own in a pair (fog is a draw radius; a well sits beside the other part's hops).
+- Shard goal (`levelTask`): `min(30, 8 + 2n)` x `len / OLD_LEN[n]` (OLD_LEN = the lengths at BASE_SHA, kept in 08a-levels.js), capped at 40: level 20 now asks 40 shards (was 30 on 15000 px; 20300 px now). NOT verified by a bot: the bots do not play for goals; the human playtest must say if 38-40 is reachable.
+  Glass goal: `min(5, 3 + k, glass walls in the script)`, and a level with fewer than 3 glass walls gets a combo goal instead (new goal types now: glass on 21, 39, 45; levels 3 / 8 / 14 / 31 / 35 have too few walls and fall back to combo). combo / od / void / skim targets unchanged (they do not depend on length; they get easier on longer levels, not harder).
+- "about N sec": `CFG.EST_PXS` 130 -> 208 (measured). Level 1: "650 m, about 30 sec", level 50: "2,030 m, about 1.5 min". "Reach N m" is goal / 10 and follows `len`.
+- Stars (lives + no-hit), par times (none exist), gem rewards (first well / portal / switch clear by table column; GOAL_SHARDS flat 8) and achievements (counts) are not keyed to length or time: nothing to re-key. `ASCENT2_FROM 41` stays by position.
+- Bot-time check of the plan: the plan assumed 208 px/s from the measured bot times of run 50607172095; the verify loop (step 7) measures the new times.
+
 ## Known red tests during steps 1-5 (expected, not a regression)
 After the mix table: `node tools/test-order.js` (heavy intro 11 must be alone: it now has the laser at low density, as the brief says), `test-portals.js` (31 has glass), `test-remix.js` (44 has fragile + boost),
 `test-switches.js` (switch level list now includes 30 and 49), `test-wells.js` (level 15 well count with the old generator). They encode the previous mix and are rewritten in steps 5-6 (test-order.js is extended by the new
@@ -200,7 +211,8 @@ mix table and rules, the other four get the new level lists); the beat engine pl
 The `static` job of verify.yml therefore stays red until step 6; the `byte-identity` job is the one that counts for step 1.
 
 ## Deviations
-(none yet)
+- Brief example scripts (L3, L7, ...) have more beats than the time plan allows; the time plan wins (rule g).
+- Sector story roles are only partly enforced in test-beats.js so far (h and the mix-table rules are step 6).
 
 ## Open items
 1. Every push deploys the half-built game (see Decisions).

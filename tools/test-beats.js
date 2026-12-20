@@ -20,6 +20,7 @@ if (ALL_SCRIPTS) ok(have.length === 50, 'all 50 levels need a script, have ' + h
 console.log('scripts for levels: ' + have.join(' ') + (have.length < 50 ? '   (levels ' + [...Array(50).keys()].map(i => i + 1).filter(n => !have.includes(n)).join(' ') + ' still use the old generator)' : ''));
 
 /* ---------- grammar ---------- */
+const TARGET_N = [0, 4, 5, 9, 9, 9, 9, 10, 11, 11, 13, 10, 13, 13, 13, 14, 9, 13, 13, 12, 14, 10, 14, 13, 13, 13, 14, 14, 12, 13, 13, 10, 13, 12, 13, 14, 13, 13, 13, 13, 13, 10, 14, 10, 13, 13, 10, 13, 14, 12, 13];   // round(1.3 x measured time / 7 s), capped; level 1-2: 6-8
 const parse = n => J('parseBeats(BEAT_SCRIPTS[' + n + '])');
 for (const n of have) {
   const L = parse(n), N = L.length, last = L[N - 1], boss = isBoss(n), tag = 'L' + n + ': ';
@@ -72,7 +73,7 @@ for (const n of have) {
     }
   }
   /* g: beat count */
-  if (n >= 3) ok(N >= 8, tag + 'at least 8 beats, has ' + N); else ok(N >= 6 && N <= 8, tag + 'levels 1-2: 6-8 beats, has ' + N);
+  if (n >= 3) ok(N >= 8 && N === TARGET_N[n], tag + 'beats = round(target time / 7 s) = ' + TARGET_N[n] + ' (time plan in docs/progress/level-beats.md), has ' + N); else ok(N >= 6 && N <= 8, tag + 'levels 1-2: 6-8 beats, has ' + N);
 }
 
 /* ---------- placed ---------- */

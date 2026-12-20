@@ -97,11 +97,13 @@ function levelTask(n) {
   const row = levelRow(n);                              // never ask for a hazard the level doesn't have
   if (type === 'glass' && !row.glass) type = 'combo';
   if (type === 'skim' && !(row.gate || row.spinner || n % CFG.BOSS_EVERY === 0)) type = 'od';
+  const walls = typeof beatGlassWalls === 'function' ? beatGlassWalls(n) : null;                       // levels with a beat script: the glass goal can only ask for as many walls as the script places
+  if (type === 'glass' && walls !== null && walls < 3) type = 'combo';
   const k = Math.floor((n - 1) / 6);
   switch (type) {
     case 'combo':  { const t = Math.min(8, 3 + Math.floor((n - 1) / 3)); return { type, target: t, text: 'Reach x' + t + ' combo' }; }
-    case 'shards': { const t = Math.min(30, 8 + 2 * n); return { type, target: t, text: 'Collect ' + t + ' shards' }; }
-    case 'glass':  { const t = Math.min(5, 3 + k); return { type, target: t, text: 'Smash ' + t + ' glass walls' }; }
+    case 'shards': { const t = Math.min(40, Math.round(Math.min(30, 8 + 2 * n) * lenScale(n)));  /* scales with the level length (Level beats task) */ return { type, target: t, text: 'Collect ' + t + ' shards' }; }
+    case 'glass':  { const t = Math.min(5, 3 + k, walls === null ? 9 : walls); return { type, target: t, text: 'Smash ' + t + ' glass walls' }; }
     case 'od':     { const t = Math.min(10, 4 + Math.floor(n / 2)); return { type, target: t, text: 'Land ' + t + ' Overdrive launches' }; }
     case 'void':   { const t = n < 12 ? 2 : 3; return { type, target: t, text: 'Escape the Void ' + t + ' times' }; }
     default:       { const t = Math.min(4, 2 + Math.floor(k / 1)); return { type, target: t, text: 'Skim ' + t + ' lasers' }; }

@@ -42,7 +42,32 @@ const BEAT_SCRIPTS = {
   22: 'R, L1, R, Sw1, L1, R, L1+Sw1, Sw2, L2, R, L1+Sw2, Sw3, R, FIN',
   23: 'R, F1, R, S1, Sw1, R, F1+Sw1, S2, R, F2, Sw3, F1+S1, FIN',
   24: 'R, B1, R, M1, Sw1, R, B1+Sw1, M1+Sw1, R, M2, B2+M1, Sw3, FIN',
-  25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw2, S2, R, L2, Sw3, BOSS'
+  25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw2, S2, R, L2, Sw3, BOSS',
+  26: 'R, M1, R, S1, W1, R, M1+W1, S1+W2, R, M2, S2, W2+M1, S1+W1, FIN',
+  27: 'R, L1, R, M1, Wl1, R, L1+Wl1, M2+Wl1, R, L2, M2+Wl2, Wl3, R, FIN',
+  28: 'R, F1, R, Mi1, W1, R, F1+W1, Mi2, R, F2, W3, FIN',
+  29: 'R, B1, R, L1, Sw1, R, L1+Sw2, B2+L1, R, L2, Sw3, L3, FIN',
+  30: 'R, L1, R, M1, S1, R, Sw1, L1+Sw2, M2, S2, L2, Sw3, BOSS',
+  31: 'R, G1, R, P1*, R, P1, G1, P2, G1+P1, FIN',
+  32: 'R, L1, R, P1, L1, R, L1+P1, P2, L2, R, P2, P3, FIN',
+  33: 'R, F1, R, S1, P1, R, F1+S1, S1+P1, R, F2, P3, FIN',
+  34: 'R, B1, R, M1, P1, R, B1+M1, P2, R, M2, B2, P3, FIN',
+  35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2, S2, G2, L1+P1, P3, BOSS',
+  36: 'R, F1, R, Mi1, Wl1, R, F1+Wl1, Mi1+Wl2, R, F2, Mi2+Wl1, F1+Mi1, FIN',
+  37: 'R, B1, R, Sw1, Wl1, R, B1+Sw1, Sw1+Wl2, R, B2+Wl2, Sw2+Wl1, Wl3, FIN',
+  38: 'R, F1, R, S1, W1, R, F1+W1, S1+W2, R, F2, S2, W3, FIN',
+  39: 'R, G1, R, Sw1, P1, R, G1+Sw2, G2, R, P2, Sw3, P3, FIN',
+  40: 'R, L1, R, M1, Sw1, P1, R, L1+Sw2, M2, L2, Sw3, P3, BOSS',
+  41: 'R, R, R, Sh1*, R, Sh1, Sh2, R, Sh2, FIN',
+  42: 'R, L1, R, Mi1, Sh1, R, L1+Sh1, Mi2, R, Sh2, L2, Sh3, R, FIN',
+  43: 'R, R, R, Fg1*, R, Fg1, Fg2, R, Fg2, FIN',
+  44: 'R, B1, R, F1, Fg1, R, B1+Fg1, F1+Fg2, R, B2+Fg2, F2+Fg2, Fg3, FIN',
+  45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L2, S2, G2, Sh3, BOSS',
+  46: 'R, R, R, Ga1*, R, Ga1, Ga2, R, Ga2, FIN',
+  47: 'R, M1, R, Ga1, M1, R, M1+Ga1, Ga2, R, M2, Ga2+M1, Ga3, FIN',
+  48: 'R, F1, R, L1, P1, R, L1+P1, F2, L2, R, P2, F2+L1, P3, FIN',
+  49: 'R, S1, R, Sw1, Wl1, R, S1+Sw1, Sw2+Wl2, R, S3+Wl2, Sw3+Wl3, FIN',
+  50: 'R, L1, R, Sw1, P1, Fg1, R, L1+Sw2, P2+Fg2, L2+Fg2, Sw3+Fg2, P3+Fg3, BOSS'
 };
 const BEAT_MECH = { G: 'glass', L: 'gate', F: 'fragile', M: 'moving', S: 'spinner', B: 'boost', W: 'wind', Ga: 'wind', Wl: 'well', Mi: 'mine', Sw: 'switch', P: 'portal', Sh: 'shrink', Fg: 'fog' };
 const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])$/;
@@ -58,6 +83,13 @@ function parseBeats(str) {
     const parts = body.split('+').map(p => { const m = BEAT_RE.exec(p); if (!m) throw new Error('bad beat token "' + tok + '"'); return { m: m[1], r: +m[2], type: BEAT_MECH[m[1]] }; });
     return { tok, i, kind: 'beat', parts, rating: Math.max(...parts.map(p => p.r)), first, set: [...new Set(parts.map(p => p.type))].sort() };
   });
+}
+/* how many glass walls the script of level n places (G1 = 1, G2 = 2, G3 = 3 per part); null when the level has no script. Read by levelTask() for the glass goal. */
+function beatGlassWalls(n) {
+  try {                                                    // levelConfig(0) runs while the files load (the script table may not exist yet): then there is no answer
+    if (!BEAT_SCRIPTS[n]) return null;
+    return parseBeats(BEAT_SCRIPTS[n]).reduce((s, b) => s + b.parts.filter(p => p.m === 'G').reduce((t, p) => t + p.r, 0), 0);
+  } catch (e) { return null; }
 }
 const beatsOn = () => !cfg.bonus && !cfg.daily && !cfg.free && cfg.n >= 1 && cfg.n <= 50 && !!BEAT_SCRIPTS[cfg.n];
 let beatSt = null, beatMeta = [];
@@ -88,7 +120,7 @@ function beatUnits(parts, sep) {
   parts.forEach((p, k) => {
     if (k && sep) out.push({ mv: BH(90), r: 1, p: null });
     let u = BEAT_UNITS[p.m][p.r - 1];
-    if (p.m === 'Wl' && parts.length > 1) u = [];
+    if ((p.m === 'Wl' || p.m === 'Fg') && parts.length > 1) u = [];            // a well sits beside the other part's hops; fog is level-wide (a draw radius)
     for (const mv of u) out.push({ mv, r: p.r, p });
   });
   return out;

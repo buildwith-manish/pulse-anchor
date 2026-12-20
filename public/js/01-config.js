@@ -48,7 +48,7 @@ const CFG = {
   TOTAL_STAGES: 66,        // stages on the map (50 levels + 16 bonus rounds; Ascent 2 = levels 41-50, with bonus rounds after 42, 45 and 48)
   BONUS_TIME: 25,          // bonus round length (s)
   LEVEL_HUES: [235, 210, 265, 185, 285, 330, 160],
-  EST_PXS: 130,            // typical climb speed (px/s) for the "about N min" estimate
+  EST_PXS: 208,            // typical climb speed (px/s) for the "about N sec / min" estimate: measured with the bots (level 50: 15000 px in 72 s); it was 130, which overstated every level by 60%
   STAR_CLEAR: 40,          // score objective per level star
 
   /* --- hazards --- */
