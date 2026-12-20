@@ -187,10 +187,12 @@ function shopRenderRow() {                // ONE horizontally scrolling row of t
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
     const pp = document.createElement('span'); pp.className = 'pp' + (st.kind === 'price' && save.shop.gems < price ? ' short' : '');   // state / price UNDER the name, like the reference
     pp.innerHTML = st.kind === 'price' ? ico('gem', 'in') + '<b>' + price + '</b>' + (sale ? '<s>' + it.price + '</s>' : '')
-      : st.kind === 'locked' ? ico('lock', 'in') + '<b>Locked</b>' : st.kind === 'bundle' ? '<b>In a bundle</b>'
+      : st.kind === 'locked' ? ico('lock', 'in') + '<b>' + shopProgress(it).have + ' / ' + shopProgress(it).goal + '</b>' : st.kind === 'bundle' ? '<b>In a bundle</b>'
       : st.kind === 'equipped' ? ico('check', 'in') + '<b>Equipped</b>' : ico('check', 'in') + '<b>Owned</b>';
     b.appendChild(pp);
-    b.addEventListener('click', () => shopSelect(it.id));
+    b.addEventListener('click', () => {         // tap = select; tap the selected, owned card again = equip it (a fast second tap, no need to reach for the button)
+      if (it.id === shopSel && shopStatus(it).kind === 'owned' && it.slot !== 'bundle') shopDoEquip(it); else shopSelect(it.id);
+    });
     box.appendChild(b);
   }
   shopCenterSel(false); shopRenderPos();

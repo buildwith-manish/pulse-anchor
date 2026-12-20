@@ -61,6 +61,11 @@ Goal: make the try-on room feel top class: browse with a thumb, feel every actio
 - "Looks only. Play stays the same." is gone from the shop header (index.html). Checked in headless Chromium: buy + equip + reload keeps gems, ownership and the equipped item, and skEq('ball') (what the game reads in play) returns the equipped ball.
 - Open question for the owner: the shop balance is save.shop.gems (earned from clears and dailies), a different number from the main menu's shards (save.shards). Not changed.
 
+## Step 16: two quick wins
+- Locked cards show progress (lock + "3 / 10") instead of the word Locked; the buy button already says what to do ("LOCKED \u00B7 CLEAR 10 LEVELS 3/10").
+- Tap the selected, owned card a second time to equip it (first tap selects and previews). Bundles and unowned items are unaffected; buying still goes through the button.
+- tools/test-shop.js passes. Checked in headless Chromium: first tap keeps the old ball equipped, second tap equips Glass, toast shows, no console errors.
+
 ## Known issues to check in the final step
 - Not run in a browser (build step). Check swipe vs hold on touch and mouse, the counter position at 360x640 (does it cover the stage label?), keyboard arrows not stealing focus from tabs, and that mask-image fades do not hide the selected tile at the right edge.
 - Step 2: not run. Check the toast does not cover the ball on the Ball tab, and that burst() particles show when the scene is mid-'dead' phase on Effects (P is -9999 then; fallback uses stage centre).
