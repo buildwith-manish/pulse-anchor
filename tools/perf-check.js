@@ -8,6 +8,7 @@
    Scenarios (real mouse input: press and hold, release, repeat; the run restarts when the ball dies):
      boss    level 30 (boss gate), the ball is put in front of the boss gate at every start and every 8 s
      dense   level 36 (grand finale, many anchors / hazards) plus two particle bursts every 300 ms
+   L<N>    level N like dense (e.g. L35, the longest level of the beat engine)
    Reported per run: average / p95 / p99 frame time (rAF to rAF), dropped frames (missed 60 Hz slots), script ms/frame (CDP ScriptDuration per delivered frame; the part of a frame that is JS, which is what pooling / caching changes), main-thread busy %
    (CDP Performance TaskDuration / wall time), JS heap used (mean / max), allocation rate (MB/s, sum of heap growth between
    samples), GC count (V8 MinorGC + MajorGC trace events).
@@ -57,15 +58,15 @@ async function one(browser, url, scen, quality, dpr, thr) {
     if (!localStorage.getItem('pulseAnchor_v1')) localStorage.setItem('pulseAnchor_v1', JSON.stringify({ tutDone: true, unlocked: 40, shards: 100, quality: q, sound: false, music: false, vibrate: false, best: 12345, bestLevel: 5 }));
   }, quality);
   await page.goto(url); await page.waitForTimeout(700);
-  const n = scen === 'boss' ? 30 : 36;
-  await page.evaluate(n => {
+  const lv = /^L(\d+)$/.exec(scen), n = lv ? +lv[1] : scen === 'boss' ? 30 : 36;     // 'L35' = level 35 played like the dense scene (the longest level)
+  await page.evaluate(([n, scen]) => {
     Q._checked = true; Q._frozen = true;                                  // no auto-downgrade while measuring
     window.__stage = (() => { for (let s = 0; s < 60; s++) { const c = levelConfig(s); if (!c.bonus && c.n === n) return s; } })();
     window.__go = () => { startRun(window.__stage); TUT.stop(false); if (boss && window.__scen === 'boss') window.__toBoss(); };
     window.__toBoss = () => { P.y = boss.y + 520; P.x = W / 2; P.vx = 0; P.vy = -300; P.anchor = null; P.bestY = Math.min(P.bestY, P.y); camY = P.y - viewH() * 0.65; voidY = P.y + 900; };
-    window.__scen = n === 30 ? 'boss' : 'dense';
+    window.__scen = scen === 'boss' ? 'boss' : 'dense';
     window.__go();
-  }, n);
+  }, [n, scen]);
   await page.waitForTimeout(600);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: thr });
@@ -88,7 +89,7 @@ async function one(browser, url, scen, quality, dpr, thr) {
       await page.mouse.move(box.x + (Math.random() - 0.5) * 80, box.y); if (press) await page.mouse.down(); else await page.mouse.up();
       nextAt = now + (press ? 350 + Math.random() * 300 : 180 + Math.random() * 200);
     }
-    if (scen === 'dense' && now - lastBurst > 300) { lastBurst = now; await page.evaluate(() => { burst(P.x, P.y, 40, '#ffd24a', 420, 0.9, 8); burst(P.x + 20, P.y - 40, 30, '#ff6bd6', 300, 0.8, 7, 'shard', 400); ringFx(P.x, P.y, '#7ff0ff', 80, 0.5); }); }
+    if ((scen === 'dense' || /^L\d+$/.test(scen)) && now - lastBurst > 300) { lastBurst = now; await page.evaluate(() => { burst(P.x, P.y, 40, '#ffd24a', 420, 0.9, 8); burst(P.x + 20, P.y - 40, 30, '#ff6bd6', 300, 0.8, 7, 'shard', 400); ringFx(P.x, P.y, '#7ff0ff', 80, 0.5); }); }
     if (now - last8 > 1000) { last8 = now; await page.evaluate(s => { if (state !== 'playing') { if (state === 'dead' || state === 'clear' || state === 'finish' || state === 'menu' || state === 'map') { if (state === 'dead' && lives > 0) return; window.__go(); } } else if (s === 'boss' && Math.floor(Date.now() / 1000) % 8 === 0) window.__toBoss(); }, scen); }
     await sleep(20);
   }

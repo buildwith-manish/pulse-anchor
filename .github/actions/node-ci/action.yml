@@ -1,0 +1,11 @@
+name: node-ci
+description: Node 20 with the npm cache, then npm ci (run after actions/checkout)
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: npm
+    - run: npm ci
+      shell: bash

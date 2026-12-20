@@ -1,0 +1,38 @@
+'use strict';
+/* Layout hash of every level 1-50 + the hash of the code the bots depend on: the key of the incremental bot cache in .github/workflows/verify.yml
+   (task level-beats). A level's bot result is a pure function of (its layout + config, the bot / harness / simulation code, runs), so an unchanged level is never re-run.
+     node tools/level-hash.js --out out/hashes.json     -> { code: "<hash>", levels: { "1": "<hash>", ... } }
+   The level hash covers the generated course (anchors, barriers, gems, zones, wells, portals, switches) AND levelConfig / levelRow (goal, Void speed v0 / v1, boss tier ...). */
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const ROOT = path.join(__dirname, '..');
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
+const sha = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16);
+function codeHash() {
+  const files = [];
+  for (const f of fs.readdirSync(path.join(ROOT, 'tools'))) if (/^bot.*\.js$/.test(f) || ['harness.js', 'planner.js', 'lo-eval.js'].includes(f)) files.push('tools/' + f);
+  for (const f of fs.readdirSync(path.join(ROOT, 'public/js'))) if (/^0[0-7]-.*\.js$/.test(f) || f === '09-simulation.js') files.push('public/js/' + f);   // physics, anchors, simulation
+  files.sort();
+  return sha(files.map(f => f + '\n' + fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n'));
+}
+function levelHashes() {
+  const G = require('./harness').load();
+  const extra = '["wells","portals","switches"].map(k => { try { return eval(k) || []; } catch (e) { return []; } })';
+  const snap = () => G('JSON.stringify([anchors.map(a=>[a.x,a.y,a.type]), barriers, gems, zones, ' + extra + '])');
+  const out = {};
+  for (let i = 0; i < G('TOTAL_STAGES'); i++) {
+    const c = JSON.parse(G(`JSON.stringify(levelConfig(${i}))`));
+    if (c.bonus || c.n < 1 || c.n > 50) continue;
+    G(`startRun(${i}); generate(-cfg.goal-400)`);
+    out[c.n] = sha(snap() + JSON.stringify(c) + G(`JSON.stringify(levelRow(${c.n}))`));
+  }
+  return out;
+}
+if (require.main === module) {
+  const res = { code: codeHash(), levels: levelHashes() };
+  if (Object.keys(res.levels).length !== 50) { console.error('expected 50 levels, got ' + Object.keys(res.levels).length); process.exit(1); }
+  const out = arg('--out', '');
+  if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(res) + '\n'); }
+  console.log('code ' + res.code + '; ' + Object.keys(res.levels).length + ' level hashes' + (out ? ' -> ' + out : ''));
+  if (process.argv.includes('--print')) console.log(JSON.stringify(res.levels));
+}
+module.exports = { codeHash, levelHashes };

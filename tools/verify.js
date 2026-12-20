@@ -6,7 +6,7 @@
      bots      --base-root DIR --out FILE [--runs N]   strong / medium / weak bot clear rates on the changed levels, base -> HEAD
      tests     --task T                   run the tools/test-* scripts of the task
      plan      --dir D [--out F]          (level-order / level-beats) read every bot-<n>.json under D, apply the PASS RULES (tools/level-rules.js), write the flagged levels (max 10) as a
-                                          matrix {"level":[..]} + count to F and to $GITHUB_OUTPUT
+                                          matrix {"include":[{level, shard, seed, runs}]} (3 shards per level; also the levels within 5 points of a limit) + count to F and to $GITHUB_OUTPUT
      report    --dir D [--md FILE]        (level-order / level-beats) merge bot-<n>.json with flagged-<n>.json (300 runs win), write the result table (markdown) to FILE and
                                           $GITHUB_STEP_SUMMARY, set status=pass|fail in $GITHUB_OUTPUT; exits 0 (the workflow fails the run in its last step)
      identity also takes --layouts-only (no bot reports; used by level-order: daily, bonus rounds and Free mode are compared by layout hash only)
@@ -215,42 +215,86 @@ function tests() {
   if (failed.length) process.exit(1);
 }
 
-/* ---------- level-order: plan + report ---------- */
-function readBotJson(dir) {                          // { n: { bot, flagged } } from every bot-<n>.json / flagged-<n>.json found under dir
-  const found = {};
-  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else { const m = e.name.match(/^(bot|flagged)-(\d+)\.json$/); if (m) { try { (found[+m[2]] = found[+m[2]] || {})[m[1]] = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (err) { console.log('unreadable ' + f); } } } } };
+/* ---------- level-order / level-beats: plan + report ---------- */
+function mergeBots(list) {                           // 3 shards of 100 runs -> one 300-run record (own seed range per shard)
+  if (list.length === 1) return list[0];
+  const runs = list.reduce((s, x) => s + x.runs, 0), out = { level: list[0].level, boss: list[0].boss, runs, seedBase: list.map(x => x.seedBase), shards: list.length, rates: {}, clears: {}, deaths: {}, time: {}, spots: {}, causes: {} };
+  for (const r of REACTS) {
+    out.clears[r] = list.reduce((s, x) => s + x.clears[r], 0); out.rates[r] = Math.round(100 * out.clears[r] / runs);
+    out.deaths[r] = Math.round(100 * list.reduce((s, x) => s + x.deaths[r] * x.runs, 0) / runs) / 100; out.time[r] = Math.round(list.reduce((s, x) => s + x.time[r] * x.runs, 0) / runs);
+    const sp = {}, ca = {};
+    for (const x of list) { for (const [k, c] of (x.spots[r] || [])) sp[k] = (sp[k] || 0) + c; for (const [k, c] of Object.entries(x.causes[r] || {})) ca[k] = (ca[k] || 0) + c; }
+    out.spots[r] = Object.entries(sp).sort((a, b) => b[1] - a[1]).slice(0, 6); out.causes[r] = ca;
+  }
+  return out;
+}
+function readBotJson(dir) {                          // { n: { bot, flagged (merged shards), stale } } from every bot- / flagged- / stale- json found under dir
+  const found = {}, shards = {};
+  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else { const m = e.name.match(/^(bot|flagged|stale)-(\d+)(?:-(\d+))?\.json$/); if (m) { try { const j = JSON.parse(fs.readFileSync(f, 'utf8')), n = +m[2]; found[n] = found[n] || {}; if (m[1] === 'flagged') (shards[n] = shards[n] || []).push(j); else found[n][m[1]] = j; } catch (err) { console.log('unreadable ' + f); } } } } };
   if (fs.existsSync(dir)) walk(dir);
+  for (const n of Object.keys(shards)) { found[n].flagged = mergeBots(shards[n].sort((a, b) => (a.seedBase > b.seedBase ? 1 : -1))); }
+  for (const n of Object.keys(found)) if (!found[n].bot && !found[n].flagged) delete found[n].bot;
   return found;
 }
-const merged = found => { const out = {}; for (const n of Object.keys(found)) out[n] = found[n].flagged || found[n].bot; return out; };     // the 300-run numbers replace the 60-run ones
+const merged = found => { const out = {}; for (const n of Object.keys(found)) { const d = found[n].flagged || found[n].bot; if (d) out[n] = d; } return out; };     // the 300-run numbers replace the 60-run ones
+const staleLevels = found => Object.keys(found).filter(n => found[n].stale && !found[n].bot && !found[n].flagged).map(Number).sort((a, b) => a - b);
 const rulesFile = () => (process.env.TASK === 'level-beats' ? './level-rules-beats' : './level-rules');   // level-beats adds the block / sector rules a-f
+/* levels within 5 points of a limit of the clear-rate / difficulty rules (they get the 300-run confirmation too): [{ level, margin, why }] */
+function nearLimits(data, ev, R) {
+  const out = [], rate = n => (data[n] && data[n].rates ? data[n].rates[80] : undefined), M = 5, sc = ev.scores;
+  const add = (level, margin, why) => out.push({ level, margin, why });
+  for (let n = 1; n <= 50; n++) {
+    const r = rate(n); if (r === undefined) continue;
+    if (R.isBoss(n)) { if (r - 35 < M) add(n, r - 35, 'boss ' + r + '% (limit 35)'); if (85 - r < M) add(n, 85 - r, 'boss ' + r + '% (limit 85)'); }
+    else if (n <= 9) { if (r - 90 < M) add(n, r - 90, r + '% (limit 90)'); }
+    else if (r - 50 < M) add(n, r - 50, r + '% (limit 50)');
+  }
+  for (let n = 1; n < 50; n++) { if (R.isBoss(n) || R.HEAVY.includes(n + 1) || sc[n] === undefined || sc[n + 1] === undefined) continue; const g = sc[n] - sc[n + 1]; if (15 - g < M) add(n, 15 - g, 'spike ' + g + ' (limit 15)'); }
+  for (const n of R.HEAVY) { if (sc[n] === undefined || sc[n - 1] === undefined) continue; const e = sc[n - 1] - sc[n]; if (e - 10 < M) add(n, e - 10, 'heavy intro ' + e + ' easier (needs 10)'); }
+  for (const n of R.POST_BOSS) { if (sc[n] === undefined || sc[n - 2] === undefined) continue; const e = sc[n - 2] - sc[n]; if (10 - e < M) add(n, 10 - e, 'post-boss ' + e + ' easier (max 10)'); }
+  if (rate(50) !== undefined) for (let n = 1; n < 50; n++) if (!R.INTROS.includes(n) && rate(n) !== undefined && rate(n) - rate(50) < M) { add(50, rate(n) - rate(50), 'level ' + n + ' at ' + rate(n) + '%'); add(n, rate(n) - rate(50), 'level 50 at ' + rate(50) + '%'); }
+  return out.sort((a, b) => a.margin - b.margin);
+}
+const SECTOR = n => Math.ceil(n / 10), BLOCK = n => Math.ceil(n / 5);
+const roleOf = (n, R) => [R.isBoss(n) ? 'boss' : '', (n % 10 === 6 && n <= 36) ? 'breather' : '', n % 10 === 9 ? 'pressure' : '', R.HEAVY.includes(n) ? 'intro (heavy)' : R.LIGHT.includes(n) ? 'intro (light)' : ''].filter(Boolean).join(' + ') || 'normal';
 function plan() {
-  const dir = arg('--dir', 'out'), outF = arg('--out', 'plan.json'), R = require(rulesFile());
-  const found = readBotJson(dir), ev = R.evaluate(merged(found));
-  const flagged = ev.flagged.slice(0, 10);
+  const dir = arg('--dir', 'out'), outF = arg('--out', 'plan.json'), R = require(rulesFile()), max = Number(arg('--max', 10));
+  const found = readBotJson(dir), data = merged(found), ev = R.evaluate(data), stale = staleLevels(found);
+  const near = nearLimits(data, ev, R), flagged = [];
+  for (const n of ev.flagged) if (!flagged.includes(n)) flagged.push(n);
+  const beats = process.env.TASK === 'level-beats';                   // level-order keeps its old behaviour: failing levels only, one 300-run job per level
+  if (beats) for (const x of near) if (!flagged.includes(x.level)) flagged.push(x.level);
+  const chosen = flagged.slice(0, max);
   const missing = ev.failures.filter(f => f.rule === 'data').map(f => f.level);
-  console.log('levels with bot data: ' + Object.keys(found).length + (missing.length ? '  (missing: ' + missing.join(', ') + ')' : ''));
+  console.log('levels with bot data: ' + Object.keys(data).length + (missing.length ? '  (missing: ' + missing.join(', ') + ')' : '') + (stale.length ? '  (stale, not run: ' + stale.join(', ') + ')' : ''));
   for (const f of ev.failures) console.log((f.rule === 'data' ? 'MISSING ' : 'FAIL ') + f.msg);
-  console.log('flagged for the 300-run re-run (max 10): ' + (flagged.join(', ') || '(none)') + (ev.flagged.length > 10 ? '   not re-run now: ' + ev.flagged.slice(10).join(', ') : ''));
-  const matrix = { level: flagged };
-  fs.writeFileSync(outF, JSON.stringify({ matrix, failures: ev.failures, scores: ev.scores }, null, 1) + '\n');
-  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'matrix=' + JSON.stringify(matrix) + '\ncount=' + flagged.length + '\n');
-  summary('### Level order: plan\n\n' + (ev.failures.length ? ev.failures.map(f => '- ' + f.msg).join('\n') : 'No PASS RULE is broken by the first run.') + '\n\nRe-run with 300 runs: ' + (flagged.join(', ') || 'none') + '\n');
+  for (const x of near) console.log('NEAR  level ' + x.level + ': ' + x.why + ' (margin ' + x.margin + ')');
+  console.log('flagged for the 300-run re-run (max ' + max + '): ' + (chosen.join(', ') || '(none)') + (flagged.length > max ? '   not re-run now: ' + flagged.slice(max).join(', ') : ''));
+  const shardRuns = Math.ceil(Number(process.env.FLAGGED_RUNS || 300) / 3), include = [];
+  for (const level of chosen) for (let shard = 0; shard < 3; shard++) include.push({ level, shard, seed: 200000 + 100000 * shard, runs: shardRuns });
+  const matrix = beats ? { include } : { level: chosen };
+  fs.writeFileSync(outF, JSON.stringify({ matrix, flagged: chosen, notRerun: flagged.slice(max), near, failures: ev.failures, scores: ev.scores }, null, 1) + '\n');
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'matrix=' + JSON.stringify(matrix) + '\ncount=' + (beats ? include.length : chosen.length) + '\n');
+  summary('### Level beats: plan\n\n' + (ev.failures.length ? ev.failures.map(f => '- ' + f.msg).join('\n') : 'No PASS RULE is broken by the first run.') + '\n\nWithin 5 points of a limit: ' + (near.map(x => x.level + ' (' + x.why + ')').join(', ') || 'none') + '\n\nRe-run with ' + (shardRuns * 3) + ' runs (3 shards of ' + shardRuns + '): ' + (chosen.join(', ') || 'none') + (flagged.length > max ? '; not re-run now: ' + flagged.slice(max).join(', ') : '') + '\n');
 }
 function report() {
   const dir = arg('--dir', 'out'), mdFile = arg('--md', ''), R = require(rulesFile()), runId = process.env.GITHUB_RUN_ID || 'local';
-  const found = readBotJson(dir), data = merged(found), ev = R.evaluate(data);
+  const found = readBotJson(dir), data = merged(found), ev = R.evaluate(data), stale = staleLevels(found), avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN, r1 = x => Math.round(x * 10) / 10;
   const failBy = {}; for (const f of ev.failures) for (const n of [f.level, ...f.with]) (failBy[n] = failBy[n] || []).push(f.rule + (n === f.level ? '' : '(partner of ' + f.level + ')'));
-  let md = '# Level order: bot results (run ' + runId + ', commit ' + (process.env.GITHUB_SHA || 'local').slice(0, 7) + ')\n\n';
-  md += 'Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run at 80 ms, difficulty points (tools/difficulty.js botScore: 100 - weighted clear rate).\n';
-  md += 'Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-run. I = intro (light `l`, heavy `H`), B = boss.\n\n';
-  md += ev.diff ? '| Level | Role | Strong % | Medium % | Weak % | Deaths/run | Points | Load | D | Runs | Flags |\n|---|---|---|---|---|---|---|---|---|---|---|\n' : '| Level | Role | Strong % | Medium % | Weak % | Deaths/run | Points | Runs | Flags |\n|---|---|---|---|---|---|---|---|---|\n';
+  let md = '# Level beats: bot results (run ' + runId + ', commit ' + (process.env.GITHUB_SHA || 'local').slice(0, 7) + ')\n\n';
+  md += 'Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run and clear time at 80 ms, Score = tools/difficulty.js botScore (100 - weighted clear rate), Load = hazard load of the script, D = Score + 0.35 x Load.\n';
+  md += 'Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 shards, own seed ranges). Sector = 1-10 ... 41-50; block = 1-5 ... 46-50.\n\n';
+  md += '| Level | Sector | Role | Strong % | Medium % | Weak % | Deaths/run | Time s | Score | Load | D | Runs | Flags |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n';
   for (let n = 1; n <= 50; n++) {
-    const d = data[n], role = [R.HEAVY.includes(n) ? 'H' : R.LIGHT.includes(n) ? 'l' : '', R.isBoss(n) ? 'B' : ''].filter(Boolean).join('+') || '-';
-    if (!d) { md += `| ${n} | ${role} | - | - | - | - | - | 0 | **no data** |\n`; continue; }
-    md += `| ${n} | ${role} | ${d.rates[30]} | ${d.rates[80]} | ${d.rates[250]} | ${d.deaths ? d.deaths[80] : '-'} | ${ev.scores[n]} | ${ev.diff ? ev.loads[n] + ' | ' + ev.diff[n] + ' | ' : ''}${d.runs}${found[n].flagged ? '*' : ''} | ${(failBy[n] || []).join(', ') || ''} |\n`;
+    const d = data[n], role = roleOf(n, R);
+    if (!d) { md += `| ${n} | ${SECTOR(n)} | ${role} | - | - | - | - | - | - | - | - | 0 | **${stale.includes(n) ? 'not run (stale)' : 'no data'}** |\n`; continue; }
+    md += `| ${n} | ${SECTOR(n)} | ${role} | ${d.rates[30]} | ${d.rates[80]} | ${d.rates[250]} | ${d.deaths ? d.deaths[80] : '-'} | ${d.time ? d.time[80] : '-'} | ${ev.scores[n]} | ${ev.loads ? ev.loads[n] : '-'} | ${ev.diff ? ev.diff[n] : '-'} | ${d.runs}${found[n].flagged ? '*' : ''} | ${(failBy[n] || []).join(', ') || ''} |\n`;
   }
-  const real = ev.failures;
+  const have = n => data[n] && ev.scores[n] !== undefined, val = n => (ev.diff ? ev.diff[n] : ev.scores[n]);
+  md += '\n## Block and sector averages (' + (ev.diff ? 'D' : 'Score') + ' and 80 ms clear rate)\n\n| Group | Levels | Average ' + (ev.diff ? 'D' : 'Score') + ' | Change | Average 80 ms % | Average time s |\n|---|---|---|---|---|---|\n';
+  const rows = (label, size, from) => { let prev = NaN; for (let g = 0; g < 50 / size; g++) { const ns = Array.from({ length: size }, (_, i) => g * size + 1 + i).filter(have); if (!ns.length) continue; const a = avg(ns.map(val)); md += `| ${label} ${g + 1} | ${g * size + 1}-${g * size + size} | ${r1(a)} | ${isNaN(prev) ? '-' : (a - prev >= 0 ? '+' : '') + r1(a - prev)} | ${r1(avg(ns.map(n => data[n].rates[80])))} | ${r1(avg(ns.map(n => (data[n].time || {})[80]).filter(x => x !== undefined)))} |\n`; prev = a; } };
+  rows('Block', 5); rows('Sector', 10);
+  const real = ev.failures.slice(); if (stale.length) real.push({ msg: 'levels ' + stale.join(', ') + ' have no data for their CURRENT layout (cache miss, not in the `levels` list). A subset run must contain every level whose layout changed plus its neighbours n-1 and n+1: add ' + [...new Set(stale.flatMap(n => [n - 1, n, n + 1]).filter(n => n >= 1 && n <= 50))].sort((a, b) => a - b).join(',') + ' to `levels`, or run with levels=all.' });
   md += '\n## PASS RULES\n\n' + (real.length ? real.map(f => '- **FAIL** ' + f.msg).join('\n') : '**All PASS RULES hold.**') + '\n';
   const top = [];
   for (const n of Object.keys(data).map(Number).sort((a, b) => a - b)) { const sp = data[n].spots && data[n].spots[80]; if (sp && sp.length && (failBy[n] || R.isBoss(n))) top.push(`- level ${n}: ${sp.slice(0, 3).map(x => x[0] + ' x' + x[1]).join(', ')}`); }

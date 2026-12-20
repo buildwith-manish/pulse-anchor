@@ -5,6 +5,7 @@
      node tools/windows.js                 worst lasers in every level + a one-line summary per level
      node tools/windows.js --level 16      every laser in one level
      --min 150                             flag lasers whose window is under this many ms (default 150)
+     --first 300                           first meetings (beats marked * in BEAT_SCRIPTS) must have a window of at least this many ms (default 300 with the beat engine; 0 = off)
    A person's release timing wobbles by about +-60 ms, so windows under ~120 ms feel like luck, not skill. */
 const G = require('./harness').load();
 require('./lo-eval')(G);          // sweeps only: LO_EVAL overrides table numbers (no effect without the variable)
@@ -26,7 +27,7 @@ function measure(stage, phases, maxT) {
   const { safeRelease } = makePlanner();
   const out = [], dt = 1 / 60, saved = JSON.stringify(P);
 
-  const lasers = barriers.filter(b => !b.safe && b.gid === undefined && (b.kind === 'gate' || b.kind === 'spinner'));   // switch gates (gid) are a timing puzzle, not a window
+  const lasers = barriers.filter(b => !b.safe && b.gid === undefined && !(b.kind === 'gate' && !b.gap) && (b.kind === 'gate' || b.kind === 'spinner'));   // a gate of width 0 is the wall of a portal: not a laser   // switch gates (gid) are a timing puzzle, not a window
   for (const b of lasers) {
     const by = b.kind === 'spinner' ? b.cy : b.y;
     let a = null;                                       // the anchor just below it: where the player swings from
@@ -55,7 +56,8 @@ function measure(stage, phases, maxT) {
     out.push({
       kind: b.kind, alt: Math.round(-by), size: b.kind === 'gate' ? Math.round(b.gap) : Math.round(b.len), moving: !!(b.amp),
       worst: wins[0], median: wins[wins.length >> 1], zero: runs.filter(r => r.win === 0).length, of: runs.length,
-      orbitHit: runs.filter(r => r.orbitHit).length, fragile: a.type === 'fragile'
+      orbitHit: runs.filter(r => r.orbitHit).length, fragile: a.type === 'fragile',
+      first: (() => { const k = barriers.indexOf(b); return typeof beatMeta !== 'undefined' && beatMeta.some(m => m.tok && m.tok.endsWith('*') && k >= m.nb0 && k < m.nb1); })()   // laser of a first-meeting beat
     });
   }
   die = realDie;
@@ -63,7 +65,7 @@ function measure(stage, phases, maxT) {
 }
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : Number(process.argv[i + 1]); };
-const only = arg('--level', 0), MIN = arg('--min', 150), phases = arg('--phases', 6), maxT = arg('--secs', 2.6);
+const only = arg('--level', 0), MIN = arg('--min', 150), FIRST = arg('--first', 300), phases = arg('--phases', 6), maxT = arg('--secs', 2.6);
 G('(' + setup + ')')();
 const run = G('(' + measure + ')');
 
@@ -72,12 +74,12 @@ for (let i = 0; i < G('TOTAL_STAGES'); i++) {
   const c = JSON.parse(G(`JSON.stringify(levelConfig(${i}))`));
   if (c.bonus || (only && c.n !== only)) continue;
   const res = run(i, phases, maxT);
-  const bad = res.filter(r => r.median < MIN);
+  const lim = r => (r.first ? Math.max(MIN, FIRST) : MIN), bad = res.filter(r => r.median < lim(r));
   rows.push({ n: c.n, boss: c.boss, res, bad });
   if (only) {
     console.log('level ' + c.n + ': ' + res.length + ' lasers');
     for (const r of res) console.log('  ' + r.kind.padEnd(8) + ('@' + r.alt).padEnd(8) + ('size ' + r.size).padEnd(9) + ('median ' + r.median + 'ms').padEnd(16) +
-      ('worst ' + r.worst + 'ms').padEnd(14) + (r.zero ? r.zero + '/' + r.of + ' phases have NO window ' : '') + (r.orbitHit ? 'ORBIT HIT x' + r.orbitHit : '') + (r.median < MIN ? '  <-- tight' : ''));
+      ('worst ' + r.worst + 'ms').padEnd(14) + (r.zero ? r.zero + '/' + r.of + ' phases have NO window ' : '') + (r.orbitHit ? 'ORBIT HIT x' + r.orbitHit : '') + (r.first ? ' [first meeting]' : '') + (r.median < lim(r) ? '  <-- tight' : ''));
   } else {
     const med = res.map(r => r.median).sort((x, y) => x - y);
     const q = p => med.length ? med[Math.min(med.length - 1, Math.floor(p * med.length))] : '-';

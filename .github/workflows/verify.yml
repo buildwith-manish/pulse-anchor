@@ -23,8 +23,31 @@ on:
         required: false
         default: 'no'
         options: ['no', 'yes']
+      flagged_runs:
+        description: level-beats only - runs of the confirmation for flagged levels, split in 3 shards (own seed ranges)
+        type: string
+        required: false
+        default: '300'
+      levels:
+        description: level-beats only - "all", or a list like 26,36,49 (only those are forced to run; the others come from the cache, a changed layout outside the list fails the report)
+        type: string
+        required: false
+        default: all
+      full:
+        description: level-beats only - true = every job; false = only hashes / bots / windows / plan / flagged / report (fast fix loop)
+        type: boolean
+        required: false
+        default: true
+      cache_version:
+        description: level-beats only - part of the bot cache key; change it to ignore every cached bot result
+        type: string
+        required: false
+        default: v1
 permissions:
   contents: read
+concurrency:
+  group: ${{ inputs.task == 'level-beats' && 'level-beats' || format('verify-{0}', github.run_id) }}
+  cancel-in-progress: ${{ inputs.task == 'level-beats' }}
 env:
   TASK: ${{ inputs.task }}
   BASE_INPUT: ${{ inputs.base_sha }}
@@ -146,7 +169,7 @@ jobs:
   # ===================================================================================================================================
   lo-static:
     name: static
-    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats'))
+    if: inputs.windows_only != 'yes' && (inputs.task == 'level-order')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -171,7 +194,7 @@ jobs:
           exit $fail
   lo-byte-identity:
     name: byte-identity
-    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats'))
+    if: inputs.windows_only != 'yes' && (inputs.task == 'level-order')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -199,7 +222,7 @@ jobs:
           path: out/
   lo-bots:
     name: bots L${{ matrix.level }}
-    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats'))
+    if: inputs.windows_only != 'yes' && (inputs.task == 'level-order')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -220,7 +243,7 @@ jobs:
           path: out/bot-${{ matrix.level }}.json
   lo-windows:
     name: windows ${{ matrix.group }}
-    if: (inputs.task == 'level-order' || inputs.task == 'level-beats')
+    if: inputs.task == 'level-order'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -252,7 +275,7 @@ jobs:
           path: out/
   lo-render:
     name: render
-    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats'))
+    if: inputs.windows_only != 'yes' && (inputs.task == 'level-order')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -274,7 +297,7 @@ jobs:
           path: out/render/
   lo-plan:
     name: plan
-    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats') && always())
+    if: inputs.windows_only != 'yes' && (inputs.task == 'level-order' && always())
     needs: [lo-bots]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -300,7 +323,7 @@ jobs:
           path: out/plan.json
   lo-flagged:
     name: flagged L${{ matrix.level }}
-    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats') && always() && needs.lo-plan.result == 'success' && needs.lo-plan.outputs.count != '0' && needs.lo-plan.outputs.count != '')
+    if: inputs.windows_only != 'yes' && (inputs.task == 'level-order' && always() && needs.lo-plan.result == 'success' && needs.lo-plan.outputs.count != '0' && needs.lo-plan.outputs.count != '')
     needs: [lo-plan]
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -321,7 +344,7 @@ jobs:
           path: out/flagged-${{ matrix.level }}.json
   lo-report:
     name: report
-    if: inputs.windows_only != 'yes' && ((inputs.task == 'level-order' || inputs.task == 'level-beats') && always())
+    if: inputs.windows_only != 'yes' && (inputs.task == 'level-order' && always())
     needs: [lo-static, lo-byte-identity, lo-bots, lo-windows, lo-render, lo-plan, lo-flagged]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -361,6 +384,326 @@ jobs:
       - name: Fail the run if a PASS RULE is broken
         if: steps.report.outputs.status == 'fail'
         run: echo "::error::PASS RULES broken, see the table in the job summary / docs/progress/${{ inputs.task }}-results.md"; exit 1
+
+  # ===================================================================================================================================
+  # task=level-beats: ~78 jobs. static 8, identity 1, beats-lint 1, hashes 1, bots 50, windows 10, render 4, perf 1, plan 1, flagged up to 30, report 1.
+  # Inputs: runs (bot runs per level and delay), flagged_runs (split in 3 shards), levels ("all" or "26,36,49": only those are forced to run, the rest comes from the
+  # cache), full (false = only hashes / bots / windows / plan / flagged / report: the fast fix loop), cache_version (change it to ignore every cached bot result),
+  # windows_only=yes (only the window jobs). Bot results are cached per (level, layout hash, runs, code hash, cache_version): an unchanged level is never re-run.
+  # ===================================================================================================================================
+  lb-static:
+    name: static ${{ matrix.shard }}
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/node-ci
+      - name: Syntax check of public/js and the layout snapshot (shard 1)
+        if: matrix.shard == 1
+        run: |
+          for f in public/js/*.js; do node --check "$f"; done
+          node tools/layouts.js
+      - name: This shard's tools/test*.js files (every file belongs to exactly one shard by index; all failures are reported)
+        run: |
+          fail=0
+          for f in $(ls tools/test*.js | sort | awk -v s=${{ matrix.shard }} 'NR % 8 == s % 8'); do
+            echo "===== node $f"
+            if [ "$f" = tools/test-order.js ]; then REQUIRE_BASE=1 node "$f" || { echo "::error::$f failed"; fail=1; }
+            else node "$f" || { echo "::error::$f failed"; fail=1; }; fi
+          done
+          exit $fail
+  lb-identity:
+    name: identity
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/node-ci
+      - name: Resolve base commit and allowed-change list
+        run: node tools/verify.js resolve
+      - name: Check out the base tree
+        run: git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+      - name: Layouts at base and HEAD (levels, bonus rounds, dailies, Free mode seeds)
+        run: |
+          mkdir -p out
+          node tools/verify.js layouts --root "$RUNNER_TEMP/base" --out out/layouts-base.json
+          node tools/verify.js layouts --root . --out out/layouts-head.json
+      - name: Daily, bonus and Free layouts must be identical; only levels 1-50 may differ
+        run: node tools/verify.js identity --out out --layouts-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: identity
+          path: out/
+  lb-lint:
+    name: beats-lint
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/node-ci
+      - name: Beat grammar, mix table, determinism, sector roles, return windows, shard goals
+        run: |
+          fail=0
+          node tools/test-beats.js || { echo "::error::test-beats failed"; fail=1; }
+          REQUIRE_BASE=1 node tools/test-order.js || { echo "::error::test-order failed"; fail=1; }
+          exit $fail
+      - name: docs/levels.md must match the scripts (regenerate and diff)
+        run: |
+          node tools/level-strip.js
+          git diff --exit-code -- docs/levels.md || { echo "::error::docs/levels.md is out of date: run node tools/level-strip.js and commit it"; exit 1; }
+  lb-hashes:
+    name: hashes
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      levels: ${{ steps.h.outputs.levels }}
+      code: ${{ steps.h.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Layout hash of each of the 50 levels + hash of the bot code
+        id: h
+        run: |
+          node tools/level-hash.js --out out/hashes.json
+          echo "levels=$(jq -c .levels out/hashes.json)" >> "$GITHUB_OUTPUT"
+          echo "code=$(jq -r .code out/hashes.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hashes
+          path: out/hashes.json
+  lb-bots:
+    name: bots L${{ matrix.level }}
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes'
+    needs: [lb-hashes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        level: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Cache key (layout hash of this level) and mode (all | force | cached)
+        id: key
+        run: |
+          LH=$(echo '${{ needs.lb-hashes.outputs.levels }}' | jq -r '."${{ matrix.level }}"')
+          LIST=" $(echo '${{ inputs.levels }}' | tr ',;' '  ' | xargs) "
+          if [ "$LIST" = "  " ] || [ "$LIST" = " all " ]; then MODE=all
+          elif echo "$LIST" | grep -q " ${{ matrix.level }} "; then MODE=force
+          else MODE=cached; fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "key=bot-${{ matrix.level }}-$LH-${{ inputs.runs }}-${{ needs.lb-hashes.outputs.code }}-${{ inputs.cache_version }}" >> "$GITHUB_OUTPUT"
+          echo "level ${{ matrix.level }}: mode $MODE, layout $LH"
+      - name: Restore the cached result of this exact layout
+        id: cache
+        if: steps.key.outputs.mode != 'force'
+        uses: actions/cache/restore@v4
+        with:
+          path: out/bot-${{ matrix.level }}.json
+          key: ${{ steps.key.outputs.key }}
+      - name: One level at 30 / 80 / 250 ms (cache miss or forced)
+        id: run
+        if: steps.key.outputs.mode == 'force' || (steps.key.outputs.mode == 'all' && steps.cache.outputs.cache-hit != 'true')
+        run: node tools/bot-level.js --level ${{ matrix.level }} --runs ${{ inputs.runs }} --out out
+      - name: Save the result in the cache
+        if: steps.run.conclusion == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: out/bot-${{ matrix.level }}.json
+          key: ${{ steps.key.outputs.key }}
+      - name: Subset run and no cached result for this layout (the report says what to add to `levels`)
+        if: steps.key.outputs.mode == 'cached' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p out
+          echo '{"level": ${{ matrix.level }}, "stale": true}' > out/stale-${{ matrix.level }}.json
+          echo "::warning::level ${{ matrix.level }}: layout changed (no cached result) but it is not in the levels list"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bot-${{ matrix.level }}
+          path: |
+            out/bot-${{ matrix.level }}.json
+            out/stale-${{ matrix.level }}.json
+          if-no-files-found: error
+  lb-windows:
+    name: windows ${{ matrix.group }}
+    if: inputs.task == 'level-beats'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ['1-5', '6-10', '11-15', '16-20', '21-25', '26-30', '31-35', '36-40', '41-45', '46-50']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Safe release windows of every laser (>= 150 ms, first meetings >= 300 ms)
+        run: |
+          IFS=- read a b <<< "${{ matrix.group }}"
+          mkdir -p out; : > out/windows-${{ matrix.group }}.txt
+          for n in $(seq "$a" "$b"); do node tools/windows.js --level "$n" --min 150 --first 300 | tee -a out/windows-${{ matrix.group }}.txt; done
+          if grep -q '<-- tight' out/windows-${{ matrix.group }}.txt; then
+            echo "::error::a safe release window is too short (< 150 ms, first meetings < 300 ms)"
+            DET=$(awk '/^level /{lv=$2} /<-- tight/{gsub(/ +/," "); printf "L%s %s | ", lv, $0}' out/windows-${{ matrix.group }}.txt | cut -c1-6000)
+            echo "::error title=tight windows ${{ matrix.group }}::$DET"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-${{ matrix.group }}
+          path: out/
+  lb-render:
+    name: render ${{ matrix.quality }} ${{ matrix.set }}
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        quality: [high, low]
+        set: [normal, special]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: node-canvas (for the headless render check)
+        run: npm i canvas --prefix /tmp/nc
+      - name: Scenes (normal = levels 1 5 20 36; special = wind 9, portal 31, fog 43, gale 46; a scene without its feature fails)
+        run: |
+          mkdir -p out/render
+          CANVAS_DIR=/tmp/nc node tools/render-check.js --scene levels --quality ${{ matrix.quality }} --set ${{ matrix.set }} --out out/render
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-${{ matrix.quality }}-${{ matrix.set }}
+          path: out/render/
+  lb-perf:
+    name: perf
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - run: npm run build
+      - name: Playwright + Chromium (not a project dependency)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Frame time on the longest level (35), a laser-heavy level (22) and the boss gate (30)
+        run: |
+          mkdir -p out
+          node tools/perf-check.js --dist dist --scenarios L35,L22,boss --qualities high,low --dprs 2 --throttles 4 --secs 12 --label "level-beats ${{ github.sha }}" --json out/perf.json | tee out/perf.txt
+          { echo '### perf (12 s per run, dpr 2, 4x CPU)'; sed -n '/^| scenario/,$p' out/perf.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf
+          path: out/
+  lb-plan:
+    name: plan
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && always() && needs.lb-bots.result != 'skipped'
+    needs: [lb-bots]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bot-*
+          path: out
+          merge-multiple: true
+      - name: Which levels break a PASS RULE or sit within 5 points of a limit (max 10 levels x 3 shards)
+        id: plan
+        env:
+          TASK: level-beats
+          FLAGGED_RUNS: ${{ inputs.flagged_runs }}
+        run: node tools/verify.js plan --dir out --out out/plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: out/plan.json
+  lb-flagged:
+    name: flagged L${{ matrix.level }} s${{ matrix.shard }}
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && always() && needs.lb-plan.result == 'success' && needs.lb-plan.outputs.count != '0' && needs.lb-plan.outputs.count != ''
+    needs: [lb-plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix: ${{ fromJSON(needs.lb-plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: One shard of the confirmation (own seed range) at 30 / 80 / 250 ms
+        run: node tools/bot-level.js --level ${{ matrix.level }} --runs ${{ matrix.runs }} --seed-base ${{ matrix.seed }} --shard ${{ matrix.shard }} --out out --name flagged
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flagged-${{ matrix.level }}-${{ matrix.shard }}
+          path: out/flagged-${{ matrix.level }}-${{ matrix.shard }}.json
+  lb-report:
+    name: report
+    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && always()
+    needs: [lb-static, lb-identity, lb-lint, lb-hashes, lb-bots, lb-windows, lb-render, lb-perf, lb-plan, lb-flagged]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/node-ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bot-*
+          path: out
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: flagged-*
+          path: out
+          merge-multiple: true
+      - name: Table (60-run numbers, replaced by the merged 300-run numbers), PASS RULES
+        id: report
+        env:
+          TASK: level-beats
+        run: node tools/verify.js report --dir out --md docs/progress/level-beats-results.md
+      - name: Commit the results file to main (only that file)
+        if: always() && hashFiles('docs/progress/level-beats-results.md') != ''
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add docs/progress/level-beats-results.md
+          if git diff --cached --quiet; then echo "results unchanged"; else
+            git commit -m "Level beats CI: results ${{ github.run_id }} [skip ci]"
+            for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          fi
+      - name: Fail the run only if a PASS RULE is broken
+        if: steps.report.outputs.status == 'fail'
+        run: echo "::error::PASS RULES broken, see the table in the job summary / docs/progress/level-beats-results.md"; exit 1
 
   # ===================================================================================================================================
   # task=shop ("Finish line" 4/5): the shop unit tests (node, no browser) and the real shop in Chromium. task=all runs the browser job too.

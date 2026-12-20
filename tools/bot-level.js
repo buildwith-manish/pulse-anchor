@@ -3,14 +3,16 @@
    and by the flagged re-runs (300 runs).
      node tools/bot-level.js --level 17 --runs 60 --out out            writes out/bot-17.json
      node tools/bot-level.js --level 17 --runs 300 --out out --name flagged   writes out/flagged-17.json
+     node tools/bot-level.js --level 17 --runs 100 --seed-base 200000 --shard 0 --out out --name flagged   (writes flagged-17-0.json; the shards are merged by tools/verify.js)
    The bot itself is tools/bot.js: its setup() and play() are read from that file and run unchanged (so the logic cannot drift), only the run
    index is shifted by SEED_BASE: this tool has its own seed range and does not repeat the runs of tools/bot.js / tools/bot-shard.js.
    The three delays run in three child processes at the same time (a runner has 4 cores). Output (JSON):
      { level, boss, runs, seedBase, rates: {30,80,250} (clear %), clears: {..}, deaths: {..} (per run), time: {..} (s per run),
        spots: { 80: [[ "laser at 40%", count ], ...] } (top death spots), causes: { 80: { laser: n, void: n, ... } } } */
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const REACTS = [30, 80, 250], SEED_BASE = 100000;
+const REACTS = [30, 80, 250];
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
+const SEED_BASE = Number(arg('--seed-base', 100000));      // flagged shards use their own ranges (200000 + 100000 x shard)
 const level = Number(arg('--level', 0)), runs = Number(arg('--runs', 60)), child = process.argv.includes('--child');
 if (!(level >= 1 && level <= 50)) { console.error('usage: node tools/bot-level.js --level N --runs R [--out DIR] [--name bot]'); process.exit(2); }
 
@@ -40,7 +42,7 @@ if (child) {
 } else {
   const out = path.resolve(arg('--out', 'out')), name = arg('--name', 'bot');
   const one = react => new Promise((res, rej) => {
-    const p = spawn('node', [__filename, '--child', '--level', String(level), '--runs', String(runs), '--react', String(react)], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const p = spawn('node', [__filename, '--child', '--level', String(level), '--runs', String(runs), '--seed-base', String(SEED_BASE), '--react', String(react)], { stdio: ['ignore', 'pipe', 'inherit'] });
     let o = ''; p.stdout.on('data', d => o += d);
     p.on('close', c => c ? rej(new Error('bot child (react ' + react + ') exited ' + c)) : res(JSON.parse(o)));
     p.on('error', rej);
@@ -53,7 +55,7 @@ if (child) {
       res.spots[r] = parts[i].spots; res.causes[r] = parts[i].causes;
     });
     fs.mkdirSync(out, { recursive: true });
-    const f = path.join(out, name + '-' + level + '.json');
+    const shard = arg('--shard', ''), f = path.join(out, name + '-' + level + (shard !== '' ? '-' + shard : '') + '.json');
     fs.writeFileSync(f, JSON.stringify(res, null, 1) + '\n');
     console.log('level ' + level + (res.boss ? ' (boss)' : '') + ': ' + REACTS.map(r => r + ' ms ' + res.rates[r] + '%').join(', ') + '  deaths/run (80 ms) ' + res.deaths[80] + '  -> ' + f);
   }).catch(e => { console.error(String(e && e.message || e)); process.exit(1); });

@@ -34,20 +34,30 @@ function load(reduced) {
 }
 
 /* ---------- scene "levels" ---------- */
+/* --quality high|low, --set normal (levels 1 5 20 36) | special (wind 9, portal 31, fog 43, gale 46; the default list 43 44 46 50 when no --set is given) */
+const QUAL = arg('quality', 'high'), SET = arg('set', ''), LEVELS = SET === 'normal' ? [1, 5, 20, 36] : SET === 'special' ? [9, 31, 43, 46] : [43, 44, 46, 50];
 async function levelsScene() {
   const g = load(false), G = g.G;
-  G(`for (const k in Snd) if (typeof Snd[k] === 'function') Snd[k] = () => {}; Snd.sus = {}; save.tutDone = true; save.quality = 'high'; Haptic.buzz = () => {}`);
+  G(`for (const k in Snd) if (typeof Snd[k] === 'function') Snd[k] = () => {}; Snd.sus = {}; save.tutDone = true; save.quality = '${QUAL}'; Haptic.buzz = () => {}`);
   const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === n) return i; throw new Error('level ' + n + ' not found'); };
   const shot = (n, name, x, y) => {
-    G(`state = 'playing'; P.x = ${x}; P.y = ${y}; P.vx = 0; P.vy = 0; P.anchor = null; P.target = null; camY = P.y - viewH() * 0.65; voidY = 5000; time = 3; zoom = 1; shake = 0; flash = 0; hitStop = 0; hazOn = false; Q.glow = 1; parts.length = 0; partN = 0; popN = 0`);
+    G(`state = 'playing'; P.x = ${x}; P.y = ${y}; P.vx = 0; P.vy = 0; P.anchor = null; P.target = null; camY = P.y - viewH() * 0.65; voidY = 5000; time = 3; zoom = 1; shake = 0; flash = 0; hitStop = 0; hazOn = false; Q.glow = ${QUAL === 'low' ? 0.7 : 1}; parts.length = 0; partN = 0; popN = 0`);
     G('render()');
     const f = path.join(OUT, `level-${n}-${name}.png`); fs.writeFileSync(f, g.main.toBuffer('image/png')); console.log('  ' + path.basename(f));
   };
-  for (const n of [43, 44, 46, 50]) {
+  const missing = [];
+  for (const n of LEVELS) {
     G(`startRun(${stageOf(n)}); TUT.stop(false); generate(-5200)`);
     const info = JSON.parse(G(`JSON.stringify({ fog: fogRadius(), anchors: anchors.length, barriers: barriers.length, portals: portals.map(p => [p.a.x, p.a.y]), switches: switches.map(s => [s.x, s.y]),
       gale: zones.filter(z => z.k > 1).map(z => [(z.y0 + z.y1) / 2]), wind: zones.length, boss: !!boss, x0: P.x, y0: P.y })`));
     console.log(`level ${n}: fog ${info.fog}px, ${info.anchors} anchors, ${info.barriers} barriers, ${info.portals.length} portal pairs, ${info.switches.length} switches, ${info.wind} wind zones (${info.gale.length} doubled)`);
+    if (SET === 'special') {                              // the scene must really contain what it is named for (a missing scene fails the job)
+      const want = { 9: 'wind', 31: 'portal', 43: 'fog', 46: 'gale' }[n];
+      if (want === 'wind' && !info.wind) missing.push('level 9 has no wind zone');
+      if (want === 'portal' && !info.portals.length) missing.push('level 31 has no portal pair');
+      if (want === 'fog' && !(info.fog > 0 && info.fog < 1e5)) missing.push('level 43 has no fog');
+      if (want === 'gale' && !info.gale.length) missing.push('level 46 has no doubled gale zone');
+    }
     shot(n, 'start', info.x0, info.y0);
     const hi = JSON.parse(G('JSON.stringify(anchors.filter(a => a.y < -3000).sort((a, b) => b.y - a.y)[0] || anchors[anchors.length - 1])'));
     shot(n, 'high', hi.x, hi.y);
@@ -55,6 +65,7 @@ async function levelsScene() {
     if (info.switches.length) shot(n, 'switch', info.switches[0][0], info.switches[0][1] + 40);
     if (info.gale.length) shot(n, 'gale', 240, info.gale[0][0] + 120);
   }
+  if (missing.length) throw new Error('missing scene: ' + missing.join('; '));
 }
 if (arg('scene', 'wells') === 'levels') { levelsScene().then(() => console.log('wrote PNGs to ' + OUT), e => { console.error(e); process.exit(1); }); return; }
 
