@@ -223,8 +223,9 @@ function readBotJson(dir) {                          // { n: { bot, flagged } } 
   return found;
 }
 const merged = found => { const out = {}; for (const n of Object.keys(found)) out[n] = found[n].flagged || found[n].bot; return out; };     // the 300-run numbers replace the 60-run ones
+const rulesFile = () => (process.env.TASK === 'level-beats' ? './level-rules-beats' : './level-rules');   // level-beats adds the block / sector rules a-f
 function plan() {
-  const dir = arg('--dir', 'out'), outF = arg('--out', 'plan.json'), R = require('./level-rules');
+  const dir = arg('--dir', 'out'), outF = arg('--out', 'plan.json'), R = require(rulesFile());
   const found = readBotJson(dir), ev = R.evaluate(merged(found));
   const flagged = ev.flagged.slice(0, 10);
   const missing = ev.failures.filter(f => f.rule === 'data').map(f => f.level);
@@ -237,17 +238,17 @@ function plan() {
   summary('### Level order: plan\n\n' + (ev.failures.length ? ev.failures.map(f => '- ' + f.msg).join('\n') : 'No PASS RULE is broken by the first run.') + '\n\nRe-run with 300 runs: ' + (flagged.join(', ') || 'none') + '\n');
 }
 function report() {
-  const dir = arg('--dir', 'out'), mdFile = arg('--md', ''), R = require('./level-rules'), runId = process.env.GITHUB_RUN_ID || 'local';
+  const dir = arg('--dir', 'out'), mdFile = arg('--md', ''), R = require(rulesFile()), runId = process.env.GITHUB_RUN_ID || 'local';
   const found = readBotJson(dir), data = merged(found), ev = R.evaluate(data);
   const failBy = {}; for (const f of ev.failures) for (const n of [f.level, ...f.with]) (failBy[n] = failBy[n] || []).push(f.rule + (n === f.level ? '' : '(partner of ' + f.level + ')'));
   let md = '# Level order: bot results (run ' + runId + ', commit ' + (process.env.GITHUB_SHA || 'local').slice(0, 7) + ')\n\n';
   md += 'Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run at 80 ms, difficulty points (tools/difficulty.js botScore: 100 - weighted clear rate).\n';
   md += 'Runs per cell: 60 or the first-run value; levels marked `*` use the 300-run re-run. I = intro (light `l`, heavy `H`), B = boss.\n\n';
-  md += '| Level | Role | Strong % | Medium % | Weak % | Deaths/run | Points | Runs | Flags |\n|---|---|---|---|---|---|---|---|---|\n';
+  md += ev.diff ? '| Level | Role | Strong % | Medium % | Weak % | Deaths/run | Points | Load | D | Runs | Flags |\n|---|---|---|---|---|---|---|---|---|---|---|\n' : '| Level | Role | Strong % | Medium % | Weak % | Deaths/run | Points | Runs | Flags |\n|---|---|---|---|---|---|---|---|---|\n';
   for (let n = 1; n <= 50; n++) {
     const d = data[n], role = [R.HEAVY.includes(n) ? 'H' : R.LIGHT.includes(n) ? 'l' : '', R.isBoss(n) ? 'B' : ''].filter(Boolean).join('+') || '-';
     if (!d) { md += `| ${n} | ${role} | - | - | - | - | - | 0 | **no data** |\n`; continue; }
-    md += `| ${n} | ${role} | ${d.rates[30]} | ${d.rates[80]} | ${d.rates[250]} | ${d.deaths ? d.deaths[80] : '-'} | ${ev.scores[n]} | ${d.runs}${found[n].flagged ? '*' : ''} | ${(failBy[n] || []).join(', ') || ''} |\n`;
+    md += `| ${n} | ${role} | ${d.rates[30]} | ${d.rates[80]} | ${d.rates[250]} | ${d.deaths ? d.deaths[80] : '-'} | ${ev.scores[n]} | ${ev.diff ? ev.loads[n] + ' | ' + ev.diff[n] + ' | ' : ''}${d.runs}${found[n].flagged ? '*' : ''} | ${(failBy[n] || []).join(', ') || ''} |\n`;
   }
   const real = ev.failures;
   md += '\n## PASS RULES\n\n' + (real.length ? real.map(f => '- **FAIL** ' + f.msg).join('\n') : '**All PASS RULES hold.**') + '\n';

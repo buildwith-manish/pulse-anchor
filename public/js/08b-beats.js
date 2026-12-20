@@ -24,8 +24,8 @@ const BEAT_SCRIPTS = {
   4: 'R, L1, R, F1*, F1, L2, R, F2+L1, FIN',
   5: 'R, G1, R, L1, F1, R, F2+G1, L3, BOSS',
   6: 'R, L1, R, M1*, M1, L1, M2, L1+M2, FIN',
-  7: 'R, F1, R, S1*, S1, F1+S1, S2, F2, S2, FIN',
-  8: 'R, G1, R, B1*, R, B1, L1, G1+B1, L2, B1+L1, FIN',
+  7: 'R, F1, R, S1*, S1, F1+S1, S2, F2, S1, FIN',
+  8: 'R, G1, R, B1*, R, B1, L1, G1+B1, L2, B2+L1, FIN',
   9: 'R, M1, R, W1*, R, W1, L1, M1, W2+L1, L1+M1, FIN',
   10: 'R, M1, R, L1, S1, R, W1, L1+M1, S1, W1+M1, L2, S3, BOSS',
   11: 'R, L1, R, Wl1*, R, Wl1, L1, Wl2, L1+Wl2, FIN',
@@ -54,7 +54,7 @@ const BEAT_SCRIPTS = {
   34: 'R, B1, R, M1, P1, R, B1+M1, P2, R, M2, B2, P3, FIN',
   35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2, S1, G2, L1+P1, P3, BOSS',
   36: 'R, F1, R, Mi1, Wl1, R, F1+Wl1, Mi1+Wl2, R, F2, Mi2+Wl1, F1+Mi1, FIN',
-  37: 'R, B1, R, Sw1, Wl1, R, B1+Sw1, Sw1+Wl2, R, B2+Wl2, Sw2+Wl1, Wl3, FIN',
+  37: 'R, B1, R, Sw1, Wl1, R, B1+Sw1, Sw1+Wl1, R, B2+Wl1, Sw2+Wl1, Wl3, FIN',
   38: 'R, F1, R, S1, W1, R, F1+W1, S1+W2, R, F2, S2, W3, FIN',
   39: 'R, G1, R, Sw1, P1, R, G1+Sw2, G2, R, P2, Sw3, P3, FIN',
   40: 'R, L1, R, M1, Sw1, P1, R, L1+Sw1, M2, L1, Sw2, P3, BOSS',
@@ -131,7 +131,7 @@ const beatCost = us => us.reduce((s, u) => s + moveCost(u.mv), 0);
 /* ease table (loop 2 tuning): extra laser-gate width in px by rating, a tight multiplier by rating, and a rotor speed factor, by level range.
    Same knobs the old generator had (gate width = max(125, 175 - tight * 45) + gateExtra, rotor speed 1 + tight * .8 times spinMul). */
 const BEAT_EASE = n => n <= 9 ? { gate: [48, 32, 16], tm: [0.5, 0.85, 1.1], spin: [0.66, 0.62, 0.62] }
-                    : n <= 20 ? { gate: [40, 26, 12], tm: [0.5, 0.85, 1.1], spin: [0.74, 0.74, 0.74] }
+                    : n <= 20 ? { gate: [40, 26, 12], tm: [0.5, 0.85, 1.1], spin: [0.62, 0.68, 0.74] }
                     : n <= 35 ? { gate: [30, 18, 6], tm: [0.5, 0.85, 1.15], spin: [0.74, 0.74, 0.74] }
                     : { gate: [24, 12, 2], tm: [0.55, 0.9, 1.2], spin: [0.74, 0.74, 0.74] };
 const BEAT_SPIN_LEN = [1, 0.88, 0.8];                       // rotor blade length factor by rating (session 3: windows >= 150 ms need a shorter blade at rating 3)

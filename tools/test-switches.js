@@ -84,7 +84,7 @@ G(`(() => {
   assert.deepStrictEqual(planned, [21, 22, 23, 24, 25, 29, 30, 37, 39, 40, 49, 50], 'switch levels: ' + planned);      // Level order task
   assert.deepStrictEqual(banner, [21], 'the NEW banner belongs to level 21 only: ' + banner);
   assert.strictEqual(JSON.stringify(G('introducedAt(21)')), JSON.stringify(['switch']), 'level 21 introduces switches (and nothing else)');
-  assert.strictEqual(timers[0], 4.5, 'timer starts at 4.5 s'); assert.strictEqual(timers[timers.length - 1], 2.75, 'timer ends at 2.75 s (final boss; level 40 keeps 3.0)');
+  assert.strictEqual(timers[0], 4.5, 'timer starts at 4.5 s'); assert.strictEqual(timers[timers.length - 1], 2.5, 'timer ends at 2.5 s (final boss; level 40 has 3.25: level-beats tuning)');
   for (let k = 1; k < timers.length; k++) assert.ok(timers[k] <= timers[k - 1], 'the timer must only get shorter: ' + timers);
   assert.ok(G('LEVEL_TABLE.slice(0, 20).every(r => !(r.switch > 0))'), 'a switch before level 21');
   assert.ok(G('LEVEL_COLS[LEVEL_COLS.length - 4] === "switch"'), 'the switch column comes right before the three Ascent 2 twist columns (shrink, fog, gale; added by the remix task)');

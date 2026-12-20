@@ -110,11 +110,11 @@ ok(keys(SWITCH) === '21,22,23,24,25,29,30,37,39,40,49,50', 'SWITCH_PLAN = 21-25 
 for (const n of Object.keys(WELL)) ok(WELL[n].K > 0 && WELL[n].off > 0, 'WELL_PLAN ' + n + ' needs K and off');
 ok(WELL[19].n === 2 && WELL[36].n === 2 && WELL[15].boss === true, 'wells: 19 and 36 have n 2, 15 is the boss well');
 ok(PORTAL[31].wall === true && PORTAL[34].n === 2 && PORTAL[34].minAlt === 900 && PORTAL[35].boss === true, 'portals: 31 wall, 34 n 2 / minAlt 900, 35 boss');
-const S = { 21: [4.5, 2], 22: [4.2, 2], 23: [4.0, 2], 24: [3.8, 1], 25: [3.8, 0], 29: [3.5, 2], 37: [3.5, 2], 39: [3.25, 2], 40: [3.0, 2], 50: [2.75, 3] };
+const S = { 21: [4.5, 2], 22: [4.2, 2], 23: [4.0, 2], 24: [3.8, 1], 25: [3.8, 0], 29: [3.5, 2], 37: [3.5, 2], 39: [3.25, 2], 40: [3.25, 2], 50: [2.5, 3] };
 for (const [n, [dur, cnt]] of Object.entries(S)) ok(SWITCH[n].dur === dur && SWITCH[n].n === cnt, 'SWITCH_PLAN ' + n + ': dur ' + dur + ', n ' + cnt);
 ok(SWITCH[21].first === true, 'SWITCH_PLAN 21 is the first-anchor intro');
 ok(SWITCH[25].boss === true && SWITCH[40].boss === true && SWITCH[50].boss === true, 'boss switches on 25, 40, 50');
-ok(Math.min(...Object.values(SWITCH).map(p => p.dur)) === 2.75 && SWITCH[50].dur === 2.75, 'level 50 has the shortest switch timer');
+ok(Math.min(...Object.values(SWITCH).map(p => p.dur)) === 2.5 && SWITCH[50].dur === 2.5, 'level 50 has the shortest switch timer');
 ok(keys(EASE) === '3,8,10', 'GATE_EASE keys are 3, 8, 10 (13 and 17 deleted), has ' + keys(EASE));
 ok(EASE[3].extra > 0 && EASE[8].extra === 40 && EASE[10].extra === 64, 'GATE_EASE 8 and 10 unchanged');
 for (const n of range(1, N)) if (!(row(n).gate > 0) && n !== 8) ok(!EASE[n], 'GATE_EASE on level ' + n + ' which has no laser gates');   // 8: the level has no gate since finish 2/5, but the DAILY challenge plays n = 8 with gates (frozen table) and reads GATE_EASE[8]

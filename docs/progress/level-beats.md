@@ -47,6 +47,15 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
   The bot results are read from docs/progress/level-beats-results.md (committed by CI), which needs no logs.
 - verify.yml: new input `windows_only` (yes = only the 5 windows jobs run, ~15 s) for window fixes, as the brief asks.
 
+- Windows loops (windows_only runs, 15 s each, findings read from annotations): loop 1 (7 lasers < 150 ms, all rotors, 133 ms medians) -> rotor speed factors and rating-3 blade shorter -> S3 = rotor, hop, rotor -> first rotor of S2 / S3 at offset 105 -> levels 3-9 rotors slower: run 50641241991 GREEN in all 5 groups (commit 564d0ab).
+  Values now in 08b-beats.js: BEAT_EASE spin factor [r1, r2, r3] = levels 3-9 [.66 .62 .62], 10-20 [.62 .68 .74], 21-35 and 36+ [.74 .74 .74]; BEAT_SPIN_LEN (blade length factor) [1, .88, .8]; S unit = [spin 110] | [spin 105, hop -100, spin 110] | [spin 105, hop -100, spin -110].
+  Finding: a window is not a function of speed alone: the first rotor of a pair (hub in the flight path, dx 120-130) was the weak spot, the offset fix cured 3 of 4 remaining.
+- Verify loop 2 (run 50641301383, commit 564d0ab, runs 30): old PASS RULES down to 4 failures (boss 5 too easy 90%, spikes 13>14 and 27>28, final boss not lowest). Loop 3 (run 50642161225, commit e1e9572, runs 60): 3 failures (7>8 by 18, 37>38 by 18, final boss 55% not lowest: 10 41, 15 49, 25 52, 40 39, 45 53).
+  Tuning applied: row 5 tight .21 -> .30, v1 96 -> 100; row 10 tight .24 -> .20, v0 46 -> 44, v1 106 -> 100; row 15 v0 52 -> 50, v1 115 -> 110; row 40 v0 62 -> 60, v1 141 -> 135; row 50 v0 64 -> 70, v1 146 -> 152 (the +6 limit; test-order now allows +-6);
+  scripts 10 (S2 -> S1), 13 (S2+Wl2 -> B2+Wl2), 27 (L2 -> L1, M2+Wl2 -> M1+Wl2), 50 (L2+Fg2 -> L3+Fg2), then 7 (last S2 -> S1), 8 (B1+L1 -> B2+L1), 37 (Sw1+Wl2 -> Sw1+Wl1, B2+Wl2 -> B2+Wl1); SWITCH_PLAN 40 dur 3.0 -> 3.25 (gate deaths 1.9/run on 40 while 25 and 50 with a boss switch have 0.1-0.5), 50 dur 2.75 -> 2.5 (tests follow).
+- New tools/level-rules-beats.js (rules a-f of the brief on top of the old PASS RULES; verify.js plan / report use it when TASK = level-beats). Score D(n) = botScore + 0.35 x LOAD, LOAD = min(100, 100 x (sum of beat ratings x 60 / (beats x 7 s)) / 24 + v1 / 10) (R / FIN 0, BOSS 1). The report table gets Load and D columns.
+  Dry run on the loop-3 table: sectors 3-5 are NOT harder than sector 2 (D 36.5 / 36.1 / 32.2 / 30.9), blocks 16-20, 21-25, 31-35, 41-50 do not rise, levels 9 / 24 / 34 / 39 / 44 (before a boss) are 2-8 D points easier than their block: the late sectors need more hazard load (next loops).
+
 ## Preconditions checked (session 1)
 - docs/progress/level-order.md: step 6/6 done ("verify 50603006819 fully green, 300 runs per level all PASS RULES hold, hashes refreshed by CI as the last commit").
   `LEVELS_MOVED = false` in tools/layouts.js, tools/layouts.json refreshed by commit 7bb6bc1, later verify runs (50607172095 etc.) green. => precondition met.
