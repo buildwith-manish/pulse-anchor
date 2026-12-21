@@ -30,3 +30,4 @@ for (const A of [0, 30, 60, 87]) for (const below of [180, 220, 250]) for (const
   out.push(A + ':' + below + '+' + above + '=' + w);
 }
 console.log('::notice title=shuttle sweep::' + out.join(' '));
+// run 2

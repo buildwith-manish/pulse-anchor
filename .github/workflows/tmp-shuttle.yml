@@ -9,4 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
-      - run: node tools/shuttle-sweep.js
+      - name: sweep
+        run: |
+          node tools/shuttle-sweep.js > o.txt 2>&1 || { echo "::error title=sweep::$(grep -iE -A5 'error' o.txt | cut -c1-200 | head -12 | tr '\n' ' ')"; exit 1; }
+          cat o.txt
