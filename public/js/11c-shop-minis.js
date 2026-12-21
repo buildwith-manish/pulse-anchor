@@ -176,7 +176,7 @@ function shopMiniDraw(m, t) {
     const f = tt => ({ x: cx + rx * Math.sin(tt * 1.9), y: cy + ry * Math.sin(tt * 3.8) * .8, sp: 200 + 140 * (.5 + .5 * Math.sin(tt * 1.3)) });
     const pts = smPts(f, t, 24); smTrail(c, it.id, pts, r, t); smBall(c, 'b_neon', pts[0].x, pts[0].y, r, t, 1, 0);
   } else if (sl === 'rope') {
-    const r = mn * .075, ax = w / 2, ay = h * .3, R = h * .34, a = t * 2.2 + 1, bx = ax + Math.cos(a) * R, by = ay + Math.sin(a) * R;
+    const r = mn * .075, ax = w / 2, ay = h * .25, R = h * .5, a = Math.PI / 2 + .6 * Math.sin(t * 2.2), bx = ax + Math.cos(a) * R, by = ay + Math.sin(a) * R;
     smRope(c, it.id, ax, ay, bx, by, t, r); smAnchor(c, ax, ay, '#22e6ff', r / 11 * 1.1); smBall(c, 'b_neon', bx, by, r, t, 1, 0);
   } else if (sl === 'fx') {
     const cyc = 2.6, tc = t % cyc, ly = h * .24, k = mn / 150, r = mn * .075, sy = h * .88, x = w / 2, hitT = .8;
