@@ -545,6 +545,7 @@ function die(reason) {
   if (reason === 'laser' || reason === 'rotor' || reason === 'boss' || reason === 'mine') laserHits++;      // no-hit star is void once hit
   if (hazOn || hazQueue.length) { hazQueue.length = 0; hideHazard(); }
   pop(P.x, P.y - 58, DEATH_WHY[reason] || 'CRASHED', '#ffffff', 18);
+  if (!cfg.bonus && !cfg.free) pop(P.x, P.y - 92, Math.floor(clamp(-P.bestY / cfg.goal, 0, 0.99) * 100) + '% THERE', '#ffd24a', 24);
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
   if (!skDeathFx()) { burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10); burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8); }
   ringFx(P.x, P.y, '#ff4a6a', 120, 0.6);
