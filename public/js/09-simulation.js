@@ -830,8 +830,7 @@ function step(dt) {
     if (P.hop) { portalFx(P.hop); P.hop = 0; }                    // the ball just used a portal: effects (the jump itself happened inside flightStep)
     if (P.od > 0) {
       P.od -= dt;
-      if (P.od <= 0) { P.od = 0; Snd.stopSus('od'); loseCombo(); }
-      else if (!Snd.sus.od) Snd.startSus('od');         // sustained Overdrive drone, built once per burst
+      if (P.od <= 0) { P.od = 0; loseCombo(); }         // no sustained Overdrive drone: removed, it sounded harsh
     }
     // holding keeps looking for an anchor for as long as the button is down (no more 0.12 s give-up)
     if (!held) regrabLock = false;                                // lifting the finger arms the next grab
