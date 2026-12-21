@@ -147,18 +147,18 @@ const PORTAL_PLAN = {
      minAlt   earliest altitude (default 600)
    Switches use their own seeded RNG (switchRng), never the shared generation one. */
 const SWITCH_PLAN = {
-  21: { n: 2, first: true, dur: 4.5 },       // intro: the switch on the FIRST anchor's orbit, then two more of the same, alone, longest timer
-  22: { n: 2, dur: 4.2 },                    // switch + laser gates
-  23: { n: 2, dur: 4.0 },                    // switch + sliding anchors
-  24: { n: 1, dur: 3.8 },                    // switch + one well
-  25: { n: 0, boss: true, dur: 3.8 },        // boss: only the switch before the approach pocket; it opens the boss gate
-  29: { n: 2, dur: 3.5 },                    // switch + boost anchors
-  30: { n: 2, dur: 3.5 },                    // level-beats: sector boss, like 29 (no boss-gate switch)
-  37: { n: 2, dur: 3.5 },                    // switch + one well
-  49: { n: 2, dur: 3.5 },                    // level-beats: like 37
-  39: { n: 2, dur: 3.25 },                   // switch + one portal pair
-  40: { n: 2, boss: true, dur: 3.25 },        // boss: two ordinary switches + the boss-gate switch (step 6: was n 1, 90% clear)
-  50: { n: 3, boss: true, dur: 2.4 }        // final boss: ordinary switches + the boss-gate switch, the shortest timer of the game (step 6: n 1 -> 3)
+  21: { n: 2, first: true },       // intro: the switch on the FIRST anchor's orbit, then two more of the same, alone, longest timer
+  22: { n: 2 },                    // switch + laser gates
+  23: { n: 2 },                    // switch + sliding anchors
+  24: { n: 1 },                    // switch + one well
+  25: { n: 0, boss: true },        // boss: only the switch before the approach pocket; it opens the boss gate
+  29: { n: 2 },                    // switch + boost anchors
+  30: { n: 2 },                    // level-beats: sector boss, like 29 (no boss-gate switch)
+  37: { n: 2 },                    // switch + one well
+  49: { n: 2 },                    // level-beats: like 37
+  39: { n: 2 },                   // switch + one portal pair
+  40: { n: 2, boss: true },        // boss: two ordinary switches + the boss-gate switch (step 6: was n 1, 90% clear)
+  50: { n: 3, boss: true }        // final boss: ordinary switches + the boss-gate switch, the shortest timer of the game (step 6: n 1 -> 3)
 };
 
 /* Shrinking anchors (Ascent 2). The table's 'shrink' column is the chance per plain hop; this is the rest of the plan.

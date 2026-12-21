@@ -67,7 +67,7 @@ const CFG = {
   /* --- switches (new levels only; a level without switches never touches these) --- */
   SWITCH_R: 17,            // drawn half-size of the gold diamond (px)
   SWITCH_TOUCH: 28,        // touch zone: a switch is touched when the ball centre is closer than this + the ball radius (px), swinging or flying
-  SWITCH_T: 3.5,           // default time the linked gate stays off after a touch (s of GAME time: pause and slow motion safe)
+  SWITCH_T: 2.0,           // default time the linked gate stays off after a touch (s of GAME time: pause and slow motion safe)
   SWITCH_WARN: 0.7,        // the gate flashes amber for the last this-many seconds of the timer (s)
 
   /* --- Ascent 2 twists (new levels only; a level without them never touches these) --- */

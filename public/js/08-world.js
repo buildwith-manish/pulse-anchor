@@ -331,7 +331,7 @@ function switchInit() { switchRng = mulberry32(hashStr('pulse-anchor:switches:' 
 /* A switch. Static. `seed` (from the switch RNG) only de-syncs its pulse from the others; `ft` is when it was last touched (effects only). */
 function addSwitch(x, y, gateIds, o) {
   o = o || {};
-  const s = { x, y, gateIds: gateIds || [], duration: o.duration || CFG.SWITCH_T, timer: 0, seed: switchRng() * TAU, ft: -9 };
+  const s = { x, y, gateIds: gateIds || [], duration: CFG.SWITCH_T, timer: 0, seed: switchRng() * TAU, ft: -9 };
   switches.push(s); return s;
 }
 /* Placement (levels whose table row has switch > 0; never bonus, daily or Free mode). The puzzle is TIMING, not searching: the switch always sits
