@@ -105,6 +105,28 @@ const Anim = {
 /* any tap on a result screen jumps its animation to the end (buttons still work as usual) */
 ['levelclear', 'gameover'].forEach(id => $(id).addEventListener('pointerdown', () => Anim.skip(), true));
 
+/* crystal burst for an earned star: the 10 facets of the star flash white from the bottom up, a glint shows on the top tip, sparks fly out and a soft glow opens behind it.
+   Purely visual (an overlay inside the .lcStar, removed after ~1.3 s); the star's own fill, bump and ring are unchanged. */
+function crystalBurst(st) {
+  if (!Anim.on() || st.querySelector('.lcFx')) return;
+  const tris = (STAR_FACETS.light + STAR_FACETS.dark).split('z').filter(Boolean).map(t => {
+    const pts = t.match(/-?\d+(?:\.\d+)?/g).map(Number);
+    return { pts: [[pts[0], pts[1]], [pts[2], pts[3]], [pts[4], pts[5]]] };
+  });
+  tris.forEach(t => { t.cy = (t.pts[0][1] + t.pts[1][1] + t.pts[2][1]) / 3; });
+  const order = tris.map((t, i) => i).sort((a, b) => tris[b].cy - tris[a].cy);
+  let h = '<svg class="lcFx" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><clipPath id="lcFxClip"><path d="' + ICONS.star + '"/></clipPath></defs><g clip-path="url(#lcFxClip)">';
+  order.forEach((idx, rank) => { h += '<polygon points="' + tris[idx].pts.map(q => q.join(',')).join(' ') + '" style="animation-delay:' + (0.25 + rank * 0.045).toFixed(3) + 's"/>'; });
+  h += '</g>';
+  for (let i = 0; i < 10; i++) {                                                  // sparks flying out from the star
+    const a = (i / 10) * Math.PI * 2 + (i % 2 ? 0.15 : 0), d = 13 + (i % 3) * 3;
+    h += '<circle class="lcSpark" cx="12" cy="12.4" r="' + (i % 2 ? 0.5 : 0.75) + '" style="--dx:' + (Math.cos(a) * d).toFixed(1) + 'px;--dy:' + (Math.sin(a) * d).toFixed(1) + 'px;animation-delay:' + (0.18 + (i % 3) * 0.04).toFixed(2) + 's"/>';
+  }
+  h += '<path class="lcGlint" d="M12 .4Q12.7 2.9 15.2 3.6Q12.7 4.3 12 6.8Q11.3 4.3 8.8 3.6Q11.3 2.9 12 .4z"/></svg>';
+  st.insertAdjacentHTML('beforeend', h);
+  setTimeout(() => { const f = st.querySelector('.lcFx'); if (f) f.remove(); }, 1600);
+}
+
 /* level-clear sequence: score and shards count up, then the earned stars light up one by one */
 function revealClear(o) {
   Anim.skip();
@@ -117,7 +139,7 @@ function revealClear(o) {
     if (st.dataset.on !== '1') return;
     const k = n++;
     if (!Anim.on()) { st.classList.add('got'); return; }
-    Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); if (state === 'clear') Snd.shard(1 + k * 2); } }, 450 + k * 300);
+    Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); crystalBurst(st); if (state === 'clear') Snd.shard(1 + k * 2); } }, 450 + k * 300);
   });
   cleanClearUI();
   if (isFinalClear()) finalClearUI();
@@ -153,7 +175,7 @@ function finalClearUI() {
   $('levelclear').classList.add('hide'); $('finish').classList.remove('hide');
   [...document.querySelectorAll('#fnStars .lcStar')].forEach((st, k) => {
     if (!Anim.on()) { st.classList.add('got'); return; }                            // reduced motion: static
-    Anim.later(byTimer => { st.classList.add('got'); if (byTimer) st.classList.add('pop'); }, 300 + k * 300);
+    Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); crystalBurst(st); } }, 300 + k * 300);
   });
   if (Anim.on()) Anim.later(byTimer => { if (byTimer && state === 'clear') Snd.starEarn(); }, 1300);   // one celebration sound
   else Snd.starEarn();

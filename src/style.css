@@ -361,9 +361,24 @@ html.rm .btn{transition:none}
   #lcStars .lcStar.got{color:var(--star);filter:drop-shadow(0 0 8px rgba(255,200,60,.55))}
   /* a star earned now enters like a heart gained: the crystal fills from the bottom, bumps, and a gold ring opens around it (same timing as #lives .fill) */
   #lcStars .lcStar,#fnStars .lcStar{position:relative}
-  #lcStars .lcStar.pop>.ic,#fnStars .lcStar.pop>.ic{animation:heartFill .6s ease-out both,heartBump .6s ease-out}
-  #lcStars .lcStar.pop::after,#fnStars .lcStar.pop::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid #ffd24a;opacity:0;pointer-events:none;animation:starRing .6s .25s ease-out both}
+  #lcStars .lcStar.pop>.ic,#fnStars .lcStar.pop>.ic{animation:starSlam .8s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes starSlam{0%{transform:scale(2.4) rotate(-28deg);opacity:0}38%{transform:scale(.82) rotate(5deg);opacity:1}62%{transform:scale(1.22) rotate(-3deg)}80%{transform:scale(.96) rotate(0)}100%{transform:scale(1)}}
+  #lcStars .lcStar.pop::after,#fnStars .lcStar.pop::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid #ffd24a;opacity:0;pointer-events:none;animation:starRing .7s .3s ease-out both}
   @keyframes starRing{from{transform:scale(.6);opacity:.9}to{transform:scale(1.7);opacity:0}}
+  /* the shop's global .pop (pink square box-shadow flash) must not hit the result stars */
+  #lcStars .lcStar.pop,#fnStars .lcStar.pop{animation:none}
+  /* crystal burst (crystalBurst in 11-ui.js): facets flash bottom-up, a glint opens on the tip, a glow blooms behind the star */
+  #lcStars .lcStar::before,#fnStars .lcStar::before{content:"";position:absolute;inset:-14px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,210,74,.55),rgba(255,210,74,0) 68%)}
+  #lcStars .lcStar.pop::before,#fnStars .lcStar.pop::before{animation:starBloom .9s .1s ease-out both}
+  @keyframes starBloom{0%{opacity:0;transform:scale(.5)}35%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+  .lcStar .lcFx{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
+  .lcStar .lcFx polygon{fill:#fff;opacity:0;animation:facetFlash .55s .25s ease-out both}
+  @keyframes facetFlash{0%{opacity:0}28%{opacity:.9}100%{opacity:0}}
+  .lcStar .lcFx .lcGlint{fill:#fff;opacity:0;transform-box:fill-box;transform-origin:center;animation:starGlint .7s .6s ease-out both}
+  @keyframes starGlint{0%{opacity:0;transform:scale(0) rotate(0deg)}40%{opacity:1;transform:scale(1.5) rotate(45deg)}100%{opacity:0;transform:scale(0) rotate(90deg)}}
+  .lcStar .lcFx .lcSpark{fill:#ffe9a8;opacity:0;animation:starSpark .65s ease-out both}
+  @keyframes starSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+  html.rm .lcStar .lcFx,html.rm #lcStars .lcStar::before,html.rm #fnStars .lcStar::before{display:none!important}
   html.rm #lcStars .lcStar.pop>.ic,html.rm #fnStars .lcStar.pop>.ic,html.rm #lcStars .lcStar.pop::after,html.rm #fnStars .lcStar.pop::after{animation:none!important}
   @keyframes starPop{0%{transform:scale(.3);opacity:.3}60%{transform:scale(1.3);opacity:1}100%{transform:scale(1)}}
   html.rm .overlay:not(.hide),html.rm .overlay:not(.hide)>.panel,html.rm #map:not(.hide) #mapInfo,html.rm #lcStars .lcStar.pop,html.rm .achToast{animation:none!important}
