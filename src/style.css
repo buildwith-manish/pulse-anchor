@@ -196,7 +196,6 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   #levelclear #lcGoal.ok,#levelclear #lcNoHit.ok{color:#9dffb0}
   .lcHearts{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding-top:10px}
   #levelclear .btn{box-sizing:border-box}
-  #levelclear #btnLcMenu{background:none;border:0;font-size:13px;opacity:.75;margin-bottom:0}
   body:has(#levelclear:not(.hide)) #toasts{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
   /* achievements: Back stays on screen, menu no longer shows through */
 
