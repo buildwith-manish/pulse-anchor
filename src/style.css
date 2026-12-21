@@ -806,3 +806,23 @@ body.sides::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:no
 .btnTri .btn{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:56px;padding:8px 4px;font-size:11px;letter-spacing:.06em;white-space:nowrap;box-sizing:border-box}
 .btnTri .btn .ic{width:20px;height:20px;margin:0}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* lives hearts: the empty look sits on the icon (so the break halves are not dimmed), last life beats, loss breaks, gain refills */
+#lives span,#lcLives span{position:relative}
+#lives .off,#lcLives .off{color:inherit;opacity:1;text-shadow:none}
+#lives .off>.ic{color:#fff;opacity:.3}
+#lcLives .off>.ic{color:#fff;opacity:.18}
+#lives .last>.ic,#lcLives .last>.ic{animation:heartBeat 1.1s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes heartBeat{0%,38%,100%{transform:scale(1)}10%{transform:scale(1.14)}20%{transform:scale(1)}28%{transform:scale(1.09)}}
+#lives .hb{position:absolute;inset:0;display:inline-flex;pointer-events:none;color:var(--heart);transform-origin:50% 90%}
+#lives .hb .ic{width:18px;height:18px}
+#lives .hb.l{clip-path:inset(0 50% 0 0);animation:hbl .7s ease-in both}
+#lives .hb.r{clip-path:inset(0 0 0 50%);animation:hbr .7s ease-in both}
+@keyframes hbl{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-.5px,-1px) rotate(-3deg)}100%{transform:translate(-7px,13px) rotate(-28deg);opacity:0}}
+@keyframes hbr{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(.5px,-1px) rotate(3deg)}100%{transform:translate(7px,13px) rotate(28deg);opacity:0}}
+#lives .fill>.ic{animation:heartFill .6s ease-out both,heartBump .6s ease-out}
+@keyframes heartFill{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes heartBump{0%{transform:scale(.9)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+#lives .fill::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid #ff8fa3;opacity:0;animation:heartRing .6s .25s ease-out both}
+@keyframes heartRing{from{transform:scale(.6);opacity:.9}to{transform:scale(1.7);opacity:0}}
+html.rm #lives .last>.ic,html.rm #lcLives .last>.ic,html.rm #lives .fill>.ic,html.rm #lives .fill::after{animation:none!important}
+html.rm #lives .hb{display:none!important}

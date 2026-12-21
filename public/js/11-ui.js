@@ -7,7 +7,15 @@ comboEl = el.combo;
 const hc = { goal: null, gdone: null, score: -1, combo: -1, shards: -1, hint: '', best: -1, od: -1, full: null, lives: -1, lbl: '', lw: -1, near: null, gp: null };
 
 /* lives as hearts: lit for lives left, dim for lives lost */
-function heartsHTML() { let h = ''; for (let i = 0; i < MAX_LIVES; i++) h += '<span class="' + (i < lives ? '' : 'off') + '">' + ico('heart') + '</span>'; return h; }
+function heartsHTML() { let h = ''; for (let i = 0; i < MAX_LIVES; i++) h += '<span class=\"' + (i < lives ? (lives === 1 ? 'last' : '') : 'off') + '\">' + ico('heart') + '</span>'; return h; }
+/* Lives animation (drawing only, reads the lives value): the last life beats slowly; a lost heart breaks in two and falls; a regained heart refills with a ring.
+   Static under reduced motion (the CSS switches every one of these off). */
+function heartFx(box, prev, now) {
+  if (prefersReducedMotion || prev < 0 || prev === now) return;
+  const slot = box.children[now < prev ? now : prev]; if (!slot) return;
+  if (now < prev) { slot.insertAdjacentHTML('beforeend', '<i class="hb l">' + ico('heart') + '</i><i class="hb r">' + ico('heart') + '</i>'); setTimeout(() => slot.querySelectorAll('.hb').forEach(h => h.remove()), 760); }
+  else { slot.classList.add('fill'); setTimeout(() => slot.classList.remove('fill'), 760); }
+}
 
 function updateHUD() {
   if ((state === 'dead' || state === 'finish' || state === 'clear') && (hazOn || hazQueue.length)) { hazQueue.length = 0; hideHazard(); }
@@ -26,7 +34,7 @@ function updateHUD() {
   if (m !== hc.combo) { hc.combo = m; el.combo.textContent = 'x' + m; el.combo.classList.toggle('hot', m > 1); el.combo.classList.toggle('idle', m <= 1); }
   const sh = save.shards + runShards - banked;
   if (sh !== hc.shards) { hc.shards = sh; el.shards.innerHTML = ico('shard') + sh; }
-  if (hc.lives !== lives) { hc.lives = lives; el.lives.innerHTML = heartsHTML(); }
+  if (hc.lives !== lives) { const pv = typeof hc.lives === 'number' ? hc.lives : -1; hc.lives = lives; el.lives.innerHTML = heartsHTML(); heartFx(el.lives, pv, lives); }
   const lbl = cfg.bonus ? 'BONUS ' + Math.ceil(bonusLeft) + 's' : cfg.free ? Math.max(0, Math.floor(-P.bestY / 10)).toLocaleString() + ' M' : cfg.daily ? 'DAILY' : 'LV ' + cfg.n;
   if (lbl !== hc.lbl) { hc.lbl = lbl; el.lvlLabel.textContent = lbl; el.lvlLabel.classList.toggle('bonus', !!cfg.bonus); el.lvlFill.classList.toggle('bonus', !!cfg.bonus); }
   const lw = Math.round(clamp(cfg.bonus ? bonusLeft / cfg.time : -P.bestY / cfg.goal, 0, 1) * 100);

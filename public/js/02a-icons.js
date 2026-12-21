@@ -10,7 +10,7 @@ const ICONS = {
   star: 'M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z',
   pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
   play: 'M7.5 4.8v14.4a.6.6 0 0 0 .9.5l11-7.2a.6.6 0 0 0 0-1L8.4 4.3a.6.6 0 0 0-.9.5z',
-  heart: 'M12 20.4s-8-4.8-8-10.9A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8 2.8c0 6.1-8 10.9-8 10.9z',
+  heart: 'M12 20.6L3.4 11.2V8.2L6.2 5.4H9.8L12 7.8L14.2 5.4H17.8L20.6 8.2V11.2z',     // the gem heart: same cut as the shard (facet lines in ICON_FACETS)
   spark: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   x: 'M6 6l12 12M18 6L6 18',
@@ -37,7 +37,7 @@ const ICONS = {
   eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'
 };
 /* these are drawn as solid shapes; everything else is an outline. Add class "ic-o" to draw a filled icon as an outline. */
-const ICON_FACETS = { shard: 'M2.5 9h19M9 4L7 9l5 12 5-12-2-5', gem: 'M2.5 9h19M9 4L7 9l5 12 5-12-2-5' };       // light facet lines drawn over the silhouette
+const ICON_FACETS = { heart: 'M3.4 11.2L12 7.8L20.6 11.2M12 7.8V20.2', shard: 'M2.5 9h19M9 4L7 9l5 12 5-12-2-5', gem: 'M2.5 9h19M9 4L7 9l5 12 5-12-2-5' };       // light facet lines drawn over the silhouette
 const ICON_FILLED = { gem: 1, shard: 1, star: 1, play: 1, pause: 1, heart: 1, spark: 1 };
 
 /* markup for one icon: ico('star') or ico('star', 'sm') */
