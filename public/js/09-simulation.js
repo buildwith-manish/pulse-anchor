@@ -786,7 +786,7 @@ function step(dt) {
     vt *= Math.pow(ORBIT_BOOST, 60 * dt * (bo > 1 ? CFG.BOOST_ACCEL : 1));     // gentle rotational boost (stronger on a green anchor)
     let sg = vt >= 0 ? 1 : -1, sp = Math.abs(vt);
     if (sp < 1) sg = P.dir;
-    sp = clamp(sp, MIN_ORBIT * bo, MAX_ORBIT * bo); P.dir = sg;
+    sp = clamp(sp, MIN_ORBIT * (bo > 1 ? CFG.BOOST_MIN : 1), MAX_ORBIT * bo); P.dir = sg;
     P.vx = tx * sp * sg; P.vy = ty * sp * sg;
 
     P.charge = Math.min(1, P.charge + CHARGE_RATE * (a.type === 'boost' ? CFG.BOOST_CHARGE : 1) * dt);

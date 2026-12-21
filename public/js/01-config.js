@@ -128,7 +128,8 @@ const CFG = {
   BOOST_SAFE: 600,        // a green anchor with a hazard within this many px above it becomes a normal anchor (its strength is unchanged); grew with the faster boost
   BOOST_LAUNCH: 1.3,       // and add this much launch speed
   BOOST_ACCEL: 1.5,        // and its swing builds up this many times as fast
-  BOOST_ORBIT: 1.2,        // on a green anchor the ball swings this much faster (higher floor and ceiling, quicker build-up); a boost release may reach MAX_FLY * 1.15
+  BOOST_MIN: 1.5,          // the slowest swing on a green anchor is this much faster than the slowest swing on any other anchor (fast from the first moment)
+  BOOST_ORBIT: 1.3,        // on a green anchor the ball swings this much faster (higher floor and ceiling, quicker build-up); a boost release may reach MAX_FLY * 1.15
   SPIN_LEN: 66,            // half length of a rotating laser
   MINE_R: 15,              // drifting mine radius (level 16+)
   LASER_ARM_DIST: 800,     // a laser wakes up (starts its warning) when the player is this close, vertically
