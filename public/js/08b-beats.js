@@ -74,7 +74,7 @@ const BEAT_SCRIPTS = {
 /* Laser motion (docs/progress/laser-motion.md): the switch and the scripts that replace a level's line while it is on. OFF for players; only tools and CI turn it on. */
 let MOTION_ON = false;
 const MOTION_SCRIPTS = {
-  8: 'R, G1, R, B1*, R, B1, L1, R, L1s^, B2+L1, FIN',
+  8: 'R, G1, R, B1*, B1, L1, G1+B1, R, L1s^, B2+L1, FIN',
   9: 'R, M1, R, W1*, R, W1, L1s, M1, W2+L1, L1+M1, FIN',
   10: 'R, M1, R, L1, S1, R, W1, L1+M1, S1, W1+M1, L2s, S3, BOSS',
   15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S1+Wl2, R, L2s, Wl3, BOSS',
@@ -83,15 +83,15 @@ const MOTION_SCRIPTS = {
   22: 'R, L1, R, Sw1, L1s, R, L1+Sw1, Sw2, L2h, R, L1+Sw3, Sw3, R, FIN',
   25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw1, S2, R, L1h, Sw3, BOSS',
   27: 'R, L1, R, M1, Wl1, R, L1s+Wl3, M2+Wl3, R, L2o^, M1+Wl2, Wl3, R, FIN',
-  29: 'R, B1, R, L1, Sw1, R, L1s+Sw2, B2+L1, R, L2o, Sw3, L3s, FIN',
-  30: 'R, L1, R, M1, S1, R, Sw1, L1s+Sw2, M2, S1, L2o, Sw3, BOSS',
+  29: 'R, B1, R, L1s, Sw1, R, L1+Sw2, B2+L1, R, L2o, Sw3, L2s, FIN',
+  30: 'R, L1s, R, M1, S1, R, Sw1, L1+Sw2, M2, S1, L2o, Sw3, BOSS',
   32: 'R, L1, R, P1, L1s, R, L1+P1, P3, L3o, R, P2, P3, FIN',
   35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2o, S1, G2, L1s+P1, P3, BOSS',
   40: 'R, L1, R, M1, Sw1, P1, R, L1s+Sw1, M2, L1h, Sw1, P3, BOSS',
-  42: 'R, L1, R, Mi1, Sh1, R, L1s+Sh1, Mi3, R, L2t^, Sh2, Sh3, R, FIN',
+  42: 'R, L1s, R, Mi1, Sh1, R, L1+Sh1, Mi3, R, L2t^, Sh2, Sh3, R, FIN',
   45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L2t, S1, G1, Sh3, BOSS',
-  48: 'R, F1, R, L1, P1, R, L1+P1, F3, L3t, R, P2, F2+L1s, P3, FIN',
-  50: 'R, L1, R, Sw2, P1, Fg1, R, L1s+Sw2, P2+Fg2, L2s+Fg2, Sw3+Fg3, P3+Fg3, BOSS'
+  48: 'R, F1, R, L1s, P1, R, L1+P1, F3, L2t, R, P2, F2+L1, P3, FIN',
+  50: 'R, L1s, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L2s+Fg2, Sw3+Fg3, P3+Fg3, BOSS'
 };
 const beatScript = n => (MOTION_ON && MOTION_SCRIPTS[n]) || BEAT_SCRIPTS[n];
 const BEAT_MECH = { G: 'glass', L: 'gate', F: 'fragile', M: 'moving', S: 'spinner', B: 'boost', W: 'wind', Ga: 'wind', Wl: 'well', Mi: 'mine', Sw: 'switch', P: 'portal', Sh: 'shrink', Fg: 'fog' };
