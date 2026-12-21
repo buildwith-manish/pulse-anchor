@@ -44,7 +44,7 @@ const noGravFlight = (list, ang) => { G(`__arena(${JSON.stringify(list)}, false)
     if (G(`levelConfig(${i}).n`) > 40) continue;                          // levels 1-40 + their bonus rounds are the old content
     G(`startRun(${i}); for (let k = 0; k < 6; k++) generate(-cfg.goal-400)`);          // generate() builds at most 40 sections per call; the game calls it every frame
     const c = JSON.parse(G('JSON.stringify({ n: cfg.n, bonus: !!cfg.bonus, boss: !!cfg.boss, goal: cfg.goal })'));
-    const has = c.bonus ? 0 : G('levelRow(cfg.n).well') > 0 ? G('parseBeats(BEAT_SCRIPTS[cfg.n]).reduce((s, b) => s + b.parts.filter(p => p.m === "Wl").length, 0)') : 0;   // beat levels: one well per Wl beat (the BOSS cell has no well of its own)
+    const has = c.bonus ? 0 : G('levelRow(cfg.n).well') > 0 ? G('parseBeats(beatScript(cfg.n)).reduce((s, b) => s + b.parts.filter(p => p.m === "Wl").length, 0)') : 0;   // beat levels: one well per Wl beat (the BOSS cell has no well of its own)
     assert.strictEqual(G('wells.length'), has, (c.bonus ? 'bonus stage ' : 'level ') + (c.bonus ? i : c.n) + ': expected ' + has + ' well(s), got ' + G('wells.length'));
     if (!has) { assert.strictEqual(G('featAlt.well'), undefined, 'banner on a level without wells'); continue; }
     planned.push(c.n);

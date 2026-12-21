@@ -40,6 +40,51 @@ const unit = JSON.parse(G(`(() => {
 if (unit.length) { console.error('motion core FAILED: ' + unit.join('; ')); console.log('::error title=motion core::' + unit.join('; ')); process.exit(1); }
 console.log('motion core: all unit checks pass');
 
+/* the switch: OFF by default; ON changes only laser gates and the listed scripts, never a level's goal or task */
+const bad0 = JSON.parse(G(`(() => {
+  const bad = [], was = MOTION_ON;
+  for (let s = 0; s < TOTAL_STAGES; s++) {
+    const see = on => { MOTION_ON = on; const c = levelConfig(s); if (c.bonus) return ''; Math.random = mulberry32(s + 1); startRun(s); generate(-cfg.goal - 400);
+      return { c: JSON.stringify(levelConfig(s)) + cfg.goal, mo: barriers.filter(b => b.mo).length, n: c.n }; };
+    const off = see(false), on = see(true); if (!off) continue;
+    if (off.mo) bad.push('L' + off.n + ' moving gate with the switch off');
+    if (off.c !== on.c) bad.push('L' + off.n + ' config differs with the switch on');
+  }
+  MOTION_ON = was; return JSON.stringify(bad);
+})()`));
+if (bad0.length) { console.error('switch FAILED: ' + bad0.join('; ')); process.exit(1); }
+
+/* placement and schedule of the real levels, switch on */
+const sched = JSON.parse(G(`(() => {
+  const bad = [], meet = {}, was = MOTION_ON, from = { s: 8, h: 18, o: 27, t: 42 };
+  MOTION_ON = true;
+  for (let s = 0; s < TOTAL_STAGES; s++) {
+    const c = levelConfig(s); if (c.bonus) continue;
+    Math.random = mulberry32(s + 1); startRun(s); generate(-cfg.goal - 400);
+    const n = c.n, list = parseBeats(beatScript(n)), say = m => bad.push('L' + n + ' ' + m);
+    list.forEach((b, i) => b.parts.forEach(p => {
+      if (!p.mo) return;
+      if (n < from[p.mo]) say(b.tok + ' before its unlock level');
+      if (!meet[p.mo]) meet[p.mo] = n + ':' + b.tok;
+      const m = beatMeta[i];
+      if (!m || !barriers.slice(m.nb0, m.nb1).some(g => g.mo && g.mo.type === p.mo)) say(b.tok + ' built no moving gate');
+    }));
+    const v = list.filter(b => b.variant);
+    if (v.length > 1) say('two variant meetings');
+    for (const b of v) if (b.parts.length !== 1 || list[b.i - 1].tok !== 'R') say(b.tok + ' meeting not alone after R');
+    if ([3, 4, 5, 6, 7, 11].includes(n) && barriers.some(b => b.mo)) say('must stay static');
+    for (const g of barriers.filter(b => b.mo && b.mo.ay)) {
+      const band = motionBand(g), inside = y => y > band.top + 1e-6 && y < band.bottom - 1e-6;
+      if (anchors.some(a => inside(a.y)) || wells.some(w => inside(w.y)) || barriers.some(o => o !== g && inside(o.kind === 'glass' || o.kind === 'gate' ? o.y : o.cy)) || (boss && inside(boss.y))) say('something inside a shuttle band');
+    }
+  }
+  const first = Object.keys(meet).map(k => k + '=' + meet[k]).sort().join(' ');
+  if (first !== 'h=18:L1h^ o=27:L2o^ s=8:L1s^ t=42:L2t^') bad.push('first meetings are ' + first);
+  MOTION_ON = was; return JSON.stringify(bad);
+})()`));
+if (sched.length) { console.error('schedule FAILED: ' + sched.join('; ')); process.exit(1); }
+console.log('switch, schedule and placement: all checks pass');
+
 const rows = [];
 for (let s = 0; s < G('TOTAL_STAGES'); s++) {
   const c = JSON.parse(G(`JSON.stringify(levelConfig(${s}))`));

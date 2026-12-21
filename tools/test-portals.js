@@ -54,7 +54,7 @@ G(`(() => {
   for (let i = 0; i < G('TOTAL_STAGES'); i++) {
     G(`startRun(${i}); for (let k = 0; k < 6; k++) generate(-cfg.goal-400)`);
     const c = JSON.parse(G('JSON.stringify({ n: cfg.n, bonus: !!cfg.bonus, boss: !!cfg.boss })'));
-    const has = c.bonus ? 0 : G('levelRow(cfg.n).portal') > 0 ? G('parseBeats(BEAT_SCRIPTS[cfg.n]).reduce((s, b) => s + b.parts.filter(p => p.m === "P").length, 0)') + (c.boss && G('(PORTAL_PLAN[cfg.n] || {}).boss') ? 1 : 0) : 0;   // beat levels: one pair per P beat (+ the boss portal of the old boss approach)
+    const has = c.bonus ? 0 : G('levelRow(cfg.n).portal') > 0 ? G('parseBeats(beatScript(cfg.n)).reduce((s, b) => s + b.parts.filter(p => p.m === "P").length, 0)') + (c.boss && G('(PORTAL_PLAN[cfg.n] || {}).boss') ? 1 : 0) : 0;   // beat levels: one pair per P beat (+ the boss portal of the old boss approach)
     const tag = (c.bonus ? 'bonus stage ' + i : 'level ' + c.n);
     assert.strictEqual(G('portals.length'), has, tag + ': expected ' + has + ' portal pair(s), got ' + G('portals.length'));
     if (G('featAlt.portal') !== undefined) banner.push(c.n);

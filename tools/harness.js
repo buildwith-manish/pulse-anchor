@@ -39,6 +39,7 @@ function load() {
   vm.createContext(ctx);
   vm.runInContext(code + '\n;globalThis.G = src => eval(src);', ctx, { filename: 'game.js' });
   ctx.G.fire = (target, type, ev) => (listeners[target + ':' + type] || []).forEach(fn => fn(ev));
+  if (process.env.MOTION) ctx.G('MOTION_ON = true');      // moving gates: only tools and CI switch them on
   return ctx.G;                       // G('expression') evaluates inside the game
 }
 module.exports = { load };

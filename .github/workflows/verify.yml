@@ -51,6 +51,7 @@ concurrency:
 env:
   TASK: ${{ inputs.task }}
   BASE_INPUT: ${{ inputs.base_sha }}
+  MOTION: ${{ inputs.task == 'laser-motion' && '1' || '' }}
 jobs:
   layouts:
     if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'laser-motion' && inputs.task != 'shop'
@@ -438,6 +439,14 @@ jobs:
           mkdir -p out
           node tools/verify.js layouts --root "$RUNNER_TEMP/base" --out out/layouts-base.json
           node tools/verify.js layouts --root . --out out/layouts-head.json
+      - name: Laser motion switch OFF - all 50 level layouts identical to the base (what players get)
+        if: inputs.task == 'laser-motion'
+        run: |
+          if grep -q '^let MOTION_ON = false;' public/js/08b-beats.js; then
+            hashes() { (cd "$1" && env -u MOTION node tools/level-hash.js --print | tail -n 1); }
+            a=$(hashes "$RUNNER_TEMP/base"); b=$(hashes .)
+            if [ "$a" != "$b" ]; then echo "::error title=switch off::level layouts differ from the base: $(diff <(echo "$a" | tr ',' '\n') <(echo "$b" | tr ',' '\n') | head -20 | tr '\n' ' ')"; exit 1; fi
+          else echo "switch is on: nothing to compare"; fi
       - name: Daily, bonus and Free layouts must be identical; only levels 1-50 may differ
         run: node tools/verify.js identity --out out --layouts-only
       - uses: actions/upload-artifact@v4
@@ -463,7 +472,7 @@ jobs:
           exit $fail
       - name: docs/levels.md must match the scripts (regenerate and diff)
         run: |
-          node tools/level-strip.js
+          env -u MOTION node tools/level-strip.js
           git diff --exit-code -- docs/levels.md || { echo "::error::docs/levels.md is out of date: run node tools/level-strip.js and commit it"; exit 1; }
   lb-hashes:
     name: hashes
@@ -676,14 +685,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
       - name: Moving gates of this level group
-        run: node tools/test-motion.js --levels ${{ matrix.group }}
-      - name: Window preview, report only (worst case if every gate of the level had this motion)
-        run: |
-          IFS=- read a b <<< "${{ matrix.group }}"
-          for n in $(seq "$a" "$b"); do for m in s1 h1; do
-            node tools/windows.js --level "$n" --motion "$m" | awk -v n="$n" -v m="$m" '/\[[shot][123]\]/{for(i=1;i<NF;i++) if($i=="worst"){v=$(i+1)+0; c++; if(c==1||v<lo)lo=v; if(v<150)bad++}} END{if(c) printf "L%s %s gates %d lowest %dms under150 %d\n", n, m, c, lo, bad}'
-          done; done | tee preview.txt
-          if [ -s preview.txt ]; then echo "::notice title=preview ${{ matrix.group }}::$(paste -sd'|' preview.txt)"; fi
+        run: bash tools/ci-run.sh node tools/test-motion.js --levels ${{ matrix.group }}
 
   lb-report:
     name: report

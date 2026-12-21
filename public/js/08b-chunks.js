@@ -50,7 +50,7 @@ const CHUNKS = [
   C('hop into mine',         'mine',    'medium', ['hop', 110], ['mine', -110]),
   C('mine pair',             'mine',    'hard',   ['mine', 120], ['mine', -100])
 ];
-const MOVE_H = { glass: 320, gate: 305, spin: 390, mine: 330 };      // hop height comes from the table (row.gap)
+const MOVE_H = { glass: 320, gate: 305, gateM: 335, spin: 390, mine: 330 };      // hop height comes from the table (row.gap)
 let forceChunk = null;                                    // testing only (tools/bot.js --chunks)
 const chunkHeight = (c, row) => c.moves.reduce((h, m) => h + (MOVE_H[m[0]] || row.gap + 45), 0);
 
@@ -98,8 +98,8 @@ function playMove([move, dx, type], row) {
     barriers.push({ kind: 'mine', cx: cx + Math.sin(time * mspd + mph) * amp, baseCx: cx, cy, y: cy, h: 0, r: CFG.MINE_R, amp, spd: mspd, ph: mph, alive: true });
     addGem(cx + (gr() < 0.5 ? -1 : 1) * (amp + 34), cy - 20);
     if (featAlt.mine === undefined) featAlt.mine = alt;
-  } else if (move === 'gate') {
-    const gy = genY - 180, gap = Math.max(125, 175 - row.tight * 45) + gateEase(cfg.n, alt) + (row.gateExtra || 0);
+  } else if (move === 'gate' || move === 'gateM') {                  // gateM: the move of a moving gate (170 below the line, 165 above)
+    const gy = genY - (move === 'gateM' ? 170 : 180), gap = Math.max(125, 175 - row.tight * 45) + gateEase(cfg.n, alt) + (row.gateExtra || 0);
     /* Free mode only (row.gateWall, row.gateAnchor): a gap edge that would sit just inside a wall is pushed out to the wall (the gap only gets wider on that side),
        so the ball can never be pinched between a wall and a laser while swinging round a wall-side anchor */
     const amp = row.tight > 0.35 ? 32 : 0;

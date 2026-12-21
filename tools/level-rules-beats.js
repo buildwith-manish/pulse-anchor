@@ -34,7 +34,7 @@ const FINAL_D_SLACK = 3, FINAL_RATE_CAP = 55, FINAL_RATE_SLACK = 8, SECTOR_SAFET
 let G = null;
 const game = () => G || (G = require('./harness').load());
 function load(n) {
-  const g = game(), parsed = JSON.parse(g('JSON.stringify(parseBeats(BEAT_SCRIPTS[' + n + ']))')), v1 = JSON.parse(g('JSON.stringify(levelRow(' + n + ').v1)'));
+  const g = game(), parsed = JSON.parse(g('JSON.stringify(parseBeats(beatScript(' + n + ')))')), v1 = JSON.parse(g('JSON.stringify(levelRow(' + n + ').v1)'));
   const sum = parsed.reduce((s, b) => s + b.rating, 0), secs = parsed.length * 7;
   return Math.min(100, Math.round(100 * (sum * 60 / secs) / 24 + v1 / 10));
 }

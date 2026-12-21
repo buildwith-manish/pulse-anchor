@@ -8,7 +8,7 @@ const MOTION = {
   band: 40,                      // margin of a SHUTTLE's reserved band
   per: { s: [6.0, 4.0, 2.8], h: [5.0, 3.8, 3.0] }, dwell: [0.8, 0.5, 0.3],
   slide: [112, 115, 112],        // wanted half-range (px); the speed cap below may shorten it
-  shuttle: [90, 140, 180],       // wanted A (px); the speed cap below may shorten it
+  shuttle: [35, 35, 35],         // front-back half-range (px), also of an ORBIT: more reaches the swing of an anchor (tools/motion-sweep.js)
   cap: [160, 240, 320],          // fastest opening speed (px/s), STEP jumps excluded
   hold: [1.2, 1.2, 0.9], jump: 0.3, stepAmp: 80
 };

@@ -37,7 +37,7 @@ G(`(() => {
     const tag = c.bonus ? 'bonus stage ' + i : 'level ' + c.n;
     const row = c.bonus ? null : JSON.parse(G('JSON.stringify(levelRow(cfg.n))'));
     const plan = row && row.switch > 0 ? JSON.parse(G('JSON.stringify(SWITCH_PLAN[cfg.n] || { n: 1 })')) : null;
-    const nSw = plan ? G('parseBeats(BEAT_SCRIPTS[cfg.n]).reduce((s, b) => s + b.parts.filter(p => p.m === "Sw").length, 0)') : 0;      // beat levels: one switch per Sw beat (+ the boss switch)
+    const nSw = plan ? G('parseBeats(beatScript(cfg.n)).reduce((s, b) => s + b.parts.filter(p => p.m === "Sw").length, 0)') : 0;      // beat levels: one switch per Sw beat (+ the boss switch)
     const want = plan ? nSw + (plan.boss ? 1 : 0) : 0;
     assert.strictEqual(G('switches.length'), want, tag + ': expected ' + want + ' switch(es), got ' + G('switches.length'));
     if (G('featAlt.switch') !== undefined) banner.push(c.n);

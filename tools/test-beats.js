@@ -21,7 +21,7 @@ console.log('scripts for levels: ' + have.join(' ') + (have.length < 50 ? '   (l
 
 /* ---------- grammar ---------- */
 const TARGET_N = [0, 4, 5, 9, 9, 9, 9, 10, 11, 11, 13, 10, 13, 13, 13, 14, 9, 13, 13, 12, 14, 10, 14, 13, 13, 13, 14, 14, 12, 13, 13, 10, 13, 12, 13, 14, 13, 13, 13, 13, 13, 10, 14, 10, 13, 13, 10, 13, 14, 12, 13];   // round(1.3 x measured time / 7 s), capped; level 1-2: 6-8
-const parse = n => J('parseBeats(BEAT_SCRIPTS[' + n + '])');
+const parse = n => J('parseBeats(beatScript(' + n + '))');
 for (const n of have) {
   const L = parse(n), N = L.length, last = L[N - 1], boss = isBoss(n), tag = 'L' + n + ': ';
   /* a */
@@ -113,10 +113,10 @@ for (const n of have.filter(n => !isBoss(n) && n % 3 === 0 || n === 7).slice(0, 
   const base = levels[n], L = parse(n), k = L.findIndex((b, i) => b.kind === 'beat' && !b.first && i > 2 && i < L.length - 2);
   if (k < 0) continue;
   const toks = L.map(b => b.tok), swapped = toks.slice(); swapped[k] = L[k].parts.length === 1 ? L[k].parts[0].m + (L[k].parts[0].r === 1 ? 2 : 1) : L[k].parts[0].m + '1';
-  const orig = G('BEAT_SCRIPTS[' + n + ']');
-  G('BEAT_SCRIPTS[' + n + '] = ' + JSON.stringify(swapped.join(', ')));
+  const orig = G('beatScript(' + n + ')'), table = G('MOTION_ON && MOTION_SCRIPTS[' + n + ']') ? 'MOTION_SCRIPTS' : 'BEAT_SCRIPTS';
+  G(table + '[' + n + '] = ' + JSON.stringify(swapped.join(', ')));
   const alt = snap(n);
-  G('BEAT_SCRIPTS[' + n + '] = ' + JSON.stringify(orig));
+  G(table + '[' + n + '] = ' + JSON.stringify(orig));
   ok(alt.meta.length === base.meta.length, 'L' + n + ': replacing a beat changed the cell count');
   let diffOther = 0;
   for (let c = 0; c < base.meta.length; c++) if (c !== k && cellOf(base, c) !== cellOf(alt, c)) diffOther++;

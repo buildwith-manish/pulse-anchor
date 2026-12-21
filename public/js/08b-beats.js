@@ -8,6 +8,8 @@
      R          calm run: plain anchors only
      <M><1-3>   a beat of one mechanic at rating 1 (easy) / 2 (medium) / 3 (hard):  G glass  L laser gate  F fragile  M moving  S spinner (laser fan)
                 B boost  W wind  Ga gale  Wl well  Mi mine  Sw switch  P portal  Sh shrink  Fg fog        e.g. S1, L2, Wl1, Sw2, P2, Ga1
+     <L>s h o t  a moving gate (08d-motion.js): SLIDE, SHUTTLE, ORBIT (rating 2-3), STEP (rating 2-3), e.g. L2s, L2o, F2+L1s
+     ^          after a token: the first meeting of a motion variant
      A+B        two mechanics in one beat (the beat's rating is the higher number), e.g. F2+S1
      *          after a token: the FIRST MEETING of a new mechanic (alone, rating 1, widest window, preceded by an R beat)
      BOSS       the existing boss gate + pocket logic (last beat of every 5th level; the beat before it is the level's signature mechanic at rating 3)
@@ -69,26 +71,53 @@ const BEAT_SCRIPTS = {
   49: 'R, S1, R, Sw1, Wl1, R, S1+Sw1, Sw3+Wl3, R, S3+Wl3, Sw3+Wl3, FIN',
   50: 'R, L1, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg3, P3+Fg3, BOSS'
 };
+/* Laser motion (docs/progress/laser-motion.md): the switch and the scripts that replace a level's line while it is on. OFF for players; only tools and CI turn it on. */
+let MOTION_ON = false;
+const MOTION_SCRIPTS = {
+  8: 'R, G1, R, B1*, R, B1, L1, R, L1s^, B2+L1, FIN',
+  9: 'R, M1, R, W1*, R, W1, L1s, M1, W2+L1, L1+M1, FIN',
+  10: 'R, M1, R, L1, S1, R, W1, L1+M1, S1, W1+M1, L2s, S3, BOSS',
+  15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S1+Wl2, R, L2s, Wl3, BOSS',
+  18: 'R, L1, R, Mi1, Wl1, R, L1h^, Mi2+Wl3, R, L2s+Wl2, Mi2+Wl3, Wl3, FIN',
+  20: 'R, L1, R, M1, Mi1, Wl1, R, M2+Wl1, L2h, R, Mi2+Wl2, Mi3, Wl3, BOSS',
+  22: 'R, L1, R, Sw1, L1s, R, L1+Sw1, Sw2, L2h, R, L1+Sw3, Sw3, R, FIN',
+  25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw1, S2, R, L1h, Sw3, BOSS',
+  27: 'R, L1, R, M1, Wl1, R, L1s+Wl3, M2+Wl3, R, L2o^, M1+Wl2, Wl3, R, FIN',
+  29: 'R, B1, R, L1, Sw1, R, L1s+Sw2, B2+L1, R, L2o, Sw3, L3s, FIN',
+  30: 'R, L1, R, M1, S1, R, Sw1, L1s+Sw2, M2, S1, L2o, Sw3, BOSS',
+  32: 'R, L1, R, P1, L1s, R, L1+P1, P3, L3o, R, P2, P3, FIN',
+  35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2o, S1, G2, L1s+P1, P3, BOSS',
+  40: 'R, L1, R, M1, Sw1, P1, R, L1s+Sw1, M2, L1h, Sw1, P3, BOSS',
+  42: 'R, L1, R, Mi1, Sh1, R, L1s+Sh1, Mi3, R, L2t^, Sh2, Sh3, R, FIN',
+  45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L2t, S1, G1, Sh3, BOSS',
+  48: 'R, F1, R, L1, P1, R, L1+P1, F3, L3t, R, P2, F2+L1s, P3, FIN',
+  50: 'R, L1, R, Sw2, P1, Fg1, R, L1s+Sw2, P2+Fg2, L2s+Fg2, Sw3+Fg3, P3+Fg3, BOSS'
+};
+const beatScript = n => (MOTION_ON && MOTION_SCRIPTS[n]) || BEAT_SCRIPTS[n];
 const BEAT_MECH = { G: 'glass', L: 'gate', F: 'fragile', M: 'moving', S: 'spinner', B: 'boost', W: 'wind', Ga: 'wind', Wl: 'well', Mi: 'mine', Sw: 'switch', P: 'portal', Sh: 'shrink', Fg: 'fog' };
-const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])$/;
+const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])([shot])?$/;
 const BEAT_START = 380, BEAT_FIN_LEN = 1000, BEAT_BOSS_LEN = 2450;   // start anchors / FIN cell / BOSS cell (from the start of the boss approach to the finish)
 const BEAT_GAP = 200, BEAT_MINHOP = 150;                              // the two gap anchors take the top 200 px of a cell; the last plain hop before them is at least 150 px
-const BEAT_COST = { hop: 259, glass: 320, gate: 305, spin: 390, mine: 330, gust: 259, sw: 520, portal: 600 };   // worst-case height of one move (px)
+const BEAT_COST = { hop: 259, glass: 320, gate: 305, spin: 390, mine: 330, gust: 259, gateM: 335, sw: 520, portal: 600 };   // worst-case height of one move (px)
 
 /* parse a script line -> [{ tok, i, kind: 'R'|'FIN'|'BOSS'|'beat', parts: [{ m, r, type }], rating, first, set }]  (throws on a bad token) */
 function parseBeats(str) {
   return str.split(',').map(s => s.trim()).filter(Boolean).map((tok, i) => {
     if (tok === 'R' || tok === 'FIN' || tok === 'BOSS') return { tok, i, kind: tok, parts: [], rating: tok === 'BOSS' ? 1 : 0, first: false, set: [] };
-    const first = tok.endsWith('*'), body = first ? tok.slice(0, -1) : tok;
-    const parts = body.split('+').map(p => { const m = BEAT_RE.exec(p); if (!m) throw new Error('bad beat token "' + tok + '"'); return { m: m[1], r: +m[2], type: BEAT_MECH[m[1]] }; });
-    return { tok, i, kind: 'beat', parts, rating: Math.max(...parts.map(p => p.r)), first, set: [...new Set(parts.map(p => p.type))].sort() };
+    const first = tok.endsWith('*'), variant = tok.endsWith('^'), body = first || variant ? tok.slice(0, -1) : tok;
+    const parts = body.split('+').map(p => {
+      const m = BEAT_RE.exec(p); if (!m) throw new Error('bad beat token "' + tok + '"');
+      if (m[3] && (m[1] !== 'L' || ((m[3] === 'o' || m[3] === 't') && +m[2] < 2))) throw new Error('bad motion suffix "' + tok + '"');
+      return { m: m[1], r: +m[2], type: BEAT_MECH[m[1]], mo: m[3] || '' };
+    });
+    return { tok, i, kind: 'beat', parts, rating: Math.max(...parts.map(p => p.r)), first, variant, set: [...new Set(parts.map(p => p.type))].sort() };
   });
 }
 /* how many glass walls the script of level n places (G1 = 1, G2 = 2, G3 = 3 per part); null when the level has no script. Read by levelTask() for the glass goal. */
 function beatGlassWalls(n) {
   try {                                                    // levelConfig(0) runs while the files load (the script table may not exist yet): then there is no answer
     if (!BEAT_SCRIPTS[n]) return null;
-    return parseBeats(BEAT_SCRIPTS[n]).reduce((s, b) => s + b.parts.filter(p => p.m === 'G').reduce((t, p) => t + p.r, 0), 0);
+    return parseBeats(beatScript(n)).reduce((s, b) => s + b.parts.filter(p => p.m === 'G').reduce((t, p) => t + p.r, 0), 0);
   } catch (e) { return null; }
 }
 const beatsOn = () => !cfg.bonus && !cfg.daily && !cfg.free && cfg.n >= 1 && cfg.n <= 50 && !!BEAT_SCRIPTS[cfg.n];
@@ -121,7 +150,7 @@ function beatUnits(parts, sep) {
     if (k && sep) out.push({ mv: BH(90), r: 1, p: null });
     let u = BEAT_UNITS[p.m][p.r - 1];
     if ((p.m === 'Wl' || p.m === 'Fg') && parts.length > 1) u = [];            // a well sits beside the other part's hops; fog is level-wide (a draw radius)
-    for (const mv of u) out.push({ mv, r: p.r, p });
+    for (const mv of u) { const mo = mv[0] === 'gate' && p.mo || ''; out.push({ mv: mo ? ['gateM', mv[1]] : mv, r: p.r, p, mo }); }
   });
   return out;
 }
@@ -170,7 +199,7 @@ function beatSeeds(i, id) {                                 // every random stre
 function beatInit() {
   beatSt = null; beatMeta = [];
   if (!beatsOn()) return;
-  const list = parseBeats(BEAT_SCRIPTS[cfg.n]), N = list.length, last = list[N - 1];
+  const list = parseBeats(beatScript(cfg.n)), N = list.length, last = list[N - 1];
   const lastLen = last.kind === 'BOSS' ? BEAT_BOSS_LEN : BEAT_FIN_LEN;
   beatSt = { list, N, i: 0, legacy: false, lastLen, B: (cfg.goal - BEAT_START - lastLen) / (N - 1) };
   wellSt.placed = portalSt.placed = switchSt.placed = 99;   // the old section rolls (wellSection / portalSection / switchSection) must never add a hazard of their own
@@ -193,20 +222,26 @@ function beatBuild(b) {
   beatSeeds(i, b.tok);
   const meta = { i, tok: b.tok, kind: b.kind, cellStart, cellTop, y0: genY, na0: anchors.length, nb0: barriers.length, ng0: gems.length, nz0: zones.length,
                  nw0: wells.length, np0: portals.length, ns0: switches.length, miss: [], note: '', shard: 0 };
-  const parts = b.parts.map(p => Object.assign({}, p));
+  const parts = b.parts.map(p => Object.assign({ mr: p.r }, p));     // mr: the motion keeps the script's rating even when the gate count is lowered
   let us = beatUnits(parts, true);
   const budget = cellStart - gapTop - BEAT_MINHOP;                                   // height the moves may use
   if (beatCost(us) > budget) us = beatUnits(parts, false);                          // no calm hop between the parts when the cell is full (not an error)
+  const still = list => {                                                            // a taller moving gate that does not fit stands still (never a longer level or a lower rating for it)
+    for (let k = list.length - 1; k >= 0 && beatCost(list) > budget; k--) if (list[k].mo) { list[k].mo = ''; list[k].mv = ['gate', list[k].mv[1]]; }
+    return list;
+  };
+  us = still(us);
   while (beatCost(us) > budget && parts.some(p => p.r > 1)) {                        // still too tall: lower the highest rating by one
-    const top = Math.max(...parts.map(p => p.r)); parts.find(p => p.r === top).r--; us = beatUnits(parts, false); meta.note = 'rating lowered';
+    const top = Math.max(...parts.map(p => p.r)); parts.find(p => p.r === top).r--; us = still(beatUnits(parts, false)); meta.note = 'rating lowered';
   }
-  while (beatCost(us) > budget && parts.length > 1) { meta.miss.push(parts.pop().m); us = beatUnits(parts, false); meta.note = 'part dropped'; }
+  while (beatCost(us) > budget && parts.length > 1) { meta.miss.push(parts.pop().m); us = still(beatUnits(parts, false)); meta.note = 'part dropped'; }
   meta.cost = beatCost(us); meta.budget = budget; meta.parts = parts.map(p => p.m + p.r);
   const hasWell = parts.some(p => p.m === 'Wl'), slack = budget - meta.cost, lead = b.kind === 'beat' ? clamp(Math.floor(slack / (hasWell ? 200 : 300)), 0, 2) : 0;
   const i0 = anchors.length - 1;                                                       // the anchor the beat starts from: a well may sit beside any hop from here on
   for (let k = 0; k < lead; k++) { const x = pickX(lastGenX), y = genY - (170 + gr() * 70); addAnchor(x, y, 'std'); genY = y; lastGenX = x; }
+  let gateNo = 0;
   for (const u of us) {
-    const p = u.p, first = !!(b.first && p);
+    const p = u.p, first = !!((b.first || b.variant) && p);              // a motion variant's first meeting is as wide as a mechanic's
     const row = beatRow(u.r, first, 0);
     if (u.mv[0] === 'sw') {
       const base = SWITCH_PLAN[cfg.n] || { n: 1 };
@@ -218,6 +253,7 @@ function beatBuild(b) {
       const nb0 = barriers.length, na0 = anchors.length, nz0 = zones.length;
       playMove(first && u.mv[0] === 'spin' ? ['spin', Math.sign(u.mv[1]) * 60] : u.mv, row);          // a first-meeting rotor: hub further out, window >= 300 ms
       if (shardsOn() && p && (u.mv[0] !== 'hop' || (u.mv[2] && u.mv[2] !== 'std')) && beatShardGem(nb0, na0, nz0, !!(meta.shard % 2))) meta.shard = (meta.shard || 0) + 1;
+      if (u.mo && barriers.length > nb0) attachMotion(barriers[nb0], u.mo, p.mr, beatSeed(i, 'gate:' + gateNo++), cfg.n);
     }
   }
   for (const p of parts) if (p.m === 'Wl') {                                          // the well sits beside one hop of this beat
