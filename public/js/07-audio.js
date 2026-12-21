@@ -98,6 +98,7 @@ const Snd = {
   mus: null,                    // music scheduler state
   intensity: 0,                 // 0..1, raised with level progress
   last: {},                     // per-sound rate limit
+  trim: 1,                      // level of the one-shot being played (see SFX_MIX)
 
   init() {
     if (this.ctx) { if (this.ctx.state !== 'running') { try { this.ctx.resume(); } catch (e) {} } return; }
@@ -189,6 +190,7 @@ const Snd = {
   /* generic routed voice: node -> [auto bus gain] -> (bus | hum) + optional reverb/delay sends */
   _out(node, opt) {
     const c = this.ctx;
+    if (this.trim !== 1 && !(opt && (opt.hum || opt.music))) { const t = c.createGain(); t.gain.value = this.trim; node.connect(t); node = t; }
     node = this._pan(node, opt && opt.pan);
     node.connect(opt && opt.hum ? this.humBus : opt && opt.music ? this.musicBus : this.sfxBus);
     if (opt && opt.rev) { const s = c.createGain(); s.gain.value = opt.rev; node.connect(s); s.connect(opt.music ? this.musRev : this.sfxRev); }
@@ -535,4 +537,24 @@ Snd.clink = function () { if (!this.buf.wall) synthClink.call(this); };
  ['bossHit', 0.35, 0.15], ['levelClear', 0.6, 0.9], ['stageUnlock', 0.55, 0.7], ['revive', 0.5, 0.6]].forEach(([name, depth, hold]) => {
   const play = Snd[name];
   Snd[name] = function (...args) { this.duck(depth, hold); return play.apply(this, args); };
+});
+
+/* ---------- SFX mix ----------
+   One level per effect in dB, on top of its own voices or sample (reverb and delay sends follow it).
+   Grouped by role: small ticks quietest, frequent actions above them, then events, rewards and big impacts. */
+const SFX_MIX = {
+  ui: 11.5, count: 9, crack: 12, whoosh: 11, graze: 5,
+  latch: 12, wall: 8, shard: 4, deny: 4, comboLost: 5,
+  hazardIn: 6,
+  vanish: 2, levelStart: 3, switchOn: 1.5, ready: 1.5, nearMiss: -1,
+  goal: 3.5, bossWarn: 4, bossPass: 2.5, revive: 2, levelClear: 1.5,
+  shatter: 2, boom: -1, death: -1.5
+};
+Object.keys(SFX_MIX).forEach(name => {
+  const play = Snd[name];
+  Snd[name] = function (...args) {
+    const before = this.trim;
+    this.trim = Math.pow(10, SFX_MIX[name] / 20);
+    try { return play.apply(this, args); } finally { this.trim = before; }
+  };
 });
