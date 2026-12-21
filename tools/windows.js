@@ -47,7 +47,7 @@ function measure(stage, phases, maxT, motion) {
       state = 'playing'; died = false; voidY = a.y + 9999; lastAnchor = null;
       latch(a, true);
       let best = 0, cur = 0, safeFrames = 0, n = 0, orbitHit = false;
-      for (let f = 0; f < maxT * 60 && P.anchor; f++) {
+      for (let f = 0; f < (b.mo ? Math.max(maxT, b.mo.cycle + 1) : maxT) * 60 && P.anchor; f++) {
         step(dt);
         if (died) { orbitHit = true; break; }
         if (f % 2) continue;                            // 30 samples a second is plenty
