@@ -9,6 +9,7 @@ assert.deepStrictEqual(urls, ['src="https://game-cdn.poki.com/scripts/v2/poki-sd
 assert.ok(!/https?:\/\/|url\(\s*['"]?\/\//.test(read('src/style.css')), 'style.css loads something from another site');
 
 const G = load();
+G('Portal.ads = true');   // tests the ad flow itself, whatever the shipped switch says
 const calls = () => JSON.parse(G('JSON.stringify(window.log.splice(0))'));
 G(`window.log = []; window.PokiSDK = {
   gameplayStart() { window.log.push('start'); }, gameplayStop() { window.log.push('stop'); },

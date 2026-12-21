@@ -9,6 +9,7 @@
    tempo-synced feedback delay, so sound/music toggles stay independent.
    ====================================================================== */
 const Portal = {
+  ads: false,              // TEMPORARY: ads are off while testing. Set to true before publishing.
   pokiReady: false,        // window.PokiSDK.init() has finished successfully (it fails when the SDK is blocked, e.g. by an ad blocker)
   adActive: false,         // a video ad is on screen or being asked for: the game ignores all input until it ends
   touched: false,          // the player has pressed something: until then gameplayStart is held back (Poki counts play from the first input)
@@ -25,6 +26,7 @@ const Portal = {
   /* is there a real rewarded-ad provider right now? When this is false the "Watch ad" button is hidden.
      (?debug=1 keeps the old placeholder countdown so the flow can be tested locally.) */
   hasRewarded() {
+    if (!this.ads) return !!DEBUG;          // ?debug=1 keeps the fake countdown for tests
     if (window.PokiSDK && window.PokiSDK.rewardedBreak && this.pokiReady) return true;
     const ad = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad;
     if (ad && ad.requestAd) return true;
@@ -50,7 +52,7 @@ const Portal = {
   commercial(next) {
     if (this.adActive) return;
     const sdk = window.PokiSDK;
-    if (!this.pokiReady || !sdk || !sdk.commercialBreak) { next(); return; }
+    if (!this.ads || !this.pokiReady || !sdk || !sdk.commercialBreak) { next(); return; }
     this.adActive = true; dropInput();
     const done = () => { this.adActive = false; Snd.adMuted = false; Snd.vol(); next(); };
     try { sdk.commercialBreak(() => { Snd.adMuted = true; Snd.vol(); }).then(done, done); } catch (e) { done(); }
@@ -60,9 +62,9 @@ const Portal = {
     Snd.adMuted = true; Snd.vol(); this.adActive = true;
     const done = ok => { Portal.adActive = false; Snd.adMuted = false; Snd.vol(); cb(!!ok); };
     try {
-      if (window.PokiSDK && window.PokiSDK.rewardedBreak && this.pokiReady) { window.PokiSDK.rewardedBreak().then(done).catch(() => done(false)); return; }
+      if (this.ads && window.PokiSDK && window.PokiSDK.rewardedBreak && this.pokiReady) { window.PokiSDK.rewardedBreak().then(done).catch(() => done(false)); return; }
       const ad = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad;
-      if (ad && ad.requestAd) { ad.requestAd('rewarded', { adStarted() {}, adFinished: () => done(true), adError: () => done(false) }); return; }
+      if (this.ads && ad && ad.requestAd) { ad.requestAd('rewarded', { adStarted() {}, adFinished: () => done(true), adError: () => done(false) }); return; }
     } catch (e) { done(false); return; }
     /* debug-only placeholder: fake 3s ad for local testing */
     const ov = $('adOverlay'), cnt = $('adCount'); let n = 3;
