@@ -194,7 +194,7 @@ function portalFx(h) {
    Clearing the level retires the hint for good (markSwitchHintSeen, next to the well and portal ones). */
 const switchHintOn = () => !save.seen.switchHint && !cfg.bonus && !cfg.daily && !cfg.free && switches.length > 0 && introducedAt(cfg.n).includes('switch');
 /* Ascent 2 twists: the first-time hint shows on the level that introduces the twist (twistIntro, set by buildLevel), until that level has been cleared once
-   (save.seen.<id>Hint, an open object: old saves load unchanged). shrink: the word BLINKS over every pink anchor; fog: a dotted line at the edge of the circle. gale: the x2 tag is always there. */
+   (save.seen.<id>Hint, an open object: old saves load unchanged). shrink: the word BLINKS over every pink anchor; fog: the NEW banner only, no marker on the circle. gale: the x2 tag is always there. */
 let twistIntro = [];
 const twistHintOn = id => twistIntro.length > 0 && twistIntro.includes(id) && !save.seen[id + 'Hint'];
 function markTwistHintsSeen() { for (const id of twistIntro) if (!save.seen[id + 'Hint']) { save.seen[id + 'Hint'] = 1; persist(); } }

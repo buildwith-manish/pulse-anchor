@@ -86,7 +86,7 @@ Files: `public/js/01-config.js`, `public/js/09-simulation.js`, `public/js/10-ren
   - shrink: `featAlt.shrink` comes from the teaching stretch (two safe practice anchors, step 1), so the banner shows at the start.
   - fog: `buildLevel()` sets `featAlt.fog = 365` on the intro level, the banner shows at once.
   - gale: `featAlt.gale` is set at the first doubled wind zone (step 3), so the banner shows about 450 px before the first gust.
-- First-time hints (`twistHintOn(id)`, `twistIntro` set by `buildLevel()`, retired when the level is cleared: `save.seen.shrinkHint` / `fogHint` / `galeHint`, an open object so old saves load unchanged): shrink: the word MELTS over every pink anchor; fog: a dotted line at 90% of the radius of the clear circle. gale needs none: every doubled zone carries the x2 tag all the time.
+- First-time hints (`twistHintOn(id)`, `twistIntro` set by `buildLevel()`, retired when the level is cleared: `save.seen.shrinkHint` / `fogHint` / `galeHint`, an open object so old saves load unchanged): shrink: the word MELTS over every pink anchor; fog: no marker (the dotted ring was removed; the fog and the NEW banner are enough). gale needs none: every doubled zone carries the x2 tag all the time.
 - "Ascent 2" labels: `CFG.ASCENT2_FROM` = 41. Level start line "ASCENT 2 · <theme>" (levels 41+), the map's level title "ASCENT 2 · LEVEL n", and the map's sector label on level 41 "ASCENT 2 · SECTOR 9". The static "0 of 40 levels cleared" in `index.html` is now "0 of 50" (the script rewrites it from `LEVEL_TABLE.length` anyway).
 
 ## Step 6 - what was built

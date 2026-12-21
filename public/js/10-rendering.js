@@ -119,7 +119,7 @@ const _glassG = new Map(), _zoneG = new Map();             // by pane / zone hei
 /* dash patterns: setLineDash() copies its argument, so one shared array per pattern is enough (no new array per call) */
 /* Danger red: one colour for every live hazard (lasers, rotors, mines, boss beams). Amber is only the warning phase. */
 const LASER_RED = '#ff4d5e', LASER_GLOW = '#ff2f45', LASER_BODY = '#2a0b14', WARN_AMBER = '#ffb347';
-const DASH_GATEOFF = [10, 8], DASH_RAIL = [34, 9], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8], DASH_SHRINK = [3, 5], DASH_FOGEDGE = [4, 10];
+const DASH_GATEOFF = [10, 8], DASH_RAIL = [34, 9], DASH_NONE = [], DASH_MOVER = [6, 8], DASH_TARGET = [7, 7], DASH_MINE = [3, 9], DASH_SPINE = [5, 6], DASH_SWEEP = [4, 8], DASH_SHRINK = [3, 5];
 function drawBackground(s, speed) {
   const alt = Math.max(0, -camY), th = curTheme(), hue = (skThemeOverride() ? skThemeOverride().hue : (cfg.hue || 235)) + 20 * Math.sin(alt / 2500);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1049,10 +1049,6 @@ function drawFog(top, bot, left, right, R) {
   ctx.translate(P.x, P.y);                                                   // the gradient is built once, relative to the ball
   ctx.fillStyle = rad('fog', 0, 0, 0, 0, 0, r, FOG_STOPS);
   ctx.fillRect(left - P.x, top - P.y, right - left, bot - top);
-  if (twistHintOn('fog') && state === 'playing') {                           // first-time hint on the intro level: a dotted line at the edge of the clear circle
-    ctx.strokeStyle = 'rgba(190,230,255,0.3)'; ctx.lineWidth = 2; ctx.setLineDash(DASH_FOGEDGE);
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.9, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
-  }
   ctx.translate(-P.x, -P.y);
 }
 const OD_STOPS = [0, 'rgba(255,190,50,0)', 1, 'rgba(255,190,50,1)'], DANGER_STOPS = [0, 'rgba(255,30,70,1)', 1, 'rgba(255,30,70,0)'], BANNER_STOPS = [0, 'rgba(255,30,60,1)', 1, 'rgba(255,30,60,0)'];
