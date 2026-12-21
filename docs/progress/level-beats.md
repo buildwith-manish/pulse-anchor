@@ -18,8 +18,8 @@ Commit message: "Level beats N/8: <what>". Work on main, `git pull --rebase orig
 | 2/8 08b-beats.js: parser, sequencer, switch, beats G L F M S B W (+R, FIN), scripts 1-10 | done (the library also already has Wl Mi Sw P Sh Fg Ga, BOSS: step 3 only has to script and tune them) | see Push log | see Push log |
 | 3/8 beats Wl Mi Sw P Sh Fg Ga, pairs, BOSS, first meetings, shard lines, scripts 11-25 | done except shard lines (Open items 3a) | 5435738 | pushed to main as 5435738 |
 | 4/8 scripts 26-50, lengths from the time plan, goals / stars / rewards | done (stars / rewards need no change, see Step 1 list) | d0865a8 | pushed to main as d0865a8 |
-| 5/8 texts and stats, tools/level-strip.js, docs/levels.md | partly: EST_PXS and goal scaling (step 4); tools/level-strip.js + docs/levels.md done (session 4); the level-panel mix hint line is still TODO; the four old tests were updated in session 2 | see Push log | see Push log |
-| 6/8 tools/test-beats.js (+ test-order.js) | partly: tools/test-beats.js has grammar a-g, placed mix, fit, 8% rule, determinism, one-beat replacement for all 50 levels (3926 checks). TODO: mix-table role checks (sector story, h), type caps, return windows, no repeated mix, min safe windows, byte-identity of daily / bonus / Free, update of test-order / test-wells / test-portals / test-switches / test-remix | | |
+| 5/8 texts and stats, tools/level-strip.js, docs/levels.md | done (mix hint b27e637; docs/levels.md regenerated in e53f6ef) | e53f6ef | pushed to main as e53f6ef |
+| 6/8 tools/test-beats.js (+ test-order.js) | done (07b44d5; identity pin, session 8) | 07b44d5 | pushed to main as 07b44d5 |
 | 7/8 verify loops, 300-run confirmation, layout hashes | IN PROGRESS (session 5: STOPPED at the exception limit, see Session 5): loops 1-8 done (loop 8 = run 50649083081); old PASS RULES: only "final boss is the lowest" fails; new block rules a / e / f and rule d (9, 24, 34, 39) fail: see "Loops 5-8 evidence". NOT done: 300-run confirmation, LEVELS_MOVED = false + layout hashes (do these only after the decision below) | | |
 | 8/8 human playtest sheet | todo | | |
 
@@ -351,3 +351,5 @@ Next: remaining-work items 3-8 (full verify run and fix loops, 300-run confirmat
 
 - identity pin: pushed to main as 56b4096
 - Tuning (rule 6): level 50 beat 11 Sw3+Fg2 -> Sw3+Fg3. Local 300 runs at 80 ms with CI's flagged seed ranges (reproduces CI exactly: 144/300 before): 120/300 = 40% after (lowest 37%, max 45%; boss floor 35%). L2+Sw2 did not fit; first L1 -> L2 gave 34% (under the boss floor). docs/levels.md regenerated.
+- Full run 50738684158 (e53f6ef): every level-beats job green, ALL ENFORCED PASS RULES hold. 300-run confirmation (levels 5 13 23 27 28 32 33 40 50; under the cap of 10, none left out): green. Level 50 = 40%, D 89.5 (highest); lowest = level 40 at 37%. Rules b / c margins are all > 5 points. Exceptions used since the reset: 0 of 3.
+- Step 5 of the remaining work: LEVELS_MOVED = false, tools/layouts.json refreshed (level hashes only; bonus / daily unchanged), test.js green.
