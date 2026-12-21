@@ -51,7 +51,7 @@ function startLevel() {
 }
 /* a returning player has finished the tutorial or already scored / cleared something (existing save fields only) */
 const isReturning = () => !!(save.tutDone || save.best > 0 || (save.unlocked || 0) > 0);
-/* every new run goes through a commercial break first (07-audio.js); nextStage and Resume do the same */
+/* every new run goes through a commercial break first (07-audio.js); nextStage does the same (Resume has no ad: the player is mid-run) */
 function startRun(i, forceTut) { Portal.commercial(() => beginRun(i, forceTut)); }
 function beginRun(i, forceTut) {
   Snd.init(); Anim.skip();
@@ -144,13 +144,11 @@ function setPause(p) {
     $('pauseLvl').textContent = cfg.free ? 'FREE MODE' : cfg.daily ? 'DAILY CHALLENGE' : cfg.bonus ? 'BONUS ROUND' : 'LEVEL ' + cfg.n; disarmLeave();
     Snd.setMusicPaused(true);
   } else if (!p && state === 'paused') {
-    Portal.commercial(() => {
-      state = 'playing'; dropInput(); $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now(); disarmLeave();
-      Snd.setMusicPaused(false);
-      /* resumed on an anchor: keep the ball there and freeze the world until the player's next fresh press
-         (see pressInput), so it never carries on without them. A ball in free flight just carries on. */
-      awaitPress = !!P.anchor;
-    });
+    state = 'playing'; dropInput(); $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now(); disarmLeave();
+    Snd.setMusicPaused(false);
+    /* resumed on an anchor: keep the ball there and freeze the world until the player's next fresh press
+       (see pressInput), so it never carries on without them. A ball in free flight just carries on. */
+    awaitPress = !!P.anchor;
   }
 }
 

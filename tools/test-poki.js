@@ -43,13 +43,9 @@ G('window.end()');
 assert.deepStrictEqual(calls(), ['start']);
 assert.ok(G('!Portal.adActive && !Snd.adMuted && state === "playing" && seq === 3'));
 
-/* pause -> resume */
+/* pause -> resume: no ad in the middle of a run */
 G('setPause(true); setPause(false)');
-assert.deepStrictEqual(calls(), ['stop', 'break']);
-G.fire('window', 'keydown', ev({ code: 'KeyP' }));
-assert.strictEqual(G('state'), 'paused', 'P must not resume under the ad');
-G('window.end()');
-assert.deepStrictEqual(calls(), ['start']);
+assert.deepStrictEqual(calls(), ['stop', 'start']);
 assert.strictEqual(G('state'), 'playing');
 
 /* next level */
