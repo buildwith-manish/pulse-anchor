@@ -145,6 +145,7 @@ function identity() {
   }
   const isAllowed = label => {
     let m;
+    if (task === 'level-beats' && lh[label] !== undefined && require('./identity-moved')[label] === lh[label]) return true;   // moved by another task, pinned hash
     if (rows[label] && rows[label].layout === 'new') return true;     // a stage that did not exist at the base (the map grew) cannot be a change; its bot rows are 'new' too
     if ((m = label.match(/^level (\d+)$/))) return allowed.levels.has(Number(m[1]));
     if (label.startsWith('bonus')) return allowed.flags.has('bonus');

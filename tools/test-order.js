@@ -141,7 +141,8 @@ for (const n of range(1, N)) if (!isBoss(n)) for (const plan of [WELL, PORTAL, S
     const base = run(tmp, path.join(tmp, 'layouts-base.json')), head = run(ROOT, path.join(tmp, 'layouts-head.json'));
     const fixed = Object.keys(base).filter(k => !k.startsWith('level '));
     ok(fixed.some(k => k.startsWith('daily')) && fixed.some(k => k.startsWith('bonus')) && fixed.some(k => k.startsWith('free')), 'no daily / bonus / free hashes found');
-    const bad = fixed.filter(k => base[k] !== head[k]);
+    const moved = require('./identity-moved');   // other tasks' deliberate changes, pinned by hash
+    const bad = fixed.filter(k => base[k] !== head[k] && !(moved[k] !== undefined && moved[k] === head[k]));
     ok(!bad.length, 'layouts changed since BASE_SHA: ' + bad.join(', '));
     console.log('h: ' + fixed.length + ' daily / bonus / free layouts identical to BASE_SHA ' + m[1].slice(0, 7));
   }
