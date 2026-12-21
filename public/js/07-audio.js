@@ -443,6 +443,12 @@ const Snd = {
   count() { if (!this.once('count', 0.03)) return; this.tone(1150, 1150, 0.03, 'sine', 0.04); },
   deny() { this.tone(150, 105, 0.13, 'square', 0.06, 0, { lp: 500 }); },
   whoosh() { if (!this.once('whoosh', 0.2)) return; this.noise(0.22, 0.08, 'bandpass', 380, 0, { to: 2200, q: 0.9, rev: 0.2 }); },
+  hazardIn() {                                // hint box ("NEW HAZARD"/"NEW TWIST") appears: soft two-note notice, reads as informative not threatening
+    if (!this.once('hazardIn', 250)) return;
+    this.tone(NOTE.F5, NOTE.F5, 0.1, 'triangle', 0.08, 0, { attack: 0.012, rev: 0.2 });
+    this.bell(NOTE.A5, 0.085, 0.065, 0.3, { rev: 0.24 });
+    this.noise(0.035, 0.03, 'highpass', 4500, 0, { q: 1 });
+  },
 
   /* ---------- background music ----------
      One seamless loop from public/music (composed by tools/music/compose.py, "3-sky-kalimba"). */

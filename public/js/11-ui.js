@@ -233,6 +233,7 @@ function pumpHazard() {
   const b = $('hazBanner'); if (!b || hazOn || !hazQueue.length) return;
   const hq = hazQueue.shift(); { const k = b.querySelector('.hzK'); if (k) k.textContent = hq.k; } $('hazText').textContent = hq.t; $('hazSub').textContent = hq.s; $('hazSub').classList.toggle('hide', !hq.s);
   hazOn = true; b.classList.remove('hide', 'out'); void b.offsetWidth; b.classList.add('in');
+  Snd.hazardIn();
   hazT = setTimeout(() => { b.classList.remove('in'); b.classList.add('out'); hazT = setTimeout(() => { hideHazard(); pumpHazard(); }, 350); }, 3000);
 }
 
