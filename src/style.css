@@ -290,7 +290,7 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   .setRow>div:first-child{min-width:0}
   .seg button:focus-visible{outline:3px solid #fff;outline-offset:1px}
   .goTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
-  .goTiles>div{padding:12px 2px;border-radius:12px;background:var(--surface)}
+  .goTiles>div{padding:12px 2px;border-radius:12px;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 4px rgba(0,0,0,.25)}
   .goTiles b{display:block;font-size:16px}
   .goTiles i{font-style:normal}
   .goTiles span{display:block;margin-top:4px;font-size:10px;color:var(--muted)}
@@ -311,7 +311,7 @@ html.rm .btn{transition:none}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* square icon button: the one tap target used by the menu, HUD and screen headers (44 px minimum) */
   .ibtn{width:var(--tap);height:var(--tap);min-width:var(--tap);border-radius:var(--r);background:var(--surface);border:1px solid var(--line);color:var(--ink);
-    display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:var(--ui);flex:none}
+    display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:var(--ui);flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 4px rgba(0,0,0,.25)}
   .ibtn:hover{background:rgba(150,170,255,.16)}
   .ibtn:active{background:rgba(150,170,255,.24)}
 
