@@ -5,13 +5,15 @@
 const MOTION = {
   see: 520,                      // the gate's clock starts when the ball is this close below it (the shortest view: 0.65 x 800)
   wall: 8,                       // the opening keeps this far from the lane edges
-  band: 40,                      // margin of a SHUTTLE's reserved band
+  band: 8,                       // margin of a SHUTTLE's reserved band (gateM: anchors 220 below, 130 above)
+  orbitY: 0.5,                   // share of the front-back travel an ORBIT keeps (measured: more leaves no window)
   per: { s: [6.0, 4.0, 2.8], h: [5.0, 3.8, 3.0] }, dwell: [0.8, 0.5, 0.3],
   slide: [112, 115, 112],        // wanted half-range (px); the speed cap below may shorten it
   shuttle: [90, 140, 180],       // wanted A (px); the speed cap below may shorten it
   cap: [160, 240, 320],          // fastest opening speed (px/s), STEP jumps excluded
   hold: [1.2, 1.2, 0.9], jump: 0.3, stepAmp: 80
 };
+const MOTION_FROM = { s: 8, h: 18, o: 27, t: 42 };            // the first level of each type (its first meeting, marked ^)
 const MOTION_WIND = [9, 10, 17, 26, 28, 38, 46, 47], MOTION_FOG = [43, 44, 50];
 
 /* -1 .. 1 .. -1 with a dwell of d seconds at both ends and a cosine ease between them; period per */
@@ -53,7 +55,7 @@ function attachMotion(b, type, rating, seed, n) {
   else if (type === 'o') {                                 // 2:3 periods; the eighth-period offset keeps the two end dwells apart
     mo.per = MOTION.per.s[r]; mo.perY = 1.5 * mo.per; mo.dwellY = 0.8 * d; mo.offY = d / 2 + mo.per / 8 - mo.dwellY / 2;
     mo.ax = Math.min(room, MOTION.slide[r], motionPeak(cap, mo.per, d) / Math.SQRT2);
-    mo.ay = Math.min(MOTION.shuttle[r], motionPeak(cap, mo.perY, mo.dwellY) / Math.SQRT2);
+    mo.ay = MOTION.orbitY * Math.min(MOTION.shuttle[r], motionPeak(cap, mo.perY, mo.dwellY) / Math.SQRT2);
     mo.cycle = 3 * mo.per;
   } else if (type === 't') {
     mo.slots = r + 1; mo.hold = MOTION.hold[r]; mo.ax = Math.min(room, MOTION.stepAmp);

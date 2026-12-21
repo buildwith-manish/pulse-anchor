@@ -62,7 +62,7 @@ function measure(stage, phases, maxT, motion) {
       kind: b.kind, alt: Math.round(-by), size: b.kind === 'gate' ? Math.round(b.gap) : Math.round(b.len), moving: !!(b.amp || b.mo), motion: b.mo ? b.mo.type + b.mo.rating : '',
       worst: wins[0], median: wins[wins.length >> 1], zero: runs.filter(r => r.win === 0).length, of: runs.length,
       orbitHit: runs.filter(r => r.orbitHit).length, fragile: a.type === 'fragile',
-      first: (() => { const k = barriers.indexOf(b); return typeof beatMeta !== 'undefined' && beatMeta.some(m => m.tok && m.tok.endsWith('*') && k >= m.nb0 && k < m.nb1); })()   // laser of a first-meeting beat
+      first: (() => { const k = barriers.indexOf(b); return typeof beatMeta !== 'undefined' && beatMeta.some(m => m.tok && /[*^]$/.test(m.tok) && k >= m.nb0 && k < m.nb1); })()   // laser of a first-meeting beat
     });
   }
   die = realDie;
