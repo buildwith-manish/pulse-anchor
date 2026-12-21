@@ -127,6 +127,21 @@ function crystalBurst(st) {
   setTimeout(() => { const f = st.querySelector('.lcFx'); if (f) f.remove(); }, 1600);
 }
 
+/* "ALL LEVELS CLEARED" celebration: two waves of confetti in the game's colours (gold, cyan, pink, white) fly out from the three stars and fall.
+   finalClearUI only runs once per save, so this shows once. Skipped with reduced motion and when the result screen is skipped by a tap (Anim.later -> byTimer false). */
+function finishCelebration() {
+  const box = $('fnStars'); if (!box || !Anim.on()) return;
+  const cols = ['#ffd24a', '#7ff0ff', '#ff8fe3', '#ffffff'];
+  let h = '';
+  for (let w = 0; w < 2; w++) for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2 + w * 0.11, d = 90 + ((i * 37) % 7) * 22 + w * 30;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d * 0.7 - 40 + 130 * (0.4 + (i % 4) * 0.2);   // spread out, then gravity pulls it down
+    h += '<i style="--dx:' + dx.toFixed(0) + 'px;--dy:' + dy.toFixed(0) + 'px;--rot:' + (((i * 97) % 9) - 4) * 90 + 'deg;background:' + cols[(i + w) % 4] + ';animation-delay:' + (w * 0.45 + (i % 5) * 0.03).toFixed(2) + 's;border-radius:' + (i % 3 ? '1px' : '50%') + '"></i>';
+  }
+  box.insertAdjacentHTML('beforeend', '<div class="fnConf" aria-hidden="true">' + h + '</div>');
+  setTimeout(() => { const c = box.querySelector('.fnConf'); if (c) c.remove(); }, 3200);
+}
+
 /* level-clear sequence: score and shards count up, then the earned stars light up one by one */
 function revealClear(o) {
   Anim.skip();
@@ -139,13 +154,15 @@ function revealClear(o) {
     if (st.dataset.on !== '1') return;
     const k = n++;
     if (!Anim.on()) { st.classList.add('got'); return; }
-    Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); crystalBurst(st); if (state === 'clear') Snd.shard(1 + k * 2); } }, 450 + k * 300);
+    Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); crystalBurst(st); } }, 450 + k * 300);
+    /* sound and vibration land with the star's impact (the slam-in takes ~0.3 s), not when it starts */
+    Anim.later(byTimer => { if (byTimer && state === 'clear') { Snd.shard(1 + k * 2); Haptic.buzz('star'); } }, 450 + k * 300 + 300);
   });
   cleanClearUI();
   if (isFinalClear()) finalClearUI();
 }
 /* Level complete screen, kept short: the stars, score and shards, an "UP NEXT" card and the buttons. A line shows only when it is news (a bonus star earned just now,
-   a goal reward earned just now, a restored life); "already earned", the lives row and the gems line are hidden. The text is still written by the clear code; this only hides. */
+   a goal reward earned just now); "already earned", the lives row and the gems line are hidden. The text is still written by the clear code; this only hides. */
 function cleanClearUI() {
   const noMap = !!(cfg.daily || cfg.free);                                                         // Free and Daily have no level map: Replay and Home only
   $('btnLcMenu').classList.toggle('hide', noMap); $('lcTri').classList.toggle('two', noMap);
@@ -177,7 +194,7 @@ function finalClearUI() {
     if (!Anim.on()) { st.classList.add('got'); return; }                            // reduced motion: static
     Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); crystalBurst(st); } }, 300 + k * 300);
   });
-  if (Anim.on()) Anim.later(byTimer => { if (byTimer && state === 'clear') Snd.starEarn(); }, 1300);   // one celebration sound
+  if (Anim.on()) Anim.later(byTimer => { if (byTimer && state === 'clear') { Snd.starEarn(); Haptic.buzz('finish'); finishCelebration(); } }, 1300);   // one celebration sound, a buzz and the burst once the last star has landed
   else Snd.starEarn();
 }
 

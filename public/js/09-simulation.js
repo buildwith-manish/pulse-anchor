@@ -604,9 +604,8 @@ function levelComplete() {
   if (cfg.daily) { dailyComplete(); return; }
   if (!wasBonus) { markWellHintSeen(); markPortalHintSeen(); markSwitchHintSeen(); markTwistHintsSeen(); }
   const got = runShards - levelShards0;
-  let extra = 0, lifeBack = false;
+  let extra = 0;
   if (!wasBonus) { extra = 3 + cfg.n; runShards += extra; score += 1000 * cfg.n; }
-  else if (!died && lives < MAX_LIVES) { lives++; lifeBack = true; }
   /* ---- stars (1..3, shown as part of the star rating) ----
      1 star  = cleared the level
      2 stars = cleared with 2 lives left (lost at most one life)
@@ -650,7 +649,6 @@ function levelComplete() {
   $('lcKicker').textContent = wasBonus ? $('lcKicker').textContent : 'LEVEL COMPLETE';
   $('lcScore').textContent = Math.floor(score).toLocaleString();
   $('lcShards').textContent = got + extra;
-  $('lcLife').classList.toggle('hide', !lifeBack);
   $('lcStars').classList.toggle('hide', wasBonus);
   /* the third star is drawn as a diamond when it was earned as the no-hit bonus star */
   const totalNow = Math.max(starsNow, prevStars);
@@ -686,7 +684,7 @@ function dailyComplete() {                // finishing the daily challenge layou
   $('lcTitle').textContent = 'CLEARED';
   $('lcScore').textContent = Math.floor(score).toLocaleString();
   $('lcShards').textContent = got;
-  $('lcLife').classList.add('hide'); $('lcStars').classList.add('hide'); $('lcGoal').classList.add('hide');
+  $('lcStars').classList.add('hide'); $('lcGoal').classList.add('hide');
   $('lcNoHit').innerHTML = first ? rich('+' + CFG.DAILY_CH_FIRST + ' {shard} first clear') : '';
   $('lcLives').innerHTML = heartsHTML();
   $('lcNext').textContent = 'Same layout all day';
