@@ -792,3 +792,17 @@ body.sides::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:no
 .btnPair .btn .ic{margin:-3px 6px 0 0;width:18px;height:18px}
 #pause .btn.arm{background:#c8183f;border-color:#ffd0d8;color:#fff;box-shadow:none}
 #pause .btn.primary .ic{margin-right:8px}
+/* level complete: UP NEXT card, three icon buttons in a row, no lives row */
+#levelclear .lcHearts{display:none}
+.lcUp{display:flex;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;overflow:hidden;margin:0 0 14px;text-align:left}
+.lcUp>i{width:4px;align-self:stretch}
+.lcUp>div{padding:9px 12px;flex:1;min-width:0}
+.lcUp small{display:block;font-size:9px;letter-spacing:.18em;opacity:.65}
+.lcUp b{font-size:17px;letter-spacing:.04em}
+.lcUp span{font-size:11px;letter-spacing:.1em;margin-left:8px}
+.lcUp em{font-style:normal;background:#ff3b5c;color:#fff;font-size:10px;font-weight:900;letter-spacing:.08em;border-radius:6px;padding:4px 8px;margin-right:10px}
+.btnTri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 0}
+.btnTri.two{grid-template-columns:1fr 1fr}
+.btnTri .btn{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:56px;padding:8px 4px;font-size:11px;letter-spacing:.06em;white-space:nowrap;box-sizing:border-box}
+.btnTri .btn .ic{width:20px;height:20px;margin:0}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

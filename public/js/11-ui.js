@@ -111,7 +111,22 @@ function revealClear(o) {
     if (!Anim.on()) { st.classList.add('got'); return; }
     Anim.later(byTimer => { st.classList.add('got'); if (byTimer) { st.classList.add('pop'); if (state === 'clear') Snd.shard(1 + k * 2); } }, 450 + k * 300);
   });
+  cleanClearUI();
   if (isFinalClear()) finalClearUI();
+}
+/* Level complete screen, kept short: the stars, score and shards, an "UP NEXT" card and the buttons. A line shows only when it is news (a bonus star earned just now,
+   a goal reward earned just now, a restored life); "already earned", the lives row and the gems line are hidden. The text is still written by the clear code; this only hides. */
+function cleanClearUI() {
+  const noMap = !!(cfg.daily || cfg.free);                                                         // Free and Daily have no level map: Replay and Home only
+  $('btnLcMenu').classList.toggle('hide', noMap); $('lcTri').classList.toggle('two', noMap);
+  const nh = $('lcNoHit'); if (!cfg.daily) nh.classList.toggle('hide', !/No lives lost/.test(nh.textContent));
+  const gl = $('lcGoal'); if (!/\+\d/.test(gl.textContent)) gl.classList.add('hide');
+  const gm = $('lcGems'); if (gm) gm.classList.add('hide');
+  const nx = !noMap && seq + 1 < TOTAL_STAGES ? finishInfo() : null, up = $('lcUp');                // finishInfo(): the same "next stage" facts the finish gate shows
+  up.classList.toggle('hide', !nx); $('lcNext').classList.toggle('hide', !!nx);
+  if (!nx) return;
+  $('lcUpBar').style.background = nx.col; $('lcUpBig').textContent = nx.big; $('lcUpSub').textContent = nx.sub; $('lcUpSub').style.color = nx.col;
+  $('lcUpTag').classList.toggle('hide', !nx.tag); $('lcUpTag').textContent = nx.tag;
 }
 /* ---------- Level 50 cleared: no level 51, finish screen once ---------- */
 const isFinalClear = () => seq === TOTAL_STAGES - 1 && !cfg.daily && !cfg.free && !cfg.bonus;

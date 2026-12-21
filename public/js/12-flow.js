@@ -383,6 +383,7 @@ $('btnNext').addEventListener('click', e => { e.currentTarget.blur(); nextStage(
 $('btnReplay').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) replayLevel(); });
 $('btnFnMap').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('finish')) { bankRun(); openMap(); } });
 $('btnFnMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('finish')) { bankRun(); toMenu(); } });
+$('btnLcHome').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) { bankRun(); toMenu(); } });
 $('btnLcMenu').addEventListener('click', e => { e.currentTarget.blur(); if (onScreen('levelclear')) { bankRun(); (cfg.daily || cfg.free) ? toMenu() : openMap(); } });
 $('btnDailyCh').addEventListener('click', e => { Snd.init(); e.currentTarget.blur(); if (onScreen('menu') && dailyUnlocked()) startRun(-1); });
 $('btnResume').addEventListener('click', e => { e.currentTarget.blur(); setPause(false); });
