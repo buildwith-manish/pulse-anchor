@@ -18,10 +18,18 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
 |---|---|---|
 | 1/6 audit, verify task, CI jobs | done (run 50740387113 green) | 23a488f |
 | 2/6 motion core, live drawing and hit test, windows.js and bots | done (run 50742011510 green) | 16d7d63 |
-| 3/6 beat grammar, scripts, schedule, caps | tried (8100af0), REVERTED (895ab3a); see below | - |
-| 4/6 test-motion.js, CI complete, identity | not started | |
-| 5/6 verify loops, 300-run, hashes | not started | |
+| 3/6 beat grammar, scripts, schedule, caps | done behind `let MOTION_ON = false` (08b-beats.js, overrides in MOTION_SCRIPTS) | beda6f3..06b9c28 |
+| 4/6 test-motion.js, CI complete, identity | in progress | |
+| 5/6 verify loops, 300-run, hashes | in progress (643ecf0 tuned L10, 27, 32, 42, 50) | |
 | 6/6 playtest sheet | not started | |
+
+## Current state
+- Run 50749430381 (643ecf0): only boss 30 (27%) and the level 50 rule that follows from it failed, plus `static 1`.
+- `static 1` also failed on earlier runs: the layout snapshot ran with MOTION=1, and shard 1's tests were skipped.
+- Geometry: a moving gate is 170 px below and 165 px above the line; SHUTTLE / ORBIT front-back half-range 35 px.
+- tools/windows.js checks both anchors and fails if a moving line reaches a swing.
+- Recorded exceptions: none.
+- Switch stays OFF until a full run passes with it on; turning it on is its own commit.
 
 ## How gates work at BASE_SHA
 - Built by `playMove('gate')` in 08b-chunks.js: barrier {kind 'gate', y, baseCx, cx, gap, amp, spd 1.2, ph, armT}. Gap = max(125, 175 - tight*45) + gateEase + gateExtra; beats set tight and gateExtra (08b-beats.js `beatRow`).
@@ -40,7 +48,6 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
 - A relocate after a lost life must reset gate clocks.
 
 ## Open items
-- SHUTTLE risk: the gate move has anchors about 180 px below and 125 px above the line, hops are about 190-260 px. A = 140 / 180 with a reserved band needs anchors 300-400 px apart, likely out of reach without changing movement (not allowed). Measure in step 2; expect smaller A.
 - Levels 39 and 49 have no gates in the mix table.
 - The pasted token is a CLASSIC PAT (repo, workflow), not fine-grained. `gh auth login` rejects it (no read:org), so it is used as GH_TOKEN from a mode-600 file outside the repo. REVOKE IT.
 
@@ -56,15 +63,3 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
 ## Measured (window preview, run 50742011510, motion forced on existing gates, geometry unchanged)
 - SLIDE rating 1: on most levels the lowest window is 300-400 ms. Levels 5, 18, 22, 29, 32, 42, 48, 50 have 1-2 gates at 0 ms: those gates need another beat, a wider gap or no motion.
 - SHUTTLE rating 1: 0 ms on EVERY gate of every gate level. The line travels into the swing of the anchor below / above (orbit radius 85-135 px, anchors about 180 below and 125 above).
-
-## Step 3 attempt (8100af0, reverted by 895ab3a)
-- Built: suffixes s h o t and ^, scripts for the gate levels, `gateM` move (line 220 below, anchor 130 above), ORBIT keeps 0.5 of the front-back travel, placement / first-meeting checks in test-motion.js. All of it is in commit 8100af0 (reuse it).
-- Run 50744475568 failed: windows 16-50 had gates with 0 ms in some phases (L20, L22 h2; L32 o3; L29 s3; L48 t3), test-beats failed (beats-lint, static 1 and 2; details not read), report red.
-- The moving gates were live for a few minutes. Revert verified: run 50745097295 green, bot table identical, game files identical to 16d7d63.
-- Cause (likely): the swing (rope 85-135 px) reaches a moving line when the opening or the line has moved away. The spacing sweep only latched the anchor BELOW the gate, never the one ABOVE, and used gap 210 (real gates go down to about 149).
-- windows.js also only latches the anchor below: extend it to the anchor above each moving gate BEFORE any level uses motion, or it can pass an unfair gate.
-
-## Next step (3/6) - resume here
-1. windows.js: check both anchors of a moving gate.
-2. Sweep again with both anchors and the real minimum gap: spacing below / above of about 180-250, smaller travel. Moves must still fit a beat cell (about 1106 px; three tall gates may not: use fewer gates per motion beat).
-3. Add an error annotation to the static / beats-lint jobs (job logs cannot be downloaded from the sandbox), then re-apply 8100af0 and get it green on a CI run BEFORE it reaches main if the owner allows a branch; today the brief forbids branches, so run the checks with the levels' motion behind a CI-only switch.
