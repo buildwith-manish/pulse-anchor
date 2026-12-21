@@ -149,7 +149,7 @@ function finalClearUI() {
   const pc = save.peakCombo || 1;
   $('fnBestBox').classList.toggle('hide', !(pc > 1));
   $('fnBest').textContent = 'x' + pc;
-  $('fnStars').innerHTML = [0, 1, 2].map(() => '<span class="lcStar">' + ico('star') + '</span>').join('');
+  $('fnStars').innerHTML = [0, 1, 2].map(() => '<span class="lcStar">' + ico('star') + '<i class="sf">' + ico('star') + '</i></span>').join('');
   $('levelclear').classList.add('hide'); $('finish').classList.remove('hide');
   [...document.querySelectorAll('#fnStars .lcStar')].forEach((st, k) => {
     if (!Anim.on()) { st.classList.add('got'); return; }                            // reduced motion: static
