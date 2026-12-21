@@ -557,6 +557,7 @@ function relocate(od, at) {               // at: put the ball back at this ancho
   P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; P.pcd = 0; P.hop = 0; P.pin = 0; P.bfly = false; trailClear();
   P.bestY = Math.min(P.bestY, P.y);
   for (let i = 0; i < switches.length; i++) switches[i].timer = 0;          // switches: every gate is on again after a respawn
+  for (const b of barriers) if (b.mo) resetGateMotion(b);                     // moving gates: the clock starts over at first sight
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);
   if (wells.length) wells = wells.filter(w => Math.hypot(w.x - P.x, w.y - P.y) > w.R + 60);   // like the other hazards: nothing deadly at the respawn point
   voidY = Math.max(voidY, P.y + CFG.VOID_RESPAWN_GAP);
@@ -763,7 +764,8 @@ function step(dt) {
     else if (a.type === 'shrink' && a.sk > 0 && a !== P.anchor) a.sk = Math.max(0, a.sk - dt * 2.5);      // let go in time: it grows back (drawing only; the fuse restarts on the next latch anyway)
   }
   for (const b of barriers) {
-    if (b.kind === 'gate' && b.amp) b.cx = b.baseCx + Math.sin(time * b.spd + b.ph) * b.amp;
+    if (b.mo) updateGateMotion(b, dt, P.y);
+    else if (b.kind === 'gate' && b.amp) b.cx = b.baseCx + Math.sin(time * b.spd + b.ph) * b.amp;
     else if (b.kind === 'spinner') b.ang = b.ph + b.w * time;
     else if (b.kind === 'mine' && b.alive !== false) b.cx = b.baseCx + Math.sin(time * b.spd + b.ph) * b.amp;
     if (isLaser(b)) updateLaserWarning(b, dt);

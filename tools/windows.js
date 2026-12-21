@@ -19,24 +19,28 @@ function setup() {
 }
 
 /* runs inside the game: every gate / rotor of one level -> its safe release windows (ms) */
-function measure(stage, phases, maxT) {
+function measure(stage, phases, maxT, motion) {
   Math.random = mulberry32(stage + 1);
   startRun(stage); TUT.stop(false);
   generate(-cfg.goal - 400);
   const realDie = die; let died = false; die = () => { died = true; };
   const { safeRelease } = makePlanner();
   const out = [], dt = 1 / 60, saved = JSON.stringify(P);
+  /* preview only (--motion s1): give every gate that may move this motion */
+  if (motion) barriers.forEach((b, k) => { attachMotion(b, motion[0], Number(motion[1]), hashStr('preview:' + stage + ':' + k), cfg.n); });
 
   const lasers = barriers.filter(b => !b.safe && b.gid === undefined && !(b.kind === 'gate' && !b.gap) && (b.kind === 'gate' || b.kind === 'spinner'));   // a gate of width 0 is the wall of a portal: not a laser   // switch gates (gid) are a timing puzzle, not a window
   for (const b of lasers) {
-    const by = b.kind === 'spinner' ? b.cy : b.y;
+    const by = b.kind === 'spinner' ? b.cy : b.mo ? b.mo.y0 : b.y;
     let a = null;                                       // the anchor just below it: where the player swings from
     for (const n of anchors) if (!n.dead && n.y > by && (!a || n.y < a.y)) a = n;
     if (!a) continue;
     const runs = [];                                    // one longest-window per (direction, phase)
-    const moves = b.kind === 'spinner' || b.amp;        // otherwise the laser never changes, so one phase is enough
-    for (const dir of [1, -1]) for (let k = 0; k < (moves ? phases : 1); k++) {
-      time = k * 6 / phases;
+    const moves = b.kind === 'spinner' || b.amp || b.mo;
+    const np = b.mo ? 24 : phases;                      // a moving gate: its whole cycle        // otherwise the laser never changes, so one phase is enough
+    for (const dir of [1, -1]) for (let k = 0; k < (moves ? np : 1); k++) {
+      time = k * 6 / np;
+      if (b.mo) { b.mo.t = k * b.mo.cycle / np; gateToPose(b, b.mo.t); }
       Object.assign(P, JSON.parse(saved));
       const px = a.x - dir * 100, py = a.y + 60;        // arrive from below, climbing, as a normal hop would
       P.x = px; P.y = py; P.vx = dir * 150; P.vy = -350; P.anchor = null; P.od = 0; P.buffer = 0; held = false;
@@ -52,9 +56,10 @@ function measure(stage, phases, maxT) {
       }
       runs.push({ win: Math.round(best * 2 * 1000 / 60), share: n ? safeFrames / n : 0, orbitHit });
     }
+    if (b.mo) resetGateMotion(b);
     const wins = runs.map(r => r.win).sort((x, y) => x - y);
     out.push({
-      kind: b.kind, alt: Math.round(-by), size: b.kind === 'gate' ? Math.round(b.gap) : Math.round(b.len), moving: !!(b.amp),
+      kind: b.kind, alt: Math.round(-by), size: b.kind === 'gate' ? Math.round(b.gap) : Math.round(b.len), moving: !!(b.amp || b.mo), motion: b.mo ? b.mo.type + b.mo.rating : '',
       worst: wins[0], median: wins[wins.length >> 1], zero: runs.filter(r => r.win === 0).length, of: runs.length,
       orbitHit: runs.filter(r => r.orbitHit).length, fragile: a.type === 'fragile',
       first: (() => { const k = barriers.indexOf(b); return typeof beatMeta !== 'undefined' && beatMeta.some(m => m.tok && m.tok.endsWith('*') && k >= m.nb0 && k < m.nb1); })()   // laser of a first-meeting beat
@@ -66,6 +71,7 @@ function measure(stage, phases, maxT) {
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : Number(process.argv[i + 1]); };
 const only = arg('--level', 0), MIN = arg('--min', 150), FIRST = arg('--first', 300), phases = arg('--phases', 6), maxT = arg('--secs', 2.6);
+const mi = process.argv.indexOf('--motion'), motion = mi < 0 ? '' : process.argv[mi + 1];
 G('(' + setup + ')')();
 const run = G('(' + measure + ')');
 
@@ -73,13 +79,13 @@ const rows = [];
 for (let i = 0; i < G('TOTAL_STAGES'); i++) {
   const c = JSON.parse(G(`JSON.stringify(levelConfig(${i}))`));
   if (c.bonus || (only && c.n !== only)) continue;
-  const res = run(i, phases, maxT);
-  const lim = r => (r.first ? Math.max(MIN, FIRST) : MIN), bad = res.filter(r => r.median < lim(r));
+  const res = run(i, phases, maxT, motion);
+  const lim = r => (r.first ? Math.max(MIN, FIRST) : MIN), val = r => (r.motion ? r.worst : r.median), bad = res.filter(r => val(r) < lim(r));   // moving gates: the worst phase counts
   rows.push({ n: c.n, boss: c.boss, res, bad });
   if (only) {
     console.log('level ' + c.n + ': ' + res.length + ' lasers');
     for (const r of res) console.log('  ' + r.kind.padEnd(8) + ('@' + r.alt).padEnd(8) + ('size ' + r.size).padEnd(9) + ('median ' + r.median + 'ms').padEnd(16) +
-      ('worst ' + r.worst + 'ms').padEnd(14) + (r.zero ? r.zero + '/' + r.of + ' phases have NO window ' : '') + (r.orbitHit ? 'ORBIT HIT x' + r.orbitHit : '') + (r.first ? ' [first meeting]' : '') + (r.median < lim(r) ? '  <-- tight' : ''));
+      ('worst ' + r.worst + 'ms').padEnd(14) + (r.zero ? r.zero + '/' + r.of + ' phases have NO window ' : '') + (r.orbitHit ? 'ORBIT HIT x' + r.orbitHit : '') + (r.first ? ' [first meeting]' : '') + (r.motion ? ' [' + r.motion + ']' : '') + (val(r) < lim(r) ? '  <-- tight' : ''));
   } else {
     const med = res.map(r => r.median).sort((x, y) => x - y);
     const q = p => med.length ? med[Math.min(med.length - 1, Math.floor(p * med.length))] : '-';

@@ -5,6 +5,41 @@
 const G = require('./harness').load();
 const i = process.argv.indexOf('--levels');
 const [lo, hi] = i < 0 ? [1, 50] : process.argv[i + 1].split('-').map(Number);
+/* core unit checks (no level uses motion yet) */
+const unit = JSON.parse(G(`(() => {
+  const bad = [], ok = (c, m) => { if (!c && !bad.includes(m)) bad.push(m); };
+  const mk = () => ({ kind: 'gate', y: -1000, cx: 240, baseCx: 240, gap: 190, amp: 32 });
+  for (const type of ['s', 'h', 'o', 't']) for (let r = type === 'o' || type === 't' ? 2 : 1; r <= 3; r++) {
+    const id = type + r, b = mk();
+    ok(attachMotion(b, type, r, 12345, 8), id + ' attach');
+    const mo = b.mo, dt = 1 / 240;
+    const jumpMax = type === 't' ? Math.PI / 2 * 2 * mo.ax / MOTION.jump : MOTION.cap[r - 1];
+    let still = 0;
+    for (let t = 0; t < 3 * mo.cycle; t += dt) {
+      const p = motionPose(mo, t), q = motionPose(mo, t + dt), c = motionPose(mo, t + mo.cycle);
+      const v = Math.hypot(q.cx - p.cx, q.y - p.y) / dt;
+      if (v < 1e-6) still += dt;
+      ok(v <= jumpMax * 1.01, id + ' speed cap / continuity');
+      ok(p.cx - b.gap / 2 >= MOTION.wall - 1e-6 && p.cx + b.gap / 2 <= W - MOTION.wall + 1e-6, id + ' bounds');
+      ok(Math.abs(c.cx - p.cx) < 1e-6 && Math.abs(c.y - p.y) < 1e-6, id + ' periodic');
+      if (type === 'o') ok(!(Math.abs(Math.abs(p.cx - mo.cx0) - mo.ax) < 1e-9 && Math.abs(Math.abs(p.y - mo.y0) - mo.ay) < 1e-9), id + ' far end of both at once');
+    }
+    ok(still > 0, id + ' dwell');
+    ok(b.gap === 190 && b.amp === 0, id + ' width kept, old sway replaced');
+    updateGateMotion(b, dt, mo.y0 + MOTION.see + 1); ok(mo.t === -1, id + ' clock waits for first sight');
+    const run = hz => { resetGateMotion(b); for (let i = 0; i <= 10 * hz; i++) updateGateMotion(b, 1 / hz, mo.y0 + 100); return [b.cx, b.y]; };
+    const a = run(60), c = run(120);
+    ok(Math.abs(a[0] - c[0]) < 1e-6 && Math.abs(a[1] - c[1]) < 1e-6, id + ' same at any frame rate');
+  }
+  const sw = Object.assign(mk(), { gid: 1 }), wall = Object.assign(mk(), { gap: 0 });
+  ok(!attachMotion(sw, 's', 1, 1, 8) && !attachMotion(wall, 's', 1, 1, 8), 'switch gates and portal walls never move');
+  ok(!attachMotion(mk(), 'h', 1, 1, 50), 'fog levels: slide only');
+  const w = mk(); attachMotion(w, 's', 3, 1, 9); ok(w.mo.rating === 2, 'wind levels: rating capped at 2');
+  return JSON.stringify(bad);
+})()`));
+if (unit.length) { console.error('motion core FAILED: ' + unit.join('; ')); console.log('::error title=motion core::' + unit.join('; ')); process.exit(1); }
+console.log('motion core: all unit checks pass');
+
 const rows = [];
 for (let s = 0; s < G('TOTAL_STAGES'); s++) {
   const c = JSON.parse(G(`JSON.stringify(levelConfig(${s}))`));

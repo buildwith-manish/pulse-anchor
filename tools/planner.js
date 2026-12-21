@@ -42,9 +42,11 @@ globalThis.makePlanner = function () {
         if (Math.abs(y - b.cy) > b.len + 20) continue;
         const g = b.ph + b.w * (time + u), ca = Math.cos(g) * b.len, sa = Math.sin(g) * b.len;
         if (distSeg(x, y, b.cx - ca, b.cy - sa, b.cx + ca, b.cy + sa) < P.r + 5) return true;
-      } else if (Math.abs(y - b.y) < P.r + 5) {
+      } else {
+        const q = b.mo ? motionPose(b.mo, b.mo.t < 0 ? 0 : b.mo.t + u) : null;     // moving gate: where it will be u seconds from now
+        if (Math.abs(y - (q ? q.y : b.y)) >= P.r + 5) continue;
         if (b.gid !== undefined && gateOffAt(b.gid, u)) continue;        // a switch gate that is off at that moment
-        const cx = b.amp ? b.baseCx + Math.sin((time + u) * b.spd + b.ph) * b.amp : b.cx;
+        const cx = q ? q.cx : b.amp ? b.baseCx + Math.sin((time + u) * b.spd + b.ph) * b.amp : b.cx;
         if (Math.abs(x - cx) > b.gap / 2 - P.r) return true;
       }
     }

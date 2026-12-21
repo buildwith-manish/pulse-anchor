@@ -14,7 +14,7 @@ const sha = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16);
    Listed here, not by a wider regex, so a future unrelated file (UI, audio, shop, rendering) does NOT silently join the key and
    invalidate the whole 50-level cache: only code that can change a LAYOUT or a BOT RESULT belongs in it. */
 const LEVEL_JS = ['01-config.js', '02-utilities.js', '03-save.js', '04-quality.js', '05-debug.js', '06-haptics.js', '07-audio.js',
-  '08-world.js', '08a-levels.js', '08b-beats.js', '08b-chunks.js', '09-simulation.js', '12-flow.js'];
+  '08-world.js', '08a-levels.js', '08b-beats.js', '08b-chunks.js', '08d-motion.js', '09-simulation.js', '12-flow.js'];
 function codeHash() {
   const files = [];
   for (const f of fs.readdirSync(path.join(ROOT, 'tools'))) if (/^bot.*\.js$/.test(f) || ['harness.js', 'planner.js', 'lo-eval.js'].includes(f)) files.push('tools/' + f);

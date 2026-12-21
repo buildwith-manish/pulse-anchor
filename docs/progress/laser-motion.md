@@ -17,7 +17,7 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
 | Step | Status | Commit |
 |---|---|---|
 | 1/6 audit, verify task, CI jobs | done (CI run: see Push log) | see Push log |
-| 2/6 motion core, live drawing and hit test, windows.js and bots | not started | |
+| 2/6 motion core, live drawing and hit test, windows.js and bots | pushed, CI check running | see Push log |
 | 3/6 beat grammar, scripts, schedule, caps | not started | |
 | 4/6 test-motion.js, CI complete, identity | not started | |
 | 5/6 verify loops, 300-run, hashes | not started | |
@@ -45,3 +45,4 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
 - The pasted token is a CLASSIC PAT (repo, workflow), not fine-grained. `gh auth login` rejects it (no read:org), so it is used as GH_TOKEN from a mode-600 file outside the repo. REVOKE IT.
 
 ## Push log
+- 1/6: pushed to main as 23a488f. Run 50740387113 (runs=30) green: 118 jobs success, 15 skipped.
