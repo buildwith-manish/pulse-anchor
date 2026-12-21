@@ -284,17 +284,17 @@ function tryPortal(plan) {
     const ey = y0 - (plan.entryDy || 160) - portalRng() * 20;
     let ex = clamp(x0 + side * (65 + portalRng() * 70), 100, W - 100);
     if (Math.abs(ex - x0) < 50) ex = clamp(x0 - side * 90, 100, W - 100);
-    const rise = (plan.rise || 280) + portalRng() * 20;
-    const lat = plan.lateral || plan.boss, xy = ey - (lat ? 40 + portalRng() * 30 : rise);
+    const rise = Math.max(plan.rise || 280, 320) + portalRng() * 20;   // tall enough for the wall to sit 265+ px from both anchors
+    const lat = plan.lateral || plan.boss, xy = ey - rise;
     let xx = lat ? (ex < W / 2 ? W - 105 - portalRng() * 25 : 105 + portalRng() * 25) : clamp(W - ex + (portalRng() - 0.5) * 70, 100, W - 100);
     if (Math.abs(xx - ex) < (lat ? 200 : 110)) xx = ex < W / 2 ? Math.min(W - 100, ex + 150) : Math.max(100, ex - 150);
     const dirx = xx >= ex ? 1 : -1, cx = clamp(xx + dirx * (30 + portalRng() * 40), 95, W - 95), cy = xy - 95 - portalRng() * 25;
     const wy = (y0 + cy) / 2;                    // the wall: midway between L and C, so more than 260 px from both (relocate() clears hazards within 260 px of a respawn point: the wall must survive a death)
     if (!portalClear(ex, ey, R) || !portalClear(xx, xy, R) || !portalClear(cx, cy, 30)) continue;
     if (boss && cy < boss.y + 340) continue;      // the catch anchor never sits near the boss beams
-    if (plan.wall && (Math.abs(wy - y0) < 265 || Math.abs(wy - cy) < 265 || barriers.some(b => b.kind === 'gate' && Math.abs(b.y - wy) < 150))) continue;
+    if ((Math.abs(wy - y0) < 265 || Math.abs(wy - cy) < 265 || barriers.some(b => b.kind === 'gate' && Math.abs(b.y - wy) < 150))) continue;
     addPortal(ex, ey, xx, xy);
-    if (plan.wall) barriers.push({ kind: 'gate', y: wy, baseCx: W / 2, cx: W / 2, gap: 0, amp: 0, spd: 0, ph: 0, side: 0, armT: -1 });   // full-width laser wall: no gap, no motion
+    barriers.push({ kind: 'gate', y: wy, baseCx: W / 2, cx: W / 2, gap: 0, amp: 0, spd: 0, ph: 0, side: 0, armT: -1 });   // full-width laser wall: no gap, no motion
     const keep = genRng; genRng = portalRng;
     addAnchor(cx, cy, 'std');
     genRng = keep;
