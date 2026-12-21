@@ -25,11 +25,15 @@ function hashes() {
    bonus rounds and daily layouts still must match the snapshot. Set to false and run `--write` once the task is finished
    (the "Refresh layout snapshot" workflow does that) to pin the new order. */
 const LEVELS_MOVED = false;    // level-beats task finished: all 50 levels, bonus rounds and dailies are pinned again
+/* Laser motion: CI forces the switch on with MOTION=1 while players still have it off. The snapshot holds what players get, so the level
+   hashes are skipped in that case only (the static job checks them again without MOTION). */
+const forcedMotion = () => !!process.env.MOTION && /^let MOTION_ON = false;/m.test(fs.readFileSync(path.join(__dirname, '../public/js/08b-beats.js'), 'utf8'));
 function check() {
-  const now = hashes(), was = JSON.parse(fs.readFileSync(FILE, 'utf8')), keys = Object.keys(was).filter(k => !(LEVELS_MOVED && k.startsWith('level ')));
+  const skip = LEVELS_MOVED || forcedMotion();
+  const now = hashes(), was = JSON.parse(fs.readFileSync(FILE, 'utf8')), keys = Object.keys(was).filter(k => !(skip && k.startsWith('level ')));
   const bad = keys.filter(k => was[k] !== now[k]);
   if (bad.length) { console.error('LAYOUT CHANGED: ' + bad.join(', ')); process.exit(1); }
-  console.log('OK: ' + keys.length + ' ' + (LEVELS_MOVED ? 'bonus / daily' : 'level / bonus / daily') + ' layouts identical to the snapshot' + (LEVELS_MOVED ? ' (levels skipped: Level order task)' : ''));
+  console.log('OK: ' + keys.length + ' ' + (skip ? 'bonus / daily' : 'level / bonus / daily') + ' layouts identical to the snapshot' + (LEVELS_MOVED ? ' (levels skipped: Level order task)' : skip ? ' (levels skipped: moving lasers forced on)' : ''));
 }
 module.exports = { hashes, check };
 if (require.main === module) {

@@ -1,7 +1,7 @@
 'use strict';
-/* Laser motion (docs/progress/laser-motion.md). Step 1: an INVENTORY of the laser gates per level, no motion rules yet (step 4 adds them).
+/* Laser motion (docs/progress/laser-motion.md). Unit checks of the motion core, the switch, the schedule, the real gates, then an inventory per level.
      node tools/test-motion.js [--levels 6-10]
-   Fails only when a level cannot be built. "swaying" = gates that already move today (b.amp, the old +-32 px sine of 08b-chunks.js). */
+   Release windows: tools/windows.js. "swaying" = gates that already move today (b.amp, the old +-32 px sine of 08b-chunks.js). */
 const G = require('./harness').load();
 const i = process.argv.indexOf('--levels');
 const [lo, hi] = i < 0 ? [1, 50] : process.argv[i + 1].split('-').map(Number);
@@ -52,7 +52,7 @@ const bad0 = JSON.parse(G(`(() => {
   }
   MOTION_ON = was; return JSON.stringify(bad);
 })()`));
-if (bad0.length) { console.error('switch FAILED: ' + bad0.join('; ')); process.exit(1); }
+if (bad0.length) { console.error('switch FAILED: ' + bad0.join('; ')); console.log('::error title=switch::' + bad0.join('; ')); process.exit(1); }
 
 /* placement and schedule of the real levels, switch on */
 const sched = JSON.parse(G(`(() => {
@@ -82,8 +82,40 @@ const sched = JSON.parse(G(`(() => {
   if (first !== 'h=18:L1h^ o=27:L2o^ s=8:L1s^ t=42:L2t^') bad.push('first meetings are ' + first);
   MOTION_ON = was; return JSON.stringify(bad);
 })()`));
-if (sched.length) { console.error('schedule FAILED: ' + sched.join('; ')); process.exit(1); }
+if (sched.length) { console.error('schedule FAILED: ' + sched.join('; ')); console.log('::error title=schedule::' + sched.join('; ')); process.exit(1); }
 console.log('switch, schedule and placement: all checks pass');
+
+/* every moving gate the levels really build (switch on): speed cap over a whole cycle, lane bounds, rating caps; and the share of moving lasers.
+   Release windows over the whole cycle (>= 150 ms, first meetings >= 300 ms) are the `windows` job (tools/windows.js). */
+const real = JSON.parse(G(`(() => {
+  const bad = [], share = [], was = MOTION_ON;
+  MOTION_ON = true;
+  for (let s = 0; s < TOTAL_STAGES; s++) {
+    const c = levelConfig(s); if (c.bonus) continue;
+    Math.random = mulberry32(s + 1); startRun(s); generate(-cfg.goal - 400);
+    const n = c.n, lasers = barriers.filter(b => b.kind === 'gate' && b.gap && !b.safe && b.gid === undefined), moving = lasers.filter(b => b.mo);
+    for (const g of moving) {
+      const mo = g.mo, dt = 1 / 240, say = m => { const t = 'L' + n + ' ' + mo.type + mo.rating + ' ' + m; if (!bad.includes(t)) bad.push(t); };
+      let peak = 0;
+      for (let t = 0; t < mo.cycle; t += dt) {
+        const p = motionPose(mo, t), q = motionPose(mo, t + dt);
+        if (mo.type !== 't') peak = Math.max(peak, Math.hypot(q.cx - p.cx, q.y - p.y) / dt);
+        if (p.cx - g.gap / 2 < MOTION.wall - 1e-6 || p.cx + g.gap / 2 > W - MOTION.wall + 1e-6) say('leaves the lane');
+      }
+      if (peak > MOTION.cap[mo.rating - 1] * 1.01) say('speed ' + Math.round(peak) + ' over the cap');
+      if ((MOTION_WIND.includes(n) || MOTION_FOG.includes(n)) && mo.rating > 2) say('rating over 2 on a wind / fog level');
+      if (MOTION_FOG.includes(n) && mo.type !== 's') say('only SLIDE on a fog level');
+    }
+    if (!lasers.length) continue;
+    const max = n < 8 || n === 11 ? 0 : n <= 10 ? 1 / 3 : n < 40 ? 1 / 2 : 2 / 3;       // about 1/4 at level 8, 1/2 by 27, up to 2/3 from 40
+    share.push('L' + n + '=' + moving.length + '/' + lasers.length);
+    if (moving.length / lasers.length > max + 1e-9) bad.push('L' + n + ' has ' + moving.length + '/' + lasers.length + ' lasers moving, max ' + Math.round(max * 100) + '%');
+  }
+  MOTION_ON = was; return JSON.stringify({ bad, share });
+})()`));
+console.log('::notice title=moving share::' + real.share.join(' '));
+if (real.bad.length) { console.error('real gates FAILED: ' + real.bad.join('; ')); console.log('::error title=real gates::' + real.bad.join('; ')); process.exit(1); }
+console.log('speed cap, lane bounds, rating caps and share of moving gates: all checks pass');
 
 const rows = [];
 for (let s = 0; s < G('TOTAL_STAGES'); s++) {

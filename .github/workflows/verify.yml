@@ -410,7 +410,7 @@ jobs:
         if: matrix.shard == 1
         run: |
           for f in public/js/*.js; do node --check "$f"; done
-          node tools/layouts.js
+          env -u MOTION bash tools/ci-run.sh node tools/layouts.js
       - name: This shard's tools/test*.js files (every file belongs to exactly one shard by index; all failures are reported)
         run: |
           fail=0
