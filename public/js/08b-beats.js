@@ -71,8 +71,8 @@ const BEAT_SCRIPTS = {
   49: 'R, S1, R, Sw1, Wl1, R, S1+Sw1, Sw3+Wl3, R, S3+Wl3, Sw3+Wl3, FIN',
   50: 'R, L1, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg3, P3+Fg3, BOSS'
 };
-/* Laser motion (docs/progress/laser-motion.md): the switch and the scripts that replace a level's line while it is on. OFF for players; only tools and CI turn it on. */
-let MOTION_ON = false;
+/* Laser motion (docs/progress/laser-motion.md): the switch and the scripts that replace a level's line while it is on. ON for players; set it to false to go back to the still gates. */
+let MOTION_ON = true;
 const MOTION_SCRIPTS = {
   8: 'R, G1, R, B1*, B1, R, L1s^, G1+B1, L2, B2+L1, FIN',
   9: 'R, M1, R, W1*, R, W1, L1s, M1, W2+L1, L1+M1, FIN',
