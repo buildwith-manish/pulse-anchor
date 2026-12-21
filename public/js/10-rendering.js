@@ -1108,6 +1108,8 @@ function render() {
     if (danger > 0) {
       ctx.globalAlpha = danger * (0.45 + 0.15 * Math.sin(time * 12));
       ctx.fillStyle = lin('danger', 0, VH, 0, VH * 0.55, DANGER_STOPS); ctx.fillRect(0, VH * 0.55, VW, VH * 0.45);
+      ctx.fillStyle = '#ff1e46'; ctx.globalAlpha = danger * (0.3 + (prefersReducedMotion ? 0 : 0.2 * Math.sin(time * 9)));
+      ctx.fillRect(0, 0, 6, VH); ctx.fillRect(VW - 6, 0, 6, VH);
       ctx.globalAlpha = 1;
     }
     /* boss warning banner + red edge pulse while the gate is close */

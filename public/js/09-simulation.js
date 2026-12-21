@@ -979,6 +979,7 @@ function updateFx(dt) {
     anchorDied = false;
   }
 }
+let heartT = 0, stretchShown = false, tierShown = false;
 function updateCamera(dt, snap) {
   const sp = Math.hypot(P.vx, P.vy);
   const tz = 1 - 0.15 * clamp((sp - 320) / 480, 0, 1);
@@ -989,5 +990,11 @@ function updateCamera(dt, snap) {
   /* music intensity follows level progress (0 at start, 1 near the finish) + a little heat from the live combo */
   const prog = cfg.bonus ? Math.min(1, 1 - bonusLeft / Math.max(1, cfg.time)) * 0.6 : clamp(-P.bestY / (cfg.free ? 60000 : Math.max(1, cfg.goal)), 0, 1);
   const heat = state === 'playing' ? Math.min(0.12, combo * 0.015) : 0;
-  Snd.setIntensity(state === 'playing' ? clamp(prog * 0.92 + heat, 0, 1) : 0);
+  const dread = state === 'playing' ? clamp(1 - (voidY - P.y) / 380, 0, 1) : 0;
+  Snd.setIntensity(state === 'playing' ? clamp(prog * 0.92 + heat + dread * 0.4, 0, 1) : 0);
+  heartT = Math.max(0, heartT - dt);
+  if (dread > 0.15 && heartT <= 0) {               // heartbeat: faster and louder as the Void closes in
+    Snd.tone(75, 45, 0.11, 'sine', 0.25 + 0.25 * dread); Snd.tone(65, 40, 0.1, 'sine', 0.18 + 0.2 * dread, 0.14);
+    heartT = 0.95 - 0.5 * dread;
+  }
 }
