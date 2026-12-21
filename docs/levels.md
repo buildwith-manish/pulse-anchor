@@ -286,8 +286,8 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: G P | beats: 10 | length: 14500 px (1450 m) | time: about 70 s
 - script: `R, G1, R, P1*, R, P1, G1, P2, G1+P1, FIN`
 ```
-. |G |. |XP|. |P |G |P |GP|FIN
-0 |1 |0 |1 |0 |1 |1 |2 |1 |0  
+. |G |. |XP|. |XP|G |XP|GXP|FIN
+0 |1 |0 |1 |0 |1 |1 |2 |1  |0  
 ```
 
 ### Level 32 - slot 2, Ln
@@ -295,8 +295,8 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: L P | beats: 13 | length: 18850 px (1885 m) | time: about 91 s
 - script: `R, L1, R, P1, L1s, R, L1+P1, P3, L3, R, P2, P3, FIN`
 ```
-. |L |. |P |L |. |LP|P |L |. |P |P |FIN
-0 |1 |0 |1 |1 |0 |1 |3 |3 |0 |2 |3 |0  
+. |L |. |XP|L |. |LXP|XP|L |. |XP|XP|FIN
+0 |1 |0 |1 |1 |0 |1  |3 |3 |0 |2 |3 |0  
 ```
 
 ### Level 33 - slot 3, Pr
@@ -304,8 +304,8 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: F S P | beats: 12 | length: 17400 px (1740 m) | time: about 84 s
 - script: `R, F1, R, S1, P1, R, F1+S1, S1+P1, R, F3, P3, FIN`
 ```
-. |F |. |S |P |. |SF|SP|. |F |P |FIN
-0 |1 |0 |1 |1 |0 |1 |1 |0 |3 |3 |0  
+. |F |. |S |XP|. |SF|SXP|. |F |XP|FIN
+0 |1 |0 |1 |1 |0 |1 |1  |0 |3 |3 |0  
 ```
 
 ### Level 34 - slot 4, Pr
@@ -313,7 +313,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: M B P | beats: 13 | length: 18850 px (1885 m) | time: about 91 s
 - script: `R, B1, R, M1, P1, R, B2+M1, P3, R, M2, B3, P3, FIN`
 ```
-. |B |. |M |P |. |BM|P |. |M |B |P |FIN
+. |B |. |M |XP|. |BM|XP|. |M |B |XP|FIN
 0 |1 |0 |1 |1 |0 |2 |3 |0 |2 |3 |3 |0  
 ```
 
@@ -322,8 +322,8 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: G L S P | beats: 14 | length: 21750 px (2175 m) | time: about 105 s
 - script: `R, G1, R, L1, S1, P1, R, G1+P1, L2o, S1, G2, L1+P1, P3, BOSS`
 ```
-. |G |. |L |S |P |. |GP|L |S |G |LP|P |BOSS
-0 |1 |0 |1 |1 |1 |0 |1 |2 |1 |2 |1 |3 |B   
+. |G |. |L |S |XP|. |GXP|L |S |G |LXP|XP|BOSS
+0 |1 |0 |1 |1 |1 |0 |1  |2 |1 |2 |1  |3 |B   
 ```
 
 ### Level 36 - slot 6, BR
@@ -358,7 +358,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: G Sw P | beats: 13 | length: 18850 px (1885 m) | time: about 91 s
 - script: `R, G1, R, Sw1, P1, R, G1+Sw3, G3, R, P2, Sw3, P3, FIN`
 ```
-. |G |. |X |P |. |GX|G |. |P |X |P |FIN
+. |G |. |X |XP|. |GX|G |. |XP|X |XP|FIN
 0 |1 |0 |1 |1 |0 |3 |3 |0 |2 |3 |3 |0  
 ```
 
@@ -367,7 +367,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: L M Sw P | beats: 13 | length: 20300 px (2030 m) | time: about 98 s
 - script: `R, L1, R, M1, Sw1, P1, R, L1s+Sw1, M2, L1h, Sw1, P3, BOSS`
 ```
-. |L |. |M |X |P |. |LX|M |L |X |P |BOSS
+. |L |. |M |X |XP|. |LX|M |L |X |XP|BOSS
 0 |1 |0 |1 |1 |1 |0 |1 |2 |1 |1 |3 |B   
 ```
 
@@ -441,8 +441,8 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: L F P | beats: 14 | length: 20300 px (2030 m) | time: about 98 s
 - script: `R, F1, R, L1s, P1, R, L1+P1, F3, L3, R, P2, F2+L1, P3, FIN`
 ```
-. |F |. |L |P |. |LP|F |L |. |P |LF|P |FIN
-0 |1 |0 |1 |1 |0 |1 |3 |3 |0 |2 |2 |3 |0  
+. |F |. |L |XP|. |LXP|F |L |. |XP|LF|XP|FIN
+0 |1 |0 |1 |1 |0 |1  |3 |3 |0 |2 |2 |3 |0  
 ```
 
 ### Level 49 - slot 9, PS
@@ -459,6 +459,6 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: L Sw P Fg | beats: 13 | length: 20300 px (2030 m) | time: about 98 s
 - script: `R, L1s, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg3, P3+Fg3, BOSS`
 ```
-. |L |. |X |P |. |. |LX|P |L |X |P |BOSS
+. |L |. |X |XP|. |. |LX|XP|L |X |XP|BOSS
 0 |1 |0 |2 |1 |1 |0 |2 |2 |3 |3 |3 |B   
 ```
