@@ -1,126 +1,113 @@
-# Laser motion: bot results (run 50748696734, commit 06b9c28)
+# Laser motion: bot results (run 50749430381, commit 643ecf0)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run and clear time at 80 ms, Score = tools/difficulty.js botScore (100 - weighted clear rate), Load = hazard load of the script, D = Score + 0.35 x Load.
 Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 shards, own seed ranges). Sector = 1-10 ... 41-50; block = 1-5 ... 46-50.
 
 | Level | Sector | Role | Strong % | Medium % | Weak % | Deaths/run | Time s | Score | Load | D | Runs | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | normal | 100 | 100 | 100 | 0 | 29 | 0 | 8 | 2.8 | 30 |  |
-| 2 | 1 | intro (light) | 100 | 100 | 100 | 0 | 34 | 0 | 24 | 8.4 | 30 |  |
-| 3 | 1 | intro (light) | 100 | 100 | 97 | 0.1 | 63 | 1 | 33 | 12.5 | 30 |  |
-| 4 | 1 | intro (light) | 100 | 100 | 100 | 0.1 | 61 | 0 | 36 | 12.6 | 30 |  |
-| 5 | 1 | boss | 100 | 77 | 23 | 1.73 | 73 | 33 | 46 | 49.1 | 30 |  |
-| 6 | 1 | breather + intro (light) | 100 | 100 | 100 | 0.03 | 62 | 0 | 41 | 14.4 | 30 |  |
-| 7 | 1 | intro (light) | 100 | 100 | 70 | 0.33 | 74 | 9 | 41 | 23.4 | 30 |  |
-| 8 | 1 | intro (light) | 100 | 100 | 83 | 0.7 | 78 | 5 | 39 | 18.7 | 30 |  |
-| 9 | 1 | pressure + intro (light) | 100 | 100 | 100 | 0.07 | 74 | 0 | 37 | 13 | 30 |  |
-| 10 | 1 | boss | 36 | 17 | 8 | 2.72 | 94 | 81 | 46 | 97.1 | 300* | boss |
-| 11 | 2 | intro (heavy) | 100 | 100 | 97 | 0.53 | 74 | 1 | 37 | 14 | 30 |  |
-| 12 | 2 | normal | 100 | 100 | 93 | 0 | 85 | 2 | 50 | 19.5 | 30 |  |
-| 13 | 2 | normal | 97 | 93 | 50 | 0.53 | 87 | 19 | 52 | 37.2 | 30 |  |
-| 14 | 2 | normal | 100 | 100 | 77 | 0.1 | 85 | 7 | 53 | 25.5 | 30 |  |
-| 15 | 2 | boss | 60 | 67 | 3 | 2 | 107 | 54 | 49 | 71.2 | 30 |  |
-| 16 | 2 | breather + intro (heavy) | 100 | 100 | 100 | 0 | 61 | 0 | 38 | 13.3 | 30 |  |
-| 17 | 2 | normal | 100 | 100 | 100 | 0 | 87 | 0 | 53 | 18.5 | 30 |  |
-| 18 | 2 | normal | 100 | 97 | 73 | 0.6 | 88 | 9 | 53 | 27.6 | 30 |  |
-| 19 | 2 | pressure | 83 | 97 | 40 | 0.7 | 85 | 24 | 56 | 43.6 | 30 |  |
-| 20 | 2 | boss | 77 | 67 | 23 | 1.67 | 98 | 44 | 56 | 63.6 | 30 |  |
-| 21 | 3 | intro (heavy) | 100 | 100 | 100 | 0.07 | 74 | 0 | 42 | 14.7 | 30 |  |
-| 22 | 3 | normal | 97 | 97 | 60 | 0.87 | 103 | 14 | 48 | 30.8 | 30 |  |
+| 1 | 1 | normal | 100 | 100 | 100 | 0 | 29 | 0 | 8 | 2.8 | 60 |  |
+| 2 | 1 | intro (light) | 100 | 100 | 100 | 0 | 34 | 0 | 24 | 8.4 | 60 |  |
+| 3 | 1 | intro (light) | 98 | 100 | 98 | 0.08 | 63 | 1 | 33 | 12.5 | 60 |  |
+| 4 | 1 | intro (light) | 100 | 100 | 98 | 0.12 | 61 | 1 | 36 | 13.6 | 60 |  |
+| 5 | 1 | boss | 97 | 76 | 25 | 1.55 | 74 | 34 | 46 | 50.1 | 300* |  |
+| 6 | 1 | breather + intro (light) | 100 | 100 | 100 | 0.02 | 61 | 0 | 41 | 14.4 | 60 |  |
+| 7 | 1 | intro (light) | 97 | 98 | 72 | 0.42 | 74 | 10 | 41 | 24.4 | 60 |  |
+| 8 | 1 | intro (light) | 100 | 100 | 85 | 0.77 | 78 | 5 | 39 | 18.7 | 60 |  |
+| 9 | 1 | pressure + intro (light) | 100 | 100 | 98 | 0.05 | 74 | 1 | 37 | 14 | 60 |  |
+| 10 | 1 | boss | 43 | 41 | 19 | 2.2 | 101 | 65 | 46 | 81.1 | 300* |  |
+| 11 | 2 | intro (heavy) | 100 | 100 | 98 | 0.47 | 74 | 1 | 37 | 14 | 60 |  |
+| 12 | 2 | normal | 100 | 100 | 95 | 0 | 85 | 2 | 50 | 19.5 | 60 |  |
+| 13 | 2 | normal | 91 | 93 | 48 | 0.63 | 88 | 21 | 52 | 39.2 | 300* |  |
+| 14 | 2 | normal | 100 | 100 | 80 | 0.13 | 85 | 6 | 53 | 24.5 | 60 |  |
+| 15 | 2 | boss | 52 | 67 | 7 | 2.08 | 106 | 55 | 49 | 72.2 | 60 |  |
+| 16 | 2 | breather + intro (heavy) | 100 | 100 | 100 | 0 | 61 | 0 | 38 | 13.3 | 60 |  |
+| 17 | 2 | normal | 100 | 100 | 100 | 0 | 87 | 0 | 53 | 18.5 | 60 |  |
+| 18 | 2 | normal | 100 | 98 | 73 | 0.7 | 88 | 9 | 53 | 27.6 | 60 |  |
+| 19 | 2 | pressure | 87 | 93 | 43 | 0.68 | 84 | 24 | 56 | 43.6 | 60 |  |
+| 20 | 2 | boss | 63 | 67 | 17 | 1.67 | 99 | 49 | 56 | 68.6 | 60 |  |
+| 21 | 3 | intro (heavy) | 100 | 100 | 100 | 0.03 | 74 | 0 | 42 | 14.7 | 60 |  |
+| 22 | 3 | normal | 95 | 98 | 67 | 0.78 | 104 | 12 | 48 | 28.8 | 60 |  |
 | 23 | 3 | normal | 100 | 94 | 44 | 0.76 | 97 | 19 | 52 | 37.2 | 300* |  |
-| 24 | 3 | normal | 100 | 100 | 87 | 0.12 | 92 | 4 | 50 | 21.5 | 300* |  |
-| 25 | 3 | boss | 73 | 77 | 43 | 1.17 | 98 | 34 | 45 | 49.8 | 30 |  |
-| 26 | 3 | breather | 100 | 97 | 63 | 0.47 | 98 | 12 | 51 | 29.9 | 30 |  |
-| 27 | 3 | normal | 100 | 91 | 45 | 1.41 | 91 | 21 | 54 | 39.9 | 300* | spike |
-| 28 | 3 | normal | 100 | 100 | 99 | 0 | 79 | 0 | 51 | 17.8 | 300* | spike(partner of 27) |
-| 29 | 3 | pressure | 100 | 60 | 13 | 1.97 | 98 | 44 | 54 | 62.9 | 30 |  |
-| 30 | 3 | boss | 37 | 37 | 7 | 2.37 | 94 | 72 | 54 | 90.9 | 30 |  |
-| 31 | 4 | intro (heavy) | 100 | 100 | 100 | 0 | 59 | 0 | 35 | 12.3 | 30 |  |
-| 32 | 4 | normal | 85 | 77 | 51 | 2.2 | 81 | 29 | 55 | 48.3 | 300* | spike |
-| 33 | 4 | normal | 99 | 98 | 64 | 0.45 | 84 | 12 | 47 | 28.5 | 300* | spike(partner of 32) |
-| 34 | 4 | normal | 100 | 97 | 97 | 0.1 | 81 | 2 | 57 | 22 | 30 |  |
-| 35 | 4 | boss | 43 | 50 | 17 | 1.77 | 103 | 62 | 52 | 80.2 | 30 |  |
-| 36 | 4 | breather | 100 | 100 | 93 | 0 | 87 | 2 | 50 | 19.5 | 30 |  |
-| 37 | 4 | normal | 100 | 100 | 83 | 0.07 | 92 | 5 | 58 | 25.3 | 30 |  |
-| 38 | 4 | normal | 97 | 93 | 70 | 0.77 | 90 | 13 | 55 | 32.3 | 30 |  |
-| 39 | 4 | pressure | 100 | 100 | 100 | 0.1 | 88 | 0 | 61 | 21.3 | 30 |  |
+| 24 | 3 | normal | 100 | 100 | 88 | 0.13 | 93 | 4 | 50 | 21.5 | 60 |  |
+| 25 | 3 | boss | 70 | 80 | 53 | 1.03 | 98 | 31 | 45 | 46.8 | 60 |  |
+| 26 | 3 | breather | 100 | 98 | 58 | 0.35 | 98 | 14 | 51 | 31.9 | 60 |  |
+| 27 | 3 | normal | 100 | 93 | 72 | 1.38 | 91 | 12 | 54 | 30.9 | 60 |  |
+| 28 | 3 | normal | 100 | 100 | 100 | 0 | 79 | 0 | 51 | 17.8 | 60 |  |
+| 29 | 3 | pressure | 95 | 60 | 8 | 1.88 | 95 | 47 | 54 | 65.9 | 60 |  |
+| 30 | 3 | boss | 32 | 27 | 23 | 2.47 | 82 | 73 | 54 | 91.9 | 300* | boss |
+| 31 | 4 | intro (heavy) | 100 | 100 | 100 | 0 | 59 | 0 | 35 | 12.3 | 60 |  |
+| 32 | 4 | normal | 96 | 85 | 44 | 1.25 | 83 | 25 | 55 | 44.3 | 300* |  |
+| 33 | 4 | normal | 99 | 98 | 64 | 0.45 | 84 | 12 | 47 | 28.5 | 300* |  |
+| 34 | 4 | normal | 100 | 98 | 97 | 0.05 | 81 | 2 | 57 | 22 | 60 |  |
+| 35 | 4 | boss | 53 | 35 | 18 | 2.31 | 102 | 66 | 52 | 84.2 | 300* |  |
+| 36 | 4 | breather | 100 | 100 | 90 | 0 | 87 | 3 | 50 | 20.5 | 60 |  |
+| 37 | 4 | normal | 100 | 100 | 85 | 0.07 | 91 | 5 | 58 | 25.3 | 60 |  |
+| 38 | 4 | normal | 98 | 97 | 73 | 0.78 | 92 | 10 | 55 | 29.3 | 60 |  |
+| 39 | 4 | pressure | 100 | 100 | 97 | 0.15 | 88 | 1 | 61 | 22.3 | 60 |  |
 | 40 | 4 | boss | 43 | 37 | 34 | 2.33 | 100 | 62 | 49 | 79.2 | 300* |  |
-| 41 | 5 | intro (heavy) | 100 | 100 | 100 | 0.03 | 69 | 0 | 32 | 11.2 | 30 |  |
-| 42 | 5 | normal | 100 | 98 | 90 | 0.84 | 95 | 4 | 49 | 21.2 | 300* | heavy(partner of 43) |
-| 43 | 5 | intro (heavy) | 100 | 100 | 100 | 0 | 65 | 0 | 32 | 11.2 | 300* | heavy |
-| 44 | 5 | normal | 100 | 100 | 100 | 0 | 84 | 0 | 60 | 21 | 30 |  |
-| 45 | 5 | boss | 40 | 53 | 43 | 1.77 | 95 | 53 | 49 | 70.2 | 30 |  |
-| 46 | 5 | intro (heavy) | 100 | 100 | 100 | 0 | 65 | 0 | 32 | 11.2 | 30 |  |
-| 47 | 5 | normal | 100 | 100 | 100 | 0.03 | 86 | 0 | 55 | 19.3 | 30 |  |
-| 48 | 5 | normal | 83 | 87 | 47 | 1.1 | 90 | 26 | 57 | 46 | 30 |  |
-| 49 | 5 | pressure | 97 | 90 | 20 | 0.87 | 88 | 29 | 51 | 46.8 | 30 |  |
-| 50 | 5 | boss | 83 | 50 | 10 | 1.87 | 93 | 54 | 65 | 76.8 | 30 | final-d, final-rate |
+| 41 | 5 | intro (heavy) | 100 | 100 | 100 | 0.03 | 69 | 0 | 32 | 11.2 | 60 |  |
+| 42 | 5 | normal | 95 | 65 | 23 | 1.67 | 93 | 40 | 51 | 57.9 | 60 |  |
+| 43 | 5 | intro (heavy) | 100 | 100 | 100 | 0 | 65 | 0 | 32 | 11.2 | 60 |  |
+| 44 | 5 | normal | 100 | 100 | 100 | 0 | 84 | 0 | 60 | 21 | 60 |  |
+| 45 | 5 | boss | 32 | 53 | 38 | 1.77 | 93 | 57 | 49 | 74.2 | 60 |  |
+| 46 | 5 | intro (heavy) | 100 | 100 | 100 | 0 | 65 | 0 | 32 | 11.2 | 60 |  |
+| 47 | 5 | normal | 100 | 100 | 100 | 0.02 | 86 | 0 | 55 | 19.3 | 60 |  |
+| 48 | 5 | normal | 88 | 82 | 35 | 1.13 | 88 | 31 | 57 | 51 | 60 |  |
+| 49 | 5 | pressure | 97 | 93 | 32 | 0.7 | 88 | 24 | 51 | 41.8 | 60 |  |
+| 50 | 5 | boss | 62 | 39 | 3 | 2.28 | 92 | 66 | 67 | 89.5 | 300* | final-rate |
 
 ## Block and sector averages (D and 80 ms clear rate)
 
 | Group | Levels | Average D | Change | Average 80 ms % | Average time s |
 |---|---|---|---|---|---|
-| Block 1 | 1-5 | 17.1 | - | 95.4 | 52 |
-| Block 2 | 6-10 | 33.3 | +16.2 | 83.4 | 76.4 |
-| Block 3 | 11-15 | 33.5 | +0.2 | 92 | 87.6 |
-| Block 4 | 16-20 | 33.3 | -0.2 | 92.2 | 83.8 |
-| Block 5 | 21-25 | 30.8 | -2.5 | 93.6 | 92.8 |
-| Block 6 | 26-30 | 48.3 | +17.5 | 77 | 92 |
-| Block 7 | 31-35 | 38.3 | -10 | 84.4 | 81.6 |
-| Block 8 | 36-40 | 35.5 | -2.7 | 86 | 91.4 |
-| Block 9 | 41-45 | 27 | -8.6 | 90.2 | 81.6 |
-| Block 10 | 46-50 | 40 | +13.1 | 85.4 | 84.4 |
-| Sector 1 | 1-10 | 25.2 | - | 89.4 | 64.2 |
-| Sector 2 | 11-20 | 33.4 | +8.2 | 92.1 | 85.7 |
-| Sector 3 | 21-30 | 39.5 | +6.1 | 85.3 | 92.4 |
-| Sector 4 | 31-40 | 36.9 | -2.6 | 85.2 | 86.5 |
-| Sector 5 | 41-50 | 33.5 | -3.4 | 87.8 | 83 |
+| Block 1 | 1-5 | 17.5 | - | 95.2 | 52.2 |
+| Block 2 | 6-10 | 30.5 | +13 | 87.8 | 77.6 |
+| Block 3 | 11-15 | 33.9 | +3.4 | 92 | 87.6 |
+| Block 4 | 16-20 | 34.3 | +0.4 | 91.6 | 83.8 |
+| Block 5 | 21-25 | 29.8 | -4.5 | 94.4 | 93.2 |
+| Block 6 | 26-30 | 47.7 | +17.9 | 75.6 | 89 |
+| Block 7 | 31-35 | 38.3 | -9.4 | 83.2 | 81.8 |
+| Block 8 | 36-40 | 35.3 | -2.9 | 86.8 | 91.6 |
+| Block 9 | 41-45 | 35.1 | -0.2 | 83.6 | 80.8 |
+| Block 10 | 46-50 | 42.6 | +7.5 | 82.8 | 83.8 |
+| Sector 1 | 1-10 | 24 | - | 91.5 | 64.9 |
+| Sector 2 | 11-20 | 34.1 | +10.1 | 91.8 | 85.7 |
+| Sector 3 | 21-30 | 38.7 | +4.6 | 85 | 91.1 |
+| Sector 4 | 31-40 | 36.8 | -1.9 | 85 | 86.7 |
+| Sector 5 | 41-50 | 38.8 | +2 | 83.2 | 82.3 |
 
 ## PASS RULES (ENFORCED)
 
-- **FAIL** boss 10: 17% at 80 ms, must be 35-85%
-- **FAIL** level 27 is 21 points harder than level 28 (max 15)
-- **FAIL** level 32 is 17 points harder than level 33 (max 15)
-- **FAIL** heavy intro 43 is only 4 points easier than level 42 (needs 10)
-- **FAIL** rule 6: level 50 D 76.8 is not the highest or within 3 of the highest (97.1)
-- **FAIL** rule 6: level 50 clear rate 50% is 33 points above the lowest rate in the game (17%), max 8
+- **FAIL** boss 30: 27% at 80 ms, must be 35-85%
+- **FAIL** rule 6: level 50 clear rate 39% is 12 points above the lowest rate in the game (27%), max 8
 
 ## Informational (rules a, d, e, f -- never fail the job; judged by the human playtest instead)
 
-- rule a (informational): block 11-15 averages D 33.5, only 0.2 above the block before (33.3), needs 3
-- rule e (informational): block 11-15 averages 92% at 80 ms, not below the block before (83.4%)
-- rule a (informational): block 16-20 averages D 33.3, only -0.2 above the block before (33.5), needs 3
-- rule e (informational): block 16-20 averages 92.2% at 80 ms, not below the block before (92%)
-- rule a (informational): block 21-25 averages D 30.8, only -2.5 above the block before (33.3), needs 3
-- rule e (informational): block 21-25 averages 93.6% at 80 ms, not below the block before (92.2%)
-- rule a (informational): block 31-35 averages D 38.3, only -10 above the block before (48.3), needs 3
-- rule e (informational): block 31-35 averages 84.4% at 80 ms, not below the block before (77%)
-- rule a (informational): block 36-40 averages D 35.5, only -2.7 above the block before (38.3), needs 3
-- rule e (informational): block 36-40 averages 86% at 80 ms, not below the block before (84.4%)
-- rule a (informational): block 41-45 averages D 27, only -8.6 above the block before (35.5), needs 3
-- rule e (informational): block 41-45 averages 90.2% at 80 ms, not below the block before (86%)
-- rule d (informational): level 9 (D 13) is 5.8 easier than the other non-boss levels of its block (18.8), max 2
-- rule d (informational): level 24 (D 21.5) is 6.1 easier than the other non-boss levels of its block (27.6), max 2
-- rule d (informational): level 34 (D 22) is 7.7 easier than the other non-boss levels of its block (29.7), max 2
-- rule d (informational): level 39 (D 21.3) is 4.4 easier than the other non-boss levels of its block (25.7), max 2
-- rule f (informational): sector 4 averages D 36.9, not above sector 3 (39.5)
-- rule f (informational): sector 5 averages D 33.5, not above sector 4 (36.9)
+- rule e (informational): block 11-15 averages 92% at 80 ms, not below the block before (87.8%)
+- rule a (informational): block 16-20 averages D 34.3, only 0.4 above the block before (33.9), needs 3
+- rule a (informational): block 21-25 averages D 29.8, only -4.5 above the block before (34.3), needs 3
+- rule e (informational): block 21-25 averages 94.4% at 80 ms, not below the block before (91.6%)
+- rule a (informational): block 31-35 averages D 38.3, only -9.4 above the block before (47.7), needs 3
+- rule e (informational): block 31-35 averages 83.2% at 80 ms, not below the block before (75.6%)
+- rule a (informational): block 36-40 averages D 35.3, only -2.9 above the block before (38.3), needs 3
+- rule e (informational): block 36-40 averages 86.8% at 80 ms, not below the block before (83.2%)
+- rule a (informational): block 41-45 averages D 35.1, only -0.2 above the block before (35.3), needs 3
+- rule d (informational): level 9 (D 14) is 5.2 easier than the other non-boss levels of its block (19.2), max 2
+- rule d (informational): level 24 (D 21.5) is 5.4 easier than the other non-boss levels of its block (26.9), max 2
+- rule d (informational): level 34 (D 22) is 6.4 easier than the other non-boss levels of its block (28.4), max 2
+- rule d (informational): level 39 (D 22.3) is 2.7 easier than the other non-boss levels of its block (25), max 2
+- rule d (informational): level 44 (D 21) is 5.8 easier than the other non-boss levels of its block (26.8), max 2
+- rule f (informational): sector 4 averages D 36.8, not above sector 3 (38.7)
 
 ## Top death spots at 80 ms (bosses and flagged levels)
 
-- level 5: boss at 80% x28, laser at 70% x21, void at 70% x3
-- level 10: laser at 70% x462, boss at 90% x223, rotor at 60% x48
-- level 15: boss at 90% x49, well at 30% x6, rotor at 60% x2
-- level 20: boss at 90% x26, laser at 50% x22, well at 50% x2
-- level 25: boss at 90% x20, rotor at 60% x10, rotor at 30% x5
-- level 27: well at 80% x250, laser at 60% x77, laser at 40% x67
-- level 28: void at 70% x1
-- level 30: boss at 90% x36, laser at 10% x15, laser at 70% x14
-- level 32: laser at 60% x642, laser at 40% x9, laser at 10% x4
-- level 33: rotor at 60% x66, void at 60% x32, rotor at 30% x20
-- level 35: laser at 70% x22, boss at 90% x17, laser at 50% x8
+- level 5: boss at 80% x259, laser at 70% x200, void at 80% x2
+- level 10: boss at 90% x403, rotor at 60% x82, rotor at 30% x53
+- level 15: boss at 90% x93, well at 30% x14, laser at 70% x10
+- level 20: boss at 90% x56, laser at 50% x41, well at 50% x3
+- level 25: boss at 90% x35, rotor at 60% x17, rotor at 30% x9
+- level 30: laser at 10% x319, boss at 90% x258, laser at 70% x107
+- level 35: laser at 70% x336, boss at 90% x221, laser at 50% x83
 - level 40: boss at 90% x610, void at 40% x58, laser at 50% x12
-- level 42: laser at 60% x238, laser at 40% x8, laser at 10% x7
-- level 43: void at 10% x1
-- level 45: boss at 90% x49, laser at 60% x2, rotor at 60% x2
-- level 50: boss at 90% x33, laser at 60% x14, void at 80% x4
+- level 45: boss at 90% x88, laser at 60% x14, rotor at 60% x4
+- level 50: laser at 60% x306, boss at 90% x172, laser at 70% x83
