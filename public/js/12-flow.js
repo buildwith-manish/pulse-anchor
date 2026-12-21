@@ -366,7 +366,7 @@ $('mapBack').addEventListener('click', e => { e.currentTarget.blur(); if (onScre
 $('btnMapPlay').addEventListener('click', e => {
   const b = e.currentTarget; b.blur();
   if (!onScreen('map')) return;
-  if (selSeq <= (save.unlocked || 0)) { startRun(selSeq); return; }
+  if (!levelLocked(selSeq)) { startRun(selSeq); return; }
   Haptic.buzz('warn');                                   // respects the vibration setting
   if (prefersReducedMotion) return;                      // no shake under reduced motion
   b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk');

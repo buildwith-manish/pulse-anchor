@@ -256,6 +256,9 @@ function chipsHTML(shards, stars) {
 /* ---------- Skins UI (shards OR total stars unlock a skin) ---------- */
 function skinUnlocked(sk) { return save.owned.includes(sk.id) || (sk.stars > 0 && totalStars() >= sk.stars); }
 /* ---------- Daily challenge button ---------- */
+/* TESTING ONLY: every level can be picked on the map. Set to false before publishing. */
+const TEST_UNLOCK_ALL = true;
+const levelLocked = i => !TEST_UNLOCK_ALL && i > (save.unlocked || 0);
 const dailyUnlocked = () => (save.unlocked || 0) >= 1 || save.best > 0;
 function refreshDailyBtn() {
   const b = $('btnDailyCh'); if (!b) return;
@@ -434,7 +437,7 @@ const stageDesc = i => {
 function selectStage(i) {
   selSeq = i;
   document.querySelectorAll('#mapInner .node').forEach(n => n.classList.toggle('sel', +n.dataset.i === i));
-  const c = levelConfig(i), locked = i > (save.unlocked || 0), st = save.stars[i] || 0;
+  const c = levelConfig(i), locked = levelLocked(i), st = save.stars[i] || 0;
   $('miTitle').textContent = c.bonus ? 'BONUS ROUND' : (c.n >= CFG.ASCENT2_FROM ? 'ASCENT 2 \u00B7 ' : '') + 'LEVEL ' + c.n + (c.boss ? ' \u00B7 BOSS' : '');
   $('miDesc').innerHTML = locked ? 'Locked \u2014 clear the previous stage first.' : stageDesc(i) + (st && !c.bonus ? '<br>STARS ' + ico('star', 'in').repeat(st) + ico('star', 'in ic-o').repeat(3 - st) : '');
   /* locked: Play stays pressable (it shakes) but looks dimmed and says LOCKED */
@@ -460,7 +463,7 @@ function renderMap() {
   const cur = Math.min(save.unlocked || 0, TOTAL_STAGES - 1);
   const newest = save.newStage;
   for (let i = 0; i < TOTAL_STAGES; i++) {
-    const c = levelConfig(i), locked = i > (save.unlocked || 0), done = (save.stars[i] || 0) > 0;
+    const c = levelConfig(i), locked = levelLocked(i), done = (save.stars[i] || 0) > 0;
     const b = document.createElement('button'); b.dataset.i = i;
     /* theme colour comes through the --th CSS variable; bonus nodes stay gold */
     b.className = 'node' + (c.bonus ? ' bonus' : '') + (locked ? ' locked' : done ? ' done' : ' open') + (i === cur && !locked ? ' cur' : '');
@@ -528,7 +531,7 @@ function renderMap() {
 let scrollAnim = 0, mapDown = null;
 /* tap on a node: select it; tapping the already-selected unlocked node starts it (locked never starts) */
 function mapTapNode(i) {
-  if (i === selSeq && i <= (save.unlocked || 0) && onScreen('map')) { startRun(i); return; }
+  if (i === selSeq && !levelLocked(i) && onScreen('map')) { startRun(i); return; }
   selectStage(i);
 }
 function openMap() {
