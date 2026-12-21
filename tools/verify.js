@@ -18,8 +18,9 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const TASKS = ['finish'];                              // what task=all reads: ONLY docs/progress/finish.md ("Finish line": changed levels 7, 27 against the level-order final commit). It used to be the union of wells, portals and switches (their lists are old level numbers and would let levels change that must not)
-const ALL_TASKS = [...TASKS, 'wells', 'portals', 'switches', 'remix', 'level-order', 'level-beats', 'shop'];  // every task that can be asked for by name ('shop': unit tests only, no levels)
-const TEST_FILE = { 'level-order': 'test-order.js', 'level-beats': 'test-beats.js' };  // the unit-test script of a task when it is not test-<task>.js
+const ALL_TASKS = [...TASKS, 'wells', 'portals', 'switches', 'remix', 'level-order', 'level-beats', 'laser-motion', 'shop'];  // every task that can be asked for by name ('shop': unit tests only, no levels)
+const TEST_FILE = { 'level-order': 'test-order.js', 'level-beats': 'test-beats.js', 'laser-motion': 'test-motion.js' };
+const isBeats = t => t === 'level-beats' || t === 'laser-motion';        // laser-motion keeps the Level beats PASS RULES and report  // the unit-test script of a task when it is not test-<task>.js
 const REACTS = [30, 80, 250], NAMES = { 30: 'strong', 80: 'medium', 250: 'weak' };
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const die = msg => { console.error('ERROR: ' + msg); process.exit(1); };
@@ -241,7 +242,7 @@ function readBotJson(dir) {                          // { n: { bot, flagged (mer
 }
 const merged = found => { const out = {}; for (const n of Object.keys(found)) { const d = found[n].flagged || found[n].bot; if (d) out[n] = d; } return out; };     // the 300-run numbers replace the 60-run ones
 const staleLevels = found => Object.keys(found).filter(n => found[n].stale && !found[n].bot && !found[n].flagged).map(Number).sort((a, b) => a - b);
-const rulesFile = () => (process.env.TASK === 'level-beats' ? './level-rules-beats' : './level-rules');   // level-beats adds the block / sector rules a-f
+const rulesFile = () => (isBeats(process.env.TASK) ? './level-rules-beats' : './level-rules');   // level-beats adds the block / sector rules a-f
 /* levels within 5 points of a limit of the clear-rate / difficulty rules (they get the 300-run confirmation too): [{ level, margin, why }] */
 function nearLimits(data, ev, R) {
   const out = [], rate = n => (data[n] && data[n].rates ? data[n].rates[80] : undefined), M = 5, sc = ev.scores;
@@ -292,7 +293,7 @@ function plan() {
   const found = readBotJson(dir), data = merged(found), ev = R.evaluate(data), stale = staleLevels(found);
   const near = nearLimits(data, ev, R), flagged = [];
   for (const n of ev.flagged) if (!flagged.includes(n)) flagged.push(n);
-  const beats = process.env.TASK === 'level-beats';                   // level-order keeps its old behaviour: failing levels only, one 300-run job per level
+  const beats = isBeats(process.env.TASK);                   // level-order keeps its old behaviour: failing levels only, one 300-run job per level
   if (beats) for (const x of near) if (!flagged.includes(x.level)) flagged.push(x.level);
   const chosen = flagged.slice(0, max);
   const missing = ev.failures.filter(f => f.rule === 'data').map(f => f.level);
@@ -311,7 +312,7 @@ function report() {
   const dir = arg('--dir', 'out'), mdFile = arg('--md', ''), R = require(rulesFile()), runId = process.env.GITHUB_RUN_ID || 'local';
   const found = readBotJson(dir), data = merged(found), ev = R.evaluate(data), stale = staleLevels(found), avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN, r1 = x => Math.round(x * 10) / 10;
   const failBy = {}; for (const f of ev.failures) for (const n of [f.level, ...f.with]) (failBy[n] = failBy[n] || []).push(f.rule + (n === f.level ? '' : '(partner of ' + f.level + ')'));
-  let md = '# Level beats: bot results (run ' + runId + ', commit ' + (process.env.GITHUB_SHA || 'local').slice(0, 7) + ')\n\n';
+  let md = '# ' + (process.env.TASK === 'laser-motion' ? 'Laser motion' : 'Level beats') + ': bot results (run ' + runId + ', commit ' + (process.env.GITHUB_SHA || 'local').slice(0, 7) + ')\n\n';
   md += 'Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run and clear time at 80 ms, Score = tools/difficulty.js botScore (100 - weighted clear rate), Load = hazard load of the script, D = Score + 0.35 x Load.\n';
   md += 'Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 shards, own seed ranges). Sector = 1-10 ... 41-50; block = 1-5 ... 46-50.\n\n';
   md += '| Level | Sector | Role | Strong % | Medium % | Weak % | Deaths/run | Time s | Score | Load | D | Runs | Flags |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n';

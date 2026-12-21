@@ -6,7 +6,7 @@ on:
         description: Task to verify (shop = the shop unit tests + the shop in a real browser; all = every tools/test-*.js + byte-identity against base_sha with the list of docs/progress/finish.md)
         type: choice
         required: true
-        options: [wells, portals, switches, remix, level-order, level-beats, shop, all]
+        options: [wells, portals, switches, remix, level-order, level-beats, laser-motion, shop, all]
       base_sha:
         description: Commit before the task started (empty = BASE_SHA from docs/progress/<task>.md)
         type: string
@@ -46,14 +46,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ inputs.task == 'level-beats' && 'level-beats' || format('verify-{0}', github.run_id) }}
-  cancel-in-progress: ${{ inputs.task == 'level-beats' }}
+  group: ${{ (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.task || format('verify-{0}', github.run_id) }}
+  cancel-in-progress: ${{ inputs.task == 'level-beats' || inputs.task == 'laser-motion' }}
 env:
   TASK: ${{ inputs.task }}
   BASE_INPUT: ${{ inputs.base_sha }}
 jobs:
   layouts:
-    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'laser-motion' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -77,7 +77,7 @@ jobs:
           name: layouts
           path: out/
   bot-shards:
-    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'laser-motion' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -103,7 +103,7 @@ jobs:
           name: bots-${{ matrix.shard }}
           path: out/shard/
   byte-identity:
-    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'laser-motion' && inputs.task != 'shop'
     needs: [layouts, bot-shards]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -130,7 +130,7 @@ jobs:
           name: byte-identity
           path: out/
   unit-tests:
-    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'laser-motion' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -141,7 +141,7 @@ jobs:
       - name: Run the tools/test-* scripts for the task
         run: node tools/verify.js tests
   bot-clear-rates:
-    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'shop'
+    if: inputs.task != 'level-order' && inputs.task != 'level-beats' && inputs.task != 'laser-motion' && inputs.task != 'shop'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -393,7 +393,7 @@ jobs:
   # ===================================================================================================================================
   lb-static:
     name: static ${{ matrix.shard }}
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes' && inputs.full
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -421,7 +421,7 @@ jobs:
           exit $fail
   lb-identity:
     name: identity
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes' && inputs.full
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -447,7 +447,7 @@ jobs:
           path: out/
   lb-lint:
     name: beats-lint
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes' && inputs.full
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -467,7 +467,7 @@ jobs:
           git diff --exit-code -- docs/levels.md || { echo "::error::docs/levels.md is out of date: run node tools/level-strip.js and commit it"; exit 1; }
   lb-hashes:
     name: hashes
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes'
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -488,7 +488,7 @@ jobs:
           path: out/hashes.json
   lb-bots:
     name: bots L${{ matrix.level }}
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes'
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes'
     needs: [lb-hashes]
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -543,7 +543,7 @@ jobs:
           if-no-files-found: error
   lb-windows:
     name: windows ${{ matrix.group }}
-    if: inputs.task == 'level-beats'
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -571,7 +571,7 @@ jobs:
           path: out/
   lb-render:
     name: render ${{ matrix.quality }} ${{ matrix.set }}
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes' && inputs.full
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -595,7 +595,7 @@ jobs:
           path: out/render/
   lb-perf:
     name: perf
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && inputs.full
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes' && inputs.full
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -618,7 +618,7 @@ jobs:
           path: out/
   lb-plan:
     name: plan
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && always() && needs.lb-bots.result != 'skipped'
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes' && always() && needs.lb-bots.result != 'skipped'
     needs: [lb-bots]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -636,7 +636,7 @@ jobs:
       - name: Which levels break a PASS RULE or sit within 5 points of a limit (max 10 levels x 3 shards)
         id: plan
         env:
-          TASK: level-beats
+          TASK: ${{ inputs.task }}
           FLAGGED_RUNS: ${{ inputs.flagged_runs }}
         run: node tools/verify.js plan --dir out --out out/plan.json
       - uses: actions/upload-artifact@v4
@@ -645,7 +645,7 @@ jobs:
           path: out/plan.json
   lb-flagged:
     name: flagged L${{ matrix.level }} s${{ matrix.shard }}
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && always() && needs.lb-plan.result == 'success' && needs.lb-plan.outputs.count != '0' && needs.lb-plan.outputs.count != ''
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes' && always() && needs.lb-plan.result == 'success' && needs.lb-plan.outputs.count != '0' && needs.lb-plan.outputs.count != ''
     needs: [lb-plan]
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -662,10 +662,26 @@ jobs:
         with:
           name: flagged-${{ matrix.level }}-${{ matrix.shard }}
           path: out/flagged-${{ matrix.level }}-${{ matrix.shard }}.json
+  # task=laser-motion only: moving gates, 10 level groups of 5 (step 1: gate inventory; step 4: full motion-rule simulation)
+  lm-motion:
+    name: motion-sim ${{ matrix.group }}
+    if: inputs.task == 'laser-motion' && inputs.windows_only != 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ['1-5', '6-10', '11-15', '16-20', '21-25', '26-30', '31-35', '36-40', '41-45', '46-50']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Moving gates of this level group
+        run: node tools/test-motion.js --levels ${{ matrix.group }}
+
   lb-report:
     name: report
-    if: inputs.task == 'level-beats' && inputs.windows_only != 'yes' && always()
-    needs: [lb-static, lb-identity, lb-lint, lb-hashes, lb-bots, lb-windows, lb-render, lb-perf, lb-plan, lb-flagged]
+    if: (inputs.task == 'level-beats' || inputs.task == 'laser-motion') && inputs.windows_only != 'yes' && always()
+    needs: [lb-static, lb-identity, lb-lint, lb-hashes, lb-bots, lb-windows, lb-render, lb-perf, lb-plan, lb-flagged, lm-motion]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -689,21 +705,21 @@ jobs:
       - name: Table (60-run numbers, replaced by the merged 300-run numbers), PASS RULES
         id: report
         env:
-          TASK: level-beats
-        run: node tools/verify.js report --dir out --md docs/progress/level-beats-results.md
+          TASK: ${{ inputs.task }}
+        run: node tools/verify.js report --dir out --md docs/progress/${{ inputs.task }}-results.md
       - name: Commit the results file to main (only that file)
-        if: always() && hashFiles('docs/progress/level-beats-results.md') != ''
+        if: always() && hashFiles(format('docs/progress/{0}-results.md', inputs.task)) != ''
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add docs/progress/level-beats-results.md
+          git add docs/progress/${{ inputs.task }}-results.md
           if git diff --cached --quiet; then echo "results unchanged"; else
-            git commit -m "Level beats CI: results ${{ github.run_id }} [skip ci]"
+            git commit -m "${{ inputs.task }} CI: results ${{ github.run_id }} [skip ci]"
             for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
           fi
       - name: Fail the run only if a PASS RULE is broken
         if: steps.report.outputs.status == 'fail'
-        run: echo "::error::PASS RULES broken, see the table in the job summary / docs/progress/level-beats-results.md"; exit 1
+        run: echo "::error::PASS RULES broken, see the table in the job summary / docs/progress/${{ inputs.task }}-results.md"; exit 1
 
   # ===================================================================================================================================
   # task=shop ("Finish line" 4/5): the shop unit tests (node, no browser) and the real shop in Chromium. task=all runs the browser job too.
