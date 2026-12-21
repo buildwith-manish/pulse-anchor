@@ -451,181 +451,45 @@ const Snd = {
   whoosh() { if (!this.once('whoosh', 0.2)) return; this.noise(0.22, 0.08, 'bandpass', 380, 0, { to: 2200, q: 0.9, rev: 0.2 }); },
 
   /* ---------- background music ----------
-     64 BPM, 8th-note steps. Four 16-step chords (Cm9 -> Abmaj7 -> Ebmaj7 -> Bb9, ~30 s loop):
-       pad   : detuned saw stack through a slowly breathing lowpass, crossfaded on chord change
-       bass  : sine sub + triangle body on the root
-       arp   : triangle plucks on a pentatonic pattern, with delay + reverb; slower at rest, busier as intensity rises
-       perc  : hats / shaker / kick / rim fade in with intensity and with the live combo during a run
-     Intensity (0..1) comes from setIntensity() (level progress) and the running combo. */
+     One seamless loop from public/music (composed by tools/music/compose.py, "3-sky-kalimba"). */
   wantMusic() { return this.musicOn && !this.muted && !this.adMuted; },
+  loadMusic() {                                // fetched and decoded once, only when music is wanted; OGG first, MP3 if that fails
+    const get = ext => fetch('./music/theme.' + ext)
+      .then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.arrayBuffer(); })
+      .then(data => new Promise((ok, bad) => this.ctx.decodeAudioData(data, ok, bad)));
+    if (!this.musicBuf) this.musicBuf = get('ogg').catch(() => get('mp3')).catch(() => { this.musicBuf = null; return null; });
+    return this.musicBuf;
+  },
   startMusic() {
     const c = this.ctx; if (!c || this.mus) return;
-    this.mus = { step: 0, nextT: c.currentTime + 0.12, stepDur: 60 / 64 / 2, pad: null, chordIdx: -1, timer: null, paused: false };
-    this.mus.timer = setInterval(() => this.musicTick(), 55);
+    const m = this.mus = { src: null, g: null, paused: false };
+    this.loadMusic().then(buf => {
+      if (this.mus !== m) return;                                   // switched off while loading
+      if (!buf) { this.mus = null; return; }                        // could not load: the next start tries again
+      m.src = c.createBufferSource(); m.src.buffer = buf; m.src.loop = true;
+      m.g = c.createGain(); m.g.gain.value = 0.0001; m.g.gain.setTargetAtTime(0.6, c.currentTime, 0.4);
+      m.src.connect(m.g); m.g.connect(this.musicBus); m.src.start();
+    });
   },
   stopMusic() {
     const m = this.mus; if (!m) return;
-    clearInterval(m.timer); this.mus = null;
-    try {
-      const t = this.ctx.currentTime;
-      if (m.pad) { m.pad.g.gain.cancelScheduledValues(t); m.pad.g.gain.setTargetAtTime(0.0001, t, 0.1); m.pad.oscs.forEach(o => { try { o.stop(t + 0.6); } catch (e) {} }); }
-    } catch (e) {}
+    this.mus = null;
+    if (!m.src) return;
+    const t = this.ctx.currentTime;
+    m.g.gain.cancelScheduledValues(t); m.g.gain.setTargetAtTime(0.0001, t, 0.1);
+    m.src.stop(t + 0.6);
   },
   setMusicPaused(p) {
     if (!this.mus) return;
-    const t = this.ctx.currentTime;
-    this.mus.nextT = Math.max(this.mus.nextT, t + 0.08);
     this.mus.paused = p;
-    if (this.musicBus) this.musicBus.gain.setTargetAtTime(p ? 0.0001 : (this.musicOn ? 1 : 0.0001), t, 0.05);
+    if (this.musicBus) this.musicBus.gain.setTargetAtTime(p ? 0.0001 : (this.musicOn ? 1 : 0.0001), this.ctx.currentTime, 0.05);
   },
-  setIntensity(x) {
-    this.intensity = clamp(x, 0, 1);
-    if (this.mus && this.mus.pad) {
-      const t = this.ctx.currentTime;
-      this.mus.pad.g.gain.setTargetAtTime(0.034 + this.intensity * 0.035, t, 0.3);
-      this.mus.pad.f.frequency.setTargetAtTime(300 + this.intensity * 950, t, 0.4);
-    }
-  },
-  musicTick() {
-    const m = this.mus, c = this.ctx; if (!m || !c) return;
-    if (m.paused || !this.wantMusic() || c.state !== 'running') { m.nextT = Math.max(m.nextT, c.currentTime + 0.08); return; }
-    /* progress intensity + a little extra heat from the live combo during a run */
-    const comboHeat = (typeof state !== 'undefined' && state === 'playing') ? Math.min(0.3, combo * 0.035) : 0;
-    const I = clamp(this.intensity + comboHeat, 0, 1);
-    const menuMood = (typeof state !== 'undefined') && (state === 'menu' || state === 'map');
-    const PROG = [
-      { root: NOTE.C2,  notes: [0, 3, 7, 10, 14] },   // Cm9
-      { root: NOTE['G#1'], notes: [0, 4, 7, 11, 14] }, // Abmaj9
-      { root: NOTE['D#2'], notes: [0, 4, 7, 11, 14] }, // Ebmaj9
-      { root: NOTE['A#1'], notes: [0, 4, 7, 10, 14] }  // Bb9
-    ];
-    const ARP = [0, 2, 4, 2, 1, 3, 4, 3];
-    while (m.nextT < c.currentTime + 0.3) {
-      try {
-      const s = m.step, t = m.nextT, sub = s % 16, bar = Math.floor(s / 16);
-      const chord = PROG[bar % PROG.length];
-      /* ---- chord change: crossfade the pad, re-tune bass root ---- */
-      if (bar % PROG.length !== m.chordIdx) {
-        m.chordIdx = bar % PROG.length;
-        const g = c.createGain(); g.gain.value = 0.0001;
-        const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300 + I * 950; f.Q.value = 0.8;
-        const lfo = c.createOscillator(), lg = c.createGain();       // slow filter breathing
-        lfo.type = 'sine'; lfo.frequency.value = 0.11; lg.gain.value = 220; lfo.connect(lg); lg.connect(f.frequency); lfo.start(t);
-        const oscs = [lfo];
-        [0, 1, 2].forEach(k => {                                     // root, fifth, ninth (one octave up), each detuned pair
-          const fr = chord.root * 2 * Math.pow(2, chord.notes[[0, 2, 4][k]] / 12);
-          [-7, 6].forEach(det => {
-            const o = c.createOscillator(); o.type = k === 0 ? 'triangle' : 'sawtooth';
-            o.frequency.value = fr; o.detune.value = det;
-            const og = c.createGain(); og.gain.value = k === 0 ? 0.5 : 0.3;
-            o.connect(og); this._pan(og, det < 0 ? -0.5 : 0.5).connect(f); o.start(t); oscs.push(o);
-          });
-        });
-        f.connect(g);
-        const bus = c.createGain(); bus.gain.value = 1; g.connect(bus);
-        bus.connect(this.musicBus);
-        const rs = c.createGain(); rs.gain.value = 0.5; bus.connect(rs); rs.connect(this.musRev);
-        g.gain.setTargetAtTime(0.034 + I * 0.035, t, 0.9);           // slow swell in
-        const old = m.pad; m.pad = { g, oscs, f };
-        if (old) {
-          old.g.gain.setTargetAtTime(0.0001, t, 0.5);
-          setTimeout(() => old.oscs.forEach(o => { try { o.stop(); } catch (e) {} }), 2600);
-        }
-      }
-      /* ---- bass: root on beats 1 and 3 (+ pickups when hot) ---- */
-      if (sub === 0 || sub === 8 || (I > 0.45 && sub === 12) || (I > 0.8 && sub === 6)) {
-        this.musBass(chord.root, t, (sub === 0 ? 0.125 : 0.095) + I * 0.02, sub === 0 ? 0.9 : 0.55);
-      }
-      /* ---- arp: quiet quarters at rest, eighths + octave leaps when intense ---- */
-      const note = chord.notes[ARP[sub % ARP.length]];
-      const pluck = (freq, vel, dlyMix) => this.musPluck(freq, t, vel, 0.34, dlyMix);
-      if (sub % 2 === 0) {
-        pluck(chord.root * 4 * Math.pow(2, note / 12), 0.075 + I * 0.035, 0.3 + I * 0.15);
-      } else if (I > 0.3) {
-        pluck(chord.root * 4 * Math.pow(2, note / 12) * (I > 0.65 ? 2 : 1), 0.045 + I * 0.03, 0.35);
-      }
-      /* ---- menu: one soft bell per chord, sparse and calm ---- */
-      if (menuMood && sub === 0) this.musPluck(chord.root * 8 * Math.pow(2, chord.notes[4] / 12), t, 0.045, 0.5, 0.3, true);
-      /* ---- percussion ladder ---- */
-      if (!menuMood || I > 0) {
-        if (I > 0.18) this.musHat(t, (sub % 2 === 0 ? 0.024 : 0.014) + I * 0.012, 0.04);
-        if (I > 0.5 && (sub === 6 || sub === 14)) this.musHat(t, 0.028 + I * 0.01, 0.14);      // open hat
-        if (I > 0.42 && (sub === 0 || sub === 8)) this.musKick(t, 0.07 + I * 0.04);
-        if (I > 0.72 && sub === 11) this.musKick(t, 0.055);
-        if (I > 0.55 && (sub === 4 || sub === 12)) this.musRim(t, 0.038 + I * 0.022);
-        if (I > 0.3 && sub % 4 === 1) this.musShaker(t, 0.016 + I * 0.014);
-      }
-      } catch (e) { /* never let one bad step stop the loop */ }
-      m.step++;
-      m.nextT += m.stepDur * (I > 0.72 ? 0.5 : 1);                   // tempo doubles in the final stretch
-    }
-  },
-  /* --- music instruments (always routed to the music bus, never gated by the SFX toggle) --- */
-  musPluck(freq, t, vol, dur, dlyMix, soft) {
-    const c = this.ctx; if (!c) return;
-    const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
-    o.type = 'triangle'; o.frequency.value = freq;
-    o2.type = 'sine'; o2.frequency.value = freq * 2.005;
-    f.type = 'lowpass'; f.frequency.value = soft ? 900 : 2600 + this.intensity * 2200;
-    const g2 = c.createGain(); g2.gain.value = 0.22; o2.connect(g2); g2.connect(f); o.connect(f);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    f.connect(g); this.panSide = -(this.panSide || 1);
-    this._pan(g, this.panSide * 0.3).connect(this.musicBus);
-    if (dlyMix) { const ds = c.createGain(); ds.gain.value = dlyMix; g.connect(ds); ds.connect(this.musDly); }
-    if (soft) { const rs = c.createGain(); rs.gain.value = 0.55; g.connect(rs); rs.connect(this.musRev); }
-    o.start(t); o2.start(t); o.stop(t + dur + 0.08); o2.stop(t + dur + 0.08);
-  },
-  musBass(root, t, vol, dur) {
-    const c = this.ctx; if (!c) return;
-    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; f.Q.value = 0.6;
-    const g = c.createGain();
-    [[root / 2, 'sine', 1], [root, 'triangle', 0.5], [root * 2, 'triangle', 0.16]].forEach(([fr, ty, amt]) => {
-      const o = c.createOscillator(); o.type = ty; o.frequency.value = fr;
-      const og = c.createGain(); og.gain.value = amt; o.connect(og); og.connect(f); o.start(t); o.stop(t + dur + 0.1);
-    });
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    f.connect(g); g.connect(this.musicBus);
-  },
-  musHat(t, vol, decay) {
-    const c = this.ctx; if (!c || !this.nbuf) return;
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = this.nbuf; s.loop = true;
-    f.type = 'highpass'; f.frequency.value = 7600;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-    s.connect(f); f.connect(g); this._pan(g, 0.25).connect(this.musicBus);
-    s.start(t, Math.random() * 1.5); s.stop(t + decay + 0.05);
-  },
-  musShaker(t, vol) {
-    const c = this.ctx; if (!c || !this.nbuf) return;
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = this.nbuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 5200; f.Q.value = 1.6;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    s.connect(f); f.connect(g); this._pan(g, -0.35).connect(this.musicBus); s.start(t, Math.random()); s.stop(t + 0.1);
-  },
-  musKick(t, vol) {
-    const c = this.ctx; if (!c) return;
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(118, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.11);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
-    o.connect(g); g.connect(this.musicBus); o.start(t); o.stop(t + 0.22);
-  },
-  musRim(t, vol) {
-    const c = this.ctx; if (!c || !this.nbuf) return;
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = this.nbuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 1.1;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-    s.connect(f); f.connect(g); g.connect(this.musicBus); s.start(t, Math.random()); s.stop(t + 0.12);
-    this.musPluck(590, t, vol * 0.5, 0.05, 0);                       // woody tone on top
-  }
+  setIntensity(x) { this.intensity = clamp(x, 0, 1); }
 };
 /* ---------- Kenney CC0 samples (public/sfx) ----------
    Each effect below plays its sample once decoded. Until then, or if the file
    fails to load, the generated sound above plays instead. The tether hum,
-   Overdrive drone and music are always generated. */
+   Overdrive drone are always generated. */
 const SFX = {
   /* method: [file, gain (level-matched to the generated sound), reverb send, pitch jitter] */
   latch:      ['latch', 0.14, 0, 0.03],
