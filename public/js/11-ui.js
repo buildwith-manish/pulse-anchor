@@ -312,10 +312,7 @@ function renderSettings() {
   seg('setQual', save.quality === 'low' ? 'low' : 'high');
   seg('setMotion', save.motion === 'on' || save.motion === 'off' ? save.motion : 'auto');
   seg('setHaz', save.hcHazards === true ? 'on' : 'off');
-  /* the reset button always returns to its un-armed look when the panel re-renders */
-  const rb = $('btnReset'); rb.classList.remove('arm'); rb.textContent = 'RESET PROGRESS'; rb.dataset.arm = '0';
 }
-let resetArmT = 0;
 function openSettings() { if (!$('settings').classList.contains('hide')) return; Snd.init(); renderSettings(); $('settings').classList.remove('hide'); }
 function closeSettings() { $('settings').classList.add('hide'); refreshMenu(); applyAudioToggles(); }
 function applyAudioToggles() {

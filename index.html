@@ -183,6 +183,15 @@
   </div>
 </div>
 
+<div id="resetAsk" class="overlay modal hide" style="z-index:60" role="alertdialog" aria-modal="true" aria-labelledby="resetAskTitle" aria-describedby="resetAskMsg">
+  <div class="panel">
+    <h2 class="ttl" id="resetAskTitle">RESET PROGRESS?</h2>
+    <p id="resetAskMsg">You will lose everything: cleared levels, stars, best score, shards, shop items and settings. This cannot be undone.</p>
+    <button id="btnResetNo" class="btn primary">CANCEL</button>
+    <button id="btnResetYes" class="btn danger">YES, RESET EVERYTHING</button>
+  </div>
+</div>
+
 <!-- Shop (cosmetics only). The stage is a transparent window: the game canvas behind it shows the real renderer. -->
 <div id="shop" class="overlay screen hide" style="z-index:30" role="dialog" aria-label="Shop">
   <header class="scrHead">

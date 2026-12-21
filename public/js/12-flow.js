@@ -327,6 +327,7 @@ window.addEventListener('keydown', e => {
     else if (state === 'paused') setPause(false);
     else if (state === 'clear') nextStage();
   } else if (e.code === 'Escape' && !$('shop').classList.contains('hide')) { if (!e.repeat) closeShop(); }
+  else if (e.code === 'Escape' && !$('resetAsk').classList.contains('hide')) { $('resetAsk').classList.add('hide'); }
   else if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) setPause(state === 'playing'); }
   else if (e.code === 'KeyM') toggleMute();
 });
@@ -443,16 +444,10 @@ segWire('setVibe', v => { save.vibrate = v === 'on'; if (save.vibrate) Haptic.bu
 segWire('setQual', v => { save.quality = v === 'low' ? 'low' : 'high'; Q._auto = false; Q._checked = true; resize(); });   // an explicit choice wins over the automatic one, which then stays off
 segWire('setMotion', v => { save.motion = (v === 'on' || v === 'off') ? v : 'auto'; applyMotion(); });
 segWire('setHaz', v => { save.hcHazards = v === 'on'; });
-/* reset progress: two-step confirmation */
-$('btnReset').addEventListener('click', e => {
-  const b = $('btnReset'); e.currentTarget.blur();
-  if (b.dataset.arm !== '1') {
-    b.dataset.arm = '1'; b.classList.add('arm'); b.textContent = 'TAP AGAIN TO CONFIRM RESET';
-    clearTimeout(resetArmT); resetArmT = setTimeout(() => { b.dataset.arm = '0'; b.classList.remove('arm'); b.textContent = 'RESET PROGRESS'; }, 3500);
-    return;
-  }
-  clearTimeout(resetArmT); resetProgress();
-});
+/* reset progress: a confirmation dialog; nothing is erased until YES */
+$('btnReset').addEventListener('click', e => { e.currentTarget.blur(); $('resetAsk').classList.remove('hide'); });
+$('btnResetNo').addEventListener('click', e => { e.currentTarget.blur(); $('resetAsk').classList.add('hide'); });
+$('btnResetYes').addEventListener('click', e => { e.currentTarget.blur(); $('resetAsk').classList.add('hide'); resetProgress(); });
 /* how to play: replay the guided tutorial on level 1 */
 $('btnHowTo').addEventListener('click', e => { e.currentTarget.blur(); $('settings').classList.add('hide'); startRun(0, true); });
 
