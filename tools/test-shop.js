@@ -44,7 +44,7 @@ assert.strictEqual(s.equipped.ball, 'b_game', 'an equipped item that is not owne
 assert.strictEqual(s.equipped.trail, 't_game', 'same for trails'); assert.strictEqual(s.gems, 0, 'negative gems are dropped'); assert.strictEqual(s.glowLevel, 'soft', 'unknown glow falls back'); assert.ok(!s.owned.includes('nope'), 'unknown ids are dropped');
 
 /* ---- 3. equipping an unowned item is rejected and changes nothing ---- */
-G('save.shop = shopMigrate(null); save.shop.gems = 1000');
+G('save.shop = shopMigrate(null); save.shards = 1000');
 const eq0 = J('save.shop.equipped');
 for (const id of ['b_neon', 't_rainbow', 'r_whip', 'f_glitch', 'th_aurora']) {
   const r = J('shopEquip("' + id + '")'); assert.deepStrictEqual([r.ok, r.reason], [false, 'not-owned'], id + ' cannot be equipped before it is owned');
@@ -56,26 +56,26 @@ assert.strictEqual(J('shopEquip("b_game").ok'), true, 'an owned starter equips')
 
 /* ---- 4. buy and equip: gems = old gems - price; buying twice never charges twice ---- */
 for (const id of ['b_neon', 'b_glass', 't_rainbow', 'r_chain', 'f_ripple', 'th_void']) {
-  G('save.shop = shopMigrate(null); save.shop.gems = 1000');
+  G('save.shop = shopMigrate(null); save.shards = 1000');
   const it = SHOP_ITEM(id), price = J('shopPriceOf(SHOP_BY_ID["' + id + '"])');
   assert.ok(price <= it.price && price > 0, id + ' shelf price is never above the list price');
   assert.strictEqual(J('shopBuy("' + id + '", ' + price + ').ok'), true, id + ' buys');
-  assert.strictEqual(G('save.shop.gems'), 1000 - price, id + ': gems = old gems - price');
+  assert.strictEqual(G('save.shards'), 1000 - price, id + ': gems = old gems - price');
   assert.strictEqual(J('shopEquip("' + id + '").ok'), true, id + ' equips after buying');
   assert.strictEqual(G('save.shop.equipped["' + it.slot + '"]'), id, id + ' is equipped');
-  assert.strictEqual(J('shopBuy("' + id + '", ' + price + ').ok'), false, id + ' cannot be bought twice'); assert.strictEqual(G('save.shop.gems'), 1000 - price, 'second buy charged nothing');
+  assert.strictEqual(J('shopBuy("' + id + '", ' + price + ').ok'), false, id + ' cannot be bought twice'); assert.strictEqual(G('save.shards'), 1000 - price, 'second buy charged nothing');
 }
 function SHOP_ITEM(id) { return J('SHOP_BY_ID["' + id + '"]'); }
-G('save.shop = shopMigrate(null); save.shop.gems = 1000');                    // the real button flow (shopDoBuy: buy, then equip, one tap)
+G('save.shop = shopMigrate(null); save.shards = 1000');                    // the real button flow (shopDoBuy: buy, then equip, one tap)
 {
   const price = J('shopPriceOf(SHOP_BY_ID.b_neon)');
   G('shopOpenFlag = true; shopTab = "ball"; shopSel = "b_neon"; shopDoBuy(SHOP_BY_ID.b_neon, ' + price + ')');
-  assert.strictEqual(G('save.shop.gems'), 1000 - price, 'shopDoBuy: gems = old gems - price');
+  assert.strictEqual(G('save.shards'), 1000 - price, 'shopDoBuy: gems = old gems - price');
   assert.strictEqual(G('save.shop.equipped.ball'), 'b_neon', 'shopDoBuy equips what it bought');
 }
-G('save.shop = shopMigrate(null); save.shop.gems = 10');
+G('save.shop = shopMigrate(null); save.shards = 10');
 assert.deepStrictEqual([J('shopBuy("b_neon", 100).ok'), J('shopBuy("b_neon", 100).reason')], [false, 'gems'], 'too few gems: rejected');
-assert.strictEqual(G('save.shop.gems'), 10, 'nothing charged when short');
+assert.strictEqual(G('save.shards'), 10, 'nothing charged when short');
 assert.strictEqual(G('save.shop.owned.includes("b_neon")'), false, 'nothing granted when short');
 
 /* ---- 5. the hitbox ring is P.r for every ball skin; drawing a skin never changes P.r ---- */
@@ -130,18 +130,18 @@ for (const bad of ['not json{', '', '"a string"', '[1,2,3]', 'null', '12', 'true
   sane(sh, 'bad data ' + JSON.stringify(bad).slice(0, 40));
 }
 G('localStorage.getItem = () => ' + JSON.stringify('{"shop":{"owned":["b_plasma"],"equipped":{"ball":"b_plasma"},"gems":12.9}}'));
-assert.deepStrictEqual([J('loadSave().shop.equipped.ball'), J('loadSave().shop.gems')], ['b_plasma', 12], 'good data survives (gems floored)');
+assert.deepStrictEqual([J('loadSave().shop.equipped.ball'), J('loadSave().shards'), J('loadSave().shop.gems')], ['b_plasma', 12, 0], 'good data survives (gems floored)');
 G('localStorage.getItem = () => null');
 
 /* ---- 8. pressing a button twice never charges twice (the real buttons: shopDoBuy, a bundle, shopAct) ---- */
-G('save.shop = shopMigrate(null); save.shop.gems = 5000; shopOpenFlag = true; shopTab = "ball"');
+G('save.shop = shopMigrate(null); save.shards = 5000; shopOpenFlag = true; shopTab = "ball"');
 for (const id of ['b_plasma', 't_ribbon', 'f_confetti', 'bd_starter']) {
-  const price = J('shopPriceOf(SHOP_BY_ID["' + id + '"])'), g0 = G('save.shop.gems');
+  const price = J('shopPriceOf(SHOP_BY_ID["' + id + '"])'), g0 = G('save.shards');
   G('shopSel = "' + id + '"; shopDoBuy(SHOP_BY_ID["' + id + '"], ' + price + '); shopDoBuy(SHOP_BY_ID["' + id + '"], ' + price + ')');
-  assert.strictEqual(G('save.shop.gems'), g0 - price, id + ': two presses charged ' + (g0 - G('save.shop.gems')) + ', expected one price (' + price + ')');
+  assert.strictEqual(G('save.shards'), g0 - price, id + ': two presses charged ' + (g0 - G('save.shards')) + ', expected one price (' + price + ')');
   assert.strictEqual(J('shopCanBuy("' + id + '", ' + price + ').reason'), 'owned', id + ': after buying it reads as owned');
 }
-{ const g0 = G('save.shop.gems'); for (let i = 0; i < 5; i++) J('shopBuy("b_neon", 100)'); assert.strictEqual(G('save.shop.gems'), g0 - 100, 'five direct buys of one item charge once'); }
+{ const g0 = G('save.shards'); for (let i = 0; i < 5; i++) J('shopBuy("b_neon", 100)'); assert.strictEqual(G('save.shards'), g0 - 100, 'five direct buys of one item charge once'); }
 
 /* ---- 9. the daily shelf: same date -> same shelf, own RNG ---- */
 const shelfFor = d => { G('localDateKey = () => ' + JSON.stringify(d) + '; shelfCache = null'); return J('shopShelf()'); };
@@ -169,7 +169,7 @@ G('save.shop = shopMigrate(null)');
 { /* shop code does not move a level: the same level before and after buying, equipping, drawing effects and rolling shelves */
   const layout = () => { G('startRun(4); generate(-cfg.goal-400)'); return G('JSON.stringify([anchors.map(a => [a.x, a.y, a.type]), barriers, gems, zones])'); };
   const before = layout();
-  G('save.shop = shopMigrate(null); save.shop.gems = 3000; shopBuy("b_plasma", 250); shopEquip("b_plasma"); for (let d = 1; d < 20; d++) { localDateKey = () => "2026-05-" + (10 + d); shelfCache = null; shopShelf(); } skSpawnFx("f_confetti", "death", 10, 10, 0)');
+  G('save.shop = shopMigrate(null); save.shards = 3000; shopBuy("b_plasma", 250); shopEquip("b_plasma"); for (let d = 1; d < 20; d++) { localDateKey = () => "2026-05-" + (10 + d); shelfCache = null; shopShelf(); } skSpawnFx("f_confetti", "death", 10, 10, 0)');
   assert.strictEqual(layout(), before, 'level 5 is the same after shop activity');
   G('skFxClear()');
 }

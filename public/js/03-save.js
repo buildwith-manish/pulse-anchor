@@ -51,6 +51,8 @@ function loadSave() {
   s.hcHazards = s.hcHazards === true;
   if (!SKINS.some(k => k.id === s.skin)) s.skin = 'core';
   s.shop = shopMigrate(s.shop);
+  /* one currency: gems from older saves move into shards (the number on the home screen) */
+  s.shards = (Number(s.shards) || 0) + s.shop.gems; s.shop.gems = 0;
   return s;
 }
 
@@ -101,15 +103,15 @@ function shopCanBuy(id, price) {
   else if (shopOwns(id)) return { ok: false, reason: 'owned' };
   if (it.unlock === 'bundle' && it.slot !== 'bundle') return { ok: false, reason: 'bundle-only' };   // a bundle is bought itself; only items sold in a bundle are bundle-only
   if ((it.unlock === 'achievement' || it.unlock === 'daily') && !shopProgress(it).ok) return { ok: false, reason: 'locked' };
-  if (save.shop.gems < ((typeof price === 'number' && price >= 0 && price <= it.price) ? price : it.price)) return { ok: false, reason: 'gems' };
+  if (save.shards < ((typeof price === 'number' && price >= 0 && price <= it.price) ? price : it.price)) return { ok: false, reason: 'gems' };
   return { ok: true, reason: '' };
 }
 /* buying twice never charges twice: the owned check comes first and the charge + grant happen together */
 function shopBuy(id, price) {
   const c = shopCanBuy(id, price); if (!c.ok) return c;
   const it = SHOP_BY_ID[id], cost = (typeof price === 'number' && price >= 0 && price <= it.price) ? price : it.price;   // price may only be lower (daily shelf)
-  if (save.shop.gems < cost) return { ok: false, reason: 'gems' };
-  save.shop.gems -= cost;
+  if (save.shards < cost) return { ok: false, reason: 'gems' };
+  save.shards -= cost;
   for (const g of (it.slot === 'bundle' ? it.items.concat([id]) : [id])) if (!save.shop.owned.includes(g)) save.shop.owned.push(g);
   persist();
   return { ok: true, reason: '' };
@@ -123,7 +125,7 @@ function shopEquip(id) {
   save.shop.equipped[it.slot] = id; persist();
   return { ok: true, reason: '' };
 }
-function shopAddGems(n) { n = Math.floor(n); if (!(n > 0)) return 0; save.shop.gems += n; persist(); return n; }
+function shopAddGems(n) { n = Math.floor(n); if (!(n > 0)) return 0; save.shards += n; persist(); return n; }
 function shopSetGlow(level) { if (!SHOP_GLOW_LEVELS.includes(level)) return; save.shop.glowLevel = level; persist(); }
 let save = loadSave();
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };

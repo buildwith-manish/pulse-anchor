@@ -134,7 +134,7 @@ function shopCelebrate(it) {               // confetti ring on the live stage. S
   try { burst(x, y, 26, col, 340, 0.9, 7); burst(x, y, 14, '#ffffff', 220, 0.7, 5); ringFx(x, y, col, 150, 0.7); } catch (e) { /* decoration only */ }
 }
 function shopRenderTop() {
-  const g = save.shop.gems, chip = $('shopGems').parentNode;
+  const g = save.shards, chip = $('shopGems').parentNode;
   shopGemTween(shopLastGems, g);
   if (shopLastGems >= 0 && g !== shopLastGems) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); setTimeout(() => chip.classList.remove('pop'), 650); }
   shopLastGems = g;
@@ -142,7 +142,7 @@ function shopRenderTop() {
   if (it) {
     const st = shopStatus(it), rar = SHOP_RARITY[it.rarity], eq = st.kind === 'equipped';
     $('shopNowName').textContent = shopCompare ? 'Equipped' : it.name; $('shopNow').style.setProperty('--rar', rar.col);
-    $('shopNowState').textContent = shopCompare ? 'Your current look. Let go to go back.' : eq ? 'Equipped' : st.kind === 'owned' ? 'Owned, previewing' : st.kind === 'price' ? 'Previewing, not yours yet \u00B7 ' + shopPriceOf(it) + ' gems' : 'Previewing, not yours yet';
+    $('shopNowState').textContent = shopCompare ? 'Your current look. Let go to go back.' : eq ? 'Equipped' : st.kind === 'owned' ? 'Owned, previewing' : st.kind === 'price' ? 'Previewing, not yours yet \u00B7 ' + shopPriceOf(it) + ' shards' : 'Previewing, not yours yet';
     $('shopNow').classList.toggle('eq', eq || shopCompare);
   }
   document.querySelectorAll('#shopTabs [role=tab]').forEach(t => {
@@ -177,7 +177,7 @@ function shopRenderRow() {                // ONE horizontally scrolling row of t
     const st = shopStatus(it), b = document.createElement('button'), rar = SHOP_RARITY[it.rarity], price = shopPriceOf(it), sale = price < it.price;
     b.type = 'button'; b.className = 'sTh ' + it.rarity + (it.id === shopSel ? ' sel' : '') + ' st-' + st.kind + (it.slot === 'bundle' ? ' bundle' : ''); b.dataset.id = it.id; b.dataset.r = it.rarity; b.style.setProperty('--rar', rar.col);
     b.setAttribute('aria-pressed', it.id === shopSel ? 'true' : 'false');
-    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? price + ' gems' + (sale ? ', ' + off.slice(1) + ' off on today\u2019s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
+    b.setAttribute('aria-label', it.name + ', ' + rar.name + ' ' + SHOP_SLOT_ONE[it.slot] + ', ' + (st.kind === 'price' ? price + ' shards' + (sale ? ', ' + off.slice(1) + ' off on today\u2019s shelf, was ' + it.price : '') : st.kind === 'locked' ? 'locked: ' + it.req.hint : st.text));
     const tile = document.createElement('span'); tile.className = 'tile';
     if (st.kind === 'locked') tile.classList.add('locked');
     tile.appendChild(shopThumbCanvas(it, it.slot === 'bundle' ? 168 : 112, 84));      // 4:3 tile (bundles 16:8); the real size is read again when the card is registered
@@ -186,7 +186,7 @@ function shopRenderRow() {                // ONE horizontally scrolling row of t
     if (st.kind === 'locked') { const m = document.createElement('span'); m.className = 'tag lk'; m.innerHTML = ico('lock', 'in') + 'Locked'; tile.appendChild(m); }
     b.appendChild(tile);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; b.appendChild(nm);
-    const pp = document.createElement('span'); pp.className = 'pp' + (st.kind === 'price' && save.shop.gems < price ? ' short' : '');   // state / price UNDER the name, like the reference
+    const pp = document.createElement('span'); pp.className = 'pp' + (st.kind === 'price' && save.shards < price ? ' short' : '');   // state / price UNDER the name, like the reference
     pp.innerHTML = st.kind === 'price' ? ico('gem', 'in') + '<b>' + price + '</b>' + (sale ? '<s>' + it.price + '</s>' : '')
       : st.kind === 'locked' ? ico('lock', 'in') + '<b>' + shopProgress(it).have + ' / ' + shopProgress(it).goal + '</b>' : st.kind === 'bundle' ? '<b>In a bundle</b>'
       : st.kind === 'equipped' ? ico('check', 'in') + '<b>Equipped</b>' : ico('check', 'in') + '<b>Owned</b>';
@@ -222,9 +222,9 @@ function shopRenderFoot() {                // the bottom bar: name, rarity, one 
   else {
     const c = shopCanBuy(it.id, price);
     if (c.reason === 'gems') {                                          // stays tappable so the message (and how to earn) can be heard / seen
-      label = 'NEED ' + (price - save.shop.gems) + ' MORE GEMS'; btn.setAttribute('aria-disabled', 'true'); cls += ' dim meter';
-      btn.style.setProperty('--fill', Math.max(4, Math.round(save.shop.gems / price * 100)) + '%');          // how close you are, as a fill behind the label
-    } else { buyPrice = price; label = it.slot === 'bundle' ? 'BUY BUNDLE' : 'BUY & EQUIP'; aria = (it.slot === 'bundle' ? 'Buy bundle ' : 'Buy and equip ') + it.name + ' for ' + price + ' gems'; }
+      label = 'NEED ' + (price - save.shards) + ' MORE SHARDS'; btn.setAttribute('aria-disabled', 'true'); cls += ' dim meter';
+      btn.style.setProperty('--fill', Math.max(4, Math.round(save.shards / price * 100)) + '%');          // how close you are, as a fill behind the label
+    } else { buyPrice = price; label = it.slot === 'bundle' ? 'BUY BUNDLE' : 'BUY & EQUIP'; aria = (it.slot === 'bundle' ? 'Buy bundle ' : 'Buy and equip ') + it.name + ' for ' + price + ' shards'; }
   }
   info.innerHTML = html;
   btn.disabled = dis; btn.className = cls;

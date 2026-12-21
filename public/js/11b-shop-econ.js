@@ -3,7 +3,7 @@
    11b. SHOP ECONOMY + FLOW  (cosmetics only; every number lives in SHOP_ECON / SHOP_PRICES in 02b-items.js)
    Gem rewards touch ONLY save.shop. The daily shelf uses its OWN date-seeded RNG (never the level RNG), so levels stay byte-identical.
    ====================================================================== */
-const SHOP_EARN_TEXT = 'Earn gems: clear levels (+' + SHOP_ECON.clear + '), clear with no hits (+' + SHOP_ECON.noHit + '), finish the daily challenge (+' + SHOP_ECON.dailyFirst +
+const SHOP_EARN_TEXT = 'Earn shards: clear levels (+' + SHOP_ECON.clear + '), clear with no hits (+' + SHOP_ECON.noHit + '), finish the daily challenge (+' + SHOP_ECON.dailyFirst +
   '), and your first clear of a level with gravity wells, switches or portals (+' + SHOP_ECON.tier + ' each).';
 
 /* ---------- earning ---------- */
@@ -12,7 +12,7 @@ function shopGemLine(res) {                                    // one line on th
   if (!el) { el = document.createElement('div'); el.id = 'lcGems'; const ref = $('lcNoHit'); if (ref && ref.parentNode) ref.parentNode.insertBefore(el, ref.nextSibling); else return; }
   if (!res || !res.gems) { el.classList.add('hide'); el.textContent = ''; return; }
   el.classList.remove('hide');
-  el.innerHTML = ico('gem', 'in') + '<b>+' + res.gems + ' gems</b> <span>' + res.notes.join(' \u00B7 ') + '</span>';
+  el.innerHTML = ico('gem', 'in') + '<b>+' + res.gems + ' shards</b> <span>' + res.notes.join(' \u00B7 ') + '</span>';
 }
 function shopClearRewards(o) {                                 // o: { seq, n, bonus, noHit }
   try {
@@ -80,9 +80,9 @@ function shopSheetEnsure() {
 function shopSheetOpen(it, price) {
   shopSheetEnsure(); sheetItem = it; sheetPrice = price; sheetOpenAt = performance.now();
   $('shopSheetT').textContent = 'Buy ' + it.name + '?';
-  $('shopSheetP').innerHTML = SHOP_RARITY[it.rarity].name + ' ' + SHOP_SLOT_ONE[it.slot] + ' \u00B7 ' + ico('gem', 'in') + price + ' gems. You will have ' + (save.shop.gems - price) + ' left.' + (it.slot === 'bundle' ? '' : ' It is equipped right away.') + (it.slot === 'bundle' ? ' Includes: ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.' : '');
+  $('shopSheetP').innerHTML = SHOP_RARITY[it.rarity].name + ' ' + SHOP_SLOT_ONE[it.slot] + ' \u00B7 ' + ico('gem', 'in') + price + ' shards. You will have ' + (save.shards - price) + ' left.' + (it.slot === 'bundle' ? '' : ' It is equipped right away.') + (it.slot === 'bundle' ? ' Includes: ' + it.items.map(id => SHOP_BY_ID[id].name).join(', ') + '.' : '');
   $('btnSheetYes').innerHTML = (it.slot === 'bundle' ? 'BUY' : 'BUY & EQUIP') + ' \u00B7 ' + price + ' ' + ico('gem', 'in');
-  $('btnSheetYes').setAttribute('aria-label', 'Buy ' + (it.slot === 'bundle' ? '' : 'and equip ') + it.name + ' for ' + price + ' gems');
+  $('btnSheetYes').setAttribute('aria-label', 'Buy ' + (it.slot === 'bundle' ? '' : 'and equip ') + it.name + ' for ' + price + ' shards');
   $('shopSheet').classList.remove('hide'); $('btnSheetYes').focus();
 }
 function shopSheetClose() { const d = $('shopSheet'); if (d && !d.classList.contains('hide')) { d.classList.add('hide'); const b = $('btnShopAct'); if (b) b.focus(); } sheetItem = null; }
@@ -96,7 +96,7 @@ function shopAnim(slot) {                                       // class-based p
 }
 function shopDoBuy(it, price) {
   const r = shopBuy(it.id, price);
-  if (!r.ok) { Snd.deny(); shopSay(r.reason === 'gems' ? 'Not enough gems.' : 'Cannot buy that.'); shopRender(); return; }
+  if (!r.ok) { Snd.deny(); shopSay(r.reason === 'gems' ? 'Not enough shards.' : 'Cannot buy that.'); shopRender(); return; }
   Snd.starEarn(); Haptic.buzz('star');
   if (it.slot === 'bundle') { shopSel = it.items[0]; shopTab = SHOP_BY_ID[it.items[0]].slot; shopSay(it.name + ' bought. Its items are yours. Tap Equip to wear one.'); }
   else { shopEquip(it.id); shopSay(it.name + ' bought and equipped.'); }              // one tap: buying also equips (the item is yours to swap back any time)
@@ -109,8 +109,8 @@ function shopDoEquip(it) {
   Snd.ready(); Haptic.buzz('latch'); shopSay(it.name + ' equipped.'); shopRender(); shopAnim(it.slot); shopToast(it.name + ' equipped', 'eq');
 }
 function shopNeedMsg(it) {
-  const need = shopPriceOf(it) - save.shop.gems;
-  return 'You need ' + need + ' more gems for ' + it.name + '. ' + SHOP_EARN_TEXT;
+  const need = shopPriceOf(it) - save.shards;
+  return 'You need ' + need + ' more shards for ' + it.name + '. ' + SHOP_EARN_TEXT;
 }
 function shopAct() {                                            // the one bottom button: Buy & equip / Equip (two taps: select, then this)
   const it = shopSelItem(); if (!it) return;
