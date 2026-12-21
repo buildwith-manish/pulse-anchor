@@ -866,6 +866,20 @@ function drawRope() {
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;      // (the faint reach circle around the anchor is no longer drawn)
 }
 
+/* Boost flight: speed streaks behind the ball while it flies faster than any normal release (drawing only; nothing here touches the simulation). */
+function drawBoostStreaks() {
+  if (!P.bfly || P.anchor || prefersReducedMotion) return;
+  const sp = Math.hypot(P.vx, P.vy); if (sp < MAX_FLY * 0.6) return;
+  const k = clamp((sp - MAX_FLY * 0.6) / (MAX_FLY * 0.6), 0, 1), ux = P.vx / sp, uy = P.vy / sp, nx = -uy, ny = ux, lc = ctx.lineCap;
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = '#7dffbf';
+  for (let i = 0; i < 5; i++) {
+    const off = (i - 2) * 7, len = (46 + 26 * ((i * 37) % 3)) * (0.6 + 0.6 * k);
+    ctx.globalAlpha = 0.75 * k * (1 - Math.abs(i - 2) * 0.22); ctx.lineWidth = i === 2 ? 3 : 1.8;
+    ctx.beginPath(); ctx.moveTo(P.x + nx * off - ux * 14, P.y + ny * off - uy * 14); ctx.lineTo(P.x + nx * off - ux * (14 + len), P.y + ny * off - uy * (14 + len)); ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = lc;
+}
+
 function drawTrail() {
   if (trN < 2) return;
   const sk = curSkin(), od = P.od > 0 || (P.anchor && P.charge >= OD_T);
@@ -1078,7 +1092,7 @@ function render() {
   if (state === 'playing') drawWellHint();
   if (!fogR) { for (const a of anchors) if (a.y > top - 80 && a.y < bot + 80) drawAnchor(a); }
   if (!shopRope) drawRope();
-  if (state !== 'dead') { if (!shopTrail) drawTrail(); drawPlayer(); if (SK_HITBOX) skHitbox(); }
+  if (state !== 'dead') { if (!shopTrail) drawTrail(); drawBoostStreaks(); drawPlayer(); if (SK_HITBOX) skHitbox(); }
   drawParts(); drawPops();
 
   // screen-space overlays

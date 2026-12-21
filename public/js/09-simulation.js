@@ -236,7 +236,7 @@ function flightStep(b, dt, onWall) {
   b.x += b.vx * dt; b.y += b.vy * dt;
   if (portals.length) { if (b.pcd > 0) b.pcd -= dt; else portalHop(b); }                                     // portals (free flight only; velocity is untouched: same speed and direction)
   const sp = Math.hypot(b.vx, b.vy);
-  const lim = MAX_FLY * 1.15;
+  const lim = MAX_FLY * (b.bfly ? CFG.BOOST_FLY : 1.15);        // a ball released from a green anchor flies faster than any other
   if (sp > lim) { b.vx *= lim / sp; b.vy *= lim / sp; }
   // soft side rails
   if (b.x < b.r) { b.x = b.r; if (b.vx < -100 && onWall) onWall(); b.vx = Math.abs(b.vx) * 0.7; }
@@ -251,7 +251,7 @@ let _laSaved = new Float64Array(64);
 function lookAheadAnchor(dt) {
   const n = Math.max(1, Math.ceil(dt / 0.0167)), sdt = dt / n, t1 = time + sdt;
   const ball = _laBall;
-  ball.x = P.x; ball.y = P.y; ball.vx = P.vx; ball.vy = P.vy; ball.r = P.r; ball.boosted = P.boosted; ball.pcd = P.pcd; ball.hop = 0; ball.pin = P.pin;
+  ball.x = P.x; ball.y = P.y; ball.vx = P.vx; ball.vy = P.vy; ball.r = P.r; ball.boosted = P.boosted; ball.bfly = P.bfly; ball.pcd = P.pcd; ball.hop = 0; ball.pin = P.pin;
   flightStep(ball, sdt);
   /* moving anchors are put where they will be for the pick, then put back (the old code picked from copies of them) */
   const cnt = anchors.length;
@@ -298,7 +298,7 @@ function updateWellHint() {
   for (let i = 0; i < portals.length && !near; i++) { const p = portals[i]; if (Math.min(Math.hypot(p.a.x - P.x, p.a.y - P.y), Math.hypot(p.b.x - P.x, p.b.y - P.y)) < 800) near = true; }
   if (!near) return;
   const b = _hintBall;
-  b.x = P.x; b.y = P.y; b.vx = P.vx; b.vy = P.vy; b.r = P.r; b.boosted = P.boosted; b.pcd = P.pcd; b.hop = 0; b.pin = P.pin;
+  b.x = P.x; b.y = P.y; b.vx = P.vx; b.vy = P.vy; b.r = P.r; b.boosted = P.boosted; b.bfly = P.bfly; b.pcd = P.pcd; b.hop = 0; b.pin = P.pin;
   releaseKick(b, P.anchor, P.charge >= OD_T);
   for (let i = 1; i <= HINT_STEPS; i++) {
     const hx = b.x, hy = b.y;
@@ -318,7 +318,7 @@ function latch(a, silent) {
   const vt = clamp(Math.max(Math.abs(P.vx * tx + P.vy * ty), sp * 0.75, 260), 0, MAX_ORBIT);
   P.vx = tx * vt; P.vy = ty * vt;
   P.anchor = a; P.R = d; P.Rt = clamp(d, 85, 135);
-  P.charge = 0; P.pinged = false; P.buffer = 0; P.pcd = 0; P.hop = 0; P.pin = 0;
+  P.charge = 0; P.pinged = false; P.buffer = 0; P.pcd = 0; P.hop = 0; P.pin = 0; P.bfly = false;
   a.latched = true; a.crack = 0; lastLatched = a;
   if (TUT.active && TUT.demo && !silent) TUT.demo = false;   // player took over: stop demoing
   ringFx(a.x, a.y, anchorCol(a), 60, 0.4);
@@ -333,13 +333,14 @@ function releaseKick(b, a, charged) {
   b.vx *= m; b.vy *= m;
   if (a.type === 'moving') b.vx += a.vx * 0.8;                   // inherit track momentum
   if (a.type === 'boost') { b.vx *= CFG.BOOST_LAUNCH; b.vy *= CFG.BOOST_LAUNCH; }   // green boost anchor: extra launch speed
-  const sp = Math.hypot(b.vx, b.vy), cap = a.type === 'boost' ? MAX_FLY * 1.15 : MAX_FLY;      // a boost release may be faster than any other (the free-flight limit)
+  const sp = Math.hypot(b.vx, b.vy), cap = a.type === 'boost' ? MAX_FLY * CFG.BOOST_FLY : MAX_FLY;      // a boost release may be faster than any other
   if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
 }
 function releaseTether(forced) {
   const a = P.anchor; if (!a) return;
   const charged = P.charge >= OD_T;
   releaseKick(P, a, charged);
+  P.bfly = a.type === 'boost';
   if (a.type === 'boost') { pop(P.x, P.y - 56, 'BOOST!', '#3dff9a', 16); ringFx(P.x, P.y, '#3dff9a', 110, 0.45); }
   if (charged) {
     P.od = OD_TIME; combo++;
@@ -553,7 +554,7 @@ function relocate(od, at) {               // at: put the ball back at this ancho
     if (d < bd) { bd = d; best = a; }
   }
   if (best) { P.x = best.x; P.y = best === at ? best.y + 120 : Math.min(best.y + 120, P.bestY + 480); } else { P.x = W / 2; P.y = P.bestY + 300; }
-  P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; P.pcd = 0; P.hop = 0; P.pin = 0; trailClear();
+  P.vx = 0; P.vy = -380; P.anchor = null; P.target = null; P.charge = 0; P.od = od; P.buffer = 0; P.pcd = 0; P.hop = 0; P.pin = 0; P.bfly = false; trailClear();
   P.bestY = Math.min(P.bestY, P.y);
   for (let i = 0; i < switches.length; i++) switches[i].timer = 0;          // switches: every gate is on again after a respawn
   barriers = barriers.filter(b => Math.abs((b.kind === 'gate' ? b.y : b.y + b.h / 2) - P.y) > 260);

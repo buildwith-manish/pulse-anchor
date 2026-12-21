@@ -125,9 +125,10 @@ const CFG = {
   GOAL_PTS: 1500,
   WIND_ACCEL: 480,         // sideways push in a wind zone (px/s^2)
   BOOST_CHARGE: 2.4,       // boost anchors charge this much faster
-  BOOST_SAFE: 600,        // a green anchor with a hazard within this many px above it becomes a normal anchor (its strength is unchanged); grew with the faster boost
+  BOOST_SAFE: 900,        // a green anchor with a hazard within this many px above it becomes a normal anchor (its strength is unchanged); grew with the faster boost
   BOOST_LAUNCH: 1.3,       // and add this much launch speed
   BOOST_ACCEL: 1.5,        // and its swing builds up this many times as fast
+  BOOST_FLY: 1.55,         // after a boost release the ball may fly up to MAX_FLY * this (every other flight is capped at MAX_FLY * 1.15)
   BOOST_MIN: 1.5,          // the slowest swing on a green anchor is this much faster than the slowest swing on any other anchor (fast from the first moment)
   BOOST_ORBIT: 1.3,        // on a green anchor the ball swings this much faster (higher floor and ceiling, quicker build-up); a boost release may reach MAX_FLY * 1.15
   SPIN_LEN: 66,            // half length of a rotating laser
