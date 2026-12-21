@@ -1045,11 +1045,12 @@ function roundRect(x, y, w, h, r) {
 const FOG_STOPS = [0, 'rgba(4,6,20,0)', 0.8, 'rgba(4,6,20,0)', 0.93, 'rgba(4,6,20,0.5)', 1, 'rgba(4,6,20,0.97)'];
 function drawFog(top, bot, left, right, R) {
   const r = R * (prefersReducedMotion ? 1 : 1 + 0.7 * clamp(1 - time / 1.6, 0, 1));
+  const br = cfg.n > 43 && !prefersReducedMotion ? 1 + 0.08 * (1 + Math.sin(time * 1.6)) : 1;   // later fog levels breathe, never below R
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  ctx.translate(P.x, P.y);                                                   // the gradient is built once, relative to the ball
+  ctx.translate(P.x, P.y); ctx.scale(br, br);                                                   // the gradient is built once, relative to the ball
   ctx.fillStyle = rad('fog', 0, 0, 0, 0, 0, r, FOG_STOPS);
-  ctx.fillRect(left - P.x, top - P.y, right - left, bot - top);
-  ctx.translate(-P.x, -P.y);
+  ctx.fillRect((left - P.x) / br, (top - P.y) / br, (right - left) / br, (bot - top) / br);
+  ctx.scale(1 / br, 1 / br); ctx.translate(-P.x, -P.y);
 }
 const OD_STOPS = [0, 'rgba(255,190,50,0)', 1, 'rgba(255,190,50,1)'], DANGER_STOPS = [0, 'rgba(255,30,70,1)', 1, 'rgba(255,30,70,0)'], BANNER_STOPS = [0, 'rgba(255,30,60,1)', 1, 'rgba(255,30,60,0)'];
 function render() {
