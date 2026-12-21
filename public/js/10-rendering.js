@@ -608,6 +608,12 @@ function drawMine(b) {
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = b.safe ? 0.12 : 0.2; ctx.strokeStyle = LASER_RED; ctx.lineWidth = 2; ctx.setLineDash(DASH_MINE); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(b.baseCx - b.amp, b.cy); ctx.lineTo(b.baseCx + b.amp, b.cy); ctx.stroke(); ctx.setLineDash(DASH_NONE);
+  const st = mineState(b);
+  if (st < 2) {      // harmless: no spikes, hollow. Warning: a blinking amber ring (steady under reduced motion)
+    ctx.globalAlpha = st ? (prefersReducedMotion || Math.sin(time * 24) > 0 ? 1 : 0.35) : 0.35;
+    ctx.strokeStyle = st ? '#ffb020' : LASER_RED; ctx.lineWidth = st ? 4 : 2;
+    ctx.beginPath(); ctx.arc(b.cx, b.cy, r, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; return;
+  }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow(LASER_GLOW, b.cx, b.cy, r * 3, 0.55 + 0.25 * pulse);
   ctx.globalCompositeOperation = 'source-over';

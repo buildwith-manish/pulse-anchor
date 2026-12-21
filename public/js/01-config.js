@@ -155,7 +155,7 @@ const FEATURES = [
   { id: 'boost',   t: 5.3, msg: 'NEW: BOOST ANCHORS', sub: 'The green ones boost you' },
   { id: 'wind',    t: 8.3, msg: 'NEW: WIND ZONES', sub: 'They push you sideways' },
   { id: 'spinner', msg: 'NEW: LASER FAN', sub: 'Swing between the blades' },
-  { id: 'mine',    msg: 'NEW: MINES', sub: 'Overdrive destroys them' },
+  { id: 'mine',    msg: 'NEW: MINES', sub: 'Red hurts, dim is safe' },
   { id: 'well',    msg: 'NEW: GRAVITY WELL', sub: 'Fly past, never touch the core' },
   { id: 'portal',  msg: 'NEW: PORTALS', sub: 'In one ring, out the other' },
   { id: 'switch',  msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' },

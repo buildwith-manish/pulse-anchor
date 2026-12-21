@@ -721,6 +721,8 @@ function updateLaserWarning(b, dt) {
   }
 }
 
+/* mine cycle (game time): 0 dim and harmless 1.5 s, 1 amber warning 0.5 s, 2 red and dangerous 1.2 s */
+const mineState = b => { const t = (time + (b.ph || 0)) % 3.2; return t < 1.5 ? 0 : t < 2 ? 1 : 2; };
 function mineBreak(b) {
   b.alive = false;
   burst(b.cx, b.cy, 16, '#ffb347', 340, 0.55, 9); burst(b.cx, b.cy, 8, '#ffffff', 260, 0.4, 7);
@@ -873,7 +875,7 @@ function step(dt) {
     } else if (b.kind === 'mine') {
       if (b.alive === false || Math.abs(P.y - b.cy) > 80) continue;
       if (Math.hypot(P.x - b.cx, P.y - b.cy) < pr + b.r - 2) {
-        if (smashing) mineBreak(b); else { die('mine'); return; }
+        if (smashing) mineBreak(b); else if (mineState(b) === 2) { die('mine'); return; }
       }
     } else if (b.kind === 'spinner') {
       if (!laserLive(b)) continue;                              // still warming up: cannot hurt yet
