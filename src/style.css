@@ -360,7 +360,12 @@ html.rm .btn{transition:none}
   #lcStars .lcStar{display:block;color:rgba(160,185,255,.2);transition:color var(--t-fast),filter var(--t-fast)}
   #lcStars .lcStar .ic{width:44px;height:44px;display:block}
   #lcStars .lcStar.got{color:var(--star);filter:drop-shadow(0 0 8px rgba(255,200,60,.55))}
-  #lcStars .lcStar.pop{animation:starPop 360ms cubic-bezier(.2,.9,.3,1.3) both}
+  /* a star earned now enters like a heart gained: the crystal fills from the bottom, bumps, and a gold ring opens around it (same timing as #lives .fill) */
+  #lcStars .lcStar,#fnStars .lcStar{position:relative}
+  #lcStars .lcStar.pop>.ic,#fnStars .lcStar.pop>.ic{animation:heartFill .6s ease-out both,heartBump .6s ease-out}
+  #lcStars .lcStar.pop::after,#fnStars .lcStar.pop::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid #ffd24a;opacity:0;pointer-events:none;animation:starRing .6s .25s ease-out both}
+  @keyframes starRing{from{transform:scale(.6);opacity:.9}to{transform:scale(1.7);opacity:0}}
+  html.rm #lcStars .lcStar.pop>.ic,html.rm #fnStars .lcStar.pop>.ic,html.rm #lcStars .lcStar.pop::after,html.rm #fnStars .lcStar.pop::after{animation:none!important}
   @keyframes starPop{0%{transform:scale(.3);opacity:.3}60%{transform:scale(1.3);opacity:1}100%{transform:scale(1)}}
   html.rm .overlay:not(.hide),html.rm .overlay:not(.hide)>.panel,html.rm #map:not(.hide) #mapInfo,html.rm #lcStars .lcStar.pop,html.rm .achToast{animation:none!important}
 html.rm #hazBanner.in{animation:none!important;opacity:1;transform:translateX(-50%)}
@@ -780,7 +785,6 @@ html.rm-no .node{transition:transform .12s}
 #fnStars .lcStar{display:block;color:rgba(160,185,255,.2);transition:color .15s,filter .15s}
 #fnStars .lcStar .ic{width:44px;height:44px;display:block}
 #fnStars .lcStar.got{color:var(--star,#ffd24a);filter:drop-shadow(0 0 8px rgba(255,200,60,.55))}
-#fnStars .lcStar.pop{animation:starPop 360ms cubic-bezier(.2,.9,.3,1.3) both}
 #finish .big{font-size:clamp(22px,7vw,30px);line-height:1.15;margin:6px 0 4px}
 html.rm #fnStars .lcStar.pop{animation:none!important}
 html.rm #fnStars .lcStar{transition:none!important}
