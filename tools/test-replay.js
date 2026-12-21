@@ -18,6 +18,7 @@ for (const c of cases) {
   const tag = `[${c.name}] `;
   const G = load(); G('document.querySelectorAll = () => []');
   G('localDateKey = () => "2025-01-15"; save.tutDone = true; save.unlocked = 99; save.shards = 50; save.stars = {}; save.goals = {}');
+  G('globalThis.reward = 0; { const add = shopAddGems; globalThis.shopAddGems = shopAddGems = n => { globalThis.reward += n; return add(n); }; }');   // clear / daily rewards share the balance
   const layoutAfter = frames => { G(`generate(-cfg.goal - 400)`); return G(LAYOUT); };
   const fresh = (() => { const g = load(); g('localDateKey = () => "2025-01-15"; save.tutDone = true'); g(`startRun(${c.stage}); generate(-cfg.goal - 400)`); return g(LAYOUT); })();
 
@@ -32,7 +33,7 @@ for (const c of cases) {
   const bestStarsRun1 = G('(state = "playing", P.bestY = -cfg.goal - 5, startFinish(), levelComplete(), (save.stars[seq] || 0))');
   assert.strictEqual(G('state'), 'clear', tag + 'did not reach the clear screen');
   const bankedAfterClear = G('save.shards'), runAtClear = G('runShards');
-  assert.strictEqual(bankedAfterClear, 50 + runAtClear, tag + 'clear did not bank the whole run exactly once');
+  assert.strictEqual(bankedAfterClear, 50 + runAtClear + G('globalThis.reward'), tag + 'clear did not bank the whole run exactly once');
   G('bankRun(); bankRun()');
   assert.strictEqual(G('save.shards'), bankedAfterClear, tag + 'banking twice added shards');
   if (!daily) assert.ok(bestStarsRun1 >= (bonus ? 1 : 1), tag + 'no stars recorded');
@@ -57,7 +58,7 @@ for (const c of cases) {
   assert.strictEqual(G('state'), 'clear', tag + 'replay did not reach the clear screen');
   assert.ok((G('save.stars[seq] || 0')) >= stars1, tag + 'replay lowered the best stars');
   const extra2 = (!bonus && !daily) ? 3 + G('cfg.n') : 0;                    // the per-clear bonus is not the goal reward
-  const expected = bankedAfterClear + G('runShards');
+  const expected = 50 + runAtClear + G('runShards') + G('globalThis.reward');
   assert.strictEqual(G('save.shards'), expected, tag + 'run 2 shards were not banked exactly once (' + G('save.shards') + ' vs ' + expected + ')');
   G('bankRun()'); G('bankRun()');
   assert.strictEqual(G('save.shards'), expected, tag + 'banking again changed the total');
