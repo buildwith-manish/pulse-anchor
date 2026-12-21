@@ -9,7 +9,7 @@
    tempo-synced feedback delay, so sound/music toggles stay independent.
    ====================================================================== */
 const Portal = {
-  ads: false,              // TEMPORARY: ads are off while testing. Set to true before publishing.
+  ads: true,               // Poki / CrazyGames ads. With no SDK ad available, play goes on as normal.
   pokiReady: false,        // window.PokiSDK.init() has finished successfully (it fails when the SDK is blocked, e.g. by an ad blocker)
   adActive: false,         // a video ad is on screen or being asked for: the game ignores all input until it ends
   touched: false,          // the player has pressed something: until then gameplayStart is held back (Poki counts play from the first input)
