@@ -16,8 +16,8 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
 ## Steps
 | Step | Status | Commit |
 |---|---|---|
-| 1/6 audit, verify task, CI jobs | done (CI run: see Push log) | see Push log |
-| 2/6 motion core, live drawing and hit test, windows.js and bots | pushed, CI check running | see Push log |
+| 1/6 audit, verify task, CI jobs | done (run 50740387113 green) | 23a488f |
+| 2/6 motion core, live drawing and hit test, windows.js and bots | done (run 50742011510 green) | 16d7d63 |
 | 3/6 beat grammar, scripts, schedule, caps | not started | |
 | 4/6 test-motion.js, CI complete, identity | not started | |
 | 5/6 verify loops, 300-run, hashes | not started | |
@@ -36,7 +36,7 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
   (level 50 40% vs level 40 37%; see level-beats.md "Owner decision"), so rules a, d, e, f stay informational and rule 6 replaces "lowest".
 - A gate without motion data keeps the old sway. A gate WITH motion data replaces it.
 - Level 50: SLIDE only up to rating 2 (the fog / final boss rule wins over "STEP on 45, 48, 50").
-- "First visible" = a fixed world distance below the gate, not the screen edge (screen height differs per device; determinism). Value chosen in step 2.
+- "First visible" = a fixed world distance below the gate, not the screen edge (screen height differs per device; determinism). MOTION.see = 520.
 - A relocate after a lost life must reset gate clocks.
 
 ## Open items
@@ -46,3 +46,17 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
 
 ## Push log
 - 1/6: pushed to main as 23a488f. Run 50740387113 (runs=30) green: 118 jobs success, 15 skipped.
+- 2/6: pushed to main as a19e9d1 (ORBIT dwell test was wrong, fixed in d1a9b5a), then 16d7d63. Run 50742011510: 118 success, 15 skipped.
+
+## Step 2 - what was done
+- public/js/08d-motion.js (attachMotion, motionPose, updateGateMotion, reset, motionBand); step() and relocate() in 09-simulation.js; planner.js predicts moving gates; windows.js: worst phase of 24 over a full cycle, `--motion s1` preview; level-hash.js LEVEL_JS; tools/test-motion.js core checks.
+- Half-ranges are shortened so the opening never exceeds the speed cap (e.g. SHUTTLE A: about 87 / 107 / 122 px instead of 90 / 140 / 180).
+- Not done yet: reserved bands are only a function (motionBand); placement must use it in step 3. The band / windows / schedule checks of test-motion.js are step 4.
+
+## Measured (window preview, run 50742011510, motion forced on existing gates, geometry unchanged)
+- SLIDE rating 1: on most levels the lowest window is 300-400 ms. Levels 5, 18, 22, 29, 32, 42, 48, 50 have 1-2 gates at 0 ms: those gates need another beat, a wider gap or no motion.
+- SHUTTLE rating 1: 0 ms on EVERY gate of every gate level. The line travels into the swing of the anchor below / above (orbit radius 85-135 px, anchors about 180 below and 125 above).
+
+## Next step (3/6) - resume here
+- SHUTTLE needs its own gate move with more room. Try: a taller move in 08b-chunks.js used only by `h` / `o` beats, smaller A, inside the same cell height (no added length). Check reach with windows.js first.
+  If no spacing gives >= 150 ms, do not weaken the fairness rule; tell the owner that SHUTTLE and ORBIT cannot be built without changing movement or length.
