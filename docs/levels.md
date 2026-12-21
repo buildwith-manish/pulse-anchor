@@ -73,7 +73,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: G L B | beats: 11 | length: 15950 px (1595 m) | time: about 77 s
 - script: `R, G1, R, B1*, R, B1, L1, G1+B1, L2, B2+L1, FIN`
 ```
-. |G |. |B |. |B |L |GB|L |LB|FIN
+. |G |. |B |. |B |L |GB|L |L |FIN
 0 |1 |0 |1 |0 |1 |1 |1 |2 |2 |0  
 ```
 
@@ -120,7 +120,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: S B Wl | beats: 13 | length: 18850 px (1885 m) | time: about 91 s
 - script: `R, B1, R, S1, Wl1, R, S2+Wl1, B2+Wl3, R, B2+Wl2, B2+S1, Wl3, FIN`
 ```
-. |B |. |S |O |. |SO|BO|. |BO|SB|O |FIN
+. |B |. |S |O |. |SO|BO|. |BO|S |O |FIN
 0 |1 |0 |1 |1 |0 |2 |3 |0 |2 |2 |3 |0  
 ```
 
@@ -156,7 +156,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: B W Mi | beats: 13 | length: 18850 px (1885 m) | time: about 91 s
 - script: `R, B1, R, Mi1, W1, R, B2+W2, Mi3, R, Mi1+W2, B2+Mi1, W3, FIN`
 ```
-. |B |. |m |W |. |BW|m |. |mW|mB|W |FIN
+. |B |. |m |W |. |BW|m |. |mW|m |W |FIN
 0 |1 |0 |1 |1 |0 |2 |3 |0 |2 |2 |3 |0  
 ```
 
@@ -221,7 +221,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: M B Sw | beats: 13 | length: 18850 px (1885 m) | time: about 91 s
 - script: `R, B1, R, M1, Sw1, R, B2+Sw1, M1+Sw1, R, M2, B2+M1, Sw3, FIN`
 ```
-. |B |. |M |X |. |XB|XM|. |M |BM|X |FIN
+. |B |. |M |X |. |X |XM|. |M |BM|X |FIN
 0 |1 |0 |1 |1 |0 |2 |1 |0 |2 |2 |3 |0  
 ```
 
@@ -266,7 +266,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: L B Sw | beats: 13 | length: 18850 px (1885 m) | time: about 91 s
 - script: `R, B1, R, L1, Sw1, R, L1+Sw2, B2+L1, R, L2, Sw3, L3, FIN`
 ```
-. |B |. |L |X |. |LX|LB|. |L |X |L |FIN
+. |B |. |L |X |. |LX|L |. |L |X |L |FIN
 0 |1 |0 |1 |1 |0 |2 |2 |0 |2 |3 |3 |0  
 ```
 
@@ -340,7 +340,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 - mix: B Wl Sw | beats: 13 | length: 18850 px (1885 m) | time: about 91 s
 - script: `R, B1, R, Sw1, Wl1, R, B2+Sw1, Sw3+Wl3, R, B2+Wl2, Sw3+Wl3, Wl3, FIN`
 ```
-. |B |. |X |O |. |XB|XO|. |BO|XO|O |FIN
+. |B |. |X |O |. |X |XO|. |BO|XO|O |FIN
 0 |1 |0 |1 |1 |0 |2 |3 |0 |2 |3 |3 |0  
 ```
 
@@ -457,7 +457,7 @@ Time = length / 208 px/s (the measured speed, docs/progress/level-beats.md). Str
 ### Level 50 - slot 10, SB (boss level)
 
 - mix: L Sw P Fg | beats: 13 | length: 20300 px (2030 m) | time: about 98 s
-- script: `R, L1, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg2, P3+Fg3, BOSS`
+- script: `R, L1, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg3, P3+Fg3, BOSS`
 ```
 . |L |. |X |P |. |. |LX|P |L |X |P |BOSS
 0 |1 |0 |2 |1 |1 |0 |2 |2 |3 |3 |3 |B   

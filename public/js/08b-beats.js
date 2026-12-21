@@ -67,7 +67,7 @@ const BEAT_SCRIPTS = {
   47: 'R, M1, R, Ga1, M1, R, M1+Ga2, Ga3, R, M2, Ga2+M1, Ga3, FIN',
   48: 'R, F1, R, L1, P1, R, L1+P1, F3, L3, R, P2, F2+L1, P3, FIN',
   49: 'R, S1, R, Sw1, Wl1, R, S1+Sw1, Sw3+Wl3, R, S3+Wl3, Sw3+Wl3, FIN',
-  50: 'R, L1, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg2, P3+Fg3, BOSS'
+  50: 'R, L1, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg3, P3+Fg3, BOSS'
 };
 const BEAT_MECH = { G: 'glass', L: 'gate', F: 'fragile', M: 'moving', S: 'spinner', B: 'boost', W: 'wind', Ga: 'wind', Wl: 'well', Mi: 'mine', Sw: 'switch', P: 'portal', Sh: 'shrink', Fg: 'fog' };
 const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])$/;

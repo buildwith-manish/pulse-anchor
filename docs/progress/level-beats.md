@@ -349,3 +349,5 @@ Next: remaining-work items 3-8 (full verify run and fix loops, 300-run confirmat
 - Those three had one cause: commit 9a2b49a (green boost anchor, not part of this task) changed `daily 2026-02-09` on purpose. Checked: its parent equals BASE_SHA on every daily / bonus / Free layout; 9a2b49a introduces the only difference.
 - DEVIATION (identity): tools/identity-moved.js excuses exactly that layout at exactly that hash (verify.js identity for level-beats, test-order.js h). Any other change still fails (checked with a wrong pin).
 
+- identity pin: pushed to main as 56b4096
+- Tuning (rule 6): level 50 beat 11 Sw3+Fg2 -> Sw3+Fg3. Local 300 runs at 80 ms with CI's flagged seed ranges (reproduces CI exactly: 144/300 before): 120/300 = 40% after (lowest 37%, max 45%; boss floor 35%). L2+Sw2 did not fit; first L1 -> L2 gave 34% (under the boss floor). docs/levels.md regenerated.
