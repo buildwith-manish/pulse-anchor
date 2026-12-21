@@ -1,4 +1,4 @@
-# Level beats: bot results (run 50735689856, commit cac76a3)
+# Level beats: bot results (run 50738684158, commit e53f6ef)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run and clear time at 80 ms, Score = tools/difficulty.js botScore (100 - weighted clear rate), Load = hazard load of the script, D = Score + 0.35 x Load.
 Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 shards, own seed ranges). Sector = 1-10 ... 41-50; block = 1-5 ... 46-50.
@@ -54,7 +54,7 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 | 47 | 5 | normal | 100 | 100 | 100 | 0.02 | 86 | 0 | 55 | 19.3 | 60 |  |
 | 48 | 5 | normal | 100 | 83 | 35 | 1.02 | 88 | 27 | 57 | 47 | 60 |  |
 | 49 | 5 | pressure | 97 | 93 | 32 | 0.7 | 88 | 24 | 51 | 41.8 | 60 |  |
-| 50 | 5 | boss | 64 | 48 | 10 | 2.06 | 95 | 59 | 67 | 82.5 | 300* | final-rate |
+| 50 | 5 | boss | 59 | 40 | 5 | 2.22 | 95 | 66 | 67 | 89.5 | 300* |  |
 
 ## Block and sector averages (D and 80 ms clear rate)
 
@@ -69,16 +69,16 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 | Block 7 | 31-35 | 34.7 | -8.2 | 87.6 | 82 |
 | Block 8 | 36-40 | 36.1 | +1.5 | 86.8 | 91.2 |
 | Block 9 | 41-45 | 30.3 | -5.9 | 90.4 | 82.2 |
-| Block 10 | 46-50 | 40.4 | +10.1 | 84.8 | 84.4 |
+| Block 10 | 46-50 | 41.8 | +11.5 | 83.2 | 84.4 |
 | Sector 1 | 1-10 | 23.5 | - | 91.5 | 64.3 |
 | Sector 2 | 11-20 | 36.8 | +13.3 | 90.1 | 86.3 |
 | Sector 3 | 21-30 | 37.7 | +0.9 | 88.5 | 93.5 |
 | Sector 4 | 31-40 | 35.4 | -2.3 | 87.2 | 86.6 |
-| Sector 5 | 41-50 | 35.3 | -0.1 | 87.6 | 83.3 |
+| Sector 5 | 41-50 | 36 | +0.6 | 86.8 | 83.3 |
 
 ## PASS RULES (ENFORCED)
 
-- **FAIL** rule 6: level 50 clear rate 48% is 11 points above the lowest rate in the game (37%), max 8
+**All ENFORCED PASS RULES hold.**
 
 ## Informational (rules a, d, e, f -- never fail the job; judged by the human playtest instead)
 
@@ -95,7 +95,6 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 - rule d (informational): level 34 (D 22) is 5.7 easier than the other non-boss levels of its block (27.7), max 2
 - rule d (informational): level 39 (D 22.3) is 2.7 easier than the other non-boss levels of its block (25), max 2
 - rule f (informational): sector 4 averages D 35.4, not above sector 3 (37.7)
-- rule f (informational): sector 5 averages D 35.3, not above sector 4 (35.4)
 
 ## Top death spots at 80 ms (bosses and flagged levels)
 
@@ -108,4 +107,4 @@ Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 
 - level 35: boss at 90% x72, laser at 50% x19, rotor at 60% x2
 - level 40: boss at 90% x593, void at 40% x58, laser at 50% x22
 - level 45: boss at 90% x82, rotor at 60% x8
-- level 50: laser at 60% x234, boss at 90% x198, laser at 70% x78
+- level 50: laser at 60% x234, boss at 90% x194, laser at 70% x86
