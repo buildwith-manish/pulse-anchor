@@ -378,7 +378,7 @@ function releaseTether(forced) {
   }
   P.anchor = null; P.charge = 0;
   lastAnchor = a; lastAnchorT = time;
-  Snd.stopHum(); Snd.release(charged);
+  Snd.stopHum();                                  // no launch sound: the flight is silent
 }
 
 function loseCombo() { if (combo > 0) { combo = 0; pop(P.x, P.y - 30, 'COMBO LOST', '#ff8a9a', 15); bumpCombo(); Snd.comboLost(); } }
