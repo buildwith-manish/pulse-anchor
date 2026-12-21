@@ -863,8 +863,7 @@ function drawRope() {
   ctx.globalAlpha = 0.25; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(P.x, P.y); ctx.stroke();
   ctx.globalAlpha = 0.95; ctx.lineWidth = 2.5 + P.charge * 2.5; ctx.stroke();
   ctx.globalAlpha = 1; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.14; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(a.x, a.y, P.R, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;      // (the faint reach circle around the anchor is no longer drawn)
 }
 
 function drawTrail() {

@@ -432,8 +432,7 @@ function skDrawUnderHazards(top, bot, shopTrail, shopRope) {
   const a = P.anchor;
   if (shopRope && a && state !== 'dead') {
     skDrawRope(ctx, skEq('rope'), a.x, a.y, P.x, P.y, time, P.r, P.charge, P.charge >= OD_T);
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.14; ctx.strokeStyle = P.charge >= OD_T ? '#ffe27a' : '#7ff0ff'; ctx.lineWidth = 1.5;   // the reach ring the default rope also draws
-    ctx.beginPath(); ctx.arc(a.x, a.y, P.R, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;      // (no reach circle, same as the default rope)
   }
   skDrawFx(ctx, skNow(), P.r / 11, top, bot);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
