@@ -3,7 +3,7 @@
    10a. SKINS  (shop art: ball, trail, rope, release/death effects)
    PURE DRAWING. Takes the positions the game already has and draws on the game's canvas context.
    - No anchors, lane, lasers, wells, portals or switches are drawn here. No movement, grab, release, gravity or timing code.
-   - Ported from tools/reference/pulse-anchor-shop-preview-v2.html (art only). Names are sk-prefixed so they never clash with the
+   - Ported from tools/reference/swingburst-shop-preview-v2.html (art only). Names are sk-prefixed so they never clash with the
      game's own drawTrail / drawRope / drawPlayer.
    - Every glow and halo is multiplied by the glow level (Off 0 / Soft .4 / Full 1, default Soft) and uses the soft 'screen' blend.
    - Own deterministic hash (skRnd) for all randomness: never the level RNG (gr), never Math.random.

@@ -27,7 +27,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : pr
 /* ---------- pure parts (unit-tested in tools/test-difficulty.js) ---------- */
 
 /* The "Copy as text" payload of the hidden Level stats screen:
-     PULSE ANCHOR PLAYER STATS
+     SWINGBURST PLAYER STATS
      # local attempt log, nothing leaves this device
      # lv attempts clears per_clear avg_height_m avg_seconds top_death
      1\t12\t10\t1.2\t650\t61\t-
@@ -37,7 +37,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : pr
 function parseStats(txt) {
   const out = {};
   for (const line of String(txt).split(/\r?\n/)) {
-    if (!line || line[0] === '#' || line === 'PULSE ANCHOR PLAYER STATS') continue;
+    if (!line || line[0] === '#' || line === 'SWINGBURST PLAYER STATS') continue;
     const f = line.split('\t');
     if (f.length < 6) continue;
     const lv = f[0] === 'daily' ? 0 : parseInt(f[0], 10);
@@ -167,7 +167,7 @@ async function main() {
 }
 
 if (process.argv.includes('--selftest')) {              // quick sanity without playing anything
-  const s = parseStats('PULSE ANCHOR PLAYER STATS\n# local attempt log, nothing leaves this device\n# lv attempts clears per_clear avg_height_m avg_seconds top_death\n1\t12\t10\t1.2\t650\t61\t-\n5\t4\t1\t4.0\t950\t84\tlaser(2)\ndaily\t3\t0\t-\t300\t31\tvoid(2)\n7\t2\t2\t1.0\t700\t70\t-\n');
+  const s = parseStats('SWINGBURST PLAYER STATS\n# local attempt log, nothing leaves this device\n# lv attempts clears per_clear avg_height_m avg_seconds top_death\n1\t12\t10\t1.2\t650\t61\t-\n5\t4\t1\t4.0\t950\t84\tlaser(2)\ndaily\t3\t0\t-\t300\t31\tvoid(2)\n7\t2\t2\t1.0\t700\t70\t-\n');
   console.log('parsed:', JSON.stringify(s));
   console.log('bot line:', JSON.stringify(parseBotLine('level 17 (boss)                 32%     2.1    75s  laser at 40% x14, laser at 60% x8')));
   console.log('scores:', botScore({ 30: 100, 80: 100, 250: 100 }), botScore({ 30: 0, 80: 0, 250: 0 }), playerScore(s[5]), playerScore(s[7]), combine(botScore({ 30: 26, 80: 52, 250: 12 }), playerScore(s[5])));

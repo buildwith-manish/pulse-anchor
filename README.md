@@ -1,4 +1,4 @@
-# Pulse Anchor
+# SwingBurst
 
 Arcade game prototype (canvas + Web Audio).
 

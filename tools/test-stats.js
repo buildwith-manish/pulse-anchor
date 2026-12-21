@@ -97,6 +97,6 @@ assert.ok(lv5, 'statsText has a level 5 row');
 assert.deepStrictEqual(lv5.split('\t').slice(0, 4), ['5', '4', '1', '4.0'], 'TSV row: lv, attempts, clears, per-clear');
 assert.ok(/laser\(2\)/.test(lv5), 'TSV row carries the top death');
 assert.ok(/^daily\t/.test(lines.find(l => /^daily\t/.test(l))), 'daily row labelled');
-assert.ok(/^#/.test(lines[1]) && lines[0].indexOf('PULSE ANCHOR') === 0, 'header lines start with # / text');
+assert.ok(/^#/.test(lines[1]) && lines[0].indexOf('SWINGBURST') === 0, 'header lines start with # / text');
 
 console.log('OK: player stats (attempts, revive rollback, quit, cap ' + G('CFG.ATTEMPTS_MAX') + ', aggregation, TSV)');

@@ -1,1 +1,1 @@
-{"name":"pulse-anchor","private":true,"version":"0.1.0","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"devDependencies":{"@fontsource/orbitron":"5.3.1","@fontsource/sora":"5.3.1","vite":"^8.4.4"}}
+{"name":"swingburst","private":true,"version":"0.1.0","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"devDependencies":{"@fontsource/orbitron":"5.3.1","@fontsource/sora":"5.3.1","vite":"^8.4.4"}}

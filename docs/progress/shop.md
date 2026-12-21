@@ -5,7 +5,7 @@ BASE_SHA = 13ea99d4a20e238ee0a1260ba38a81d327818e82
 ## Steps
 | Step | Status | Commit | Files touched |
 |---|---|---|---|
-| 1/6 Data + save | done | 527ca33 | tools/reference/pulse-anchor-shop-preview-v2.html, public/js/02b-items.js, public/js/03-save.js, index.html, docs/progress/shop.md |
+| 1/6 Data + save | done | 527ca33 | tools/reference/swingburst-shop-preview-v2.html, public/js/02b-items.js, public/js/03-save.js, index.html, docs/progress/shop.md |
 | 2/6 Port the art | done | 9cbaa25 | public/js/10a-skins.js, index.html (script tag before 10-rendering.js), docs/progress/shop.md |
 | 3/6 Hook into the real game | done | 40ee866 | public/js/10a-skins.js (hook helpers), public/js/10-rendering.js, public/js/09-simulation.js, public/js/11-ui.js, docs/progress/shop.md |
 | 4/6 Shop screen | done | 5c9553f | public/js/11a-shop.js (new), index.html (Shop dock button + #shop screen), src/style.css, public/js/12-flow.js (loop + Esc/Space close), public/js/10-rendering.js + 10a-skins.js (hitbox ring), docs/progress/shop.md |

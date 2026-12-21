@@ -1,4 +1,4 @@
-# Pulse Anchor performance baseline
+# SwingBurst performance baseline
 
 Measured with `node tools/perf-check.js` (headless Chromium 161 via Playwright, 390x844 phone viewport, software rasteriser, CDP CPU throttling, 20 s of real mouse input per run, 2 s warm-up).
 Sandbox: 2 vCPU, nothing else running during a measurement. Numbers are for comparing steps with each other, not absolute phone numbers.

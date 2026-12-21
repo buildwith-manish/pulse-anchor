@@ -2,7 +2,7 @@
 
 
 /* ======================================================================
-   PULSE ANCHOR  -  single-file HTML5 canvas arcade game
+   SWINGBURST  -  single-file HTML5 canvas arcade game
    ----------------------------------------------------------------------
    This script is split into clearly-commented sections:
      1.  CONFIG        - every tunable number + static tables (skins, themes, achievements)

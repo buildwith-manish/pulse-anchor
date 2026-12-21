@@ -175,7 +175,7 @@ SCENES.stats = async (browser, view) => {
   /* copy as text */
   await tap(page, '#btnStatsCopy', view); await page.waitForTimeout(300);
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(/^PULSE ANCHOR PLAYER STATS/.test(copied), view + ': copied text header wrong');
+  assert.ok(/^SWINGBURST PLAYER STATS/.test(copied), view + ': copied text header wrong');
   assert.ok(/^5\t4\t1\t4\.0/.test(copied.split('\n').find(l => l.indexOf('5\t') === 0) || ''), view + ': copied level 5 TSV row wrong');
   assert.ok(/^daily\t/.test(copied.split('\n').find(l => l.indexOf('daily\t') === 0) || ''), view + ': copied daily row missing');
   /* close (button), then a short tap on the version text does not reopen */

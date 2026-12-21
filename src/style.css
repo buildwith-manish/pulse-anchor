@@ -757,7 +757,7 @@ body:has(#shop:not(.hide)) #debugHud{display:none!important}
 #btnShopAct .ic{color:#c4208f}
 #btnShop .ic{color:var(--gem)}
 
-/* ---- Finish line 3/5: the shop cards like tools/reference/pulse-anchor-shop-preview-v2.html (.item / .tile / .tag) ----
+/* ---- Finish line 3/5: the shop cards like tools/reference/swingburst-shop-preview-v2.html (.item / .tile / .tag) ----
    The cards are the .sTh buttons of #shopRow. 4:3 tile (bundles 16:8), rarity frames (rare / epic / legendary with the spinning border and the sheen
    on the SELECTED card), a NEW tag (top right), a Locked tag (bottom left), a -20% tag (top left, shelf), the selected ring in the rarity colour.
    The preview canvas lives INSIDE the tile. The game has a global  canvas{position:fixed;inset:0;width:100%;height:100%}  rule: every card canvas MUST keep

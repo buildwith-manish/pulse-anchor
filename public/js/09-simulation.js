@@ -451,7 +451,7 @@ const DEATH_SHORT = { well: 'WELL', laser: 'LASER', rotor: 'ROTOR', glass: 'GLAS
 function statsTopDeath(r) { const t = Object.entries(r.deaths).sort((a, b) => b[1] - a[1])[0]; return t ? { cause: DEATH_SHORT[t[0]] || t[0], n: t[1] } : null; }
 /* the "Copy as text" payload: tab-separated, one line per level, parseable by tools/difficulty.js */
 function statsText() {
-  const rows = statsByLevel(), out = ['PULSE ANCHOR PLAYER STATS', '# local attempt log, nothing leaves this device',
+  const rows = statsByLevel(), out = ['SWINGBURST PLAYER STATS', '# local attempt log, nothing leaves this device',
     '# lv attempts clears per_clear avg_height_m avg_seconds top_death'];
   for (const k of Object.keys(rows).map(Number).sort((a, b) => a - b)) {
     const r = rows[k], top = statsTopDeath(r);

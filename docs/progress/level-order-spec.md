@@ -1,6 +1,6 @@
 # Level order - the task spec (copy of the owner's brief, kept here because the work spans several sessions)
 
-TASK: put the 50 Pulse Anchor levels into the right order. Keep all 50 levels. Smooth easy-to-hard. Each mechanic is introduced in a fixed order, then mixes
+TASK: put the 50 SwingBurst levels into the right order. Keep all 50 levels. Smooth easy-to-hard. Each mechanic is introduced in a fixed order, then mixes
 with the older ones. This is a CHEAP re-order: most of the current bot-tuned table stays. Only mechanics move between levels, plus a short list of listed
 number changes. Do NOT regenerate rows from formulas.
 

@@ -7,7 +7,7 @@ const { parseStats, parseBotLine, botScore, playerScore, combine, flagSpikes } =
 
 /* ---- 1. the "Copy as text" payload parses (header, comments, daily, '-' fields) ---- */
 const TSV = [
-  'PULSE ANCHOR PLAYER STATS',
+  'SWINGBURST PLAYER STATS',
   '# local attempt log, nothing leaves this device',
   '# lv attempts clears per_clear avg_height_m avg_seconds top_death',
   '1\t12\t10\t1.2\t650\t61\t-',
