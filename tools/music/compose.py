@@ -1,5 +1,6 @@
 # Original loop music for Pulse Anchor: writes MIDI, renders with FluidSynth (FluidR3_GM, MIT), cuts a seamless loop.
-import mido, subprocess, random
+import mido, subprocess, random, os
+os.makedirs("music-preview", exist_ok=True)
 SF='/usr/share/sounds/sf2/FluidR3_GM.sf2'; TPB=480; BARS=32
 N={'C':(48,[60,64,67]),'G':(43,[59,62,67]),'Am':(45,[60,64,69]),'F':(41,[60,65,69]),'Em':(40,[59,64,67]),'Dm':(50,[62,65,69])}
 A=['C','G','Am','F','C','G','F','G']; B=['F','G','Em','Am','F','G','C','G']
