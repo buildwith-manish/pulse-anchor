@@ -6,3 +6,4 @@ Near miss: already existed (rewardNearMiss), unchanged.
 - step 2/6 done: HARD / EXTREME and FINAL STRETCH callouts (previous commit 7772f36)
 - step 3/6 done: fog breathes on later fog levels (previous commit e6ff1df)
 - step 4/6 done: show how close you got on death (previous commit 6044107)
+- step 5/6 done: add lasers and spinners to soft levels 9, 16, 43, 44, 46, 47 (previous commit 9e6162c)

@@ -68,7 +68,7 @@ const MIX = {
   11: 'gate well', 12: 'moving well', 13: 'boost spinner well', 14: 'fragile glass well', 15: 'gate moving spinner well', 16: 'fragile mine', 17: 'boost mine wind', 18: 'gate mine well', 19: 'mine spinner well', 20: 'gate moving mine well',
   21: 'glass switch', 22: 'gate switch', 23: 'fragile spinner switch', 24: 'boost moving switch', 25: 'glass gate spinner switch', 26: 'moving spinner wind', 27: 'gate moving well', 28: 'fragile mine wind', 29: 'boost gate switch', 30: 'gate moving spinner switch',
   31: 'glass portal', 32: 'gate portal', 33: 'fragile spinner portal', 34: 'boost moving portal', 35: 'glass gate spinner portal', 36: 'fragile mine well', 37: 'boost switch well', 38: 'fragile spinner wind', 39: 'glass switch portal', 40: 'gate moving switch portal',
-  41: 'shrink', 42: 'gate mine shrink', 43: 'fog', 44: 'boost fragile fog', 45: 'glass gate spinner shrink', 46: 'wind', 47: 'moving wind', 48: 'fragile gate portal', 49: 'spinner switch well', 50: 'gate switch portal fog' };
+  41: 'shrink', 42: 'gate mine shrink', 43: 'gate fog', 44: 'fragile gate fog', 45: 'glass gate spinner shrink', 46: 'wind spinner', 47: 'gate wind', 48: 'fragile gate portal', 49: 'spinner switch well', 50: 'gate switch portal fog' };
 const same = (a, b) => a.slice().sort().join() === b.slice().sort().join();
 for (let n = 1; n <= N; n++) ok(same(types(n), MIX[n].split(' ').filter(Boolean)), 'level ' + n + ': mix is ' + types(n).join('+') + ', the table says ' + (MIX[n] || 'none'));
 { const seen = {}; for (let n = 1; n <= N; n++) { const k = types(n).sort().join(); ok(!seen[k], 'level ' + n + ' repeats the mix of level ' + seen[k] + ' (' + k + ')'); seen[k] = n; } }
