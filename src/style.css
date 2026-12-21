@@ -860,3 +860,9 @@ body.sides::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:no
 @keyframes heartRing{from{transform:scale(.6);opacity:.9}to{transform:scale(1.7);opacity:0}}
 html.rm #lives .last>.ic,html.rm #lcLives .last>.ic,html.rm #lives .fill>.ic,html.rm #lives .fill::after{animation:none!important}
 html.rm #lives .hb{display:none!important}
+
+/* replayed tutorial: the level-complete panel with only the title, Play and Home */
+#levelclear.tutOnly .panel > :not(#lcKicker):not(#lcTitle):not(#btnNext):not(#lcTri){display:none}
+#levelclear.tutOnly #btnReplay,#levelclear.tutOnly #btnLcMenu{display:none}
+#levelclear.tutOnly #lcTri{display:flex}
+#levelclear.tutOnly #btnLcHome{flex:1}

@@ -63,12 +63,15 @@ function beginRun(i, forceTut) {
   if (i === -1) { dailyRec().plays++; persist(); }
   /* first-time tutorial: only on a fresh save's first play of level 1, or when forced from settings */
   TUT.stop(false);
+  TUT.replay = !!forceTut; TUT.ended = false;
   if (forceTut || (i === 0 && !isReturning())) TUT.start();
   startLevel();
   hc.score = hc.combo = hc.shards = hc.best = hc.od = -1;
 }
 function nextStage() {
   if (state !== 'clear') return;
+  TUT.replay = false;
+  if (TUT.ended && !(save.unlocked > 0)) { TUT.ended = false; startRun(0); return; }   // level 1 not cleared yet
   if (cfg.daily) { replayLevel(); return; }         // daily challenge: play the same layout again
   if (seq >= TOTAL_STAGES - 1) { bankRun(); openMap(); return; }   // after level 50 there is nothing next
   Portal.commercial(() => {

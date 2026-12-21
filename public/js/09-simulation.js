@@ -5,7 +5,7 @@
 
 /* ---------- First-time tutorial state (level 1, new players only) ---------- */
 const TUT = {
-  active: false, step: 0, t: 0, stepT: 0, demo: false,
+  active: false, step: 0, t: 0, stepT: 0, demo: false, replay: false, ended: false,   // replay: started from Settings > Replay tutorial; ended: its pop-up is up
   /* step 0: ghost finger -> HOLD. step 1: keep holding (grapple + charge). step 2: RELEASE at 75%+. step 3: overdrive done, fade out */
   GHOST: [
     { text: 'HOLD',         sub: 'Press and hold anywhere', at: 0 },
@@ -40,6 +40,7 @@ const TUT = {
       if (this.stepT > 1.6) {
         this.stop(true);
         pop(P.x, P.y - 76, 'TUTORIAL DONE', '#9dffb0', 15);
+        if (this.replay) setTimeout(tutorialComplete, 0);   // after this step, not in the middle of it
       }
     }
     if (this.t > CFG.TUT_DUR) { this.demo = false; this.stop(true); }   // never block a player who wants to just play
@@ -57,6 +58,22 @@ const TUT = {
     else if (held) { P.buffer = BUFFER_T; }
   }
 };
+
+/* A replayed tutorial ends here with its own pop-up. It is not a level clear: no stars, unlock or clear bonus. */
+function tutorialComplete() {
+  if (state !== 'playing') return;
+  noteAttempt(false, 'quit');
+  state = 'clear'; held = false; P.anchor = null; P.charge = 0; P.od = 0;
+  Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear(); slowT = 0;
+  bankRun();                                    // shards picked up on the way are kept
+  Anim.skip();
+  $('lcKicker').textContent = 'TUTORIAL'; $('lcTitle').textContent = 'COMPLETE';
+  $('btnNext').textContent = (save.unlocked || 0) > 0 ? 'PLAY LEVEL 2' : 'PLAY LEVEL 1';   // level 2 only if it is already unlocked
+  $('btnNext').classList.remove('hide');
+  TUT.ended = true;
+  $('levelclear').classList.add('tutOnly');
+  $('levelclear').classList.remove('hide');
+}
 
 /* ---------- Core mechanics ---------- */
 /* Which anchor would the ball grab right now?
@@ -618,6 +635,7 @@ function levelComplete() {
   const died = state === 'dead', wasBonus = cfg.bonus;
   noteAttempt(true, '');                                  // play log: attempt cleared (bonus / free are skipped inside)
   state = 'clear'; held = false; P.anchor = null; P.charge = 0; pendingClear = false;
+  $('levelclear').classList.remove('tutOnly'); TUT.ended = false;
   Snd.stopHum(); Portal.gameplayStop(); Snd.levelClear(); slowT = 0;
   if (cfg.daily) { dailyComplete(); return; }
   if (!wasBonus) { markWellHintSeen(); markPortalHintSeen(); markSwitchHintSeen(); markTwistHintsSeen(); }
