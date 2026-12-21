@@ -250,17 +250,19 @@ html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-beh
   html.rm .orbit{animation:none}
   .sector{position:absolute;left:12px;right:12px;text-align:right;font-size:10px;font-weight:900;letter-spacing:.3em;color:#8fa4d8;border-bottom:1px solid rgba(143,164,216,.25);padding-bottom:5px}
 
-  /* new-hazard banner: centred, above the play area, below overlays */
-  #hazBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 22%);transform:translateX(-50%);z-index:12;pointer-events:none;text-align:center;
-    max-width:min(440px,90vw);padding:12px 22px 13px;border-radius:14px;background:rgba(30,20,4,.82);border:1px solid rgba(255,210,74,.75);
-    box-shadow:0 0 26px rgba(255,180,40,.35);opacity:0}
+  /* new-hazard banner: score-tile glass at the bottom, out of the play lane */
+  #hazBanner{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);z-index:12;pointer-events:none;text-align:center;
+    box-sizing:border-box;width:calc(100% - 64px);max-width:300px;padding:10px 12px 11px;border-radius:var(--r);border:1px solid var(--line);
+    background:linear-gradient(var(--surface),var(--surface)),rgba(14,19,48,.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 4px rgba(0,0,0,.25);opacity:0}
+  /* sit above the red hint while it shows (#blockHint comes before the banner in the DOM) */
+  #blockHint:not(.hide) ~ #hazBanner{bottom:calc(env(safe-area-inset-bottom) + 11% + 28px)}
   #hazBanner.in{animation:hazIn .3s ease-out forwards}
   #hazBanner.out{opacity:0;transition:opacity .35s}
-  #hazBanner .hzK{font-size:10px;font-weight:700;letter-spacing:.3em;color:#ffb020;margin-bottom:5px}
-  #hazBanner .hzT{font-weight:900;font-size:clamp(14px,3.8vw,19px);letter-spacing:.08em;line-height:1.35;color:#fff3c4;text-shadow:0 0 12px rgba(255,190,50,.7)}
-  #hazBanner .hzS{font-weight:700;font-size:clamp(11px,3vw,14px);letter-spacing:.06em;margin-top:2px;color:#e9e4ff;opacity:.85}
+  #hazBanner .hzK{display:none}
+  #hazBanner .hzT{font-family:var(--display);font-weight:900;font-size:clamp(15px,4.6vw,18px);letter-spacing:.04em;line-height:1.25;color:#ffd24a}
+  #hazBanner .hzS{font-weight:600;font-size:11px;letter-spacing:.04em;line-height:1.4;margin-top:3px;color:var(--muted)}
   #hazBanner .hzS.hide{display:none}
-  @keyframes hazIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  @keyframes hazIn{from{opacity:0;transform:translateX(-50%) translateY(14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
   /* ---- UI polish: shared tokens, type and button hierarchy ---- */
   :root{--ui:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Orbitron',var(--ui);

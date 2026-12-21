@@ -148,21 +148,21 @@ const CFG = {
 /* "new mechanic" messages (which level introduces each one comes from the level table: introducedAt() in 08a-levels.js).
    Level order task: glass 2, gate 3, fragile 4, moving 6, spinner 7 (laser fan), boost 8, wind 9, well 11, mine 16, switch 21, portal 31, shrink 41, fog 43, gale 46. */
 const FEATURES = [
-  { id: 'fragile', msg: 'NEW: AMBER ANCHORS EXPLODE' },
-  { id: 'glass',   t: 1.3, msg: 'NEW: GLASS WALLS', sub: 'Release above 75% charge: Overdrive smashes them' },
-  { id: 'moving',  t: 2.2, msg: 'NEW: PURPLE SLIDING ANCHORS' },
-  { id: 'gate',    t: 3.2, msg: 'NEW: LASER GATES', sub: 'Red lasers never break: thread the gap' },
-  { id: 'boost',   t: 5.3, msg: 'NEW: GREEN BOOST ANCHORS' },
-  { id: 'wind',    t: 8.3, msg: 'NEW: WIND ZONES PUSH YOU SIDEWAYS' },
-  { id: 'spinner', msg: 'NEW: LASER FAN', sub: 'A rotating red laser: swing past it between the blades' },
-  { id: 'mine',    msg: 'NEW: MINES', sub: 'Drifting mines: Overdrive destroys them' },
+  { id: 'fragile', msg: 'NEW: AMBER ANCHORS', sub: 'They explode' },
+  { id: 'glass',   t: 1.3, msg: 'NEW: GLASS WALLS', sub: 'Smash them with Overdrive' },
+  { id: 'moving',  t: 2.2, msg: 'NEW: SLIDING ANCHORS', sub: 'The purple ones move' },
+  { id: 'gate',    t: 3.2, msg: 'NEW: LASER GATES', sub: 'Go through the gap' },
+  { id: 'boost',   t: 5.3, msg: 'NEW: BOOST ANCHORS', sub: 'The green ones boost you' },
+  { id: 'wind',    t: 8.3, msg: 'NEW: WIND ZONES', sub: 'They push you sideways' },
+  { id: 'spinner', msg: 'NEW: LASER FAN', sub: 'Swing between the blades' },
+  { id: 'mine',    msg: 'NEW: MINES', sub: 'Overdrive destroys them' },
   { id: 'well',    msg: 'NEW: GRAVITY WELL', sub: 'Fly past, never touch the core' },
-  { id: 'portal',  msg: 'NEW: PORTALS', sub: 'Enter one ring, leave the other' },
+  { id: 'portal',  msg: 'NEW: PORTALS', sub: 'In one ring, out the other' },
   { id: 'switch',  msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' },
   /* Ascent 2 twists (twist: true = the banner says NEW TWIST). Each is introduced on an ease-off level, never a boss; the level comes from the table (introducedAt). */
-  { id: 'shrink',  twist: true, msg: 'NEW: SHRINKING ANCHORS', sub: 'Pink anchors melt away while you hold them' },
-  { id: 'fog',     twist: true, msg: 'NEW: FOG', sub: 'You only see a circle around you' },
-  { id: 'gale',    twist: true, msg: 'NEW: GALE', sub: 'Zones marked x2 push twice as hard' }
+  { id: 'shrink',  twist: true, msg: 'NEW: SHRINKING ANCHORS', sub: 'Pink ones melt as you hold' },
+  { id: 'fog',     twist: true, msg: 'NEW: FOG', sub: 'You only see nearby' },
+  { id: 'gale',    twist: true, msg: 'NEW: GALE', sub: 'x2 zones push harder' }
 ];
 
 /* skins: unlock by shard cost OR total-star requirement (whichever the player meets) */
