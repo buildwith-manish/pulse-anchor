@@ -105,6 +105,19 @@ function pickAnchor(ball, list, env) {
     const bestUp = best !== nearest || bestDy < 0;
     if (!bestUp || dy < bestDy || (dy === bestDy && ed < bestD)) { best = a; bestDy = dy; bestD = ed; }   // highest wins; then nearer; then list order
   }
+  /* No snap-back: while the ball is still rising away from the anchor it just left, the ring does not return to it if a higher anchor
+     is in reach and ahead of the ball (the nearest such one). Once the ball falls or heads back, the old anchor can be ringed again. */
+  if (best === last && ball.vy < 0 && sp > 40 && ball.vx * (last.x - ball.x) + ball.vy * (last.y - ball.y) < 0) {
+    let up = null, du = Infinity;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      if (a === last || a.dead || a.y >= last.y || a.y >= ball.y) continue;
+      const dx = a.x - ball.x, dy = a.y - ball.y, d = Math.hypot(dx, dy);
+      if (d > MAX_TETHER || d < 22 || ball.vx * dx + ball.vy * dy <= 0) continue;
+      if (d < du) { du = d; up = a; }
+    }
+    if (up) return up;
+  }
   return best;
 }
 function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT: lastAnchorT, now: time }); }
