@@ -654,7 +654,7 @@ function levelComplete() {
   $('lcStars').classList.toggle('hide', wasBonus);
   /* the third star is drawn as a diamond when it was earned as the no-hit bonus star */
   const totalNow = Math.max(starsNow, prevStars);
-  $('lcStars').innerHTML = [1, 2, 3].map(i => '<span class="lcStar" data-on="' + (i <= totalNow ? 1 : 0) + '">' + ico('star') + '<i class="sf">' + ico('star') + '</i></span>').join('');
+  $('lcStars').innerHTML = [1, 2, 3].map(i => '<span class="lcStar" data-on="' + (i <= totalNow ? 1 : 0) + '">' + ico('star') + '</span>').join('');
   const hadNoHit = !!save.noHit[seq];                 // a replay never takes a bonus star away
   $('lcNoHit').innerHTML = wasBonus ? '' : noHit ? rich('{check} No lives lost: bonus star') : hadNoHit ? rich('{check} Bonus star already earned') : rich('{x} Lose no lives for a bonus star');
   $('lcNoHit').classList.toggle('ok', noHit || (!wasBonus && hadNoHit));
