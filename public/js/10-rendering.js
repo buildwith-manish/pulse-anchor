@@ -280,6 +280,10 @@ function drawVoid(top, bot, left, right) {
 let _ringA = -1, _ringCol = '';
 function drawAnchor(a) {
   const col = anchorCol(a);
+  if (!blinkOn(a)) {
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash(DASH_SHRINK);
+    ctx.beginPath(); ctx.arc(a.x, a.y, a.r + 4, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE); ctx.globalAlpha = 1; return;
+  }
   let ox = 0, oy = 0, k = 0;
   if (a.type === 'fragile' && a.latched) { k = a.crack / FRAGILE_T; ox = (Math.random() - 0.5) * k * 5; oy = (Math.random() - 0.5) * k * 5; }
   const sk = a.type === 'shrink' ? (a.sk || 0) : 0, sc = 1 - (1 - CFG.SHRINK_MIN) * sk;      // shrinking anchor (Ascent 2): size 1 -> SHRINK_MIN while it is held; sc is 1 for every other anchor
@@ -297,18 +301,12 @@ function drawAnchor(a) {
   if (a.type === 'fragile') ctx.setLineDash(DASH_NONE);
   ctx.fillStyle = k > 0.6 && (prefersReducedMotion || Math.sin(time * 18) > 0) ? '#ff8a8a' : '#fff';
   ctx.beginPath(); ctx.arc(x, y, a.r * 0.55 * sc, 0, TAU); ctx.fill();
-  if (a.type === 'shrink') {
-    /* the full-size ring stays behind as a faint dotted outline (the anchor melts inside it); while held, a countdown arc empties clockwise:
-       white, then amber and flashing for the last 0.6 s (amber = warning). Reduced motion: no flashing. */
-    ctx.strokeStyle = 'rgba(255,122,217,' + (0.3 + 0.25 * sk) + ')'; ctx.lineWidth = 1.5; ctx.setLineDash(DASH_SHRINK);
-    ctx.beginPath(); ctx.arc(x, y, a.r + 4, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE);
-    if (P.anchor !== a && twistHintOn('shrink')) {                    // first-time hint on the intro level: the word MELTS over a pink anchor
-      ctx.globalAlpha = 0.9; ctx.textAlign = 'center'; ctx.font = '800 11px Orbitron, system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2,4,18,.85)';
-      ctx.strokeText('MELTS', x, y - a.r - 18); ctx.fillStyle = '#ffb3ea'; ctx.fillText('MELTS', x, y - a.r - 18); ctx.globalAlpha = 1;
-    }
-    if (P.anchor === a) {
-      const warn = anchorFuse(a) - a.crack < 0.6, on = !warn || prefersReducedMotion || Math.sin(time * 18) > -0.2;      // at most about 3 flashes a second
-      if (on) { ctx.strokeStyle = warn ? '#ffb020' : '#fff'; ctx.lineWidth = 3; if (warn) ctx.setLineDash(DASH_FRAGILE); ctx.beginPath(); ctx.arc(x, y, a.r + 11, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - sk)); ctx.stroke(); ctx.setLineDash(DASH_NONE); }      // the last 0.6 s: dashed as well as amber
+  if (a.type === 'shrink') {      // blink anchor: faded = faint dotted ring only; it flickers for the last 0.4 s of being solid
+    const t = blinkT(a);
+    ctx.globalAlpha = 1; ctx.strokeStyle = col;
+    if (t >= 1.2) { ctx.lineWidth = 2; ctx.setLineDash(DASH_SHRINK); ctx.beginPath(); ctx.arc(x, y, a.r + 11, 0, TAU); ctx.stroke(); ctx.setLineDash(DASH_NONE); }
+    if (P.anchor !== a && twistHintOn('shrink')) {
+      ctx.textAlign = 'center'; ctx.font = '800 11px Orbitron, system-ui'; ctx.fillStyle = '#ffb3ea'; ctx.fillText('BLINKS', x, y - a.r - 18);
     }
   } else if (a.type === 'fragile') {
     ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + k * 0.6) + ')'; ctx.lineWidth = 1.5; ctx.beginPath();

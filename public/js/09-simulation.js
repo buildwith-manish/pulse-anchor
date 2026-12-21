@@ -84,7 +84,7 @@ function pickAnchor(ball, list, env) {
   let nearest = null, dn = Infinity;
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
-    if (a.dead) continue;
+    if (a.dead || !blinkOn(a)) continue;
     const dx = a.x - ball.x, dy = a.y - ball.y, d = Math.hypot(dx, dy);
     if (d > MAX_TETHER || d < 22) continue;
     if (a === last && recent) continue;
@@ -125,7 +125,10 @@ function findAnchor() { return pickAnchor(P, anchors, { last: lastAnchor, lastT:
    on the rare frame that needs one, instead of every frame regardless of whether anything changed. */
 let anchorDied = false;
 /* How many seconds the ball may hold this anchor before it is gone (0 = it never goes): the amber anchor's fuse, or a shrinking anchor's own `fuse`. */
-const anchorFuse = a => a.type === 'fragile' ? FRAGILE_T : a.type === 'shrink' ? (a.fuse || CFG.SHRINK_T) : 0;
+const anchorFuse = a => a.type === 'fragile' ? FRAGILE_T : 0;
+/* Blink anchor (type 'shrink'): solid 1.6 s, faded 1.0 s. It can be grabbed and held only while solid. */
+const blinkT = a => (time + (a.seed || 0)) % 2.6;
+const blinkOn = a => a.type !== 'shrink' || blinkT(a) < 1.6;
 /* A shrinking anchor has shrunk away: pink motes, a small white ring, a soft falling tone. No blast, no shake, no damage. Reduced motion: only the ring and the sound. */
 function shrinkFx(a) {
   ringFx(a.x, a.y, '#ffffff', 46, 0.3);
@@ -191,7 +194,7 @@ function portalFx(h) {
    Clearing the level retires the hint for good (markSwitchHintSeen, next to the well and portal ones). */
 const switchHintOn = () => !save.seen.switchHint && !cfg.bonus && !cfg.daily && !cfg.free && switches.length > 0 && introducedAt(cfg.n).includes('switch');
 /* Ascent 2 twists: the first-time hint shows on the level that introduces the twist (twistIntro, set by buildLevel), until that level has been cleared once
-   (save.seen.<id>Hint, an open object: old saves load unchanged). shrink: the word MELTS over every pink anchor; fog: a dotted line at the edge of the circle. gale: the x2 tag is always there. */
+   (save.seen.<id>Hint, an open object: old saves load unchanged). shrink: the word BLINKS over every pink anchor; fog: a dotted line at the edge of the circle. gale: the x2 tag is always there. */
 let twistIntro = [];
 const twistHintOn = id => twistIntro.length > 0 && twistIntro.includes(id) && !save.seen[id + 'Hint'];
 function markTwistHintsSeen() { for (const id of twistIntro) if (!save.seen[id + 'Hint']) { save.seen[id + 'Hint'] = 1; persist(); } }
@@ -776,7 +779,6 @@ function step(dt) {
       const nx = a.baseX + Math.sin(time * a.spd + a.phase) * a.amp;
       a.dx = nx - a.x; a.vx = a.dx / dt; a.x = nx;
     }
-    else if (a.type === 'shrink' && a.sk > 0 && a !== P.anchor) a.sk = Math.max(0, a.sk - dt * 2.5);      // let go in time: it grows back (drawing only; the fuse restarts on the next latch anyway)
   }
   for (const b of barriers) {
     if (b.mo) updateGateMotion(b, dt, P.y);
@@ -819,11 +821,8 @@ function step(dt) {
         ringFx(a.x, a.y, '#ffb020', 110, 0.5); shake = Math.max(shake, 8); Snd.boom();
         releaseTether(true);
       }
-    } else if (a.type === 'shrink') {                       // Ascent 2: it shrinks while held and has vanished when the fuse is up (no blast, no damage)
-      a.crack += dt;
-      a.sk = Math.min(1, a.crack / anchorFuse(a));
-      if (!prefersReducedMotion && Math.random() < 0.18) burst(a.x, a.y, 1, '#ff7ad9', 70, 0.45, 3);       // a few motes come off it while it melts
-      if (a.crack >= anchorFuse(a)) { a.dead = true; anchorDied = true; regrabLock = true; shrinkFx(a); releaseTether(true); }
+    } else if (!blinkOn(a)) {                                // blink anchor faded while held: let go, no damage
+      regrabLock = true; shrinkFx(a); releaseTether(true);
     }
   } else {
     // ---- Free flight ----

@@ -160,7 +160,7 @@ const FEATURES = [
   { id: 'portal',  msg: 'NEW: PORTALS', sub: 'In one ring, out the other' },
   { id: 'switch',  msg: 'NEW: SWITCHES', sub: 'Touch gold to open the gate' },
   /* Ascent 2 twists (twist: true = the banner says NEW TWIST). Each is introduced on an ease-off level, never a boss; the level comes from the table (introducedAt). */
-  { id: 'shrink',  twist: true, msg: 'NEW: SHRINKING ANCHORS', sub: 'Pink ones melt as you hold' },
+  { id: 'shrink',  twist: true, msg: 'NEW: BLINK ANCHORS', sub: 'Grab pink ones while solid' },
   { id: 'fog',     twist: true, msg: 'NEW: FOG', sub: 'You only see nearby' },
   { id: 'gale',    twist: true, msg: 'NEW: GALE', sub: 'x2 zones push harder' }
 ];
