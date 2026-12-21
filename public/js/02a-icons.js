@@ -7,7 +7,7 @@
 const ICONS = {
   gear: 'M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   shard: 'M6 4h12l3.5 5L12 21 2.5 9z',                  // shard and gem are ONE icon: the pink faceted gem (silhouette here, facet lines in ICON_FACETS)
-  star: 'M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z',
+  star: 'M12 2.6L14.53 9.32L21.7 9.65L16.09 14.13L18 21.05L12 17.1L6 21.05L7.91 14.13L2.3 9.65L9.47 9.32z',      // faceted crystal star (animated_stars_and_hearts.svg, symbol sA)
   pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
   play: 'M7.5 4.8v14.4a.6.6 0 0 0 .9.5l11-7.2a.6.6 0 0 0 0-1L8.4 4.3a.6.6 0 0 0-.9.5z',
   heart: 'M12 20.6L3.4 11.2V8.2L6.2 5.4H9.8L12 7.8L14.2 5.4H17.8L20.6 8.2V11.2z',     // the gem heart: same cut as the shard (facet lines in ICON_FACETS)
@@ -38,6 +38,10 @@ const ICONS = {
 };
 /* these are drawn as solid shapes; everything else is an outline. Add class "ic-o" to draw a filled icon as an outline. */
 const ICON_FACETS = { heart: 'M3.4 11.2L12 7.8L20.6 11.2M12 7.8V20.2', shard: 'M2.5 9h19M9 4L7 9l5 12 5-12-2-5', gem: 'M2.5 9h19M9 4L7 9l5 12 5-12-2-5' };       // light facet lines drawn over the silhouette
+/* the crystal star: five light and five dark facets over the silhouette (white 24 pct / black 16 pct), plus a shine band that sweeps across it now and then.
+   The facets and the shine read CSS custom properties that inherit into the <use> copy: --fl / --fd (facet strength, 0 on outline stars), --shine (0 = no shine),
+   --shineDur / --shineDelay, --shinePlay (html.rm sets it to paused, so reduced motion shows the still crystal). */
+const STAR_FACETS = { light: 'M12 12.8L12 2.6L14.53 9.32zM12 12.8L21.7 9.65L16.09 14.13zM12 12.8L18 21.05L12 17.1zM12 12.8L6 21.05L7.91 14.13zM12 12.8L2.3 9.65L9.47 9.32z', dark: 'M12 12.8L14.53 9.32L21.7 9.65zM12 12.8L16.09 14.13L18 21.05zM12 12.8L12 17.1L6 21.05zM12 12.8L7.91 14.13L2.3 9.65zM12 12.8L9.47 9.32L12 2.6z' };
 const ICON_FILLED = { gem: 1, shard: 1, star: 1, play: 1, pause: 1, heart: 1, spark: 1 };
 
 /* markup for one icon: ico('star') or ico('star', 'sm') */
@@ -59,6 +63,7 @@ function drawIcon(c, name, cx, cy, size, color, halo, haloPx) {
   c.strokeStyle = color; c.lineWidth = px / k;
   if (f) { c.fillStyle = color; c.fill(p); }
   c.stroke(p);
+  if (name === 'star' && f) { for (const [key, col] of [['light', 'rgba(255,255,255,.24)'], ['dark', 'rgba(0,0,0,.16)']]) { const q = _p2d['star#' + key] || (_p2d['star#' + key] = new Path2D(STAR_FACETS[key])); c.fillStyle = col; c.fill(q); } }
   if (ICON_FACETS[name]) { const q = _p2d[name + '#f'] || (_p2d[name + '#f'] = new Path2D(ICON_FACETS[name])); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = Math.max(1, px * 0.7) / k; c.stroke(q); }
   c.restore();
 }
@@ -82,7 +87,8 @@ function drawRich(c, text, x, y, size, color) {
 
 (function injectSprite() {
   let s = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>';
-  for (const k in ICONS) s += '<symbol id="i-' + k + '" viewBox="0 0 24 24"><path d="' + ICONS[k] + '"' + (ICON_FACETS[k] ? ' fill="currentColor" stroke="currentColor" stroke-width="1.2"' : '') + '/>' + (ICON_FACETS[k] ? '<path d="' + ICON_FACETS[k] + '" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1"/>' : '') + '</symbol>';
+  s += '<style>@keyframes crystalShine{0%,54%{transform:translateX(0);fill-opacity:0}60%,78%{fill-opacity:.65}86%,100%{transform:translateX(38px);fill-opacity:0}}</style><clipPath id="i-star-clip"><path d="' + ICONS.star + '"/></clipPath>';
+  for (const k in ICONS) if (k === 'star') s += '<symbol id="i-star" viewBox="0 0 24 24"><path d="' + ICONS.star + '"/><path d="' + STAR_FACETS.light + '" fill="#fff" stroke="none" style="fill-opacity:var(--fl,.24)"/><path d="' + STAR_FACETS.dark + '" fill="#000" stroke="none" style="fill-opacity:var(--fd,.16)"/><g clip-path="url(#i-star-clip)"><path d="M-7 0h5l7 24h-5z" fill="#fff" stroke="none" fill-opacity="0" style="opacity:var(--shine,1);animation:crystalShine var(--shineDur,3.4s) ease-in-out var(--shineDelay,0s) infinite;animation-play-state:var(--shinePlay,running)"/></g></symbol>'; else s += '<symbol id="i-' + k + '" viewBox="0 0 24 24"><path d="' + ICONS[k] + '"' + (ICON_FACETS[k] ? ' fill="currentColor" stroke="currentColor" stroke-width="1.2"' : '') + '/>' + (ICON_FACETS[k] ? '<path d="' + ICON_FACETS[k] + '" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1"/>' : '') + '</symbol>';
   s += '</defs></svg>';
   if (document.body && document.body.insertAdjacentHTML) document.body.insertAdjacentHTML('afterbegin', s);
 })();

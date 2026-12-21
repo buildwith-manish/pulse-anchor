@@ -298,6 +298,11 @@ html.rm .btn{transition:none}
   .ic{width:20px;height:20px;flex:none;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .ic.ic-f{fill:currentColor;stroke-width:1.4}
   .ic.sm{width:14px;height:14px}
+  /* crystal star (symbol i-star): outline and empty stars have no facets and no shine; filled ones shine every ~3.4 s, each a little later than the one before */
+  .ic.ic-o,.no .ic,.lcStar:not(.got) .ic{--fl:0;--fd:0;--shine:0}
+  .nst .ic:nth-child(2),#lcStars .lcStar:nth-child(2) .ic,#fnStars .lcStar:nth-child(2) .ic{--shineDelay:.45s}
+  .nst .ic:nth-child(3),#lcStars .lcStar:nth-child(3) .ic,#fnStars .lcStar:nth-child(3) .ic{--shineDelay:.9s}
+  html.rm{--shinePlay:paused}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* square icon button: the one tap target used by the menu, HUD and screen headers (44 px minimum) */
   .ibtn{width:var(--tap);height:var(--tap);min-width:var(--tap);border-radius:var(--r);background:var(--surface);border:1px solid var(--line);color:var(--ink);
