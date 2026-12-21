@@ -5,7 +5,7 @@ G(require('./planner'));
 const run = G('(' + function (below, above, A, gap, dx) {
   for (const k in Snd) if (typeof Snd[k] === 'function') Snd[k] = () => {};
   Snd.sus = {}; burst = ringFx = pop = () => {}; Haptic.buzz = () => {}; die = () => { globalThis.__died = true; };
-  Math.random = mulberry32(7); startRun(7); TUT.stop(false);
+  Math.random = mulberry32(7); startRun(0); TUT.stop(false); cfg.goal = 1e9;
   anchors = []; barriers = []; gems = []; zones = []; wells = []; portals = []; switches = []; boss = null;
   const x = 240 - dx / 2, gy = -2000 - below;
   addAnchor(x, -2000, 'std'); addAnchor(x + dx, gy - above, 'std');
