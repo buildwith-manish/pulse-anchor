@@ -1,0 +1,19 @@
+name: tmp motion sweep
+on:
+  push:
+    paths: ['tools/motion-sweep.js', '.github/workflows/tmp-sweep.yml']
+permissions:
+  contents: read
+jobs:
+  sweep:
+    name: sweep ${{ matrix.m }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        m: ['- 1', 's 1', 's 2', 's 3', 'h 1', 'h 2', 'h 3', 'o 2', 'o 3', 't 2', 't 3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - run: bash tools/ci-run.sh node tools/motion-sweep.js ${{ matrix.m }}

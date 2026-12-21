@@ -1,6 +1,7 @@
 'use strict';
 /* How forgiving is each laser? For every gate / rotor, latch the anchor below it and ride the orbit frame by frame.
    At each frame ask: "if the player let go right now, would they clear the laser and reach a higher anchor?"
+   A moving gate is also checked from the anchor ABOVE it, and its line must never reach a swing on either anchor.
    The longest unbroken run of "yes" frames is the safe release window, in milliseconds.
      node tools/windows.js                 worst lasers in every level + a one-line summary per level
      node tools/windows.js --level 16      every laser in one level
@@ -32,8 +33,9 @@ function measure(stage, phases, maxT, motion) {
   const lasers = barriers.filter(b => !b.safe && b.gid === undefined && !(b.kind === 'gate' && !b.gap) && (b.kind === 'gate' || b.kind === 'spinner'));   // a gate of width 0 is the wall of a portal: not a laser   // switch gates (gid) are a timing puzzle, not a window
   for (const b of lasers) {
     const by = b.kind === 'spinner' ? b.cy : b.mo ? b.mo.y0 : b.y;
-    let a = null;                                       // the anchor just below it: where the player swings from
-    for (const n of anchors) if (!n.dead && n.y > by && (!a || n.y < a.y)) a = n;
+    let lower = null, upper = null;                     // the anchor just below it (where the player swings from) and, for a moving gate, the one just above
+    for (const n of anchors) if (!n.dead) { if (n.y > by) { if (!lower || n.y < lower.y) lower = n; } else if (b.mo && (!upper || n.y > upper.y)) upper = n; }
+    for (const a of [lower, upper]) {
     if (!a) continue;
     const runs = [];                                    // one longest-window per (direction, phase)
     const moves = b.kind === 'spinner' || b.amp || b.mo;
@@ -46,24 +48,25 @@ function measure(stage, phases, maxT, motion) {
       P.x = px; P.y = py; P.vx = dir * 150; P.vy = -350; P.anchor = null; P.od = 0; P.buffer = 0; held = false;
       state = 'playing'; died = false; voidY = a.y + 9999; lastAnchor = null;
       latch(a, true);
-      let best = 0, cur = 0, safeFrames = 0, n = 0, orbitHit = false;
+      let best = 0, cur = 0, safeFrames = 0, n = 0, orbitHit = false, lineHit = false;
       for (let f = 0; f < (b.mo ? Math.max(maxT, b.mo.cycle + 1) : maxT) * 60 && P.anchor; f++) {
         step(dt);
-        if (died) { orbitHit = true; break; }
+        if (died) { orbitHit = true; if (b.mo && Math.abs(P.y - b.y) < P.r + 12) lineHit = true; break; }
         if (f % 2) continue;                            // 30 samples a second is plenty
         n++;
         if (safeRelease(false)) { cur++; safeFrames++; best = Math.max(best, cur); } else cur = 0;
       }
-      runs.push({ win: Math.round(best * 2 * 1000 / 60), share: n ? safeFrames / n : 0, orbitHit });
+      runs.push({ win: Math.round(best * 2 * 1000 / 60), share: n ? safeFrames / n : 0, orbitHit, lineHit });
     }
     if (b.mo) resetGateMotion(b);
     const wins = runs.map(r => r.win).sort((x, y) => x - y);
     out.push({
       kind: b.kind, alt: Math.round(-by), size: b.kind === 'gate' ? Math.round(b.gap) : Math.round(b.len), moving: !!(b.amp || b.mo), motion: b.mo ? b.mo.type + b.mo.rating : '',
       worst: wins[0], median: wins[wins.length >> 1], zero: runs.filter(r => r.win === 0).length, of: runs.length,
-      orbitHit: runs.filter(r => r.orbitHit).length, fragile: a.type === 'fragile',
+      orbitHit: runs.filter(r => r.orbitHit).length, lineHit: runs.filter(r => r.lineHit).length, side: a === upper ? 'upper' : '', fragile: a.type === 'fragile',
       first: (() => { const k = barriers.indexOf(b); return typeof beatMeta !== 'undefined' && beatMeta.some(m => m.tok && m.tok.endsWith('*') && k >= m.nb0 && k < m.nb1); })()   // laser of a first-meeting beat
     });
+    }
   }
   die = realDie;
   return out;
@@ -80,12 +83,12 @@ for (let i = 0; i < G('TOTAL_STAGES'); i++) {
   const c = JSON.parse(G(`JSON.stringify(levelConfig(${i}))`));
   if (c.bonus || (only && c.n !== only)) continue;
   const res = run(i, phases, maxT, motion);
-  const lim = r => (r.first ? Math.max(MIN, FIRST) : MIN), val = r => (r.motion ? r.worst : r.median), bad = res.filter(r => val(r) < lim(r));   // moving gates: the worst phase counts
+  const lim = r => (r.first ? Math.max(MIN, FIRST) : MIN), val = r => (r.motion ? r.worst : r.median), bad = res.filter(r => val(r) < lim(r) || r.lineHit);   // moving gates: the worst phase counts
   rows.push({ n: c.n, boss: c.boss, res, bad });
   if (only) {
     console.log('level ' + c.n + ': ' + res.length + ' lasers');
     for (const r of res) console.log('  ' + r.kind.padEnd(8) + ('@' + r.alt).padEnd(8) + ('size ' + r.size).padEnd(9) + ('median ' + r.median + 'ms').padEnd(16) +
-      ('worst ' + r.worst + 'ms').padEnd(14) + (r.zero ? r.zero + '/' + r.of + ' phases have NO window ' : '') + (r.orbitHit ? 'ORBIT HIT x' + r.orbitHit : '') + (r.first ? ' [first meeting]' : '') + (r.motion ? ' [' + r.motion + ']' : '') + (val(r) < lim(r) ? '  <-- tight' : ''));
+      ('worst ' + r.worst + 'ms').padEnd(14) + (r.zero ? r.zero + '/' + r.of + ' phases have NO window ' : '') + (r.orbitHit ? 'ORBIT HIT x' + r.orbitHit : '') + (r.first ? ' [first meeting]' : '') + (r.motion ? ' [' + r.motion + ']' : '') + (r.side ? ' (from the anchor above)' : '') + (r.lineHit ? ' LINE HITS THE SWING x' + r.lineHit : '') + (val(r) < lim(r) || r.lineHit ? '  <-- tight' : ''));
   } else {
     const med = res.map(r => r.median).sort((x, y) => x - y);
     const q = p => med.length ? med[Math.min(med.length - 1, Math.floor(p * med.length))] : '-';

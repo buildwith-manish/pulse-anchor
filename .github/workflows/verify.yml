@@ -415,8 +415,8 @@ jobs:
           fail=0
           for f in $(ls tools/test*.js | sort | awk -v s=${{ matrix.shard }} 'NR % 8 == s % 8'); do
             echo "===== node $f"
-            if [ "$f" = tools/test-order.js ]; then REQUIRE_BASE=1 node "$f" || { echo "::error::$f failed"; fail=1; }
-            else node "$f" || { echo "::error::$f failed"; fail=1; }; fi
+            if [ "$f" = tools/test-order.js ]; then REQUIRE_BASE=1 bash tools/ci-run.sh node "$f" || fail=1
+            else bash tools/ci-run.sh node "$f" || fail=1; fi
           done
           exit $fail
   lb-identity:
@@ -458,8 +458,8 @@ jobs:
       - name: Beat grammar, mix table, determinism, sector roles, return windows, shard goals
         run: |
           fail=0
-          node tools/test-beats.js || { echo "::error::test-beats failed"; fail=1; }
-          REQUIRE_BASE=1 node tools/test-order.js || { echo "::error::test-order failed"; fail=1; }
+          bash tools/ci-run.sh node tools/test-beats.js || fail=1
+          REQUIRE_BASE=1 bash tools/ci-run.sh node tools/test-order.js || fail=1
           exit $fail
       - name: docs/levels.md must match the scripts (regenerate and diff)
         run: |
