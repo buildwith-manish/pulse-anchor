@@ -127,7 +127,7 @@ function revealClear(o) {
 function cleanClearUI() {
   const noMap = !!(cfg.daily || cfg.free);                                                         // Free and Daily have no level map: Replay and Home only
   $('btnLcMenu').classList.toggle('hide', noMap); $('lcTri').classList.toggle('two', noMap);
-  const nh = $('lcNoHit'); if (!cfg.daily) nh.classList.toggle('hide', !/No lives lost/.test(nh.textContent));
+  $('lcNoHit').classList.add('hide');                                                           // the no-hit line is never shown (the bonus star itself is still earned and saved)
   const gl = $('lcGoal'); if (!/\+\d/.test(gl.textContent)) gl.classList.add('hide');
   const gm = $('lcGems'); if (gm) gm.classList.add('hide');
   const nx = !noMap && seq + 1 < TOTAL_STAGES ? finishInfo() : null, up = $('lcUp');                // finishInfo(): the same "next stage" facts the finish gate shows

@@ -656,7 +656,7 @@ function levelComplete() {
   const totalNow = Math.max(starsNow, prevStars);
   $('lcStars').innerHTML = [1, 2, 3].map(i => '<span class="lcStar" data-on="' + (i <= totalNow ? 1 : 0) + '">' + ico('star') + '</span>').join('');
   const hadNoHit = !!save.noHit[seq];                 // a replay never takes a bonus star away
-  $('lcNoHit').innerHTML = wasBonus ? '' : noHit ? rich('{check} No lives lost: bonus star') : hadNoHit ? rich('{check} Bonus star already earned') : rich('{x} Lose no lives for a bonus star');
+  $('lcNoHit').innerHTML = '';                         // no text on the result screen any more (the bonus star logic above is unchanged)
   $('lcNoHit').classList.toggle('ok', noHit || (!wasBonus && hadNoHit));
   $('btnNext').classList.remove('hide'); $('btnReplay').classList.remove('primary');
   const gl = $('lcGoal'), tk = cfg.task;
