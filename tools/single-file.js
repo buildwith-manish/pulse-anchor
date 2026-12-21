@@ -7,7 +7,8 @@ const DIST = path.join(__dirname, '..', process.env.DIST || 'dist');
 const out = process.argv[2] || path.join(__dirname, '..', 'dist-single', 'index.html');
 let html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 html = html.replace(/<script[^>]*poki-sdk[^>]*><\/script>\s*/g, '');
-html = html.replace(/<link[^>]*rel="stylesheet"[^>]*href="\.\/(assets\/[^"]+\.css)"[^>]*>/g, (m, f) => '<style>\n' + fs.readFileSync(path.join(DIST, f), 'utf8') + '\n</style>');
+html = html.replace(/<link[^>]*rel="stylesheet"[^>]*href="\.\/(assets\/[^"]+\.css)"[^>]*>/g, (m, f) => '<style>\n' + fs.readFileSync(path.join(DIST, f), 'utf8')
+  .replace(/url\((?:\.\/)?([^)'"]+\.(woff2?))\)/g, (u, file, ext) => 'url(data:font/' + ext + ';base64,' + fs.readFileSync(path.join(DIST, path.dirname(f), file)).toString('base64') + ')') + '\n</style>');   // bundled fonts go inline too
 html = html.replace(/<script src="\.\/(js\/[^"]+)"><\/script>/g, (m, f) => '<script>\n' + fs.readFileSync(path.join(DIST, f), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);

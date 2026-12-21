@@ -51,7 +51,9 @@ function startLevel() {
 }
 /* a returning player has finished the tutorial or already scored / cleared something (existing save fields only) */
 const isReturning = () => !!(save.tutDone || save.best > 0 || (save.unlocked || 0) > 0);
-function startRun(i, forceTut) {
+/* every new run goes through a commercial break first (07-audio.js); nextStage and Resume do the same */
+function startRun(i, forceTut) { Portal.commercial(() => beginRun(i, forceTut)); }
+function beginRun(i, forceTut) {
   Snd.init(); Anim.skip();
   Portal.cancelAd();
   ['menu', 'map', 'gameover', 'pause', 'levelclear', 'settings', 'achievements', 'daily', 'levelstats', 'finish'].forEach(id => $(id).classList.add('hide'));
@@ -69,8 +71,10 @@ function nextStage() {
   if (state !== 'clear') return;
   if (cfg.daily) { replayLevel(); return; }         // daily challenge: play the same layout again
   if (seq >= TOTAL_STAGES - 1) { bankRun(); openMap(); return; }   // after level 50 there is nothing next
-  lives = MAX_LIVES;                                 // every level starts with full hearts: lives lost in the last level never carry over
-  seq++; startLevel();
+  Portal.commercial(() => {
+    lives = MAX_LIVES;                               // every level starts with full hearts: lives lost in the last level never carry over
+    seq++; startLevel();
+  });
 }
 /* Replay level: the same level again, same layout (every layout comes from the level number or the date, so nothing has to be remembered).
    It is a brand-new run: score 0, full lives, runShards = banked = 0. Nothing from the finished run can be paid twice:
@@ -140,11 +144,13 @@ function setPause(p) {
     $('pauseLvl').textContent = cfg.free ? 'FREE MODE' : cfg.daily ? 'DAILY CHALLENGE' : cfg.bonus ? 'BONUS ROUND' : 'LEVEL ' + cfg.n; disarmLeave();
     Snd.setMusicPaused(true);
   } else if (!p && state === 'paused') {
-    state = 'playing'; dropInput(); $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now(); disarmLeave();
-    Snd.setMusicPaused(false);
-    /* resumed on an anchor: keep the ball there and freeze the world until the player's next fresh press
-       (see pressInput), so it never carries on without them. A ball in free flight just carries on. */
-    awaitPress = !!P.anchor;
+    Portal.commercial(() => {
+      state = 'playing'; dropInput(); $('pause').classList.add('hide'); Portal.gameplayStart(); lastTs = performance.now(); disarmLeave();
+      Snd.setMusicPaused(false);
+      /* resumed on an anchor: keep the ball there and freeze the world until the player's next fresh press
+         (see pressInput), so it never carries on without them. A ball in free flight just carries on. */
+      awaitPress = !!P.anchor;
+    });
   }
 }
 
@@ -275,6 +281,11 @@ function dropInput() { held = false; pointers.clear(); spaceDown = false; }
 function liftPointer(e) { if (pointers.delete(e.pointerId) && !pointers.size && !spaceDown) releaseInput(); }
 /* tab switch / focus loss: pause FIRST (the ball stays on its anchor), then forget the input */
 function suspendInput() { if (state === 'playing') setPause(true); dropInput(); }
+/* While an ad is up nothing gets through. These window-capture listeners run before every button and canvas handler. */
+['pointerdown', 'click'].forEach(type => window.addEventListener(type, e => {
+  if (Portal.adActive) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true));
+['pointerdown', 'keydown'].forEach(type => window.addEventListener(type, () => Portal.firstPress(), true));
 canvas.addEventListener('pointerdown', e => { e.preventDefault(); if (pressInput()) pointers.add(e.pointerId); });
 window.addEventListener('pointerup', liftPointer);
 window.addEventListener('pointercancel', liftPointer);
@@ -301,10 +312,11 @@ function anyModalOpen() {
   return ['settings', 'achievements', 'daily', 'adOverlay'].some(id => !$(id).classList.contains('hide'));
 }
 window.addEventListener('keydown', e => {
+  if (Portal.adActive) { e.preventDefault(); return; }
   if (e.code === 'Space') {
     e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (e.repeat) return;
-    if (Portal.adActive || !$('adOverlay').classList.contains('hide')) return;
+    if (!$('adOverlay').classList.contains('hide')) return;
     if (!$('levelstats').classList.contains('hide')) { closeLevelStats(); return; }
     if (!$('daily').classList.contains('hide')) { closeDaily(); return; }
     if (!$('settings').classList.contains('hide')) { closeSettings(); return; }

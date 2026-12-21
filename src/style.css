@@ -1,3 +1,9 @@
+/* fonts are bundled with the build: Poki blocks requests to other sites */
+@import '@fontsource/orbitron/700.css';
+@import '@fontsource/orbitron/900.css';
+@import '@fontsource/sora/400.css';
+@import '@fontsource/sora/600.css';
+@import '@fontsource/sora/700.css';
 html,body{margin:0;height:100%;background:#05071a;overflow:hidden;overscroll-behavior:none;touch-action:none;
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
     font-family:'Orbitron',system-ui,-apple-system,'Segoe UI',sans-serif;color:#e8f4ff}

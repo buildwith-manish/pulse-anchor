@@ -10,7 +10,9 @@
    ====================================================================== */
 const Portal = {
   pokiReady: false,        // window.PokiSDK.init() has finished successfully (it fails when the SDK is blocked, e.g. by an ad blocker)
-  adActive: false,         // a rewarded ad is on screen: the game ignores keyboard input until it ends
+  adActive: false,         // a video ad is on screen or being asked for: the game ignores all input until it ends
+  touched: false,          // the player has pressed something: until then gameplayStart is held back (Poki counts play from the first input)
+  startHeld: false,
   /* call once at boot. Safe when no SDK is on the page. */
   init() {
     try {
@@ -28,13 +30,30 @@ const Portal = {
     if (ad && ad.requestAd) return true;
     return !!DEBUG;
   },
+  firstPress() {
+    if (this.touched) return;
+    this.touched = true;
+    if (this.startHeld) { this.startHeld = false; this.gameplayStart(); }
+  },
   gameplayStart() {
+    if (!this.touched) { this.startHeld = true; return; }
     try { if (window.PokiSDK && window.PokiSDK.gameplayStart) window.PokiSDK.gameplayStart(); } catch (e) {}
     try { const g = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game; if (g && g.gameplayStart) g.gameplayStart(); } catch (e) {}
   },
   gameplayStop() {
+    if (this.startHeld) { this.startHeld = false; return; }        // never started, so there is nothing to stop
     try { if (window.PokiSDK && window.PokiSDK.gameplayStop) window.PokiSDK.gameplayStop(); } catch (e) {}
     try { const g = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game; if (g && g.gameplayStop) g.gameplayStop(); } catch (e) {}
+  },
+  /* Poki commercial break, asked for before play goes on. Poki decides whether an ad is due; with no SDK, next() runs at once.
+     Sound is muted only if an ad really starts. A second press while one is pending is ignored. */
+  commercial(next) {
+    if (this.adActive) return;
+    const sdk = window.PokiSDK;
+    if (!this.pokiReady || !sdk || !sdk.commercialBreak) { next(); return; }
+    this.adActive = true; dropInput();
+    const done = () => { this.adActive = false; Snd.adMuted = false; Snd.vol(); next(); };
+    try { sdk.commercialBreak(() => { Snd.adMuted = true; Snd.vol(); }).then(done, done); } catch (e) { done(); }
   },
   rewarded(cb) {
     if (!this.hasRewarded()) { cb(false); return; }
