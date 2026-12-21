@@ -69,3 +69,16 @@ for (const c of cases) {
   assert.strictEqual(G('save.shards'), expected, tag + 'starting another replay re-banked an old run');
   console.log('OK: replay [' + c.name + ']: same layout, stars ' + stars1 + ' kept, goal paid once, shards banked once');
 }
+
+/* ---- NEXT after a clear starts the next level with full hearts (lives lost in the cleared level do not carry over) ---- */
+for (const stage of [0, 2, 3]) {                                  // level 1, level 3, and a bonus round
+  const G = load(); G('document.querySelectorAll = () => []');
+  G('save.tutDone = true; save.unlocked = 99; save.stars = {}; save.goals = {}');
+  G(`startRun(${stage}); TUT.stop(false)`);
+  G('state = "playing"; deathsThisLevel = 2; laserHits = 0; lives = 1; P.bestY = -cfg.goal - 5; startFinish(); levelComplete()');
+  assert.strictEqual(G('state'), 'clear', 'next-level lives: did not reach the clear screen');
+  G('nextStage()');
+  assert.strictEqual(G('state'), 'playing', 'next-level lives: NEXT did not start the next level');
+  assert.strictEqual(G('lives'), G('MAX_LIVES'), 'next-level lives: hearts carried over from the previous level (stage ' + stage + ')');
+}
+console.log('OK: NEXT starts every level with full hearts');

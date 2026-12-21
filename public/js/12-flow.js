@@ -69,6 +69,7 @@ function nextStage() {
   if (state !== 'clear') return;
   if (cfg.daily) { replayLevel(); return; }         // daily challenge: play the same layout again
   if (seq >= TOTAL_STAGES - 1) { bankRun(); openMap(); return; }   // after level 50 there is nothing next
+  lives = MAX_LIVES;                                 // every level starts with full hearts: lives lost in the last level never carry over
   seq++; startLevel();
 }
 /* Replay level: the same level again, same layout (every layout comes from the level number or the date, so nothing has to be remembered).
