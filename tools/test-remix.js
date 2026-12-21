@@ -26,7 +26,7 @@ G(`(() => {
 
 const TWIST = { 41: 'shrink', 42: 'shrink', 43: 'fog', 44: 'fog', 45: 'shrink', 46: 'gale', 47: 'gale', 50: 'fog' };      // 48 and 49 have no twist; 50 = laser + switch + portal + fog (level-beats mix table)
 const OLD_MECH = ['glass', 'fragile', 'moving', 'gate', 'boost', 'spinner', 'mine', 'well', 'portal', 'switch'];      // wind is the twist itself on gale levels
-const WANT_OLD = { 41: [], 42: ['gate', 'mine'], 43: [], 44: ['fragile', 'boost'], 45: ['glass', 'gate', 'spinner'], 46: [], 47: ['moving'], 48: ['fragile', 'gate', 'portal'], 49: ['spinner', 'well', 'switch'], 50: ['gate', 'portal', 'switch'] };      // Level beats mix table
+const WANT_OLD = { 41: [], 42: ['gate', 'mine'], 43: ['gate'], 44: ['fragile', 'gate'], 45: ['glass', 'gate', 'spinner'], 46: ['spinner'], 47: ['gate'], 48: ['fragile', 'gate', 'portal'], 49: ['spinner', 'well', 'switch'], 50: ['gate', 'portal', 'switch'] };      // Level beats mix table
 const INTRO = { 41: 'shrink', 43: 'fog', 46: 'gale' };
 const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`levelConfig(${i}).bonus`) && G(`levelConfig(${i}).n`) === n) return i; return -1; };
 
@@ -95,7 +95,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
       assert.ok(!c.boss && n % 5 !== 0, tag + ': a twist introduced on a boss');
       const prev = JSON.parse(G(`JSON.stringify([levelConfig(${i - 1}).bonus, levelConfig(${i - 1}).boss])`));
       assert.ok(prev[0] || prev[1], tag + ': the stage before is neither a bonus round nor a boss');
-      assert.ok(row.len <= 15000 && row.tight <= 0.2 && older.length === 0, tag + ': the intro is not short, easy and alone');
+      assert.ok(row.len <= 15000 && row.tight <= 0.2 && older.length <= 1, tag + ': the intro is not short and easy, with at most one older mechanic');
       assert.ok(G('twistIntro.includes(' + JSON.stringify(INTRO[n]) + ')'), tag + ': twistIntro');
       if (INTRO[n] === 'shrink') assert.ok(G('featAlt.shrink') !== undefined && G('featAlt.shrink') < G('cfg.goal') * 0.45, tag + ': the shrink banner is not at the first meeting (beat 4)');
       if (INTRO[n] === 'fog') assert.strictEqual(G('featAlt.fog'), 365, tag + ': the fog banner shows at once');
