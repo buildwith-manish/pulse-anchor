@@ -2,9 +2,9 @@
 
 BASE_SHA: 3fe167a684fe1a21c9bf7f7bf9383007a54b7b51
 
-Changed levels: 3, 4, 5, 6, 8, 9, 10, 11, 15, 18, 20, 22, 25, 27, 29, 30, 32, 35, 40, 42, 45, 48, 50
+Changed levels: 8, 9, 10, 15, 18, 20, 22, 25, 27, 29, 30, 32, 35, 40, 42, 45, 48, 50
 
-(Only levels with a gate. daily, bonus and free must stay byte-identical to BASE_SHA.)
+(Only levels with a moving gate. daily, bonus and free must stay byte-identical to BASE_SHA.)
 
 Verify: `gh workflow run verify.yml -f task=laser-motion -f runs=30`, then `-f runs=60`, 300 for flagged levels.
 New session: read this file, `gh run list --workflow verify.yml`, resume at the first step not marked done.
@@ -18,18 +18,18 @@ Level beats: done and green. Run 50739156034 (74fec9d) success, 105 jobs, 15 ski
 |---|---|---|
 | 1/6 audit, verify task, CI jobs | done (run 50740387113 green) | 23a488f |
 | 2/6 motion core, live drawing and hit test, windows.js and bots | done (run 50742011510 green) | 16d7d63 |
-| 3/6 beat grammar, scripts, schedule, caps | done behind `let MOTION_ON = false` (08b-beats.js, overrides in MOTION_SCRIPTS) | beda6f3..06b9c28 |
-| 4/6 test-motion.js, CI complete, identity | in progress | |
-| 5/6 verify loops, 300-run, hashes | in progress (643ecf0 tuned L10, 27, 32, 42, 50) | |
-| 6/6 playtest sheet | not started | |
+| 3/6 beat grammar, scripts, schedule, caps | done | beda6f3..06b9c28 |
+| 4/6 test-motion.js, CI complete, identity | done (run 50751582048 green) | 829ba04 |
+| 5/6 tuning, 300-run, switch ON, hashes, final run | done (run 50752307566 green, switch on) | 643ecf0, 86651b1, 8453db1, bf79fb2 |
+| 6/6 playtest sheet | written, not filled in | laser-motion-playtest.md |
 
 ## Current state
-- Run 50749430381 (643ecf0): only boss 30 (27%) and the level 50 rule that follows from it failed, plus `static 1`.
-- `static 1` also failed on earlier runs: the layout snapshot ran with MOTION=1, and shard 1's tests were skipped.
+- Moving lasers are LIVE (`let MOTION_ON = true`). 18 level layouts changed; bonus and daily hashes unchanged.
+- Release windows over the whole cycle: windows job (tools/windows.js). Speed cap, lane, rating caps, share: tools/test-motion.js.
+- Share limits enforced: 0 below level 8 and on 11, 1/3 up to 10, 1/2 up to 39, 2/3 from 40.
 - Geometry: a moving gate is 170 px below and 165 px above the line; SHUTTLE / ORBIT front-back half-range 35 px.
-- tools/windows.js checks both anchors and fails if a moving line reaches a swing.
 - Recorded exceptions: none.
-- Switch stays OFF until a full run passes with it on; turning it on is its own commit.
+- Left: the owner's phone playtest.
 
 ## How gates work at BASE_SHA
 - Built by `playMove('gate')` in 08b-chunks.js: barrier {kind 'gate', y, baseCx, cx, gap, amp, spd 1.2, ph, armT}. Gap = max(125, 175 - tight*45) + gateEase + gateExtra; beats set tight and gateExtra (08b-beats.js `beatRow`).
