@@ -125,10 +125,10 @@ const CFG = {
   GOAL_PTS: 1500,
   WIND_ACCEL: 480,         // sideways push in a wind zone (px/s^2)
   BOOST_CHARGE: 2.4,       // boost anchors charge this much faster
-  BOOST_SAFE: 480,        // a green anchor with a hazard within this many px above it becomes a normal anchor (its strength is unchanged); grew with the faster boost
-  BOOST_LAUNCH: 1.22,      // and add this much launch speed
-  BOOST_ACCEL: 1.3,        // and its swing builds up this many times as fast
-  BOOST_ORBIT: 1.1,        // on a green anchor the ball swings this much faster (higher floor and ceiling, quicker build-up); a boost release may reach MAX_FLY * 1.15
+  BOOST_SAFE: 600,        // a green anchor with a hazard within this many px above it becomes a normal anchor (its strength is unchanged); grew with the faster boost
+  BOOST_LAUNCH: 1.3,       // and add this much launch speed
+  BOOST_ACCEL: 1.5,        // and its swing builds up this many times as fast
+  BOOST_ORBIT: 1.2,        // on a green anchor the ball swings this much faster (higher floor and ceiling, quicker build-up); a boost release may reach MAX_FLY * 1.15
   SPIN_LEN: 66,            // half length of a rotating laser
   MINE_R: 15,              // drifting mine radius (level 16+)
   LASER_ARM_DIST: 800,     // a laser wakes up (starts its warning) when the player is this close, vertically
