@@ -242,44 +242,38 @@ const Snd = {
     this.noise(0.02, vol * 0.18, 'highpass', 3000, delay);
   },
 
-  /* ---------- sustained tether hum (pitch + filter open up with charge) ---------- */
+  /* ---------- sustained tether sound while holding: a very low soft bed plus a "ratchet" of short, soft ticks that speed up with the charge.
+     No sustained pitched tone (the old rising tone was shrill on small speakers); the speed of the ticks tells the charge. ---------- */
   startHum() {
     const c = this.ctx; if (!c || this.hum) return;
     const t = c.currentTime;
     const g = c.createGain(); g.gain.value = 0.0001;
-    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 0.5;
-    const o1 = c.createOscillator(); o1.type = 'sine'; o1.frequency.value = 196;
-    const o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 294;
-    const whine = c.createOscillator(); whine.type = 'sine'; whine.frequency.value = 392;
-    const wg = c.createGain(); wg.gain.value = 0.0001;
-    const vib = c.createOscillator(); vib.type = 'sine'; vib.frequency.value = 5.4;
-    const vg = c.createGain(); vg.gain.value = 0;                      // vibrato depth grows with charge
-    vib.connect(vg); vg.connect(o1.frequency); vg.connect(o2.frequency);
-    o1.connect(f); o2.connect(f); f.connect(g); g.connect(this.humBus);
-    whine.connect(wg); wg.connect(this.humBus);
-    [o1, o2, whine, vib].forEach(o => o.start(t));
-    this.hum = { o1, o2, whine, wg, f, g, vg, vib };
+    const bed = c.createOscillator(); bed.type = 'sine'; bed.frequency.value = 98;
+    bed.connect(g); g.connect(this.humBus); bed.start(t);
+    this.hum = { bed, g, next: t + 0.05, ch: 0 };
     this.setHum(0);
   },
   setHum(ch) {
     const h = this.hum; if (!h) return;
-    const t = this.ctx.currentTime, gate = this.sfxAllowed() ? 1 : 0;
-    const fr = 196 * Math.pow(2, ch);                                  // gentle one-octave rise
-    h.o1.frequency.setTargetAtTime(fr, t, 0.08);
-    h.o2.frequency.setTargetAtTime(fr * 1.5, t, 0.08);                 // clean fifth
-    h.vg.gain.setTargetAtTime(0, t, 0.08);                             // no wobble
-    h.f.frequency.setTargetAtTime(500 + ch * 700, t, 0.08);
-    h.g.gain.setTargetAtTime(gate * (0.018 + ch * 0.022), t, 0.12);    // soft, sits under the effects
-    h.whine.frequency.setTargetAtTime(fr * 2, t, 0.08);
-    h.wg.gain.setTargetAtTime(gate * ch * ch * 0.006, t, 0.12);
+    const c = this.ctx, t = c.currentTime, gate = this.sfxAllowed() ? 1 : 0;
+    h.ch = ch;
+    h.g.gain.setTargetAtTime(gate * (0.010 + ch * 0.008), t, 0.12);                  // quiet bed, sits under the effects
+    if (h.next < t - 0.05) h.next = t;                                               // after a stall (hidden tab) do not play a burst of late ticks
+    while (gate && h.next < t + 0.08) {                                              // schedule the ticks that fall into the next 80 ms
+      const at = Math.max(h.next, t), o = c.createOscillator(), tg = c.createGain();
+      o.type = 'sine'; o.frequency.value = 1100;
+      tg.gain.setValueAtTime(0.0001, at); tg.gain.linearRampToValueAtTime(0.03 + ch * 0.035, at + 0.003); tg.gain.exponentialRampToValueAtTime(0.0001, at + 0.04);
+      o.connect(tg); tg.connect(this.humBus); o.start(at); o.stop(at + 0.06);
+      h.next += 0.30 - 0.22 * ch;                                                    // 0.30 s apart at no charge, 0.08 s at full charge
+    }
+    if (!gate) h.next = t + 0.05;
   },
   stopHum() {
     this.stopSus('od');                                                // any Overdrive drone dies with the tether/round
     const h = this.hum; if (!h) return; this.hum = null;
     const t = this.ctx.currentTime;
     h.g.gain.cancelScheduledValues(t); h.g.gain.setTargetAtTime(0.0001, t, 0.035);
-    h.wg.gain.cancelScheduledValues(t); h.wg.gain.setTargetAtTime(0.0001, t, 0.035);
-    try { h.o1.stop(t + 0.3); h.o2.stop(t + 0.3); h.whine.stop(t + 0.3); h.vib.stop(t + 0.3); } catch (e) {}
+    try { h.bed.stop(t + 0.3); } catch (e) {}
   },
 
   /* ---------- sustained drone while Overdrive is active ('od') ---------- */
