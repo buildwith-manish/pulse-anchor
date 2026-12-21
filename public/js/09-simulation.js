@@ -268,6 +268,9 @@ function lookAheadAnchor(dt) {
    The look-ahead guesses the length of the next step from the last one; if the real step came out a little different and the pick
    flipped, the anchor on the ring is still the one grabbed, as long as it can be grabbed at all (alive, in reach, not on cooldown).
    With equal step lengths (the bot, the tests, steady 60 Hz) the two always agree and this changes nothing. */
+/* Re-grab lock: when the anchor the ball hangs on falls apart (amber fuse or a shrinking anchor) while the button is still down, the ball must NOT
+   snap to the next anchor by itself. The player has to lift the finger and press again. Lifting clears the lock (see the free-flight grab below). */
+let regrabLock = false;
 function grabTarget(seen) {
   const t = findAnchor();
   if (seen && seen !== t && anchorEligible(seen, P, { last: lastAnchor, lastT: lastAnchorT, now: time })) return seen;
@@ -794,7 +797,7 @@ function step(dt) {
       a.crack += dt;
       if (Math.random() < 0.15) Snd.crack();
       if (a.crack >= FRAGILE_T) {
-        a.dead = true; anchorDied = true;
+        a.dead = true; anchorDied = true; regrabLock = true;
         burst(a.x, a.y, 26, '#ffb020', 420, 0.7, 9); burst(a.x, a.y, 10, '#ffffff', 300, 0.4, 8);
         ringFx(a.x, a.y, '#ffb020', 110, 0.5); shake = Math.max(shake, 8); Snd.boom();
         releaseTether(true);
@@ -803,7 +806,7 @@ function step(dt) {
       a.crack += dt;
       a.sk = Math.min(1, a.crack / anchorFuse(a));
       if (!prefersReducedMotion && Math.random() < 0.18) burst(a.x, a.y, 1, '#ff7ad9', 70, 0.45, 3);       // a few motes come off it while it melts
-      if (a.crack >= anchorFuse(a)) { a.dead = true; anchorDied = true; shrinkFx(a); releaseTether(true); }
+      if (a.crack >= anchorFuse(a)) { a.dead = true; anchorDied = true; regrabLock = true; shrinkFx(a); releaseTether(true); }
     }
   } else {
     // ---- Free flight ----
@@ -815,7 +818,8 @@ function step(dt) {
       else if (!Snd.sus.od) Snd.startSus('od');         // sustained Overdrive drone, built once per burst
     }
     // holding keeps looking for an anchor for as long as the button is down (no more 0.12 s give-up)
-    if (held) {
+    if (!held) regrabLock = false;                                // lifting the finger arms the next grab
+    if (held && !regrabLock) {
       const t = grabTarget(seen); if (t) latch(t);
     }
   }
