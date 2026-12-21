@@ -333,8 +333,8 @@ function releaseKick(b, a, charged) {
   b.vx *= m; b.vy *= m;
   if (a.type === 'moving') b.vx += a.vx * 0.8;                   // inherit track momentum
   if (a.type === 'boost') { b.vx *= CFG.BOOST_LAUNCH; b.vy *= CFG.BOOST_LAUNCH; }   // green boost anchor: extra launch speed
-  const sp = Math.hypot(b.vx, b.vy);
-  if (sp > MAX_FLY) { b.vx *= MAX_FLY / sp; b.vy *= MAX_FLY / sp; }
+  const sp = Math.hypot(b.vx, b.vy), cap = a.type === 'boost' ? MAX_FLY * 1.15 : MAX_FLY;      // a boost release may be faster than any other (the free-flight limit)
+  if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
 }
 function releaseTether(forced) {
   const a = P.anchor; if (!a) return;
@@ -782,10 +782,11 @@ function step(dt) {
     P.x = a.x + nx * P.R; P.y = a.y + ny * P.R;                  // snap to rope length
     const tx = -ny, ty = nx;
     let vt = P.vx * tx + P.vy * ty;                              // keep tangential only (drop radial)
-    vt *= Math.pow(ORBIT_BOOST, 60 * dt);                        // gentle rotational boost
+    const bo = a.type === 'boost' ? CFG.BOOST_ORBIT : 1;          // green anchor: the swing is clearly faster than on any other anchor
+    vt *= Math.pow(ORBIT_BOOST, 60 * dt * (bo > 1 ? CFG.BOOST_ACCEL : 1));     // gentle rotational boost (stronger on a green anchor)
     let sg = vt >= 0 ? 1 : -1, sp = Math.abs(vt);
     if (sp < 1) sg = P.dir;
-    sp = clamp(sp, MIN_ORBIT, MAX_ORBIT); P.dir = sg;
+    sp = clamp(sp, MIN_ORBIT * bo, MAX_ORBIT * bo); P.dir = sg;
     P.vx = tx * sp * sg; P.vy = ty * sp * sg;
 
     P.charge = Math.min(1, P.charge + CHARGE_RATE * (a.type === 'boost' ? CFG.BOOST_CHARGE : 1) * dt);
