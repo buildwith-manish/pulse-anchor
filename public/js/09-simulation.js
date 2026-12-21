@@ -625,16 +625,15 @@ function levelComplete() {
   let extra = 0;
   if (!wasBonus) { extra = 3 + cfg.n; runShards += extra; score += 1000 * cfg.n; }
   /* ---- stars (1..3, shown as part of the star rating) ----
-     1 star  = cleared the level
-     2 stars = cleared with 2 lives left (lost at most one life)
-     3 stars = NO-HIT bonus star: cleared without losing a life and without hitting a laser (shown as a spark on the map)
+     stars = lives left when the level was cleared (1, 2 or 3 of MAX_LIVES)
+     a clear with no life lost AND no laser hit also earns the separate NO-HIT bonus:
+     star 3 is then drawn as a diamond/spark on the map instead of a plain star
      Bonus round: 1 star for finishing it alive. */
   const noLifeLost = deathsThisLevel === 0;
   const noHit = !wasBonus && noLifeLost && laserHits === 0;
   let starsNow;
   if (wasBonus) starsNow = died ? 0 : 1;
-  else if (noHit) starsNow = 3;
-  else starsNow = clamp(lives, 1, 2);
+  else starsNow = clamp(lives, 1, 3);
   const prevStars = save.stars[seq] || 0;
   if (starsNow > prevStars) save.stars[seq] = starsNow;
   const unlockedNew = seq + 1 > (save.unlocked || 0);
