@@ -293,7 +293,7 @@ function drawAnchor(a) {
     ctx.beginPath(); ctx.moveTo(a.baseX - a.amp, a.y); ctx.lineTo(a.baseX + a.amp, a.y); ctx.stroke(); ctx.setLineDash(DASH_NONE);
   }
   ctx.globalCompositeOperation = 'lighter';
-  glow(col, x, y, 46 * pulse * (1 + k * 0.4) * sc, 0.8);
+  glow(col, x, y, 32 * pulse * (1 + k * 0.4) * sc, 0.38);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.lineWidth = 2.5; ctx.strokeStyle = col;
   if (a.type === 'fragile') ctx.setLineDash(DASH_FRAGILE);      // a broken ring: fragile anchors differ by outline, not only by amber
@@ -855,7 +855,7 @@ function portalStretch() {
 
 function drawGem(g) {                                   // the pick-up is the same pink faceted gem as the icon everywhere else (ICONS.gem)
   const bob = Math.sin(time * 3 + g.ph) * 3, x = g.x, y = g.y + bob, sz = 8 + Math.sin(time * 6 + g.ph) * 0.8;
-  ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff6bd6', x, y, 26, 0.7);
+  ctx.globalCompositeOperation = Q.profile.glow ? 'lighter' : 'source-over'; glow('#ff6bd6', x, y, 20, 0.35);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   drawIcon(ctx, 'gem', x, y, sz * 2.7, '#ff8fe3', 'rgba(8,4,20,.9)', 1.9);
 }
@@ -917,8 +917,8 @@ function drawPlayer() {
   const sk = curSkin(), od = P.od > 0 || (P.anchor && P.charge >= OD_T);
   const sBall = skEq('ball'), shopBall = skIsBall(sBall);        // shop ball: the art draws its own glow; Overdrive keeps the game's gold aura
   ctx.globalCompositeOperation = 'lighter';
-  if (!shopBall || od) glow(od ? '#ffd24a' : sk.c1, P.x, P.y, (od ? 48 : 34) * (1 + 0.1 * Math.sin(time * 18)), 0.9);
-  if (od) glow('#ffffff', P.x, P.y, 22, 0.5);
+  if (!shopBall || od) glow(od ? '#ffd24a' : sk.c1, P.x, P.y, (od ? 34 : 24) * (1 + 0.1 * Math.sin(time * 18)), 0.45);
+  if (od) glow('#ffffff', P.x, P.y, 16, 0.25);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const sq = portals.length ? portalStretch() : 0;
   if (shopBall) skDrawPlayerBall(sBall, sq);
