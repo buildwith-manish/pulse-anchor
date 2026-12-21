@@ -14,17 +14,17 @@ const unit = JSON.parse(G(`(() => {
     ok(attachMotion(b, type, r, 12345, 8), id + ' attach');
     const mo = b.mo, dt = 1 / 240;
     const jumpMax = type === 't' ? Math.PI / 2 * 2 * mo.ax / MOTION.jump : MOTION.cap[r - 1];
-    let still = 0;
+    let stillX = 0, stillY = 0;
     for (let t = 0; t < 3 * mo.cycle; t += dt) {
       const p = motionPose(mo, t), q = motionPose(mo, t + dt), c = motionPose(mo, t + mo.cycle);
       const v = Math.hypot(q.cx - p.cx, q.y - p.y) / dt;
-      if (v < 1e-6) still += dt;
+      if (Math.abs(q.cx - p.cx) < 1e-9) stillX += dt; if (Math.abs(q.y - p.y) < 1e-9) stillY += dt;
       ok(v <= jumpMax * 1.01, id + ' speed cap / continuity');
       ok(p.cx - b.gap / 2 >= MOTION.wall - 1e-6 && p.cx + b.gap / 2 <= W - MOTION.wall + 1e-6, id + ' bounds');
       ok(Math.abs(c.cx - p.cx) < 1e-6 && Math.abs(c.y - p.y) < 1e-6, id + ' periodic');
       if (type === 'o') ok(!(Math.abs(Math.abs(p.cx - mo.cx0) - mo.ax) < 1e-9 && Math.abs(Math.abs(p.y - mo.y0) - mo.ay) < 1e-9), id + ' far end of both at once');
     }
-    ok(still > 0, id + ' dwell');
+    ok((!mo.ax || stillX > 0) && (!mo.ay || stillY > 0), id + ' dwell');   // per axis: an ORBIT's two dwells are apart on purpose
     ok(b.gap === 190 && b.amp === 0, id + ' width kept, old sway replaced');
     updateGateMotion(b, dt, mo.y0 + MOTION.see + 1); ok(mo.t === -1, id + ' clock waits for first sight');
     const run = hz => { resetGateMotion(b); for (let i = 0; i <= 10 * hz; i++) updateGateMotion(b, 1 / hz, mo.y0 + 100); return [b.cx, b.y]; };
