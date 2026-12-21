@@ -25,6 +25,8 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : pr
 const die = msg => { console.error('ERROR: ' + msg); process.exit(1); };
 const summary = md => { console.log(md); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n'); };
 const sha1 = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16);
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN;
+const r1 = x => Math.round(x * 10) / 10;
 
 function taskFiles(task) {
   if (task === 'all') return TASKS;
@@ -252,7 +254,34 @@ function nearLimits(data, ev, R) {
   for (let n = 1; n < 50; n++) { if (R.isBoss(n) || R.HEAVY.includes(n + 1) || sc[n] === undefined || sc[n + 1] === undefined) continue; const g = sc[n] - sc[n + 1]; if (15 - g < M) add(n, 15 - g, 'spike ' + g + ' (limit 15)'); }
   for (const n of R.HEAVY) { if (sc[n] === undefined || sc[n - 1] === undefined) continue; const e = sc[n - 1] - sc[n]; if (e - 10 < M) add(n, e - 10, 'heavy intro ' + e + ' easier (needs 10)'); }
   for (const n of R.POST_BOSS) { if (sc[n] === undefined || sc[n - 2] === undefined) continue; const e = sc[n - 2] - sc[n]; if (10 - e < M) add(n, 10 - e, 'post-boss ' + e + ' easier (max 10)'); }
-  if (rate(50) !== undefined) for (let n = 1; n < 50; n++) if (!R.INTROS.includes(n) && rate(n) !== undefined && rate(n) - rate(50) < M) { add(50, rate(n) - rate(50), 'level ' + n + ' at ' + rate(n) + '%'); add(n, rate(n) - rate(50), 'level 50 at ' + rate(50) + '%'); }
+  if (R.FINAL_D_SLACK !== undefined) {
+    // level-beats: rule 6 (level 50's D near the highest; its clear rate low and close to the game's lowest) + rule 7 (sector safety net)
+    if (ev.diff && ev.diff[50] !== undefined) {
+      const othersD = Object.keys(ev.diff).map(Number).filter(n => n !== 50 && ev.diff[n] !== undefined).map(n => ev.diff[n]);
+      const maxAll = Math.max(ev.diff[50], othersD.length ? Math.max(...othersD) : -Infinity);
+      const m = R.FINAL_D_SLACK - (maxAll - ev.diff[50]);
+      if (m < M) add(50, m, 'level 50 D ' + r1(ev.diff[50]) + ' vs highest D ' + r1(maxAll) + ' (limit ' + R.FINAL_D_SLACK + ')');
+    }
+    if (rate(50) !== undefined) {
+      const mCap = R.FINAL_RATE_CAP - rate(50);
+      if (mCap < M) add(50, mCap, 'level 50 rate ' + rate(50) + '% (cap ' + R.FINAL_RATE_CAP + '%)');
+      const allRates = []; for (let n = 1; n <= 50; n++) { const r = rate(n); if (r !== undefined) allRates.push(r); }
+      const minRate = allRates.length ? Math.min(...allRates) : rate(50);
+      const mSlack = R.FINAL_RATE_SLACK - (rate(50) - minRate);
+      if (mSlack < M) add(50, mSlack, 'level 50 rate ' + rate(50) + '% vs lowest ' + minRate + '% (limit ' + R.FINAL_RATE_SLACK + ')');
+    }
+    if (ev.diff) for (let s = 1; s < 5; s++) {
+      const curNs = Array.from({ length: 10 }, (_, i) => s * 10 + 1 + i).filter(n => ev.diff[n] !== undefined);
+      const prevNs = Array.from({ length: 10 }, (_, i) => s * 10 - 9 + i).filter(n => ev.diff[n] !== undefined);
+      if (curNs.length < 10 || prevNs.length < 10) continue;
+      const cur = avg(curNs.map(n => ev.diff[n])), prev = avg(prevNs.map(n => ev.diff[n]));
+      const m = R.SECTOR_SAFETY - (prev - cur);
+      if (m < M) add(s * 10 + 10, m, 'sector ' + (s + 1) + ' D ' + r1(cur) + ' vs sector ' + s + ' ' + r1(prev) + ' (safety net ' + R.SECTOR_SAFETY + ')');
+    }
+  } else if (rate(50) !== undefined) {
+    // level-order: unchanged old "level 50 is the lowest" logic
+    for (let n = 1; n < 50; n++) if (!R.INTROS.includes(n) && rate(n) !== undefined && rate(n) - rate(50) < M) { add(50, rate(n) - rate(50), 'level ' + n + ' at ' + rate(n) + '%'); add(n, rate(n) - rate(50), 'level 50 at ' + rate(50) + '%'); }
+  }
   return out.sort((a, b) => a.margin - b.margin);
 }
 const SECTOR = n => Math.ceil(n / 10), BLOCK = n => Math.ceil(n / 5);
@@ -295,7 +324,8 @@ function report() {
   const rows = (label, size, from) => { let prev = NaN; for (let g = 0; g < 50 / size; g++) { const ns = Array.from({ length: size }, (_, i) => g * size + 1 + i).filter(have); if (!ns.length) continue; const a = avg(ns.map(val)); md += `| ${label} ${g + 1} | ${g * size + 1}-${g * size + size} | ${r1(a)} | ${isNaN(prev) ? '-' : (a - prev >= 0 ? '+' : '') + r1(a - prev)} | ${r1(avg(ns.map(n => data[n].rates[80])))} | ${r1(avg(ns.map(n => (data[n].time || {})[80]).filter(x => x !== undefined)))} |\n`; prev = a; } };
   rows('Block', 5); rows('Sector', 10);
   const real = ev.failures.slice(); if (stale.length) real.push({ msg: 'levels ' + stale.join(', ') + ' have no data for their CURRENT layout (cache miss, not in the `levels` list). A subset run must contain every level whose layout changed plus its neighbours n-1 and n+1: add ' + [...new Set(stale.flatMap(n => [n - 1, n, n + 1]).filter(n => n >= 1 && n <= 50))].sort((a, b) => a - b).join(',') + ' to `levels`, or run with levels=all.' });
-  md += '\n## PASS RULES\n\n' + (real.length ? real.map(f => '- **FAIL** ' + f.msg).join('\n') : '**All PASS RULES hold.**') + '\n';
+  md += '\n## PASS RULES (ENFORCED)\n\n' + (real.length ? real.map(f => '- **FAIL** ' + f.msg).join('\n') : '**All ENFORCED PASS RULES hold.**') + '\n';
+  if (ev.informational) md += '\n## Informational (rules a, d, e, f -- never fail the job; judged by the human playtest instead)\n\n' + (ev.informational.length ? ev.informational.map(f => '- ' + f.msg).join('\n') : 'no informational rule is off.') + '\n';
   const top = [];
   for (const n of Object.keys(data).map(Number).sort((a, b) => a - b)) { const sp = data[n].spots && data[n].spots[80]; if (sp && sp.length && (failBy[n] || R.isBoss(n))) top.push(`- level ${n}: ${sp.slice(0, 3).map(x => x[0] + ' x' + x[1]).join(', ')}`); }
   if (top.length) md += '\n## Top death spots at 80 ms (bosses and flagged levels)\n\n' + top.join('\n') + '\n';

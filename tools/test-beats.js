@@ -165,5 +165,41 @@ for (const n of have.filter(shardLevel)) {
   }
 }
 
+/* ---------- D. owner decision (docs/progress/level-beats.md "Owner decision"): rules a, d, e, f are INFORMATIONAL ONLY
+   (never in `failures`, only in `informational`); rules b, c and the new rules 6 (replaces "level 50 is the lowest") and
+   7 (sector safety net) stay ENFORCED. Synthetic data, independent of the harness / real bot runs, so this is checked
+   even when no CI bot report exists. ---------- */
+{
+  const R = require('./level-rules-beats');
+  const mk = pct => ({ rates: { 30: pct, 80: pct, 250: pct } });
+  const hasRule = (list, rule) => list.some(f => f.rule === rule);
+
+  // A: block/sector rules a, d, e(both halves) all violated by flat data, plus a deliberate boss-lowest and pre-boss case in block 3 (11-15).
+  const dataA = {}; for (let n = 1; n <= 50; n++) dataA[n] = mk(n % 5 === 0 ? 60 : (n <= 9 ? 95 : 60));
+  dataA[12] = mk(40);   // lower rate than its boss (15) => boss (15) is not the lowest rate of its block => 'boss-lowest'
+  dataA[14] = mk(90);   // pre-boss of block 3, much easier than its siblings => 'pre-boss'
+  const evA = R.evaluate(dataA, () => 0);   // flat load: D = botScore only
+  for (const r of ['block-rise', 'block-rate', 'boss-lowest', 'pre-boss', 'sector-rise']) {
+    ok(!hasRule(evA.failures, r), 'owner decision: rule ' + r + ' (a/d/e/f) must never be in `failures`, found a violation there');
+    ok(hasRule(evA.informational, r), 'owner decision: synthetic data A should trigger rule ' + r + ' in `informational` but did not (test data is not representative any more)');
+  }
+  ok(hasRule(evA.failures, 'boss-gap'), 'owner decision: rule b (boss-gap) should stay enforced and this flat data should trigger it');
+
+  // B: level 50 much easier (low D, high clear rate) than the rest => rule 6 ('final-d' and 'final-rate') must be ENFORCED.
+  const dataB = {}; for (let n = 1; n <= 50; n++) dataB[n] = mk(50);
+  dataB[50] = mk(80);   // easier clear rate AND (with flat load) a much lower D than everything else
+  const evB = R.evaluate(dataB, () => 0);
+  ok(hasRule(evB.failures, 'final-d'), 'owner decision: rule 6 (level 50 D near the highest) must be enforced; a level 50 that is far easier than the rest should fail it');
+  ok(hasRule(evB.failures, 'final-rate'), 'owner decision: rule 6 (level 50 clear rate <= 55% and within 8 of the lowest) must be enforced');
+  ok(!hasRule(evB.failures, 'final'), 'owner decision: the OLD rule 5 ("level 50 is the lowest rate") must be removed from level-beats, not just relabelled');
+
+  // C: sector 2 (11-20) much easier than sector 1 (1-10) => rule 7 ('sector-safety') ENFORCED, rule f ('sector-rise') informational, same data.
+  const dataC = {}; for (let n = 1; n <= 50; n++) dataC[n] = mk(n <= 10 ? 20 : (n <= 20 ? 80 : 50));
+  const evC = R.evaluate(dataC, () => 0);
+  ok(hasRule(evC.failures, 'sector-safety'), 'owner decision: rule 7 (sector safety net, max 4-point drop) must be enforced; a 60-point sector drop should fail it');
+  ok(hasRule(evC.informational, 'sector-rise'), 'owner decision: rule f (sector rise) should still be reported, as informational, on the same data');
+  ok(!hasRule(evC.failures, 'sector-rise'), 'owner decision: rule f must never appear in `failures`');
+}
+
 if (fails.length) { console.error(fails.length + ' FAILED:\n- ' + fails.join('\n- ')); process.exit(1); }
-console.log('OK: test-beats.js (' + checks + ' checks): grammar a-g, placed mix, fit, first hazard 8%, determinism, one-beat replacement, shard-goal reachability, sector story / roles / return windows / no repeated mix (' + have.length + ' levels)');
+console.log('OK: test-beats.js (' + checks + ' checks): grammar a-g, placed mix, fit, first hazard 8%, determinism, one-beat replacement, shard-goal reachability, sector story / roles / return windows / no repeated mix, owner-decision enforced/informational split (' + have.length + ' levels)');
