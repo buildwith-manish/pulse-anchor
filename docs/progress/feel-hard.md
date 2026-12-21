@@ -3,3 +3,4 @@ BASE_SHA: 45e77aabc9cf985303a1d07b59e927c60c86384d
 Near miss: already existed (rewardNearMiss), unchanged.
 
 - step 1/6 done: Void warning: red edges and heartbeat (previous commit 45e77aa)
+- step 2/6 done: HARD / EXTREME and FINAL STRETCH callouts (previous commit 7772f36)

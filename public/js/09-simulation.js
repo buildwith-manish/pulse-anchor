@@ -844,6 +844,10 @@ function step(dt) {
   if (P.y < P.bestY) { score += (P.bestY - P.y) * 0.1 * mult(); P.bestY = P.y; }
   if (cfg.free) freeTick();
   if (!cfg.bonus && -P.bestY >= cfg.goal) { startFinish(); return; }
+  if (!cfg.bonus && !cfg.free && !cfg.daily) {
+    if (!tierShown) { tierShown = true; if (cfg.n % 5 === 0) pop(P.x, P.y - 90, cfg.n >= 35 ? 'EXTREME' : 'HARD', '#ff4d5e', 28); }
+    if (!stretchShown && -P.bestY >= cfg.goal * 0.8) { stretchShown = true; pop(P.x, P.y - 90, 'FINAL STRETCH', '#ffd24a', 24); }
+  }
   for (const id in featAlt) {
     if (featShown[id] || -P.bestY < featAlt[id] - 450) continue;
     featShown[id] = 1;
