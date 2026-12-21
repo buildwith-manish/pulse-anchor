@@ -1,4 +1,4 @@
-# Level beats: bot results (run 50738684158, commit e53f6ef)
+# Level beats: bot results (run 50739156034, commit 74fec9d)
 
 Clear rate at the three bot delays (strong 30 ms / medium 80 ms / weak 250 ms), deaths per run and clear time at 80 ms, Score = tools/difficulty.js botScore (100 - weighted clear rate), Load = hazard load of the script, D = Score + 0.35 x Load.
 Runs per cell: the first-run value, or `*` = the merged 300-run confirmation (3 shards, own seed ranges). Sector = 1-10 ... 41-50; block = 1-5 ... 46-50.
