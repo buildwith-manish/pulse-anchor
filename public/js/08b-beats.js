@@ -10,8 +10,6 @@
                 B boost  W wind  Ga gale  Wl well  Mi mine  Sw switch  P portal  Sh shrink  Fg fog        e.g. S1, L2, Wl1, Sw2, P2, Ga1
      A+B        two mechanics in one beat (the beat's rating is the higher number), e.g. F2+S1
      *          after a token: the FIRST MEETING of a new mechanic (alone, rating 1, widest window, preceded by an R beat)
-     <L>s h o t  a moving gate (08d-motion.js): SLIDE, SHUTTLE, ORBIT, STEP, e.g. L2s, L3o, F2+L1s
-     ^          after a token: the first meeting of a motion variant
      BOSS       the existing boss gate + pocket logic (last beat of every 5th level; the beat before it is the level's signature mechanic at rating 3)
      FIN        the clean finish lane: no hazard, finish line visible
    Geometry: the level is a grid of cells. Cell i (a beat) is B px tall, B = (goal - START - lastCell) / (beats - 1), the last cell (FIN 1000 px, BOSS 2450 px) ends at the finish.
@@ -27,64 +25,63 @@ const BEAT_SCRIPTS = {
   5: 'R, G1, R, L1, F1, R, F2+G1, L3, BOSS',
   6: 'R, L1, R, M1*, M1, L1, M2, L1+M2, FIN',
   7: 'R, F1, R, S1*, S1, F1+S1, S2, F2, S1, FIN',
-  8: 'R, G1, R, B1*, R, B1, L1, R, L1s^, B2+L1, FIN',
-  9: 'R, M1, R, W1*, R, W1, L1s, M1, W2+L1, L1+M1, FIN',
-  10: 'R, M1, R, L1, S1, R, W1, L1+M1, S1, W1+M1, L2s, S3, BOSS',
+  8: 'R, G1, R, B1*, R, B1, L1, G1+B1, L2, B2+L1, FIN',
+  9: 'R, M1, R, W1*, R, W1, L1, M1, W2+L1, L1+M1, FIN',
+  10: 'R, M1, R, L1, S1, R, W1, L1+M1, S1, W1+M1, L2, S3, BOSS',
   11: 'R, L1, R, Wl1*, R, Wl1, L1, Wl2, L1+Wl2, FIN',
   12: 'R, M1, R, Wl1, M1, R, Wl2, M3, R, M3+Wl3, Wl3, R, FIN',
   13: 'R, B1, R, S1, Wl1, R, S2+Wl1, B2+Wl3, R, B2+Wl2, B2+S1, Wl3, FIN',
   14: 'R, F1, R, G1, Wl1, R, F1+Wl2, G1+Wl3, R, F3+Wl3, G1+Wl1, Wl3, FIN',
-  15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S1+Wl2, R, L2s, Wl3, BOSS',
+  15: 'R, L1, R, M1, S1, Wl1, R, L1+Wl1, M2+Wl1, S1+Wl2, R, L2, Wl3, BOSS',
   16: 'R, F1, R, Mi1*, R, Mi2, F2, F1+Mi1, FIN',
   17: 'R, B1, R, Mi1, W1, R, B2+W2, Mi3, R, Mi1+W2, B2+Mi1, W3, FIN',
-  18: 'R, L1, R, Mi1, Wl1, R, L1h^, Mi2+Wl3, R, L2s+Wl2, Mi2+Wl3, Wl3, FIN',
+  18: 'R, L1, R, Mi1, Wl1, R, L2+Wl3, Mi2+Wl3, R, L2+Wl2, Mi2+Wl3, Wl3, FIN',
   19: 'R, S1, R, Mi1, Wl1, R, S3+Wl3, Mi2+Wl3, R, S3+Wl3, Mi2+Wl3, FIN',
-  20: 'R, L1, R, M1, Mi1, Wl1, R, M2+Wl1, L2h, R, Mi2+Wl2, Mi3, Wl3, BOSS',
+  20: 'R, L1, R, M1, Mi1, Wl1, R, M2+Wl1, L2+Wl2, R, Mi2+Wl2, Mi3, Wl3, BOSS',
   21: 'R, G1, R, Sw1*, R, Sw1, Sw2, G1+Sw2, G2, FIN',
-  22: 'R, L1, R, Sw1, L1s, R, L1+Sw1, Sw2, L2h, R, L1+Sw3, Sw3, R, FIN',
+  22: 'R, L1, R, Sw1, L1, R, L1+Sw1, Sw2, L3, R, L1+Sw3, Sw3, R, FIN',
   23: 'R, F1, R, S1, Sw1, R, F1+Sw1, S3, R, F3, Sw3, F1+S1, FIN',
   24: 'R, B1, R, M1, Sw1, R, B2+Sw1, M1+Sw1, R, M2, B2+M1, Sw3, FIN',
-  25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw1, S2, R, L1h, Sw3, BOSS',
+  25: 'R, G1, R, L1, S1, R, Sw1, G1+Sw1, S2, R, L1, Sw3, BOSS',
   26: 'R, M1, R, S1, W1, R, M2+W1, S1+W2, R, M2, S2, W2+M1, S1+W2, FIN',
-  27: 'R, L1, R, M1, Wl1, R, L1s+Wl3, M2+Wl3, R, L2o^, M1+Wl2, Wl3, R, FIN',
+  27: 'R, L1, R, M1, Wl1, R, L1+Wl3, M2+Wl3, R, L2, M1+Wl2, Wl3, R, FIN',
   28: 'R, F1, R, Mi1, W1, R, F2+W1, Mi3, R, F2+W1, W3, FIN',
-  29: 'R, B1, R, L1, Sw1, R, L1s+Sw2, B2+L1, R, L2o, Sw3, L3s, FIN',
-  30: 'R, L1, R, M1, S1, R, Sw1, L1s+Sw2, M2, S1, L2o, Sw3, BOSS',
+  29: 'R, B1, R, L1, Sw1, R, L1+Sw2, B2+L1, R, L2, Sw3, L3, FIN',
+  30: 'R, L1, R, M1, S1, R, Sw1, L1+Sw2, M2, S1, L2, Sw3, BOSS',
   31: 'R, G1, R, P1*, R, P1, G1, P2, G1+P1, FIN',
-  32: 'R, L1, R, P1, L1s, R, L1+P1, P3, L3o, R, P2, P3, FIN',
+  32: 'R, L1, R, P1, L1, R, L1+P1, P3, L3, R, P2, P3, FIN',
   33: 'R, F1, R, S1, P1, R, F1+S1, S1+P1, R, F3, P3, FIN',
   34: 'R, B1, R, M1, P1, R, B2+M1, P3, R, M2, B3, P3, FIN',
-  35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2o, S1, G2, L1s+P1, P3, BOSS',
+  35: 'R, G1, R, L1, S1, P1, R, G1+P1, L2, S1, G2, L1+P1, P3, BOSS',
   36: 'R, F1, R, Mi1, Wl1, R, F2+Wl2, Mi2+Wl3, R, F2, Mi2+Wl2, F1+Mi1, FIN',
   37: 'R, B1, R, Sw1, Wl1, R, B2+Sw1, Sw3+Wl3, R, B2+Wl2, Sw3+Wl3, Wl3, FIN',
   38: 'R, F1, R, S1, W1, R, F1+W2, S1+W2, R, F2, S3, W3, FIN',
   39: 'R, G1, R, Sw1, P1, R, G1+Sw3, G3, R, P2, Sw3, P3, FIN',
-  40: 'R, L1, R, M1, Sw1, P1, R, L1s+Sw1, M2, L1h, Sw1, P3, BOSS',
+  40: 'R, L1, R, M1, Sw1, P1, R, L1+Sw1, M2, L1, Sw1, P3, BOSS',
   41: 'R, R, R, Sh1*, R, Sh1, Sh2, R, Sh2, FIN',
-  42: 'R, L1, R, Mi1, Sh1, R, L1s+Sh1, Mi3, R, L2t^, Sh2, Sh3, R, FIN',
+  42: 'R, L1, R, Mi1, Sh1, R, L1+Sh1, Mi3, R, Sh2, L3, Sh3, R, FIN',
   43: 'R, R, R, Fg1*, R, Fg1, Fg2, R, Fg2, FIN',
   44: 'R, B1, R, F1, Fg1, R, B3+Fg3, F3+Fg3, R, B2+Fg2, F3+Fg3, Fg3, FIN',
-  45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L2t, S1, G1, Sh3, BOSS',
+  45: 'R, G1, R, L1, S1, Sh1, R, G1+Sh1, L1, S1, G1, Sh3, BOSS',
   46: 'R, R, R, Ga1*, R, Ga1, Ga2, R, Ga2, FIN',
   47: 'R, M1, R, Ga1, M1, R, M1+Ga2, Ga3, R, M2, Ga2+M1, Ga3, FIN',
-  48: 'R, F1, R, L1, P1, R, L1+P1, F3, L3t, R, P2, F2+L1s, P3, FIN',
+  48: 'R, F1, R, L1, P1, R, L1+P1, F3, L3, R, P2, F2+L1, P3, FIN',
   49: 'R, S1, R, Sw1, Wl1, R, S1+Sw1, Sw3+Wl3, R, S3+Wl3, Sw3+Wl3, FIN',
-  50: 'R, L1, R, Sw2, P1, Fg1, R, L1s+Sw2, P2+Fg2, L2s+Fg2, Sw3+Fg3, P3+Fg3, BOSS'
+  50: 'R, L1, R, Sw2, P1, Fg1, R, L1+Sw2, P2+Fg2, L3+Fg2, Sw3+Fg3, P3+Fg3, BOSS'
 };
 const BEAT_MECH = { G: 'glass', L: 'gate', F: 'fragile', M: 'moving', S: 'spinner', B: 'boost', W: 'wind', Ga: 'wind', Wl: 'well', Mi: 'mine', Sw: 'switch', P: 'portal', Sh: 'shrink', Fg: 'fog' };
-const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])([shot])?$/;
+const BEAT_RE = /^(G|L|F|M|S|B|Wl|W|Mi|Sw|P|Sh|Fg|Ga)([123])$/;
 const BEAT_START = 380, BEAT_FIN_LEN = 1000, BEAT_BOSS_LEN = 2450;   // start anchors / FIN cell / BOSS cell (from the start of the boss approach to the finish)
 const BEAT_GAP = 200, BEAT_MINHOP = 150;                              // the two gap anchors take the top 200 px of a cell; the last plain hop before them is at least 150 px
-const BEAT_COST = { hop: 259, glass: 320, gate: 305, spin: 390, mine: 330, gust: 259, gateM: 350, sw: 520, portal: 600 };   // worst-case height of one move (px)
+const BEAT_COST = { hop: 259, glass: 320, gate: 305, spin: 390, mine: 330, gust: 259, sw: 520, portal: 600 };   // worst-case height of one move (px)
 
 /* parse a script line -> [{ tok, i, kind: 'R'|'FIN'|'BOSS'|'beat', parts: [{ m, r, type }], rating, first, set }]  (throws on a bad token) */
 function parseBeats(str) {
   return str.split(',').map(s => s.trim()).filter(Boolean).map((tok, i) => {
     if (tok === 'R' || tok === 'FIN' || tok === 'BOSS') return { tok, i, kind: tok, parts: [], rating: tok === 'BOSS' ? 1 : 0, first: false, set: [] };
-    const first = tok.endsWith('*'), variant = tok.endsWith('^'), body = first || variant ? tok.slice(0, -1) : tok;
-    const parts = body.split('+').map(p => { const m = BEAT_RE.exec(p); if (!m) throw new Error('bad beat token "' + tok + '"'); if (m[3] && (m[1] !== 'L' || ((m[3] === 'o' || m[3] === 't') && +m[2] < 2))) throw new Error('bad motion suffix "' + tok + '"');
-      return { m: m[1], r: +m[2], type: BEAT_MECH[m[1]], mo: m[3] || '' }; });
-    return { tok, i, kind: 'beat', parts, rating: Math.max(...parts.map(p => p.r)), first, variant, set: [...new Set(parts.map(p => p.type))].sort() };
+    const first = tok.endsWith('*'), body = first ? tok.slice(0, -1) : tok;
+    const parts = body.split('+').map(p => { const m = BEAT_RE.exec(p); if (!m) throw new Error('bad beat token "' + tok + '"'); return { m: m[1], r: +m[2], type: BEAT_MECH[m[1]] }; });
+    return { tok, i, kind: 'beat', parts, rating: Math.max(...parts.map(p => p.r)), first, set: [...new Set(parts.map(p => p.type))].sort() };
   });
 }
 /* how many glass walls the script of level n places (G1 = 1, G2 = 2, G3 = 3 per part); null when the level has no script. Read by levelTask() for the glass goal. */
@@ -124,7 +121,7 @@ function beatUnits(parts, sep) {
     if (k && sep) out.push({ mv: BH(90), r: 1, p: null });
     let u = BEAT_UNITS[p.m][p.r - 1];
     if ((p.m === 'Wl' || p.m === 'Fg') && parts.length > 1) u = [];            // a well sits beside the other part's hops; fog is level-wide (a draw radius)
-    for (const mv of u) out.push({ mv: mv[0] === 'gate' && (p.mo === 'h' || p.mo === 'o') ? ['gateM', mv[1]] : mv, r: p.r, p });
+    for (const mv of u) out.push({ mv, r: p.r, p });
   });
   return out;
 }
@@ -208,9 +205,8 @@ function beatBuild(b) {
   const hasWell = parts.some(p => p.m === 'Wl'), slack = budget - meta.cost, lead = b.kind === 'beat' ? clamp(Math.floor(slack / (hasWell ? 200 : 300)), 0, 2) : 0;
   const i0 = anchors.length - 1;                                                       // the anchor the beat starts from: a well may sit beside any hop from here on
   for (let k = 0; k < lead; k++) { const x = pickX(lastGenX), y = genY - (170 + gr() * 70); addAnchor(x, y, 'std'); genY = y; lastGenX = x; }
-  let gateNo = 0;
   for (const u of us) {
-    const p = u.p, first = !!((b.first || b.variant) && p);              // a motion variant's first meeting is as wide as a mechanic's
+    const p = u.p, first = !!(b.first && p);
     const row = beatRow(u.r, first, 0);
     if (u.mv[0] === 'sw') {
       const base = SWITCH_PLAN[cfg.n] || { n: 1 };
@@ -222,7 +218,6 @@ function beatBuild(b) {
       const nb0 = barriers.length, na0 = anchors.length, nz0 = zones.length;
       playMove(first && u.mv[0] === 'spin' ? ['spin', Math.sign(u.mv[1]) * 60] : u.mv, row);          // a first-meeting rotor: hub further out, window >= 300 ms
       if (shardsOn() && p && (u.mv[0] !== 'hop' || (u.mv[2] && u.mv[2] !== 'std')) && beatShardGem(nb0, na0, nz0, !!(meta.shard % 2))) meta.shard = (meta.shard || 0) + 1;
-      if (p && p.mo && barriers.length > nb0) attachMotion(barriers[barriers.length - 1], p.mo, u.r, beatSeed(i, 'gate:' + gateNo++), cfg.n);
     }
   }
   for (const p of parts) if (p.m === 'Wl') {                                          // the well sits beside one hop of this beat
