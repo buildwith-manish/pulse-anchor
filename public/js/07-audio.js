@@ -461,7 +461,7 @@ const Snd = {
       if (this.mus !== m) return;                                   // switched off while loading
       if (!buf) { this.mus = null; return; }                        // could not load: the next start tries again
       m.src = c.createBufferSource(); m.src.buffer = buf; m.src.loop = true;
-      m.g = c.createGain(); m.g.gain.value = 0.0001; m.g.gain.setTargetAtTime(0.6, c.currentTime, 0.4);
+      m.g = c.createGain(); m.g.gain.value = 0.0001; m.g.gain.setTargetAtTime(0.2, c.currentTime, 0.4);   // low: background only
       m.src.connect(m.g); m.g.connect(this.musicBus); m.src.start();
     });
   },
