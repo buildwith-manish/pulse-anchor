@@ -73,7 +73,7 @@ function shopSceneStep(dt) {
       P.vy += 380 * dt; P.x += P.vx * dt; P.y += P.vy * dt; pushTrail();
       if (P.y >= SD.laser.y - P.r - 2 || SD.t > 2.2) {                                  // crash into the laser
         SD.ph = 'dead'; SD.t = 0;
-        if (!skDeathFx()) { burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10); burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8); }
+        if (!skDeathFx()) { burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 430, 0.8, 5, 'chip', 380); burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 300, 0.6, 4, 'chip', 380); }
         ringFx(P.x, P.y, '#ff4a6a', 120, 0.6);
         SD.dx = P.x; SD.dy = P.y; trailClear(); P.x = -9999; P.y = -9999; P.anchor = null;   // the ball is gone for a moment (the real game hides it too)
       }

@@ -564,10 +564,10 @@ function die(reason) {
   pop(P.x, P.y - 58, DEATH_WHY[reason] || 'CRASHED', '#ffffff', 18);
   if (!cfg.bonus && !cfg.free) pop(P.x, P.y - 92, Math.floor(clamp(-P.bestY / cfg.goal, 0, 0.99) * 100) + '% THERE', '#ffd24a', 24);
   Snd.stopHum(); Snd.death(); Haptic.buzz('death'); Portal.gameplayStop();
-  if (!skDeathFx()) { burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 480, 0.9, 10); burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 320, 0.7, 8); }
+  if (!skDeathFx()) { burst(P.x, P.y, CFG.BURST_DEATH_A, '#dff7ff', 430, 0.8, 5, 'chip', 380); burst(P.x, P.y, CFG.BURST_DEATH_B, '#ffffff', 300, 0.6, 4, 'chip', 380); }
   ringFx(P.x, P.y, '#ff4a6a', 120, 0.6);
   if (reason === 'well') { burst(P.x, P.y, 22, '#ff4d5e', 420, 0.8, 8); burst(P.x, P.y, 12, '#ffffff', 300, 0.6, 7); }   // red + white burst
-  shake = CFG.SHAKE_MAX; flash = 0.6; flashCol = '255,40,70';
+  shake = CFG.SHAKE_MAX; flash = 0.28; flashCol = '255,40,70';
   P.anchor = null; trailClear();
   if (cfg.bonus) {                       // bonus rounds never cost a life
     pendingClear = true; pop(P.x, P.y - 30, 'BONUS OVER', '#ffd24a', 18);
@@ -746,9 +746,9 @@ function updateLaserWarning(b, dt) {
 const mineState = b => { const t = (time + (b.ph || 0)) % 3.2; return t < 1.5 ? 0 : t < 2 ? 1 : 2; };
 function mineBreak(b) {
   b.alive = false;
-  burst(b.cx, b.cy, 16, '#ffb347', 340, 0.55, 9); burst(b.cx, b.cy, 8, '#ffffff', 260, 0.4, 7);
+  burst(b.cx, b.cy, 12, '#ffb347', 300, 0.6, 5, 'chip', 340); burst(b.cx, b.cy, 5, '#ffffff', 240, 0.45, 4, 'chip', 340);
   ringFx(b.cx, b.cy, '#ffb347', 90, 0.4);
-  hitStop = HITSTOP; shake = Math.max(shake, 7); flash = 0.2; flashCol = '255,190,90';
+  hitStop = HITSTOP; shake = Math.max(shake, 7); flash = 0.1; flashCol = '255,190,90';
   if (b.safe) return;
   const pts = 400 * mult(); score += pts; pop(b.cx, b.cy - 14, '+' + pts, '#ffd9a0', 22, true);
   Snd.boom(); Haptic.buzz('smash');

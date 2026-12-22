@@ -948,17 +948,17 @@ function drawParts() {
     const p = parts[pi], k = p.life / p.max;
     const m = p.size * 2.5 + 6;                                                                                           // nothing outside the screen is drawn
     if (p.y < vt - m || p.y > vb + m || p.x < vl - m || p.x > vr + m) continue;
-    if (p.kind === 'shard') {
+    if (p.kind === 'shard' || p.kind === 'chip') {
       const z = p.size; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, k * 1.6); ctx.fillStyle = p.color;
       ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.rot) * z, p.y + Math.sin(p.rot) * z);
       ctx.lineTo(p.x + Math.cos(p.rot + 2.4) * z * 0.8, p.y + Math.sin(p.rot + 2.4) * z * 0.8);
       ctx.lineTo(p.x + Math.cos(p.rot + 4.0) * z * 0.6, p.y + Math.sin(p.rot + 4.0) * z * 0.6); ctx.closePath(); ctx.fill();
-      if (Q.profile.glow) { ctx.globalCompositeOperation = 'lighter'; glow(p.color, p.x, p.y, z * 2.2, k * 0.5); }
+      if (Q.profile.glow && p.kind === 'shard') { ctx.globalCompositeOperation = 'lighter'; glow(p.color, p.x, p.y, z * 2.2, k * 0.5); }   // chips (hit debris) stay crisp, no glow
     } else if (p.kind === 'ring') {
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k; ctx.strokeStyle = p.color; ctx.lineWidth = 3 * k + 0.5;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - k * k), 0, TAU); ctx.stroke();
     } else if (Q.profile.glow) {
-      ctx.globalCompositeOperation = 'lighter'; glow(p.color, p.x, p.y, p.size * (0.8 + k * 1.6), clamp(k * 1.4, 0, 1));
+      ctx.globalCompositeOperation = 'lighter'; glow(p.color, p.x, p.y, p.size * (0.6 + k * 1.2), clamp(k * 1.4, 0, 1) * 0.6);   // sparks: a soft glint, not a lamp
     } else {
       /* LOW quality: plain dots, no glow sprites */
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = clamp(k * 1.2, 0, 1); ctx.fillStyle = p.color;

@@ -100,8 +100,8 @@ const CFG = {
 
   /* --- particles (quality scaled) --- */
   GLASS_BITS: 20,
-  BURST_DEATH_A: 40,
-  BURST_DEATH_B: 18,
+  BURST_DEATH_A: 20,
+  BURST_DEATH_B: 8,
 
   /* --- tutorial / juice --- */
   TUT_DUR: 20,             // guided tutorial may take this long before it is skipped (s)
