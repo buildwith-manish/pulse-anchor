@@ -139,8 +139,10 @@ function showGameOver() {
   else gd.classList.add('hide');
   $('gameover').classList.remove('hide');
 }
-function setPause(p) {
+function setPause(p, auto) {
   if (p && state === 'playing') {
+    spaceResumed = false;
+    heldAtPause = auto ? null : { ptr: [...pointers], space: spaceDown };   // a press that is still down on resume carries on (not after a focus loss)
     /* a pause forgets every press WITHOUT launching the ball: it stays on its anchor, and nothing that was
        down when the game stopped (finger, mouse button, Space) can count as a press or release later */
     state = 'paused'; dropInput(); awaitPress = false; recordHeight(); Snd.stopHum(); Portal.gameplayStop(); $('pause').classList.remove('hide');
@@ -152,6 +154,12 @@ function setPause(p) {
     /* resumed on an anchor: keep the ball there and freeze the world until the player's next fresh press
        (see pressInput), so it never carries on without them. A ball in free flight just carries on. */
     awaitPress = !!P.anchor;
+    /* paused with the mouse / Space still held (P or Esc): when it is still held on resume, that hold carries on at once */
+    if (heldAtPause) {
+      const ids = heldAtPause.ptr.filter(id => physDown.has(id)), sp = heldAtPause.space && physSpace;
+      if ((ids.length || sp) && pressInput()) { ids.forEach(id => pointers.add(id)); if (sp) spaceDown = true; }
+    }
+    heldAtPause = null;
   }
 }
 
@@ -261,6 +269,12 @@ function frame(ts) {
 /* Only presses the game actually counted (while 'playing') are tracked, so only they can count as a release later.
    That keeps the Pause / Resume button taps, and anything held across a pause, out of the game's input. */
 const pointers = new Set();      // ids of counted pointers (finger / mouse) currently down
+const physDown = new Set();      // every pointer physically down right now, whatever it pressed
+let physSpace = false, heldAtPause = null, spaceResumed = false;   // spaceResumed: the game was resumed by Space, which may still be held
+window.addEventListener('pointerdown', e => { physDown.add(e.pointerId); if (heldAtPause) heldAtPause.ptr = heldAtPause.ptr.filter(id => id !== e.pointerId); }, true);   // a new press while paused is not a carried-over one
+['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => physDown.delete(e.pointerId), true));
+window.addEventListener('keydown', e => { if (e.code !== 'Space') return; physSpace = true; if (!e.repeat && heldAtPause) heldAtPause.space = false; }, true);
+window.addEventListener('keyup', e => { if (e.code === 'Space') physSpace = false; }, true);
 let spaceDown = false;           // a counted Space press is currently down
 function pressInput() {
   Snd.init();
@@ -281,7 +295,7 @@ function dropInput() { held = false; pointers.clear(); spaceDown = false; }
 /* a lift only counts if it belongs to a press we counted, and only when nothing else is still down */
 function liftPointer(e) { if (pointers.delete(e.pointerId) && !pointers.size && !spaceDown) releaseInput(); }
 /* tab switch / focus loss: pause FIRST (the ball stays on its anchor), then forget the input */
-function suspendInput() { if (state === 'playing') setPause(true); dropInput(); }
+function suspendInput() { if (state === 'playing') setPause(true, true); dropInput(); }
 /* While an ad is up nothing gets through. These window-capture listeners run before every button and canvas handler. */
 ['pointerdown', 'click'].forEach(type => window.addEventListener(type, e => {
   if (Portal.adActive) { e.preventDefault(); e.stopImmediatePropagation(); }
@@ -316,7 +330,10 @@ window.addEventListener('keydown', e => {
   if (Portal.adActive) { e.preventDefault(); return; }
   if (e.code === 'Space') {
     e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    if (e.repeat) return;
+    if (e.repeat) {                           // Space was pressed to resume and is still held: that hold starts the swing
+      if (spaceResumed && state === 'playing' && !spaceDown && pressInput()) spaceDown = true;
+      return;
+    }
     if (!$('adOverlay').classList.contains('hide')) return;
     if (!$('levelstats').classList.contains('hide')) { closeLevelStats(); return; }
     if (!$('daily').classList.contains('hide')) { closeDaily(); return; }
@@ -327,7 +344,7 @@ window.addEventListener('keydown', e => {
     else if (state === 'menu') openMap();
     else if ((state === 'dead' || state === 'clear') && Anim.busy()) Anim.skip();      // first Space finishes the count-up, the next one acts
     else if (state === 'dead' && gameOverShown && deadT > 1.1) startRun(seq);
-    else if (state === 'paused') setPause(false);
+    else if (state === 'paused') { setPause(false); spaceResumed = true; }
     else if (state === 'clear') nextStage();
   } else if (e.code === 'Escape' && !$('shop').classList.contains('hide')) { if (!e.repeat) closeShop(); }
   else if (e.code === 'Escape' && !$('resetAsk').classList.contains('hide')) { $('resetAsk').classList.add('hide'); }
@@ -336,7 +353,7 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => {
   if (e.code !== 'Space') return;
-  e.preventDefault();
+  e.preventDefault(); spaceResumed = false;
   if (spaceDown) { spaceDown = false; if (!pointers.size) releaseInput(); }    // a Space that was not counted (Resume, menus) is not a release
 });
 window.addEventListener('blur', suspendInput);

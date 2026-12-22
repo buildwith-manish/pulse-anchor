@@ -2,6 +2,8 @@
 /* Pause -> Resume -> hold. Fires real events at the game's own handlers (touch pointer, mouse pointer, Space).
    Rules under test:
      - a pause never launches the ball (button, P key, tab switch / blur), and drops every press that was down
+       (a press still held when the game resumes from P / Esc carries on; after a tab switch it is dropped)
+     - Space pressed to resume and kept held starts the swing on its first key repeat
      - the Resume tap / key is never a game press or release
      - the first fresh press after Resume registers immediately, and holding it works
      - a ball resumed on an anchor waits (frozen) for that press instead of carrying on without the player
@@ -10,8 +12,8 @@ const assert = require('assert'), load = require('./harness').load;
 
 const ev = (o = {}) => Object.assign({ preventDefault() {}, repeat: false }, o);
 const INPUTS = {
-  touch: { down: G => G.fire('canvas', 'pointerdown', ev({ pointerId: 7 })), up: G => G.fire('window', 'pointerup', ev({ pointerId: 7 })) },
-  mouse: { down: G => G.fire('canvas', 'pointerdown', ev({ pointerId: 1 })), up: G => G.fire('window', 'pointerup', ev({ pointerId: 1 })) },
+  touch: { down: G => { G.fire('window', 'pointerdown', ev({ pointerId: 7 })); G.fire('canvas', 'pointerdown', ev({ pointerId: 7 })); }, up: G => G.fire('window', 'pointerup', ev({ pointerId: 7 })) },
+  mouse: { down: G => { G.fire('window', 'pointerdown', ev({ pointerId: 1 })); G.fire('canvas', 'pointerdown', ev({ pointerId: 1 })); }, up: G => G.fire('window', 'pointerup', ev({ pointerId: 1 })) },
   space: { down: G => G.fire('window', 'keydown', ev({ code: 'Space' })), up: G => G.fire('window', 'keyup', ev({ code: 'Space' })) }
 };
 /* the Resume button tap: a pointer that never touched the canvas (pointerup, then click), or Space on the pause screen */
@@ -99,22 +101,43 @@ for (const kind of Object.keys(INPUTS)) {
   }
 }
 
-/* ---- an input that stays physically down across the pause is dropped, and its later lift does nothing ---- */
+/* ---- an input that stays physically down across the pause (P / Esc) simply carries on ---- */
 for (const kind of Object.keys(INPUTS)) {
   const input = INPUTS[kind], tag = `[${kind} / carried over]`, G = fresh('anchor');
   input.down(G); run(G, 10);
   PAUSE.key(G);
   G.fire('window', 'keydown', ev({ code: 'KeyP' }));                 // resume with P, input still down
   const s = S(G);
-  assert.ok(s.state === 'playing' && s.anchor && !s.held && s.awaitPress, tag + ' resume state');
-  if (kind === 'space') G.fire('window', 'keydown', ev({ code: 'Space', repeat: true }));   // OS key repeat is not a press
-  assert.ok(!S(G).held, tag + ' stale input counted as a press');
-  input.up(G);                                                       // finally lift what was down all along
-  assert.ok(S(G).anchor, tag + ' lifting the carried-over input launched the ball');
+  assert.ok(s.state === 'playing' && s.anchor && s.held && !s.awaitPress, tag + ' still-held input did not carry on');
+  input.up(G);                                                       // the player lets go: that is a normal release
+  assert.ok(!S(G).anchor, tag + ' lifting the held input did not launch the ball');
   input.down(G);
-  assert.ok(S(G).held && S(G).anchor, tag + ' fresh press after a carried-over input failed');
   input.up(G);
-  assert.ok(!S(G).anchor, tag + ' release failed');
+  n++;
+}
+/* ---- after a tab switch / focus loss nothing is carried over ---- */
+for (const kind of Object.keys(INPUTS)) {
+  const input = INPUTS[kind], tag = `[${kind} / focus loss]`, G = fresh('anchor');
+  input.down(G); run(G, 10);
+  PAUSE.tab(G);
+  G.fire('window', 'keydown', ev({ code: 'KeyP' }));
+  const s = S(G);
+  assert.ok(s.state === 'playing' && s.anchor && !s.held && s.awaitPress, tag + ' resume state');
+  input.up(G);
+  assert.ok(S(G).anchor, tag + ' lifting the dropped input launched the ball');
+  input.down(G); assert.ok(S(G).held, tag + ' fresh press failed'); input.up(G);
+  n++;
+}
+/* ---- Space pressed to resume and kept held: the first key repeat starts the swing, the lift releases ---- */
+{
+  const tag = '[space / resume and keep holding]', G = fresh('anchor');
+  PAUSE.key(G);
+  G.fire('window', 'keydown', ev({ code: 'Space' }));                // resume
+  assert.ok(!S(G).held && S(G).awaitPress, tag + ' the resume key counted as a press');
+  G.fire('window', 'keydown', ev({ code: 'Space', repeat: true }));  // still held
+  assert.ok(S(G).held && !S(G).awaitPress, tag + ' holding Space after Resume did not start');
+  G.fire('window', 'keyup', ev({ code: 'Space' }));
+  assert.ok(!S(G).anchor, tag + ' lifting Space did not release');
   n++;
 }
 
