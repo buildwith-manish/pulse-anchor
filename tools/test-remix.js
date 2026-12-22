@@ -4,7 +4,7 @@
         50 = fog + portal + switch), no wells, doubled wind only with gale (k = 2 on every zone, never with a well or portal), shrinking anchors only on shrink levels
         (never two in a row after the practice pair, never right under a hazard, fuse from SHRINK_PLAN), fog radius never below CFG.FOG_MIN, the twists are
         introduced on 41 / 43 / 46: ease-off levels (short, alone, after a boss or a bonus round), never a boss; no twist before level 41, none in bonus rounds, daily, Free
-     b. shrinking anchors: held for exactly its fuse, then dead + the ball is let go; a release in time keeps it; latch restarts the count; it grows back after a release;
+     b. blink anchors: solid 1.6 s / faded 1.0 s, the ball is let go when it fades (anchor stays alive), grabbed only while solid;
         the amber anchor is unchanged; `anchorFuse()`
      c. doubled wind: the push is exactly twice (flightStep), also in the planner and in the look-ahead (both run flightStep / read z.k)
      d. fog: radius rules, the clear part reaches every anchor the ball can grab, draw order (anchors, then fog, then every hazard, the Void and the finish line; unchanged without fog),
@@ -112,66 +112,61 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
   console.log('OK: Ascent 2 schedule: one twist each (41 shrink, 42 shrink + mine, 43 fog, 44 fog + boost, 45 BOSS shrink + glass + rotors, 46 gale, 47 gale + moving, 48 portal + gate (no twist), 49 shrink + boost, 50 BOSS fog + portal + switch), <= 2 mechanics, no wells / portals / switches, intros 41 / 43 / 46 short + alone after a boss or bonus round, old levels / bonus / daily / Free untouched');
 }
 
-/* ---------- b. shrinking anchors ---------- */
+/* ---------- b. blink anchors (type 'shrink': solid 1.6 s, faded 1.0 s; four-fixes 4/5) ---------- */
 {
   const r = JSON.parse(G(`(() => {
-    __empty(); const A = addAnchor(240, 400, 'shrink'); A.fuse = 2.0;
+    __empty(); time = 0; const A = addAnchor(240, 400, 'shrink'); A.seed = 0;
     P.x = 240; P.y = 510; P.vx = 300; P.vy = 0; latch(A, true); held = true;
-    let goneAt = -1, onRopeUntil = -1, skMid = 0, skAtDeath = -1;
+    let letGoAt = -1, onRopeUntil = -1;
     for (let i = 0; i < 126; i++) {
       step(1 / 60);
-      if (i === 59) skMid = A.sk;
       if (P.anchor === A) onRopeUntil = i;
-      if (A.dead && goneAt < 0) { goneAt = i; skAtDeath = A.sk; }
+      if (!P.anchor && letGoAt < 0) letGoAt = i;
     }
-    const out = { goneAt, onRopeUntil, skMid, dead: A.dead, died: anchorDied, anchor: P.anchor === null, sk: skAtDeath, state };
-    __empty(); const F = addAnchor(240, 400, 'fragile');                                    // control: the amber anchor still burns for FRAGILE_T
+    const out = { letGoAt, onRopeUntil, dead: A.dead, died: anchorDied, state, lock: regrabLock };
+    __empty(); time = 0; const F = addAnchor(240, 400, 'fragile');                         // control: the amber anchor still burns for FRAGILE_T
     P.x = 240; P.y = 510; P.vx = 300; P.vy = 0; latch(F, true); held = true; let fg = -1;
     for (let i = 0; i < 90; i++) { step(1 / 60); if (F.dead && fg < 0) fg = i; }
-    out.fragileAt = fg; out.fuseF = anchorFuse(F); out.fuseS = anchorFuse({ type: 'shrink', fuse: 1.7 }); out.fuseStd = anchorFuse({ type: 'std' }); out.fuseDefault = anchorFuse({ type: 'shrink' });
+    out.fragileAt = fg; out.fuseF = anchorFuse(F); out.fuseS = anchorFuse({ type: 'shrink', fuse: 1.7 }); out.fuseStd = anchorFuse({ type: 'std' });
     return JSON.stringify(out);
   })()`));
-  assert.ok(r.goneAt >= 118 && r.goneAt <= 121, 'a shrinking anchor (fuse 2.0 s) must vanish after 2.0 s of holding, vanished at step ' + r.goneAt);
-  assert.ok(r.onRopeUntil >= 117 && r.onRopeUntil <= 120, 'the ball hangs on until it vanishes: ' + r.onRopeUntil);
-  assert.ok(r.skMid > 0.45 && r.skMid < 0.55, 'half way: half shrunk, got ' + r.skMid);
-  assert.ok(r.dead && r.anchor && r.sk === 1, 'it is dead, the ball is let go');
-  assert.strictEqual(r.state, 'playing', 'letting go is not a death');
+  assert.ok(r.letGoAt >= 94 && r.letGoAt <= 98, 'a blink anchor lets the ball go when it fades (1.6 s solid = 96 steps), at step ' + r.letGoAt);
+  assert.ok(r.onRopeUntil >= 93 && r.onRopeUntil <= 97, 'the ball hangs on while it is solid: ' + r.onRopeUntil);
+  assert.ok(!r.dead && !r.died && r.state === 'playing' && r.lock, 'the anchor stays alive, letting go is not a death, and the ball does not re-grab at once');
   assert.ok(r.fragileAt >= 70 && r.fragileAt <= 73, 'the amber anchor is unchanged (1.2 s), burned at step ' + r.fragileAt);
-  assert.strictEqual(r.fuseF, G('FRAGILE_T')); assert.strictEqual(r.fuseS, 1.7); assert.strictEqual(r.fuseStd, 0); assert.strictEqual(r.fuseDefault, G('CFG.SHRINK_T'));
+  assert.strictEqual(r.fuseF, G('FRAGILE_T')); assert.strictEqual(r.fuseS, 0); assert.strictEqual(r.fuseStd, 0);
 
-  /* a vanished anchor cannot be grabbed again; the ball was thrown at the speed it had */
+  /* a faded blink anchor cannot be grabbed, a solid one can */
   const g = JSON.parse(G(`(() => {
-    __empty(); const A = addAnchor(240, 400, 'shrink'); A.fuse = 0.5; addAnchor(100, 300, 'std');
-    P.x = 240; P.y = 510; P.vx = 300; P.vy = 0; latch(A, true); held = false;
-    for (let i = 0; i < 40; i++) step(1 / 60);
-    P.x = 240; P.y = 480; P.vx = 0; P.vy = 0; P.anchor = null; const near = findAnchor();
-    return JSON.stringify({ dead: A.dead, pickedDead: near === A, speed: Math.hypot(P.vx, P.vy) });
+    __empty(); const A = addAnchor(240, 400, 'shrink'); A.seed = 0;
+    P.x = 240; P.y = 480; P.vx = 0; P.vy = 0; P.anchor = null;
+    time = 0.5; const solid = findAnchor() === A;
+    time = 2.0; const faded = findAnchor() === A;
+    return JSON.stringify({ solid, faded });
   })()`));
-  assert.ok(g.dead && !g.pickedDead, 'a dead shrinking anchor is never picked');
+  assert.ok(g.solid && !g.faded, 'grab only while solid: ' + JSON.stringify(g));
 
-  /* let go in time: it stays, grows back, and the next latch starts a new count (latch / grab rules untouched) */
+  /* let go in time: it stays, and can be grabbed again when it is solid */
   const e = JSON.parse(G(`(() => {
-    __empty(); const A = addAnchor(240, 400, 'shrink'); A.fuse = 2.0;
+    __empty(); time = 0; const A = addAnchor(240, 400, 'shrink'); A.seed = 0;
     P.x = 240; P.y = 510; P.vx = 300; P.vy = 0; latch(A, true); held = true;
     for (let i = 0; i < 60; i++) step(1 / 60);
-    const crackHeld = A.crack, skHeld = A.sk; releaseTether(false); held = false;
-    const out = { crackHeld, skHeld, aliveAfterRelease: !A.dead };
+    releaseTether(false); held = false;
+    const out = { aliveAfterRelease: !A.dead };
     P.x = 400; P.y = 700; P.vx = 0; P.vy = 0;
-    for (let i = 0; i < 40; i++) step(1 / 60);
-    out.skLater = A.sk; out.alive = !A.dead;
-    P.x = 240; P.y = 510; P.vx = 300; P.vy = 0; latch(A, true); out.crackRelatch = A.crack;
+    for (let i = 0; i < 120; i++) step(1 / 60);
+    out.alive = !A.dead;
+    time = 2.6; P.x = 240; P.y = 480; P.vx = 0; P.vy = 0; P.anchor = null; out.again = findAnchor() === A;
     return JSON.stringify(out);
   })()`));
-  assert.ok(Math.abs(e.crackHeld - 1.0) < 0.03 && e.skHeld > 0.45, 'held for 1 s: ' + e.crackHeld + ' / ' + e.skHeld);
   assert.ok(e.aliveAfterRelease && e.alive, 'let go in time: it stays');
-  assert.strictEqual(e.skLater, 0, 'it grows back after a release');
-  assert.strictEqual(e.crackRelatch, 0, 'latching again starts a new count');
+  assert.ok(e.again, 'it can be grabbed again in the next solid phase');
   /* teaching anchors: genTeach makes shrinking anchors on the intro level (two safe ones, then the real thing) */
   G(`startRun(${stageOf(41)}); generate(-cfg.goal-400)`);   // beat engine: no practice anchors; the first meeting Sh1* (beat 4) has exactly one shrinking anchor and nothing shrinks before it
   assert.ok(G('anchors.filter(a => a.type === "shrink" && a.y > beatMeta[3].cellStart - beatSt.B).length === 1'), 'the first meeting of level 41 must hold exactly one shrinking anchor');
   assert.ok(G('anchors.every(a => a.type !== "shrink" || a.y < beatMeta[3].cellStart)'), 'a shrinking anchor before the first meeting on level 41');
   assert.ok(G('anchors[0].type === "std" && anchors[1].type === "std"'), 'the first two anchors are plain');
-  console.log('OK: shrinking anchor: vanishes after exactly its fuse (step ' + r.goneAt + ' of 120), the ball is let go, no death; amber anchor unchanged; a release in time keeps it, it grows back, latch restarts the count; never grabbed once dead');
+  console.log('OK: blink anchor: lets the ball go when it fades (step ' + r.letGoAt + ' of 126), no death, stays alive; amber anchor unchanged; grabbed only while solid');
 }
 
 /* ---------- c. doubled wind ---------- */
@@ -247,7 +242,7 @@ const stageOf = n => { for (let i = 0; i < G('TOTAL_STAGES'); i++) if (!G(`level
 
 /* ---------- e. banners + hints ---------- */
 {
-  for (const [id, msg] of [['shrink', 'NEW: SHRINKING ANCHORS'], ['fog', 'NEW: FOG'], ['gale', 'NEW: GALE']]) {
+  for (const [id, msg] of [['shrink', 'NEW: BLINK ANCHORS'], ['fog', 'NEW: FOG'], ['gale', 'NEW: GALE']]) {
     const f = JSON.parse(G(`JSON.stringify(FEATURES.find(f => f.id === ${JSON.stringify(id)}))`));
     assert.strictEqual(f.msg, msg); assert.strictEqual(f.twist, true); assert.ok(f.sub && f.sub.length > 8, id + ': subtitle');
   }
